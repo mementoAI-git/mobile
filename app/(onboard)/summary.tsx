@@ -10,6 +10,7 @@ import { responsiveSpace } from '@/constants/responsive';
 import { COLORS } from '@/constants/tokens';
 import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 import { useFirstRunOnboarding } from '@/hooks/use-first-run-onboarding';
+import { useTrackOnboardingStep } from '@/features/onboarding/onboarding-analytics';
 
 const MOTIVATION_SUMMARY_TEXT: Record<string, string> = {
   self_understanding:
@@ -60,6 +61,7 @@ const DEFAULT_ABOUT =
   'You’re curious, thoughtful person who values growth, meaningful relationships and new experiences.';
 
 export default function SummaryScreen() {
+  useTrackOnboardingStep('summary');
   const styles = useThemeStyles(createStyles);
   const {
     draft,
