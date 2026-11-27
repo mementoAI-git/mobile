@@ -83,7 +83,9 @@ const COMPOSER_OVERLAY_GAP = responsiveSpace(8);
 const COMPOSER_OVERLAY_MIN_HEIGHT = vs(180);
 const DEFAULT_HEADER_HEIGHT = 70;
 /** How far the header's frosted backdrop fades out below the header row. */
-const HEADER_FADE_HEIGHT = 56;
+const HEADER_FADE_HEIGHT = 36;
+/** How far the composer's frosted backdrop fades in above the composer. */
+const COMPOSER_FADE_RISE = 44;
 const CHAT_VISIBLE_CONTENT_POSITION = Object.freeze({
   autoscrollToBottomThreshold: 0.2,
   startRenderingFromBottom: true,
@@ -767,7 +769,7 @@ export default function ChatScreen() {
             <View style={{ flex: 1 }}>
               <LinearGradient
                 colors={['transparent', COLORS.textInverse]}
-                style={{ height: 64 }}
+                style={{ height: COMPOSER_FADE_RISE }}
               />
               <View style={{ flex: 1, backgroundColor: COLORS.textInverse }} />
             </View>
@@ -935,7 +937,7 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   },
   composerBackdrop: {
     ...StyleSheet.absoluteFill,
-    top: -64,
+    top: -COMPOSER_FADE_RISE,
     overflow: 'hidden',
   },
 });

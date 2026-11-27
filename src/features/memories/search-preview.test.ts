@@ -20,25 +20,6 @@ describe('Search & Stories refinements', () => {
     expect(sheetSource).not.toContain('{memory.body}');
   });
 
-  test('Stories search input guards against iOS AutoFill and provides debounced filtering', () => {
-    const storiesScreen = readFileSync('app/(tabs)/stories/index.tsx', 'utf8');
-    const storiesLogic = readFileSync('src/hooks/use-stories-logic.ts', 'utf8');
-
-    // AutoFill guards
-    expect(storiesScreen).toContain('textContentType="none"');
-    expect(storiesScreen).toContain('autoComplete="off"');
-    expect(storiesScreen).toContain('autoCorrect={false}');
-
-    // Debounce timer in useStoriesLogic
-    expect(storiesLogic).toContain('setTimeout(');
-    expect(storiesLogic).toContain('setDebouncedSearch(search.trim());');
-    expect(storiesLogic).toContain('300');
-
-    // Keeps header and list empty component mounted during search
-    expect(storiesScreen).toContain('ListEmptyComponent={emptyState}');
-    expect(storiesScreen).toMatch(/isLoading && !stories\.length && !debouncedSearch/);
-  });
-
   test('BillingTabs keeps Invoices label stable across active and inactive states', () => {
     const billingTabsSource = readFileSync('src/components/billing/BillingTabs.tsx', 'utf8');
     expect(billingTabsSource).not.toContain('Recent invoices');

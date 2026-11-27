@@ -23,6 +23,7 @@ import { GROUP_COLOR_PALETTE } from '@/features/beneficiaries/sheet-forms';
 import { TYPE } from '@/constants/typography';
 import { minTouchTarget, radius } from '@/constants/responsive';
 import { getSettingsHeaderLayout } from '@/features/settings/settings-header-layout';
+import { SCREEN_HEADER_ROW } from '@/components/ui/screen-header-layout';
 
 const layout = getSettingsHeaderLayout();
 
@@ -146,7 +147,7 @@ export default function BeneficiaryDetailScreen() {
             style={styles.backButton}
             accessibilityLabel="Go back"
           >
-            <ArrowLeft size={23} color={COLORS.textBase} />
+            <ArrowLeft size={layout.iconSize} color={COLORS.textStrong} />
           </TouchableOpacity>
         </View>
         <EmptyState
@@ -176,7 +177,7 @@ export default function BeneficiaryDetailScreen() {
           style={styles.backButton}
           accessibilityLabel="Go back"
         >
-          <ArrowLeft size={layout.iconSize} color={COLORS.textBase} />
+          <ArrowLeft size={layout.iconSize} color={COLORS.textStrong} />
         </TouchableOpacity>
         
         <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -336,13 +337,8 @@ export default function BeneficiaryDetailScreen() {
 }
 
 const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
-  header: {
-    height: layout.height,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: layout.horizontalPadding,
-  },
+  // Same row as every page header, so the back button sits where it does on other Settings pages.
+  header: SCREEN_HEADER_ROW,
   backButton: {
     width: 44,
     height: 44,

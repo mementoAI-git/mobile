@@ -11,7 +11,7 @@ import { useResolvedAppearance, useThemeColors } from '@/hooks/use-theme-colors'
  * Solid under the status bar, then fading progressively across the header to nothing
  * `fade` points below it. Place it as the first child of the header.
  */
-export function FrostedHeaderBackdrop({ fade = 56, opacity = 0.98 }: { fade?: number; opacity?: number }) {
+export function FrostedHeaderBackdrop({ fade = 36, opacity = 0.98 }: { fade?: number; opacity?: number }) {
   const colors = useThemeColors();
   const dark = useResolvedAppearance() === 'dark';
   const insets = useSafeAreaInsets();

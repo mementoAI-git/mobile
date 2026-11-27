@@ -342,7 +342,6 @@ export default function OverviewScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }} edges={['top']}>
       {/* Floats over the content, which scrolls up beneath its frosted fade. */}
       <DashboardHeader
-        compactTitle
         floating
         title="Overview"
         onStreakPress={openStreakSheet}

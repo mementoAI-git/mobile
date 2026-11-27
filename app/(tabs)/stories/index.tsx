@@ -4,17 +4,15 @@ import { useVoiceContent } from '@/features/voice-control/hooks';
 import { View, RefreshControl, ScrollView, Text } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Plus from 'lucide-react-native/icons/plus';
 import BookOpen from 'lucide-react-native/icons/book-open';
 import Bookmark from 'lucide-react-native/icons/bookmark';
 import Trash2 from 'lucide-react-native/icons/trash';
-import Search from 'lucide-react-native/icons/search';
 import LayoutGrid from 'lucide-react-native/icons/layout-grid';
 import List from 'lucide-react-native/icons/list';
 import { CaptureFab } from '@/components/memory/CaptureFab';
 import { StoryListRow } from '@/components/memory/StoryListRow';
 import { MasonryMemoryGrid } from '@/components/memory/MasonryMemoryGrid';
-import { Button, DashboardHeader, TextInput, StoriesSkeleton, EmptyState, Spinner } from '@/components/ui';
+import { Button, DashboardHeader, StoriesSkeleton, EmptyState, Spinner } from '@/components/ui';
 import { useGuardianLensStore } from '@/store/guardian-lens.store';
 import { TYPE } from '@/constants/typography';
 import { minTouchTarget } from '@/constants/responsive';
@@ -31,12 +29,12 @@ import { runtimeDiagnostics } from '@/lib/runtime-diagnostics';
 
 const FILTERS = ['All', 'Bookmarked', 'Deleted'];
 
-/** The view toggle is a square matching the compact search field's height. */
-const SEARCH_CONTROL_HEIGHT = minTouchTarget(48);
-const SEARCH_CONTROL_SQUARE = {
-  width: SEARCH_CONTROL_HEIGHT,
-  height: SEARCH_CONTROL_HEIGHT,
-  minHeight: SEARCH_CONTROL_HEIGHT,
+/** The view switch is a circle the height of the filter pills beside it. */
+const VIEW_SWITCH_HEIGHT = minTouchTarget(44);
+const VIEW_SWITCH_SIZE = {
+  width: VIEW_SWITCH_HEIGHT,
+  height: VIEW_SWITCH_HEIGHT,
+  minHeight: VIEW_SWITCH_HEIGHT,
   paddingHorizontal: 0,
 } as const;
 
@@ -48,10 +46,6 @@ export default function StoriesScreen() {
   }, []);
   const router = useRouter();
   const {
-    search,
-    handleSearchChange,
-    handleSearchSubmit,
-    debouncedSearch,
     activeFilter,
     setActiveFilter,
     viewMode,
@@ -59,14 +53,12 @@ export default function StoriesScreen() {
     stories,
     stats,
     isLoading,
-    isFetching,
     isPullRefreshing,
     pullToRefresh,
     isFetchingNextPage,
     fetchNextPage,
     hasNextPage,
     handleCreateNew,
-    handleClearSearch,
   } = useStoriesLogic();
   // "Which stories do I have?": the titles in the list, newest first.
   useVoiceContent('Stories in the list', () =>
@@ -140,9 +132,10 @@ export default function StoriesScreen() {
     }));
   }, [stats]);
 
+  // Filters and the grid/list switch share one row.
   const listHeader = useMemo(() => (
-    <View className="px-4 pt-2 pb-10">
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2.5">
+    <View className="flex-row items-center gap-2.5 px-4 pt-4 pb-10">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-1" contentContainerClassName="gap-2.5">
         {filterTabs.map((filter) => (
           <StoryFilterButton
             key={filter.key}
@@ -154,15 +147,23 @@ export default function StoriesScreen() {
           />
         ))}
       </ScrollView>
+      <Button
+        variant="secondary"
+        iconOnly
+        rounded="full"
+        style={VIEW_SWITCH_SIZE}
+        accessibilityLabel={viewMode === 'grid' ? 'Switch to list view' : 'Switch to grid view'}
+        onPress={handleSwitchView}
+      >
+        {viewMode === 'grid' ? <List size={20} color={COLORS.textStrong} /> : <LayoutGrid size={20} color={COLORS.textStrong} />}
+      </Button>
     </View>
-  ), [filterTabs, activeFilter, setActiveFilter]);
+  ), [filterTabs, activeFilter, setActiveFilter, viewMode, handleSwitchView, COLORS.textStrong]);
 
   const showAllStories = useCallback(() => setActiveFilter('All'), [setActiveFilter]);
 
   // Simple empty state like the rest of the app: icon, title and a CTA, per tab.
-  const emptyCopy = debouncedSearch
-    ? { icon: Search, title: 'No matches found', actionLabel: 'Clear search', onAction: handleClearSearch }
-    : activeFilter === 'Bookmarked'
+  const emptyCopy = activeFilter === 'Bookmarked'
       ? { icon: Bookmark, title: 'No bookmarks yet', actionLabel: 'Browse your stories', onAction: showAllStories }
       : activeFilter === 'Deleted'
         ? { icon: Trash2, title: 'Nothing deleted', actionLabel: 'Back to your stories', onAction: showAllStories }
@@ -210,43 +211,7 @@ export default function StoriesScreen() {
       )}
 
       <View className="flex-1">
-
-
-        <View className="flex-row items-center gap-3 px-4 pt-4 pb-3">
-          <TextInput
-            accessibilityLabel="Search stories"
-            placeholder="Search stories"
-            value={search}
-            onChangeText={handleSearchChange}
-            onSubmitEditing={handleSearchSubmit}
-            returnKeyType="search"
-            containerClassName="flex-1"
-            size="compact"
-            textContentType="none"
-            autoComplete="off"
-            autoCorrect={false}
-            spellCheck={false}
-            leftElement={<Search size={18} color={COLORS.textWeak} />}
-            rightElement={isFetching && Boolean(debouncedSearch) ? <Spinner size="small" /> : search ? (
-              <Button variant="ghost" iconOnly size="sm" accessibilityLabel="Clear search" onPress={handleClearSearch}>
-                <Plus size={16} color={COLORS.textWeak} style={{ transform: [{ rotate: '45deg' }] }} />
-              </Button>
-            ) : null}
-            placeholderTextColor={COLORS.textMuted}
-          />
-          <Button
-            variant="secondary"
-            iconOnly
-            size="md"
-            style={SEARCH_CONTROL_SQUARE}
-            accessibilityLabel={viewMode === 'grid' ? 'Switch to list view' : 'Switch to grid view'}
-            onPress={handleSwitchView}
-          >
-            {viewMode === 'grid' ? <List size={20} color={COLORS.textStrong} /> : <LayoutGrid size={20} color={COLORS.textStrong} />}
-          </Button>
-        </View>
-
-        {isLoading && !stories.length && !debouncedSearch ? (
+        {isLoading && !stories.length ? (
           <>
             {listHeader}
             <StoriesSkeleton viewMode={viewMode} />
@@ -312,7 +277,7 @@ const StoryFilterButton = React.memo(function StoryFilterButton({ filter, label,
       activeOpacity={0.8}
       accessibilityRole="tab"
       accessibilityState={{ selected: active }}
-      accessibilityLabel={`${label} ${count}`}
+      accessibilityLabel={active ? `${label} ${count}` : label}
       style={{
         minHeight: minTouchTarget(44),
         paddingHorizontal: 18,
@@ -324,7 +289,8 @@ const StoryFilterButton = React.memo(function StoryFilterButton({ filter, label,
       }}
     >
       <Text style={[TYPE.label, { color: textColor }]}>{label}</Text>
-      <Text style={[TYPE.label, { color: textColor, opacity: 0.6 }]}>{count}</Text>
+      {/* Only the selected filter shows its count. */}
+      {active ? <Text style={[TYPE.label, { color: textColor, opacity: 0.6 }]}>{count}</Text> : null}
     </TouchableOpacity>
   );
 });

@@ -10,12 +10,15 @@ describe('mobile stories layout', () => {
     expect(screen).not.toContain('<StatCard');
     expect(screen).toContain("const FILTERS = ['All', 'Bookmarked', 'Deleted']");
   });
-  test('keeps search and its view switch outside the scrolling list header', () => {
+  test('has no search field and keeps the view switch in the filter row', () => {
+    expect(screen).not.toContain('<TextInput');
+    expect(screen).not.toContain('placeholder="Search stories"');
     const header = screen.slice(screen.indexOf('const listHeader'), screen.indexOf('const emptyState'));
-    expect(header).not.toContain('<TextInput');
-    expect(screen).toContain('accessibilityLabel="Search stories"');
-    expect(screen).toContain('onPress={handleSwitchView}');
-    expect(screen.indexOf('<TextInput')).toBeLessThan(screen.indexOf('<MasonryMemoryGrid'));
+    expect(header).toContain('<StoryFilterButton');
+    expect(header).toContain('onPress={handleSwitchView}');
+  });
+  test('shows a count only on the selected filter', () => {
+    expect(screen).toContain('{active ? <Text');
   });
   test('renders both grid and list modes with the same visible stories and filters', () => {
     expect(screen).toContain("viewMode === 'grid'");

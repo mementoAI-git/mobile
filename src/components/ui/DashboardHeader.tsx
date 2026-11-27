@@ -13,13 +13,13 @@ import { useRouter } from 'expo-router';
 import { useUserStore, useUiStore } from '@/store';
 import { useProfile } from '@/hooks/queries/use-profile';
 import { TYPE } from '@/constants/typography';
-import { iconSize, minTouchTarget, responsiveSpace } from '@/constants/responsive';
+import { iconSize, responsiveSpace } from '@/constants/responsive';
+import { SCREEN_HEADER_ROW, SCREEN_HEADER_TITLE_GAP } from './screen-header-layout';
 import * as Haptics from 'expo-haptics';
 import { ZapIconWarm } from './icons/CapsuleStatIcons';
 
 interface DashboardHeaderProps {
   title: string;
-  compactTitle?: boolean;
   showStreak?: boolean;
   showSearch?: boolean;
   rightElement?: React.ReactNode;
@@ -27,14 +27,28 @@ interface DashboardHeaderProps {
   onStreakPress?: () => void;
   /** Optional override — if not provided, DashboardHeader opens the search-memory sheet itself. */
   onSearchPress?: () => void;
-  /** Float over the screen content with a frosted fade behind it, and sit closer to the status bar. */
+  /** Float over the screen content with a frosted fade behind it. */
   floating?: boolean;
   onLayout?: (event: LayoutChangeEvent) => void;
 }
 
+/** The round menu button that leads every main page header. */
+export function HeaderMenuButton({ blur = false }: { blur?: boolean }) {
+  const COLORS = useThemeColors();
+  const dark = useResolvedAppearance() === 'dark';
+  const openMenu = useUiStore((s) => s.openMenu);
+  return (
+    <View style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 22, overflow: 'hidden' }}>
+      {blur && <HeaderButtonBlur dark={dark} />}
+      <Button onPress={openMenu} variant="secondary" rounded="full" iconOnly className="w-full h-full" style={{ width: 44, height: 44, minHeight: 44 }} accessibilityLabel="Open app menu">
+        <Menu size={iconSize(20)} color={COLORS.textStrong} strokeWidth={1.8} />
+      </Button>
+    </View>
+  );
+}
+
 export function DashboardHeader({
   title,
-  compactTitle = false,
   showStreak = true,
   showSearch = true,
   rightElement,
@@ -44,13 +58,11 @@ export function DashboardHeader({
   onLayout,
 }: DashboardHeaderProps) {
   const COLORS = useThemeColors();
-  const dark = useResolvedAppearance() === 'dark';
   const insets = useSafeAreaInsets();
   const user = useUserStore((s) => s.user);
   const { data: profile } = useProfile();
   const activeUser = profile || user;
   const openSheet = useUiStore((s) => s.openSheet);
-  const openMenu = useUiStore((s) => s.openMenu);
   const router = useRouter();
   const streakCount = Number(activeUser?.streak) || 0;
 
@@ -85,25 +97,12 @@ export function DashboardHeader({
       style={floating ? { position: 'absolute', top: insets.top, left: 0, right: 0, zIndex: 10 } : { backgroundColor: COLORS.background }}
     >
       {floating && <FrostedHeaderBackdrop />}
-      <View
-        className="flex-row items-center justify-between"
-        style={{
-          paddingHorizontal: 16,
-          paddingTop: floating ? responsiveSpace(8) : responsiveSpace(16),
-          paddingBottom: responsiveSpace(12),
-          minHeight: minTouchTarget(64),
-        }}
-      >
-        <View className="flex-1 flex-row items-center" style={{ gap: responsiveSpace(10), marginRight: responsiveSpace(8) }}>
-          <View style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 22, overflow: 'hidden' }}>
-            {floating && <HeaderButtonBlur dark={dark} />}
-            <Button onPress={openMenu} variant="secondary" rounded="full" iconOnly className="w-full h-full" style={{ width: 44, height: 44, minHeight: 44 }} accessibilityLabel="Open app menu">
-              <Menu size={iconSize(20)} color={COLORS.textStrong} strokeWidth={1.8} />
-            </Button>
-          </View>
+      <View style={SCREEN_HEADER_ROW}>
+        <View className="flex-1 flex-row items-center" style={{ gap: SCREEN_HEADER_TITLE_GAP, marginRight: responsiveSpace(8) }}>
+          <HeaderMenuButton blur={floating} />
           <Animated.Text
             className="text-text-strong flex-shrink"
-            style={compactTitle ? TYPE.dashboardTitleSmall : TYPE.dashboardTitle}
+            style={TYPE.dashboardTitle}
           >
             {title}
           </Animated.Text>

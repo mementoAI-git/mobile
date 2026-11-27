@@ -76,7 +76,7 @@ const GLASS_BG = Platform.select({
 
 const PILL_H     = Platform.OS === 'android' ? 66 : 64;
 /** The frosted fade rises this far above the pill's vertical centre. */
-const FADE_RISE  = 64;
+const FADE_RISE  = 44;
 
 /** Bottom inset of the tab bar pill's top edge, so floating buttons can sit just above it. */
 export function tabBarPillTop(safeAreaBottom: number): number {

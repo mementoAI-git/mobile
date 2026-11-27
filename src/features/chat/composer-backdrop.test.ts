@@ -14,7 +14,7 @@ describe('chat composer backdrop', () => {
     expect(overviewDock).toContain(blur);
     expect(source).toContain("const dark = useResolvedAppearance() === 'dark'");
     expect(source).toContain("colors={['transparent', COLORS.textInverse]}");
-    expect(source).toContain('top: -64');
+    expect(source).toContain('top: -COMPOSER_FADE_RISE');
     expect(source).toContain("Platform.OS === 'ios' ? COLORS.glass : COLORS.popover");
     expect(source).toContain('style={[styles.composerBackdrop, { bottom: -insets.bottom }]}');
     expect(source).toContain('pointerEvents="none"');
