@@ -10,7 +10,6 @@ import {
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tabBarPillTop } from '@/components/TabBar';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import * as Clipboard from 'expo-clipboard';
@@ -27,6 +26,8 @@ import ShieldCheck from 'lucide-react-native/icons/shield-check';
 import UserRound from 'lucide-react-native/icons/user-round';
 import UsersRound from 'lucide-react-native/icons/users-round';
 import { SettingsGroupedList, SettingsHubRow } from '@/components/settings/SettingsHubRow';
+import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
+import { SettingsQuickActions } from '@/components/settings/SettingsQuickActions';
 import { PlanSummaryBanner } from '@/components/subscription/PlanSummaryBanner';
 import { OnboardingReminderCard } from '@/components/onboarding/OnboardingReminderCard';
 import { useSubscription } from '@/hooks/queries/use-subscription';
@@ -63,12 +64,6 @@ export default function SettingsIndex() {
 
   // Lets voice scroll this screen ("scroll down", "go to the top").
   const voiceScrollRef = useVoiceScroll<Animated.ScrollView>();
-  const handleBack = useCallback(() => {
-    Haptics.selectionAsync();
-    if (router.canGoBack()) router.back();
-    else router.replace('/account');
-  }, [router]);
-
   const push = useCallback((href: string) => {
     router.push(href as never);
   }, [router]);
@@ -87,6 +82,11 @@ export default function SettingsIndex() {
     }
   }, [toast, versionInfo]);
 
+  // Voice starts a conversation, like Talk on Overview; Search opens the story search.
+  const handleVoice = useCallback(() => router.push('/voice-call'), [router]);
+  const handleInsights = useCallback(() => router.push('/insights'), [router]);
+  const handleSearch = useCallback(() => openSheet('search-memory'), [openSheet]);
+
   const handleManagePlan = useCallback(() => {
     Haptics.selectionAsync();
     router.push('/pricing');
@@ -95,55 +95,43 @@ export default function SettingsIndex() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
+      <SettingsSubpageHeader title="Settings" />
       <ResponsiveScreen maxWidth={720}>
-        <View style={styles.header}>
-          <TouchableOpacity
-            onPress={handleBack}
-            activeOpacity={0.78}
-            accessibilityRole="button"
-            style={styles.backButton}
-          >
-            <ArrowLeft size={22} color={COLORS.textBase} />
-          </TouchableOpacity>
-          <Text style={[TYPE.screenTitle, { color: COLORS.textStrong }]}>Settings</Text>
-          <View style={{ width: 44 }} />
-        </View>
 
         <Animated.ScrollView
           ref={voiceScrollRef}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[styles.content, { paddingBottom: tabBarPillTop(insets.bottom) + TAB_BAR_FADE_CLEARANCE }]}
         >
-        <View style={styles.topCards}>
-          <TouchableOpacity
-            onPress={() => {
-              void Haptics.selectionAsync();
-              push('/settings/profile');
-            }}
-            activeOpacity={0.8}
-            accessibilityRole="button"
-            accessibilityLabel={`${displayName}, personal information`}
-            style={styles.profileCard}
-          >
-            <Avatar
-              uri={profile?.picture_url || profile?.picture}
-              userId={profile?._id} seed={profile?.email}
-              name={rawDisplayName || undefined}
-              size="xl"
-              className="h-16 w-16 border-0"
-            />
-            <View style={styles.profileCopy}>
-              <Text style={[TYPE.profileName, { color: COLORS.textStrong }]}>{displayName}</Text>
-              {/* Web joins these with a dot on one line; a phone card is too narrow, so they stack. */}
-              {profile?.email ? (
-                <Text numberOfLines={1} style={[TYPE.bodySmall, styles.profileMetaText]}>{profile.email}</Text>
-              ) : null}
-              {memberSince ? (
-                <Text style={[TYPE.bodySmall, styles.profileMetaText]}>Joined {memberSince}</Text>
-              ) : null}
-            </View>
-          </TouchableOpacity>
+        {/* Centred profile, like WhatsApp: big photo, name, joined date. The email lives on Profile. */}
+        <TouchableOpacity
+          onPress={() => {
+            void Haptics.selectionAsync();
+            push('/settings/profile');
+          }}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={`${displayName}, profile`}
+          style={styles.profile}
+        >
+          <Avatar
+            uri={profile?.picture_url || profile?.picture}
+            userId={profile?._id} seed={profile?.email}
+            name={rawDisplayName || undefined}
+            size="xl"
+            className="h-32 w-32 border-0"
+          />
+          <Text numberOfLines={1} style={[TYPE.dashboardTitle, styles.profileName]}>{displayName}</Text>
+          {memberSince ? (
+            <Text style={[TYPE.bodySmall, styles.profileMetaText]}>Joined {memberSince}</Text>
+          ) : null}
+        </TouchableOpacity>
 
+        <View style={styles.quickActions}>
+          <SettingsQuickActions onVoice={handleVoice} onInsights={handleInsights} onSearch={handleSearch} />
+        </View>
+
+        <View style={styles.topCards}>
           <PlanSummaryBanner
             compact
             isProOrAbove={isProOrAbove}
@@ -158,12 +146,11 @@ export default function SettingsIndex() {
           <OnboardingReminderCard />
         </View>
 
-        {/* Labels, order, icons and grouped cards match web settings-hub.tsx. */}
+        {/* Labels and icons match web settings-hub.tsx. Related pages share a tray, WhatsApp style. */}
         <View style={styles.groups}>
           <SettingsGroupedList>
             <SettingsHubRow
-              isFirst
-              label="Personal info"
+              label="Profile"
               icon={<UserRound size={20} color={COLORS.textStrong} strokeWidth={1.75} />}
               onPress={() => push('/settings/profile')}
             />
@@ -187,19 +174,16 @@ export default function SettingsIndex() {
               icon={<CreditCard size={20} color={COLORS.textStrong} strokeWidth={1.75} />}
               onPress={() => push('/settings/billing')}
             />
+          </SettingsGroupedList>
+
+          <SettingsGroupedList>
             <SettingsHubRow
-              isLast
               label="Send Feedback"
               icon={<MessageSquare size={20} color={COLORS.textStrong} strokeWidth={1.75} />}
               onPress={() => push('/settings/feedback')}
               showChevron={false}
             />
-          </SettingsGroupedList>
-
-          <SettingsGroupedList>
             <SettingsHubRow
-              isFirst
-              isLast
               label={isPending ? 'Logging out…' : 'Logout'}
               icon={<LogOut size={20} color={COLORS.textStrong} strokeWidth={1.75} />}
               onPress={() => openSheet('security-confirmation', {
@@ -234,35 +218,15 @@ const TAB_BAR_FADE_CLEARANCE = 48;
 
 const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.background },
-  header: {
-    minHeight: 62,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  backButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.fillWeak,
-  },
-  content: { paddingTop: 28 },
-  // Web: profile header and plan card stack with gap-4, then gap-10 to the section list.
-  topCards: { gap: 16, marginBottom: 40 },
-  profileCard: {
-    borderRadius: 20,
-    padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    backgroundColor: COLORS.fillWeak,
-  },
-  profileCopy: { flex: 1, minWidth: 0, gap: 4 },
-  profileMetaText: { color: COLORS.textBase },
-  // Web: the section list and the logout card sit 16px apart.
-  groups: { gap: 16 },
+  content: { paddingTop: 16 },
+  profile: { alignItems: 'center', gap: 4 },
+  profileName: { color: COLORS.textStrong, marginTop: 12, textAlign: 'center' },
+  profileMetaText: { color: COLORS.textBase, textAlign: 'center' },
+  quickActions: { marginTop: 24, marginBottom: 24 },
+  // The plan and onboarding cards stack 16px apart, then 32px to the trays.
+  topCards: { gap: 16, marginBottom: 32 },
+  // Trays sit 24px apart.
+  groups: { gap: 24 },
   // 44px tap target around the one-line version label.
   versionButton: { marginTop: 36, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   version: {
