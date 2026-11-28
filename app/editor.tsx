@@ -846,7 +846,7 @@ export default function EditorScreen() {
           directory.create({ idempotent: true, intermediates: true });
           const extension = attachment.uri.split('.').pop()?.split('?')[0] || 'bin';
           const savedFile = new File(directory, `${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`);
-          new File(attachment.uri).copy(savedFile);
+          await new File(attachment.uri).copy(savedFile);
           attachment.uri = savedFile.uri;
         }
         const draft: StoryDraft = { id: draftIdRef.current || `draft_${Date.now()}`, title: draftTitle, body, updatedAt: Date.now(), attachments: savedAttachments.length ? savedAttachments : undefined };

@@ -1,4 +1,11 @@
 import { useEffect, useRef } from 'react';
+
+/**
+ * While a take runs the card is refreshed this often. Each refresh pushes the card's
+ * stale date out (45 s natively), so a killed app's card turns into "Recording
+ * stopped" instead of a timer that keeps counting.
+ */
+export const RECORDING_ACTIVITY_HEARTBEAT_MS = 15_000;
 import { Platform } from 'react-native';
 
 export type RecordingActivityAction = 'togglePause' | 'stop';
@@ -103,6 +110,21 @@ export class RecordingActivityController {
     this.lastPaused = isPaused;
     this.run((adapter) => adapter.update(elapsedSeconds, isPaused));
   }
+
+  /** Keeps a shown card fresh (see RECORDING_ACTIVITY_HEARTBEAT_MS). */
+  heartbeat(isPaused: boolean, elapsedSeconds: number): void {
+    if (!this.shown) return;
+    this.run((adapter) => adapter.update(elapsedSeconds, isPaused));
+  }
+
+  /**
+   * Ends a card left over from a previous run of the app (it was killed mid-recording;
+   * the take itself is recovered by the recorder). Only when no card is ours.
+   */
+  clearLeftover(): void {
+    if (this.shown) return;
+    this.run((adapter) => adapter.end());
+  }
 }
 
 /**
@@ -123,11 +145,23 @@ export function useRecordingActivity({ live, isPaused, elapsedSeconds, onToggleP
   const elapsed = useRef(elapsedSeconds);
   elapsed.current = elapsedSeconds;
 
+  const paused = useRef(isPaused);
+  paused.current = isPaused;
+
   useEffect(() => {
     controller.current?.sync(live, isPaused, elapsed.current);
   }, [isPaused, live]);
 
+  // Heartbeat while the card is up, so it goes stale if the app dies.
   useEffect(() => {
+    if (!live) return;
+    const timer = setInterval(() => controller.current?.heartbeat(paused.current, elapsed.current), RECORDING_ACTIVITY_HEARTBEAT_MS);
+    return () => clearInterval(timer);
+  }, [live]);
+
+  useEffect(() => {
+    // A card still on the lock screen at launch belongs to a run that was killed.
+    if (!live) controller.current?.clearLeftover();
     const subscription = getRecordingActivityAdapter()?.onAction((action) => {
       if (action === 'togglePause') handlers.current.onTogglePause();
       else handlers.current.onStop();
@@ -137,5 +171,7 @@ export function useRecordingActivity({ live, isPaused, elapsedSeconds, onToggleP
       subscription?.remove();
       current?.sync(false, false, 0);
     };
+    // Mount only: `live` is read once to tell a fresh launch from a running take.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 }

@@ -33,7 +33,7 @@ test('a microphone that fails to start is retried once and then offers Try again
   const hook = read('src/hooks/use-story-recording.ts');
   // iOS can refuse to activate the audio session for a moment; one retry after a pause.
   expect(hook).toContain('setTimeout(resolve, 400)');
-  expect(hook.match(/prepareToRecordAsync\(\)/g)?.length).toBe(2);
+  expect(hook).toContain('for (let attempt = 0; attempt < 2 && !recorder; attempt += 1)');
   // The native error is logged, never shown.
   expect(hook).toContain('setError(START_FAILED_MESSAGE)');
   expect(read('src/components/sheets/RecorderSheet.tsx')).toContain("startFailed ? 'Try again'");

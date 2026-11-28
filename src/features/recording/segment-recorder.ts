@@ -1,0 +1,138 @@
+import { canJoinSegments } from './recording-files';
+import { segmentSubdirectory } from './recording-paths';
+
+/**
+ * Speech capture: mono AAC, 24 kHz at 48 kbps (about 21 MB an hour). Each segment
+ * starts a fresh AAC encode, so a higher rate than 16 kHz keeps the encoder's start-up
+ * delay at segment joins short; the join trims it anyway.
+ */
+export const RECORDING_SAMPLE_RATE = 24_000;
+export const RECORDING_BIT_RATE = 48_000;
+/**
+ * A finished segment about every minute (6 KB/s × 60). A crash or a killed app loses at
+ * most the segment being written; RNAudioAPI advises at least 200 KB for M4A segments.
+ */
+export const SEGMENT_BYTES = 360_000;
+/** Microphone level updates for the waveform: 10 a second. */
+const LEVEL_SAMPLE_RATE = 16_000;
+const LEVEL_BUFFER = 1_600;
+
+export interface SegmentRecorderEvents {
+  /** 0–1 microphone level, about every 100 ms while recording. */
+  onLevel: (level: number) => void;
+  /** The native recorder failed mid-take (storage full, the microphone was lost). */
+  onError: (message: string) => void;
+  /** A phone call, Siri or an alarm took the microphone (`began`), or gave it back. */
+  onInterruption: (event: { began: boolean; shouldResume: boolean }) => void;
+}
+
+export interface SegmentRecorder {
+  start(): Promise<void>;
+  pause(): void;
+  resume(): void;
+  /** Stops and returns the take's segment files (paths), oldest first. */
+  stop(): Promise<string[]>;
+  /** Seconds recorded so far, pauses excluded. */
+  seconds(): number;
+  /** Detaches listeners and lets the audio session go. Safe to call more than once. */
+  release(): void;
+}
+
+/** 0–1 level from a buffer's RMS, on the -60…0 dB scale the waveform used before. */
+export function levelFromSamples(samples: Float32Array): number {
+  if (!samples.length) return 0;
+  let sum = 0;
+  for (let i = 0; i < samples.length; i += 1) sum += samples[i] * samples[i];
+  const rms = Math.sqrt(sum / samples.length);
+  if (rms <= 0) return 0;
+  const decibels = 20 * Math.log10(rms);
+  return Math.max(0, Math.min(1, (decibels + 60) / 60));
+}
+
+/**
+ * The story recorder on RNAudioAPI: capture and AAC encoding run in its native engine
+ * (nothing per-sample on the JS thread except a 10/s level), and the file is written in
+ * finished segments (see recording-journal.ts). Without a way to join segments (an older
+ * build) it writes one file, as before.
+ */
+export function createSegmentRecorder(takeId: string, events: SegmentRecorderEvents): SegmentRecorder {
+  const api = require('react-native-audio-api') as typeof import('react-native-audio-api');
+  const { AudioManager, AudioRecorder, BitDepth, FileDirectory, FileFormat, FlacCompressionLevel, IOSAudioQuality } = api;
+
+  const recorder = new AudioRecorder();
+  const file = recorder.enableFileOutput({
+    format: FileFormat.M4A,
+    channelCount: 1,
+    directory: FileDirectory.Document,
+    subDirectory: segmentSubdirectory(takeId),
+    fileNamePrefix: 'part',
+    rotateIntervalBytes: canJoinSegments() ? SEGMENT_BYTES : 0,
+    preset: {
+      sampleRate: RECORDING_SAMPLE_RATE,
+      bitRate: RECORDING_BIT_RATE,
+      bitDepth: BitDepth.Bit16,
+      iosQuality: IOSAudioQuality.High,
+      flacCompressionLevel: FlacCompressionLevel.L0,
+    },
+  });
+  if (file.status === 'error') throw new Error(file.message);
+
+  let released = false;
+  let interruptions: { remove(): void } | undefined;
+
+  const release = () => {
+    if (released) return;
+    released = true;
+    try { recorder.clearOnAudioReady(); } catch { /* Already cleared. */ }
+    try { recorder.clearOnError(); } catch { /* Already cleared. */ }
+    interruptions?.remove();
+    try { AudioManager.observeAudioInterruptions(false); } catch { /* Not observing. */ }
+    void AudioManager.setAudioSessionActivity(false).catch(() => {});
+  };
+
+  return {
+    async start() {
+      // Play-and-record keeps other app sounds (and the call voice engine's setup) intact;
+      // Bluetooth HFP lets AirPods and headsets be the microphone.
+      AudioManager.setAudioSessionOptions({
+        iosCategory: 'playAndRecord',
+        iosMode: 'default',
+        iosOptions: ['defaultToSpeaker', 'allowBluetoothHFP'],
+      });
+      await AudioManager.setAudioSessionActivity(true);
+      AudioManager.observeAudioInterruptions(true);
+      interruptions = AudioManager.addSystemEventListener('interruption', (event) => {
+        events.onInterruption({ began: event.type === 'began', shouldResume: event.shouldResume });
+      });
+      const ready = recorder.onAudioReady(
+        { sampleRate: LEVEL_SAMPLE_RATE, bufferLength: LEVEL_BUFFER, channelCount: 1 },
+        (event) => events.onLevel(levelFromSamples(event.buffer.getChannelData(0))),
+      );
+      if (ready.status === 'error') throw new Error(ready.message);
+      recorder.onError((event) => events.onError(event.message));
+      const started = await recorder.start();
+      if (started.status === 'error') throw new Error(started.message);
+    },
+    pause: () => recorder.pause(),
+    resume: () => recorder.resume(),
+    async stop() {
+      const result = await recorder.stop();
+      if (result.status === 'error') throw new Error(result.message);
+      return result.paths;
+    },
+    seconds: () => {
+      try { return recorder.getCurrentDuration(); } catch { return 0; }
+    },
+    release,
+  };
+}
+
+/** True when RNAudioAPI still holds a recording session (another recorder, or a call). */
+export function isNativeRecordingOngoing(): boolean {
+  try {
+    const { AudioRecorder } = require('react-native-audio-api') as typeof import('react-native-audio-api');
+    return AudioRecorder.isRecordingOngoing();
+  } catch {
+    return false;
+  }
+}
