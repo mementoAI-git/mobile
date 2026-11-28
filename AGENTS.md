@@ -325,7 +325,14 @@ Body text:   TYPE.bodySmall, text-text-base — user's own words only
 #### Sheets (Bottom Sheets)
 ```
 Provider:      @gorhom/bottom-sheet via SheetManager
-Header:        <SheetHeader title onClose /> (no description line under the title) (src/components/sheets/SheetHeader.tsx): TYPE.sheetTitle left, 44px close right.
+Header:        <SheetHeader title onClose onDone? /> (no description line under the title) (src/components/sheets/SheetHeader.tsx). Close and Done are
+               `SheetCloseButton` / `SheetDoneButton` (src/components/ui/SheetBarButton): on iOS 26 Apple's sheet toolbar buttons (SwiftUI
+               Button(role: .close), 44pt Liquid Glass circle, 17pt semibold xmark / brand-tinted checkmark); elsewhere the round app button at 44px.
+               Never draw a sheet close X by hand. Placement follows iOS: a sheet with Done puts close on the LEFT and Done on the right;
+               a close-only sheet puts close on the RIGHT (Apple's information sheets). Native sheets centre the title (iOS 26: a real
+               SwiftUI toolbar, NativeSheetHeader.ios.tsx); close-only gorhom sheets keep the title left with close right.
+               Done (`onDone`) goes on sheets that apply changes as you tap or save on confirm and have no primary action
+               (Appearance, Choose a date, Story options, where close discards the tag/audience edits). Sheets with a primary CTA keep it in <SheetActions>.
                32px (SHEET_GROUP_GAP) between header, body and actions; 24px (SHEET_SECTION_GAP) between body sections.
                Alert-style confirmations and celebration sheets keep their centred layout.
 Chrome:        useSheetChrome() (src/components/sheets/use-sheet-chrome.ts) on every BottomSheetModal — matches web phone sheets:
@@ -511,6 +518,8 @@ The simple form is an icon, the title and a CTA, with no illustration or descrip
 ### Overview Tab
 - Primary action: `OverviewCaptureCard` ("What's on your mind today?"), ported from web `overview-capture-card.tsx`. Tapping the card opens the add-story editor, carrying any draft. Default actions: Talk (white pill, first), Write (orange, square-pen icon; opens the add-story editor), and record. With a draft (voice notes or a saved text): Save now, Use as story (editor `initialDraft` handoff), Discuss (chat `discussText`), clear and record more.
 - The story editor's + button opens the iOS system menu (`NativeMediaMenu.ios.tsx`, `@expo/ui` SwiftUI `Menu`: Gallery, Camera, Audio, Files); other platforms keep the `MediaPickerMenu` tile popup.
+- Editor bars follow iOS 26 compose screens. Top: glass close X left (`SheetCloseButton`; saves a draft and leaves), then `ToolbarTextButton`s right: Drafts (glass, autosave dot) and Next (prominent brand glass), 44pt with 17pt text (`TYPE.toolbarButton*`). Bottom (story mode): `NativeStoryToolbar` on iOS 26, one SwiftUI Liquid Glass capsule (48pt) of 44pt SF Symbol buttons (add menu, dictation, formatting). The editor's SafeAreaView omits the bottom edge and `EditorActionBar placesOwnBottom` sits the bar 20pt above the screen edge (level with the tab bar) or 8pt above the keyboard.
+- The mobile story editor is ruled notebook paper (`src/features/editor/ruled-paper.ts`, mobile only): a soft brand margin line at 24pt down the page, rules one body line apart under the text, title and body text starting at 36pt. The title sits on an unruled band; body blocks keep to whole lines (no paragraph gaps, headings two lines) so text stays on the rules. No title or body placeholders; a downward swipe in the body closes the keyboard (`swipe-dismiss.ts`).
 - Add story (`app/editor.tsx`, new stories only) sits on web mobile's album paper via `StoryComposerBackdrop`: light/dark artwork by resolved appearance (Deep Sky uses dark), 10% paper grain on light; the rich-text WebView is transparent.
 - Reflection cards open the full reflection conversation on the topic route (`/chat/[id]`, `type: 'prompt'`), including answered cards — never a sheet.
 - Enrichment score: `EnrichmentSummaryCard`, matching web chat settings `enrichment-summary.tsx` (strength word, View Insight pill, `fillWeaker` surface, `strokeWeak` border). The enrichment card and the journey stat cards use the calendar card's 20px radius. No Memory Spotlight on Overview.

@@ -7,7 +7,7 @@ import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
  */
 
 import React, { forwardRef, useImperativeHandle, useRef } from 'react';
-import { View, ScrollView, StyleSheet } from 'react-native';
+import { View, ScrollView, StyleSheet, Keyboard } from 'react-native';
 import type { WebViewMessageEvent } from 'react-native-webview';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import {
@@ -31,6 +31,7 @@ import Quote from 'lucide-react-native/icons/quote';
 import type { ThemeColors } from '@/constants/tokens';
 import { BEGIN_DICTATION_BOOKMARK, insertDictationScript } from '@/features/editor/dictation-insertion';
 import { buildEditorThemeCSS } from '@/features/editor/editor-theme';
+import { SWIPE_DISMISS_MESSAGE, SWIPE_DISMISS_SCRIPT } from '@/features/editor/swipe-dismiss';
 // Typography metrics are resolved centrally by buildEditorThemeCSS.
 import { minTouchTarget, radius, iconSize } from '@/constants/responsive';
 
@@ -54,6 +55,8 @@ interface Props {
   scrollEnabled?: boolean;
   /** Paint no page colour, so a backdrop behind the editor shows through. */
   transparent?: boolean;
+  /** Ruled notebook paper (margin line and rules); the story editor turns it on. */
+  ruled?: boolean;
 }
 
 // ─── Toolbar button ────────────────────────────────────────────────────────────
@@ -143,13 +146,15 @@ export function FormattingToolbar({ editor }: { editor: EditorBridge }) {
 // ─── Main component ────────────────────────────────────────────────────────────
 
 export const StoryRichEditor = forwardRef<StoryRichEditorRef, Props>(
-  function StoryRichEditor({ initialContent = '', onChange, onBridgeReady, scrollEnabled = true, transparent = false }, ref) {
+  function StoryRichEditor({ initialContent = '', onChange, onBridgeReady, scrollEnabled = true, transparent = false, ruled = false }, ref) {
     const styles = useThemeStyles(createStyles);
     const insertionSequence = useRef(0);
     const pendingInsertions = useRef(new Map<string, { resolve: (html: string) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }>());
     const handleEditorMessage = React.useCallback((event: WebViewMessageEvent) => {
       let message: { type?: string; requestId?: string; html?: string; error?: string };
       try { message = JSON.parse(event.nativeEvent.data); } catch { return; }
+      // Swipe down in the body: also close the title's native keyboard.
+      if (message.type === SWIPE_DISMISS_MESSAGE) { Keyboard.dismiss(); return; }
       if (message.type !== 'memento-dictation-result' || !message.requestId) return;
       const pending = pendingInsertions.current.get(message.requestId);
       if (!pending) return;
@@ -169,7 +174,7 @@ export const StoryRichEditor = forwardRef<StoryRichEditorRef, Props>(
     onChangeRef.current = onChange;
 
     const colors = useThemeColors();
-    const themeCSS = React.useMemo(() => buildEditorThemeCSS(colors, { transparent }), [colors, transparent]);
+    const themeCSS = React.useMemo(() => buildEditorThemeCSS(colors, { transparent, ruled }), [colors, transparent, ruled]);
     const [mementoTheme] = React.useState(() => new BridgeExtension({ extendCSS: themeCSS }));
 
     const pageColor = transparent ? 'transparent' : colors.background;
@@ -195,6 +200,10 @@ export const StoryRichEditor = forwardRef<StoryRichEditorRef, Props>(
     React.useEffect(() => {
       if (isReady) editorRef.current.injectCSS(themeCSS, 'memento-theme');
     }, [isReady, themeCSS]);
+    // Swipe down to close the keyboard (WKWebView has no keyboardDismissMode prop).
+    React.useEffect(() => {
+      if (isReady) editorRef.current.injectJS(SWIPE_DISMISS_SCRIPT);
+    }, [isReady]);
 
     // Expose the bridge to the parent so it can render FormattingToolbar
     React.useEffect(() => {

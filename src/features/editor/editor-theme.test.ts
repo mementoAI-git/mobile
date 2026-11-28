@@ -20,7 +20,7 @@ for (const [name, colors] of Object.entries({ light: COLORS, dark: DARK_COLORS, 
 describe('theme changes preserve an open draft', () => {
   test('updates CSS after the WebView is ready without replacing story content', () => {
     const source = readFileSync('src/components/ui/StoryRichEditor.tsx', 'utf8');
-    expect(source).toContain('buildEditorThemeCSS(colors, { transparent })');
+    expect(source).toContain('buildEditorThemeCSS(colors, { transparent, ruled })');
     expect(source).toContain("injectCSS(themeCSS, 'memento-theme')");
     expect(source).toContain('[isReady, themeCSS]');
     expect(source).not.toContain('background: #ffffff');
@@ -68,3 +68,24 @@ for (const [name, colors] of Object.entries({ light: COLORS, dark: DARK_COLORS, 
     }
   });
 }
+
+describe('ruled notebook paper (mobile story editor)', () => {
+  test('rules sit one body line apart with a margin line, only when ruled', async () => {
+    const { RULED_PITCH, RULED_TEXT_INSET } = await import('./ruled-paper');
+    const ruled = buildEditorThemeCSS(COLORS, { ruled: true });
+    expect(ruled).toContain(`background-size: 100% ${RULED_PITCH}px, 100% ${RULED_PITCH}px`);
+    // On the page background, so the rules cover the whole scrollable story.
+    expect(ruled).toContain('body {\n          background-image');
+    expect(ruled).toContain(`${RULED_TEXT_INSET}px !important`);
+    expect(ruled).toContain('margin: 0 !important');
+    // A see-through page leaves the margin line to the native view behind it.
+    expect(buildEditorThemeCSS(COLORS, { ruled: true, transparent: true })).not.toContain('to right');
+    expect(buildEditorThemeCSS(COLORS)).not.toContain('repeat-y');
+  });
+  test('the story editor turns it on and lines the title up with the margin', () => {
+    const editor = readFileSync('app/editor.tsx', 'utf8');
+    expect(editor).toContain('ruled\n');
+    expect(editor).toContain('paddingLeft: RULED_TEXT_INSET');
+    expect(editor).toContain('left: RULED_MARGIN_X');
+  });
+});

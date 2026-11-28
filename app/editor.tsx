@@ -1,4 +1,7 @@
 import { NativeSheetHeader } from '@/components/ui/NativeSheetHeader';
+import { SheetCloseButton } from '@/components/ui/SheetBarButton';
+import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
+import { RULED_MARGIN_X, RULED_RIGHT_INSET, RULED_TEXT_INSET, RULED_TITLE_RULE_LIFT, ruledLineColor, ruledMarginColor } from '@/features/editor/ruled-paper';
 import { StackedNativeSheet, type SheetModalHandle } from '@/components/sheets/StackedNativeSheet';
 import { SheetScrollView, SheetTextInput } from '@/components/sheets/SheetScrollView';
 import { PublishSuccessView } from '@/components/editor/PublishSuccessView';
@@ -32,7 +35,6 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeModalSafeAreaBoundary } from '@/components/system/NativeModalSafeAreaBoundary';
-import MoreHorizontal from 'lucide-react-native/icons/ellipsis';
 import X from 'lucide-react-native/icons/x';
 import Users from 'lucide-react-native/icons/users';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
@@ -53,7 +55,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { COLORS, FONTS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { CAPTURE_HANDED_OFF_EVENT, parseStoryHandoff, type CaptureHandedOffEvent } from '@/features/overview/capture-draft';
-import { minTouchTarget, radius, iconSize } from '@/constants/responsive';
+import { minTouchTarget } from '@/constants/responsive';
 import {
   getDraftButtonDotColor,
   isMeaningfulDraftContent,
@@ -69,7 +71,6 @@ import { celebrateFirstStory, isFirstStory } from '@/features/ceremony/first-sto
 import { useStoryRecording } from '@/hooks/use-story-recording';
 import { Button } from '@/components/ui/Button';
 import { StoryRecordingPanel } from '@/components/editor/StoryRecordingPanel';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import { extractUrls } from '@/hooks/use-link-preview';
 import { useToast, ToastViewport } from '@/components/ui/Toast';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -925,25 +926,26 @@ export default function EditorScreen() {
       {/* Add story sits on web mobile's album paper; editing keeps the plain page. */}
       <View style={{ flex: 1, backgroundColor: COLORS.background }}>
       {showComposerPaper && <StoryComposerBackdrop />}
-      <SafeAreaView style={{ flex: 1, backgroundColor: showComposerPaper ? 'transparent' : COLORS.background }}>
+      {/* No bottom edge: EditorActionBar places itself against the screen edge or the keyboard. */}
+      <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: showComposerPaper ? 'transparent' : COLORS.background }}>
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0}>
 
           {/* ── Header ── */}
+          {/* iOS compose bar (Mail on iOS 26): close X left; Drafts and the prominent Next right, all 44pt glass. */}
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 }}>
-            <TouchableOpacity onPress={handleCancel} activeOpacity={0.7}
-              hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-              accessibilityLabel="Cancel editing"
-              style={{ height: 34, paddingHorizontal: 12, flexDirection: 'row', gap: 5, borderRadius: 999, backgroundColor: COLORS.fillWeak, alignItems: 'center', justifyContent: 'center' }}>
-              <ArrowLeft size={16} color={COLORS.textBase} />
-              <Text style={{ ...TYPE.label, color: COLORS.textBase }}>Cancel</Text>
-            </TouchableOpacity>
+            {/* Saves a draft and leaves (with the "Draft saved" toast), as Mail's close does. */}
+            <SheetCloseButton onPress={handleCancel} accessibilityLabel="Close editor and save draft" />
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               {isStory && (
                 <>
                   {/* Drafts with the current autosave status */}
-                  <TouchableOpacity onPress={() => {
-                    Haptics.selectionAsync();
+                  <ToolbarTextButton
+                    label="Drafts"
+                    dotColor={draftDotColor}
+                    accessibilityLabel="Story drafts"
+                    disabled={isRecording || isTranscribing}
+                    onPress={() => {
                     editorBridge?.blur(); // dismiss WKWebView keyboard (Tiptap body)
                     Keyboard.dismiss();   // dismiss native keyboard (title TextInput)
                     // Inject props into store so DraftsSheet can read them (it reads from useUiStore)
@@ -984,53 +986,43 @@ export default function EditorScreen() {
                       },
                     }});
                     draftsSheetRef.current?.present();
-                  }} activeOpacity={0.7}
-                    hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                    accessibilityLabel="Story drafts"
-                    disabled={isRecording || isTranscribing}
-                    style={{ height: 34, paddingHorizontal: 12, borderRadius: radius(17), backgroundColor: COLORS.fillWeak, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                    <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: draftDotColor }} />
-                    <Text style={{ ...TYPE.label, color: COLORS.textBase }}>Drafts</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => {
-                    if (!storyCanContinue) return;
-                    if (anyUploading || isRecording || isTranscribing) return;
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    handleOpenPublishSheet();
                   }}
-                    disabled={!storyCanContinue || anyUploading || isRecording || isTranscribing} activeOpacity={0.8}
-                    hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
+                  />
+                  <ToolbarTextButton
+                    label="Next"
+                    variant="prominent"
                     accessibilityLabel="Next step"
-                    style={[{ height: 34, paddingHorizontal: 18, borderRadius: 999, backgroundColor: COLORS.brand, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }, (!storyCanContinue || anyUploading || isRecording || isTranscribing) && { opacity: 0.4 }]}>
-                    {anyUploading && <ActivityIndicator size="small" color={COLORS.textInverse} />}
-                    <Text style={{ ...TYPE.label, color: COLORS.textInverse }}>Next</Text>
-                  </TouchableOpacity>
+                    loading={anyUploading}
+                    disabled={!storyCanContinue || isRecording || isTranscribing}
+                    onPress={() => {
+                      if (!storyCanContinue) return;
+                      if (anyUploading || isRecording || isTranscribing) return;
+                      handleOpenPublishSheet();
+                    }}
+                  />
                 </>
               )}
               {!isStory && (
                 // Always show the Draft button; grayed out when no saved draft exists
-                <TouchableOpacity
+                <ToolbarTextButton
+                  label="Draft"
+                  accessibilityLabel="Quick capture draft"
+                  disabled={!hasQcDraft}
                   onPress={() => {
                     if (!hasQcDraft) return;
-                    Haptics.selectionAsync();
                     setQcBody(savedQcBody);
                   }}
-                  activeOpacity={hasQcDraft ? 0.7 : 1}
-                  hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                  accessibilityLabel="Quick capture draft"
-                  style={{ height: 34, paddingHorizontal: 12, borderRadius: radius(17), backgroundColor: COLORS.fillWeak, flexDirection: 'row', alignItems: 'center', gap: 4, opacity: hasQcDraft ? 1 : 0.35 }}
-                >
-                  <MoreHorizontal size={iconSize(14)} color={COLORS.textBase} strokeWidth={2} />
-                  <Text style={{ ...TYPE.bodySmall, color: COLORS.textBase }}>Draft</Text>
-                </TouchableOpacity>
+                />
               )}
               {!isStory && qcHasContent && (
-                <TouchableOpacity onPress={handleSave} disabled={!canSave || qcPending} activeOpacity={0.7}
-                  hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
+                <ToolbarTextButton
+                  label="Save"
+                  variant="prominent"
                   accessibilityLabel="Save note"
-                  style={{ height: 34, paddingHorizontal: 16, borderRadius: radius(17), backgroundColor: COLORS.brand, alignItems: 'center', justifyContent: 'center' }}>
-                  {qcPending ? <ActivityIndicator size="small" color={COLORS.textInverse} /> : <Text style={{ ...TYPE.label, color: COLORS.textInverse }}>Save</Text>}
-                </TouchableOpacity>
+                  loading={qcPending}
+                  disabled={!canSave}
+                  onPress={() => { void handleSave(); }}
+                />
               )}
             </View>
           </View>
@@ -1040,6 +1032,9 @@ export default function EditorScreen() {
             <View
               style={{ flex: 1 }}
             >
+              {/* Ruled paper: the notebook margin line runs the full page, behind the title and a
+                  see-through body (an opaque body draws its own in CSS). */}
+              <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: RULED_MARGIN_X, width: 1, backgroundColor: ruledMarginColor(COLORS) }} />
               {/* ── Attachment strip ── */}
               {mediaAttachments.length + documentAttachments.length > 0 && (
                 <ScrollView
@@ -1102,15 +1097,17 @@ export default function EditorScreen() {
               {/* Title */}
               {/* Multiline so long titles wrap. Return still moves to the body
                   instead of adding a line break, and pasted line breaks become spaces. */}
+              {/* The title's own rule, just under its baseline; above the body so an opaque page can't hide descenders. */}
+              <View style={{ zIndex: 1, borderBottomWidth: 1, borderBottomColor: ruledLineColor(COLORS) }}>
               <TextInput
                 selectionColor={COLORS.brand}
                 cursorColor={COLORS.brand}
                 ref={titleRef}
                 value={title}
                 onChangeText={handleTitleChange}
-                placeholder="Title"
-                placeholderTextColor={COLORS.textDisabled}
-                style={{ ...TYPE.editorTitle, color: COLORS.textStrong, padding: 0, paddingHorizontal: 16, marginBottom: 4, marginTop: 4, textAlignVertical: 'top' }}
+                // No placeholder: the focused caret invites typing, as in Notes.
+                accessibilityLabel="Title"
+                style={{ ...TYPE.editorTitle, color: COLORS.textStrong, padding: 0, paddingLeft: RULED_TEXT_INSET, paddingRight: RULED_RIGHT_INSET, marginBottom: -RULED_TITLE_RULE_LIFT, marginTop: 4, textAlignVertical: 'top' }}
                 multiline
                 scrollEnabled={false}
                 submitBehavior="submit"
@@ -1119,6 +1116,7 @@ export default function EditorScreen() {
                 autoCorrect
                 onSubmitEditing={() => richEditorRef.current?.focus()}
               />
+              </View>
 
               {/* WYSIWYG body — takes all remaining vertical space.
                   editorInstanceKey forces a full remount (blank WebView) when
@@ -1133,6 +1131,7 @@ export default function EditorScreen() {
                     onBridgeReady={handleBridgeReady}
                     scrollEnabled={true}
                     transparent={showComposerPaper}
+                    ruled
                   />
                   {/* OpenGraph link preview cards */}
                   <LinkPreviews variant="composer" text={storyLinkText.split('\n').filter(url => !dismissedLinks.includes(url)).join('\n')} onRemove={url => setDismissedLinks(previous => [...previous, url])} style={{ marginHorizontal: 20, marginBottom: 8 }} />
@@ -1238,6 +1237,7 @@ export default function EditorScreen() {
           )}
           {isRecording && <StoryRecordingPanel starting={isStarting} levels={recordingLevels} seconds={recDuration} onCancel={handleCancelDictation} onStop={handleStopDictation} />}
           <EditorActionBar
+            placesOwnBottom
             mode={mode}
             disableModeSwitch
             onSwitchMode={() => {}}

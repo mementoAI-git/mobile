@@ -1,8 +1,15 @@
 import type { ThemeColors } from '@/constants/tokens';
 import { TYPE_METRICS } from '@/constants/typography';
+import { buildRuledPaperCSS } from './ruled-paper';
 
-/** `transparent` lets a page backdrop (the add-story album paper) show through the WebView. */
-export function buildEditorThemeCSS(colors: ThemeColors, { transparent = false }: { transparent?: boolean } = {}): string {
+/**
+ * `transparent` lets a page backdrop (the add-story album paper) show through the WebView.
+ * `ruled` draws notebook rules (mobile story editor); see ruled-paper.ts.
+ */
+export function buildEditorThemeCSS(
+  colors: ThemeColors,
+  { transparent = false, ruled = false }: { transparent?: boolean; ruled?: boolean } = {},
+): string {
   return `
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body { margin: 0; padding: 0; background: ${transparent ? 'transparent' : colors.background}; color: ${colors.textBase}; caret-color: ${colors.textStrong}; }
@@ -38,7 +45,11 @@ export function buildEditorThemeCSS(colors: ThemeColors, { transparent = false }
         .tiptap .ProseMirror-focused { outline: none; }
         .ProseMirror-placeholder { color: ${colors.textMuted}; pointer-events: none; }
         .tiptap a, .ProseMirror a { color: ${colors.brand}; }
-        .tiptap p.is-editor-empty:first-child::before { color: ${colors.textMuted}; }
+        /* No placeholder: people just type, as in Notes. */
+        .tiptap p.is-editor-empty:first-child::before, .ProseMirror p.is-editor-empty:first-child::before { content: none !important; display: none !important; }
+        /* The editable area fills the page, so a tap anywhere below the title starts typing. */
+        .tiptap, .ProseMirror { min-height: 100vh; }
+${ruled ? buildRuledPaperCSS(colors, { withMargin: !transparent }) : ''}
 
   `;
 }

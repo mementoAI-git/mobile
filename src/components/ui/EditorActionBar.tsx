@@ -23,7 +23,9 @@ import {
   StyleSheet,
   Animated,
   Platform,
+  Keyboard,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pressable, TouchableOpacity } from '@/components/ui/Touchable';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import BookOpen from 'lucide-react-native/icons/book-open';
@@ -47,6 +49,7 @@ import { iconSize, radius, minTouchTarget } from '@/constants/responsive';
 import { MediaPickerMenu } from './MediaPickerMenu';
 import { HAS_NATIVE_MEDIA_MENU, NativeMediaMenu } from './NativeMediaMenu';
 import { RecordingIconButton } from './RecordingIconButton';
+import { HAS_NATIVE_STORY_TOOLBAR, NativeStoryToolbar } from './NativeStoryToolbar';
 import type { EditorBridge } from '@10play/tentap-editor';
 import { useBridgeState } from '@10play/tentap-editor';
 
@@ -54,8 +57,28 @@ import { useBridgeState } from '@10play/tentap-editor';
 
 const TOOLTIP_SEEN_KEY = 'editor_mode_tooltip_seen_v1';
 const TOOLTIP_DURATION_MS = 3500;
-/** Every screen using this bar sits in a SafeAreaView that already clears the home indicator. */
+/** Quick capture: space under the media row, above the home indicator or the keyboard. */
 const BAR_BOTTOM_PADDING = 4;
+/**
+ * The editor's SafeAreaView leaves the bottom edge to this bar. The story bar floats like
+ * iOS 26 bars: with the keyboard down its bottom edge sits 20pt above the screen edge
+ * (level with the app's tab bar, inside the home-indicator inset); with the keyboard up
+ * it sits 8pt above the keyboard.
+ */
+const STORY_BAR_SCREEN_GAP = 20;
+const STORY_BAR_KEYBOARD_GAP = 8;
+
+function useKeyboardOpen() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const show = Keyboard.addListener(showEvent, () => setOpen(true));
+    const hide = Keyboard.addListener(hideEvent, () => setOpen(false));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
+  return open;
+}
 /** Story toolbar buttons; hitSlop keeps their tap area at 44pt. */
 const BAR_BUTTON = 36;
 
@@ -75,6 +98,12 @@ interface EditorActionBarProps {
   audioDisabled?: boolean;
   /** Tiptap bridge — required for story mode formatting buttons */
   editor?: EditorBridge | null;
+  /**
+   * The screen leaves the bottom safe area to this bar (app/editor.tsx), so the bar sits
+   * at the iOS floating-bar position. Off: the screen's SafeAreaView already clears the
+   * home indicator and the bar keeps a small bottom padding.
+   */
+  placesOwnBottom?: boolean;
 }
 
 // ─── Small formatting button ──────────────────────────────────────────────────
@@ -270,6 +299,7 @@ export function EditorActionBar({
   audioDisabled,
   isRecording = false,
   editor,
+  placesOwnBottom = false,
 }: EditorActionBarProps) {
   const COLORS = useThemeColors();
   const styles = useThemeStyles(createStyles);
@@ -307,6 +337,14 @@ export function EditorActionBar({
   }, [onSwitchMode, showTooltip, dismissTooltip]);
 
   const isStory = mode === 'story';
+  const insets = useSafeAreaInsets();
+  const keyboardOpen = useKeyboardOpen();
+  const storyBarBottom = !placesOwnBottom
+    ? BAR_BOTTOM_PADDING
+    : keyboardOpen
+      ? STORY_BAR_KEYBOARD_GAP
+      : insets.bottom > 0 ? STORY_BAR_SCREEN_GAP : 12;
+  const quickBarBottom = BAR_BOTTOM_PADDING + (placesOwnBottom && !keyboardOpen ? insets.bottom : 0);
 
   // ── Story mode: new unified toolbar ────────────────────────────────────────
   // The upload menu is rendered in a plain View ABOVE the ScrollView so it isn't
@@ -323,6 +361,23 @@ export function EditorActionBar({
     setUploadOpen(false);
     fn?.();
   }, []);
+
+  if (isStory && HAS_NATIVE_STORY_TOOLBAR) {
+    return (
+      // SwiftUI buttons never take focus, so taps keep the editor's keyboard up.
+      <View style={{ flexShrink: 0, paddingHorizontal: 16, paddingTop: 8, marginBottom: storyBarBottom }}>
+        <NativeStoryToolbar
+          editor={editor}
+          onGallery={onPhoto}
+          onCamera={onCamera}
+          onAudio={onAudio}
+          onFile={onFile}
+          isRecording={isRecording}
+          audioDisabled={audioDisabled}
+        />
+      </View>
+    );
+  }
 
   if (isStory) {
     return (
@@ -343,7 +398,7 @@ export function EditorActionBar({
         <ScrollView
           scrollEnabled={false}
           keyboardShouldPersistTaps="always"
-          style={[styles.storyBar, { paddingBottom: BAR_BOTTOM_PADDING }]}
+          style={[styles.storyBar, { marginBottom: storyBarBottom }]}
         >
           <StoryToolbar
             editor={editor}
@@ -372,7 +427,7 @@ export function EditorActionBar({
 
   // ── Quick-capture mode: original layout ─────────────────────────────────────
   return (
-    <View style={[styles.container, { paddingBottom: BAR_BOTTOM_PADDING }]}>
+    <View style={[styles.container, { paddingBottom: quickBarBottom }]}>
       <Text style={styles.label}>SWITCH MODES OR ADD MEDIA FILES</Text>
 
       {showTooltip && (
