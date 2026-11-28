@@ -1,12 +1,10 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, Image } from 'react-native';
-import { TouchableOpacity } from '@/components/ui/Touchable';
+import { SheetCloseButton } from '@/components/ui/SheetBarButton';
 import { SheetView } from './SheetScrollView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import X from 'lucide-react-native/icons/x';
-import * as Haptics from 'expo-haptics';
 import Animated, {
   useSharedValue,
   useAnimatedProps,
@@ -106,25 +104,7 @@ export function StreakSheet() {
     <SheetView style={{ paddingTop: 8, paddingBottom: getSheetActionsBottomPadding(insets.bottom) }}>
       {/* ── Top close button ── */}
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 20, marginBottom: 8 }}>
-        <TouchableOpacity
-          onPress={() => {
-            Haptics.selectionAsync();
-            closeSheet();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel="Close streak"
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: 22,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: COLORS.fillWeak,
-          }}
-          activeOpacity={0.7}
-        >
-          <X size={20} color={COLORS.textStrong} />
-        </TouchableOpacity>
+        <SheetCloseButton accessibilityLabel="Close streak" onPress={closeSheet} />
       </View>
 
       {/* ── Animated arc + flame + overlapping day count ─────────── */}

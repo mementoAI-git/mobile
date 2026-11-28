@@ -1,80 +1,95 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { Button, Host, ProgressView } from '@expo/ui/swift-ui';
+import { Button, Host, NavigationStack, ProgressView, Spacer, Text, Toolbar, ToolbarItem } from '@expo/ui/swift-ui';
 import {
-  buttonBorderShape,
+  accessibilityLabel,
   buttonStyle,
-  controlSize,
+  containerBackground,
   disabled,
-  labelStyle,
+  font,
+  foregroundStyle,
+  lineLimit,
   tint,
+  toolbarTitleDisplayMode,
 } from '@expo/ui/swift-ui/modifiers';
-import { TYPE } from '@/constants/typography';
 import { useResolvedAppearance, useThemeColors } from '@/hooks/use-theme-colors';
+import { NativeSheetHeader as BaseNativeSheetHeader } from './NativeSheetHeader.base';
 import type { NativeSheetHeaderProps } from './NativeSheetHeader.types';
 
+// SwiftUI toolbars get Liquid Glass bar buttons from iOS 26.
+const HAS_LIQUID_GLASS = parseFloat(String(Platform.Version)) >= 26;
+
+/** Height of an iOS 26 sheet navigation bar, including its top margin. */
+export const NATIVE_SHEET_TOOLBAR_HEIGHT = 64;
+
 /**
- * The top bar of a native sheet, laid out like an iOS sheet toolbar: close on the left,
- * title in the middle, confirm on the right. The buttons are SwiftUI buttons, so they take
- * the system look (Liquid Glass on iOS 26).
+ * iOS 26: a real SwiftUI navigation toolbar, the same one Apple's sheets use, so the buttons
+ * get the full Liquid Glass treatment at the system size. With Done, close is the system
+ * Button(role: .close) in the cancellation slot (left) and Done a prominent checkmark in the
+ * confirmation slot (right). A close-only sheet puts close on the right, like Apple's
+ * information sheets (Maps, Weather). The title is principal (centred).
  */
-export function NativeSheetHeader({
-  title,
-  onClose,
-  closeLabel = 'Close',
-  onConfirm,
-  confirmLabel = 'Save',
-  confirming = false,
-  bare = false,
-}: NativeSheetHeaderProps) {
+export function NativeSheetHeader(props: NativeSheetHeaderProps) {
   const colors = useThemeColors();
-  // Follow the app's appearance, not the system's.
   const scheme = useResolvedAppearance() === 'light' ? 'light' : 'dark';
+  if (!HAS_LIQUID_GLASS) return <BaseNativeSheetHeader {...props} />;
+  const {
+    title,
+    onClose,
+    closeLabel = 'Close',
+    onConfirm,
+    confirmLabel = 'Done',
+    confirming = false,
+    confirmDisabled = false,
+    bare = false,
+  } = props;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56, paddingHorizontal: bare ? 0 : 16, paddingTop: 12, gap: 12 }}>
-      {onClose ? <Host matchContents colorScheme={scheme}>
-        <Button
-          label={closeLabel}
-          systemImage="xmark"
-          onPress={() => {
-            Haptics.selectionAsync();
-            onClose?.();
-          }}
-          modifiers={[labelStyle('iconOnly'), buttonStyle('glass'), buttonBorderShape('circle'), controlSize('large')]}
-        />
-      </Host> : <View style={{ width: 44 }} />}
-      <Text
-        numberOfLines={1}
-        accessibilityRole="header"
-        style={[TYPE.sheetTitle, { flex: 1, textAlign: 'center', color: colors.textStrong }]}
-      >
-        {title}
-      </Text>
-      {onConfirm ? (
-        <Host matchContents colorScheme={scheme}>
-          {confirming ? (
-            <ProgressView />
-          ) : (
-            <Button
-              label={confirmLabel}
-              systemImage="checkmark"
-              onPress={onConfirm}
-              modifiers={[
-                labelStyle('iconOnly'),
-                buttonStyle('glassProminent'),
-                buttonBorderShape('circle'),
-                controlSize('large'),
-                tint(colors.brand),
-                disabled(confirming),
-              ]}
-            />
-          )}
-        </Host>
-      ) : (
-        // Keeps the title centred.
-        <View style={{ width: 44 }} />
-      )}
-    </View>
+    <Host
+      colorScheme={scheme}
+      style={{ height: NATIVE_SHEET_TOOLBAR_HEIGHT, marginHorizontal: bare ? -16 : 0 }}
+    >
+      <NavigationStack>
+        <Toolbar modifiers={[toolbarTitleDisplayMode('inline'), containerBackground(colors.sheet, 'navigation')]}>
+          <Spacer />
+          <Toolbar.Content>
+            {onClose ? (
+              <ToolbarItem placement={onConfirm ? 'cancellationAction' : 'topBarTrailing'}>
+                <Button
+                  role="close"
+                  onPress={() => {
+                    void Haptics.selectionAsync();
+                    onClose();
+                  }}
+                  modifiers={[accessibilityLabel(closeLabel)]}
+                />
+              </ToolbarItem>
+            ) : null}
+            <ToolbarItem placement="principal">
+              <Text modifiers={[font({ size: 20, weight: 'semibold', design: 'rounded' }), foregroundStyle(colors.textStrong), lineLimit(1)]}>
+                {title}
+              </Text>
+            </ToolbarItem>
+            {onConfirm ? (
+              <ToolbarItem placement="confirmationAction">
+                {confirming ? (
+                  <ProgressView />
+                ) : (
+                  <Button
+                    systemImage="checkmark"
+                    label={confirmLabel}
+                    onPress={() => {
+                      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                      onConfirm();
+                    }}
+                    modifiers={[buttonStyle('glassProminent'), tint(colors.brand), disabled(confirmDisabled)]}
+                  />
+                )}
+              </ToolbarItem>
+            ) : null}
+          </Toolbar.Content>
+        </Toolbar>
+      </NavigationStack>
+    </Host>
   );
 }

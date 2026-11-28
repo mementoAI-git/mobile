@@ -40,7 +40,7 @@ test('keeps the sheet close control exactly square', async () => {
   const sheet = await Bun.file('src/components/sheets/QuickCaptureSheet.tsx').text();
   const header = await Bun.file('src/components/sheets/SheetHeader.tsx').text();
   expect(sheet).toContain('<SheetHeader');
-  expect(header).toContain('style={SHEET_CLOSE_BUTTON_STYLE}');
+  expect(header).toContain('<SheetCloseButton');
 });
 
 test('centers standard sheet titles with their close controls', async () => {
@@ -76,7 +76,7 @@ test('every sheet places its bottom CTA with the shared helper', async () => {
 
 test('sheets with bottom buttons pin them with SheetActions on a filling root', async () => {
   const sheets = [
-    'AppearanceSheet', 'CalendarSheets', 'BeneficiaryActionsSheet', 'EditAboutMeSheet', 'GuardianLensSheet',
+    'BeneficiaryActionsSheet', 'EditAboutMeSheet', 'GuardianLensSheet',
     'ExportArchiveSheet', 'DailyRitualSheet', 'CapsuleSealedSheet', 'UpgradePromptSheet', 'CelebrationSheet',
     'DigitalMindSheet', 'ObservationNoteSheet', 'FeedbackSheet', 'ShareMemorySheet',
   ];
@@ -87,4 +87,12 @@ test('sheets with bottom buttons pin them with SheetActions on a filling root', 
   }
   const actions = await Bun.file('src/components/sheets/SheetActions.tsx').text();
   expect(actions).toContain("marginTop: 'auto'");
+});
+
+test('sheets that confirm in place show the iOS Done checkmark in the header', async () => {
+  for (const sheet of ['AppearanceSheet', 'CalendarSheets', 'MemoryActionsSheet']) {
+    const source = await Bun.file(`src/components/sheets/${sheet}.tsx`).text();
+    expect(source, sheet).toContain('onDone={');
+    expect(source, sheet).not.toContain('>Done</Button>');
+  }
 });

@@ -2,10 +2,9 @@ import React, { useEffect } from 'react';
 import { Image, Text, View, type ImageSourcePropType } from 'react-native';
 import { SheetActions, SHEET_FILL } from './SheetActions';
 import * as Haptics from 'expo-haptics';
-import X from 'lucide-react-native/icons/x';
-import { Button } from '@/components/ui/Button';
 import { TYPE } from '@/constants/typography';
-import { SHEET_CLOSE_BUTTON_STYLE, SHEET_GROUP_GAP, SHEET_SECTION_GAP } from '@/features/layout/sheet-safe-area';
+import { SheetCloseButton } from '@/components/ui/SheetBarButton';
+import { SHEET_GROUP_GAP, SHEET_SECTION_GAP } from '@/features/layout/sheet-safe-area';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 
 interface CelebrationSheetProps {
@@ -35,19 +34,7 @@ export function CelebrationSheet({ image, title, description, closeLabel, onClos
     <View style={{ ...SHEET_FILL, gap: SHEET_GROUP_GAP }}>
       <View>
         <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-          <Button
-            iconOnly
-            variant="secondary"
-            rounded="full"
-            accessibilityLabel={closeLabel}
-            onPress={() => {
-              void Haptics.selectionAsync();
-              onClose?.();
-            }}
-            style={SHEET_CLOSE_BUTTON_STYLE}
-          >
-            <X size={20} color={colors.textStrong} />
-          </Button>
+          <SheetCloseButton accessibilityLabel={closeLabel} onPress={() => onClose?.()} />
         </View>
         <View style={{ alignItems: 'center', gap: SHEET_SECTION_GAP }}>
           <Image source={image} style={{ width: 96, height: 96 }} resizeMode="contain" />

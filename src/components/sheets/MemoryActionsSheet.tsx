@@ -93,7 +93,8 @@ export function MemoryActionsSheet({ memory, onClose }: Props) {
 
   const visibilityLabel = useMemo(() => formatMemoryAudienceLabel(audience), [audience]);
 
-  const handleClose = useCallback(() => {
+  // Done saves tag and audience edits; close (and swiping down) leaves the story unchanged.
+  const handleDone = useCallback(() => {
     const hasTagChange =
       JSON.stringify(tags.slice().sort()) !==
       JSON.stringify((memory.tags ?? []).slice().sort());
@@ -113,9 +114,9 @@ export function MemoryActionsSheet({ memory, onClose }: Props) {
         }
       );
     }
-    Haptics.selectionAsync();
     onClose?.();
   }, [tags, audience, originalAudience, memory.tags, updateMemory, onClose]);
+  const handleClose = useCallback(() => onClose?.(), [onClose]);
 
   const handleShare = useCallback(async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -306,6 +307,8 @@ export function MemoryActionsSheet({ memory, onClose }: Props) {
         title={memory.title?.trim() || 'Story options'}
         onClose={handleClose}
         closeLabel="Close story options"
+        onDone={handleDone}
+        doneLabel="Save story options"
         style={{ marginBottom: SHEET_GROUP_GAP }}
       />
 

@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react';
 import { View, Text, Image } from 'react-native';
 import { SheetActions, SHEET_FILL } from './SheetActions';
-import { TouchableOpacity } from '@/components/ui/Touchable';
-import X from 'lucide-react-native/icons/x';
+import { SheetCloseButton } from '@/components/ui/SheetBarButton';
 import * as Haptics from 'expo-haptics';
 import dayjs from 'dayjs';
 import { COLORS } from '@/constants/tokens';
@@ -43,8 +42,8 @@ export function CapsuleSealedSheet({
     ? recipientNames.join(', ')
     : 'Your future self';
 
+  // SheetCloseButton fires the selection haptic.
   const handleDismiss = () => {
-    void Haptics.selectionAsync();
     onClose?.();
   };
 
@@ -52,15 +51,7 @@ export function CapsuleSealedSheet({
     <View className="flex-grow pt-2" style={SHEET_FILL}>
       {/* Top Bar with 44x44 Close Button */}
       <View className="flex-row items-center justify-end mb-2">
-        <TouchableOpacity
-          onPress={handleDismiss}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Close sealed ceremony"
-          className="size-11 rounded-full bg-fill-weaker items-center justify-center"
-        >
-          <X size={18} color={COLORS.textWeak} />
-        </TouchableOpacity>
+        <SheetCloseButton accessibilityLabel="Close sealed ceremony" onPress={handleDismiss} />
       </View>
 
       {/* Themed Sealed Envelope Card */}

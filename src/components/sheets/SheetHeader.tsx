@@ -1,12 +1,9 @@
 import React from 'react';
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import * as Haptics from 'expo-haptics';
-import X from 'lucide-react-native/icons/x';
-import { Button } from '@/components/ui/Button';
 import { TYPE } from '@/constants/typography';
 import { useThemeColors } from '@/hooks/use-theme-colors';
-import { SHEET_CLOSE_BUTTON_STYLE } from '@/features/layout/sheet-safe-area';
 import { NativeSheetHeader } from '@/components/ui/NativeSheetHeader';
+import { SheetCloseButton } from '@/components/ui/SheetBarButton';
 import { useInNativeSheet } from './native-sheet-context';
 
 interface SheetHeaderProps {
@@ -14,21 +11,52 @@ interface SheetHeaderProps {
   onClose?: () => void;
   /** Accessibility label for the close control. Defaults to "Close". */
   closeLabel?: string;
+  /**
+   * Adds the Done (checkmark) button. Use it on sheets whose changes apply as you
+   * make them or are saved on confirm, and that have no primary action of their own.
+   */
+  onDone?: () => void;
+  /** Accessibility label for the Done control. Defaults to "Done". */
+  doneLabel?: string;
+  doneDisabled?: boolean;
+  doneLoading?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
 /**
- * The standard bottom-sheet header: title (sheetTitle) left, close control
- * right. Sits 8px under the grabber (handle style); keep 32px (SHEET_GROUP_GAP)
- * between it, the body and the actions.
+ * The standard bottom-sheet header, following iOS: a sheet with Done puts close on the
+ * left and Done on the right around a centred title; a close-only sheet puts close on
+ * the right. Native sheets (and any sheet with Done) use the toolbar bar
+ * (NativeSheetHeader); close-only gorhom sheets keep the title left with close right.
+ * Sits 8px under the grabber; keep 32px (SHEET_GROUP_GAP) between it, the body and
+ * the actions.
  */
-export function SheetHeader({ title, onClose, closeLabel = 'Close', style }: SheetHeaderProps) {
+export function SheetHeader({
+  title,
+  onClose,
+  closeLabel = 'Close',
+  onDone,
+  doneLabel = 'Done',
+  doneDisabled,
+  doneLoading,
+  style,
+}: SheetHeaderProps) {
   const colors = useThemeColors();
-  // In a native sheet: the system-style bar (glass close button on iOS).
-  if (useInNativeSheet()) {
+  const inNativeSheet = useInNativeSheet();
+  // In a native sheet, or with Done: the iOS toolbar bar.
+  if (inNativeSheet || onDone) {
     return (
       <View style={style}>
-        <NativeSheetHeader title={title} onClose={onClose} closeLabel={closeLabel} bare />
+        <NativeSheetHeader
+          title={title}
+          onClose={onClose}
+          closeLabel={closeLabel}
+          onConfirm={onDone}
+          confirmLabel={doneLabel}
+          confirming={doneLoading}
+          confirmDisabled={doneDisabled}
+          bare
+        />
       </View>
     );
   }
@@ -39,21 +67,7 @@ export function SheetHeader({ title, onClose, closeLabel = 'Close', style }: She
           {title}
         </Text>
       </View>
-      {onClose ? (
-        <Button
-          iconOnly
-          variant="secondary"
-          rounded="full"
-          accessibilityLabel={closeLabel}
-          onPress={() => {
-            Haptics.selectionAsync();
-            onClose();
-          }}
-          style={SHEET_CLOSE_BUTTON_STYLE}
-        >
-          <X size={20} color={colors.textStrong} />
-        </Button>
-      ) : null}
+      {onClose ? <SheetCloseButton onPress={onClose} accessibilityLabel={closeLabel} /> : null}
     </View>
   );
 }

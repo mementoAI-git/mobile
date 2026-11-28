@@ -63,7 +63,7 @@ describe('celebration sheets', () => {
     expect(upgrade).toContain('<CelebrationSheet');
     expect(upgrade).toContain('PRO_FEATURES');
     expect(layout).toContain('SHEET_GROUP_GAP');
-    expect(layout).toContain('SHEET_CLOSE_BUTTON_STYLE');
+    expect(layout).toContain('<SheetCloseButton');
     expect(layout).toContain('TYPE.sheetTitle');
   });
 
