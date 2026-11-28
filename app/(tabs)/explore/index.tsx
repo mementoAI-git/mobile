@@ -19,9 +19,11 @@ const EMPTY_EXPLORE_IMG = require('../../../assets/images/illustrations/empty_ex
 const ExploreCategoryItem = React.memo(function ExploreCategoryItem({
   category,
   onPress,
+  first,
 }: {
   category: ExploreCategory;
   onPress: (slug: string) => void;
+  first: boolean;
 }) {
   const handlePress = useCallback(() => onPress(category.slug), [category.slug, onPress]);
   return (
@@ -31,6 +33,7 @@ const ExploreCategoryItem = React.memo(function ExploreCategoryItem({
       image={getCategoryMeta(category.slug)?.image}
       questionCount={category.starterTotal}
       onPress={handlePress}
+      first={first}
     />
   );
 });
@@ -76,8 +79,8 @@ export default function ExploreScreen() {
   );
 
   const renderCategoryItem = useCallback(
-    ({ item }: { item: ExploreCategory }) => (
-      <ExploreCategoryItem category={item} onPress={handleOpenCategory} />
+    ({ item, index }: { item: ExploreCategory; index: number }) => (
+      <ExploreCategoryItem category={item} onPress={handleOpenCategory} first={index === 0} />
     ),
     [handleOpenCategory],
   );

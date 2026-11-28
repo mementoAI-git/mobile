@@ -112,8 +112,8 @@ export default function StoriesScreen() {
 
   // Stable renderItem for FlatList — compact row with thumbnail or identicon
   const renderListItem = useCallback(
-    ({ item }: { item: IMemory }) => (
-      <StoryListItem memory={item} onOpen={handleMemoryPress} />
+    ({ item, index }: { item: IMemory; index: number }) => (
+      <StoryListItem memory={item} onOpen={handleMemoryPress} first={index === 0} />
     ),
     [handleMemoryPress],
   );
@@ -255,14 +255,15 @@ export default function StoriesScreen() {
 
 function storyKey(story: IMemory) { return story._id; }
 
-const StoryListItem = React.memo(function StoryListItem({ memory, onOpen }: {
+const StoryListItem = React.memo(function StoryListItem({ memory, onOpen, first }: {
   memory: IMemory;
   onOpen: (id: string) => void;
+  first: boolean;
 }) {
   // Style A rows are divided by hairlines; Style B cards sit 12px apart.
   return STORY_LIST_STYLE === 'A' ? (
     <View className="px-4">
-      <StoryListRow memory={memory} onOpen={onOpen} />
+      <StoryListRow memory={memory} onOpen={onOpen} first={first} />
     </View>
   ) : (
     <View className="px-4 pb-3">

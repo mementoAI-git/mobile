@@ -92,9 +92,11 @@ export function getStoryRowTitle(memory: IMemory): string {
 }
 
 /** Style A (default): laid out like a Topics category row. Style B is StoryListRowB. */
-export const StoryListRow = React.memo(function StoryListRow({ memory, onOpen }: {
+export const StoryListRow = React.memo(function StoryListRow({ memory, onOpen, first = false }: {
   memory: IMemory;
   onOpen: (id: string) => void;
+  /** The first row has no hairline above it. */
+  first?: boolean;
 }) {
   const COLORS = useThemeColors();
   const title = getStoryRowTitle(memory);
@@ -118,9 +120,9 @@ export const StoryListRow = React.memo(function StoryListRow({ memory, onOpen }:
   }, [memory]);
 
   // Laid out like a Topics category row: title and date on the left, the cover on the
-  // right, a hairline above each row. No body preview.
+  // right, a hairline between rows (none above the first). No body preview.
   return (
-    <Animated.View style={[animStyle, { borderTopWidth: 1, borderTopColor: COLORS.strokeWeak }]}>
+    <Animated.View style={[animStyle, { borderTopWidth: first ? 0 : 1, borderTopColor: COLORS.strokeWeak }]}>
       <TouchableOpacity
         onPress={handlePress}
         onPressIn={handlePressIn}

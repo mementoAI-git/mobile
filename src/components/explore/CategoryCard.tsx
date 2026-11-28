@@ -15,15 +15,17 @@ interface CategoryCardProps {
   image?: ImageSourcePropType;
   /** Number of starter questions, shown under the description. */
   questionCount?: number;
+  /** The first row has no hairline above it. */
+  first?: boolean;
   onPress?: () => void;
 }
 
 /**
  * Editorial Topics row: title, short description and question count on the left,
- * a square cover on the right, separated from the next row by a hairline.
+ * a square cover on the right, with a hairline between rows (none above the first).
  */
 export const CategoryCard = React.memo(function CategoryCard({
-  title, subtitle, image, questionCount, onPress,
+  title, subtitle, image, questionCount, onPress, first = false,
 }: CategoryCardProps) {
   const colors = useThemeColors();
   const reducedMotion = useReducedMotion();
@@ -40,7 +42,7 @@ export const CategoryCard = React.memo(function CategoryCard({
   const countLabel = questionCount ? `${questionCount} ${questionCount === 1 ? 'question' : 'questions'}` : '';
 
   return (
-    <Animated.View style={[animStyle, { borderTopWidth: 1, borderTopColor: colors.strokeWeak }]}>
+    <Animated.View style={[animStyle, { borderTopWidth: first ? 0 : 1, borderTopColor: colors.strokeWeak }]}>
       <TouchableOpacity
         onPress={handlePress}
         onPressIn={handlePressIn}
