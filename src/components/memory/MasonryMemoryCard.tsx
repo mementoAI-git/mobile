@@ -5,6 +5,7 @@ import { View, Text, Image, ActivityIndicator } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { StoryActionsButton } from './StoryActionsButton';
+import { useWarmStory } from '@/hooks/use-warm-story';
 
 /** The white-tinted ••• pill on photo, video and recording covers (white at 20%). */
 const OVERLAY_WHITE = 'rgba(255,255,255,0.2)';
@@ -395,7 +396,8 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
 
   const cardScale = useSharedValue(1);
   const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: cardScale.value }] }));
-  const handlePressIn = useCallback(() => { cardScale.value = withSpring(0.97); }, [cardScale]);
+  const warmStory = useWarmStory(memory);
+  const handlePressIn = useCallback(() => { cardScale.value = withSpring(0.97); warmStory(); }, [cardScale, warmStory]);
   const handlePressOut = useCallback(() => { cardScale.value = withSpring(1); }, [cardScale]);
 
   // Memoized visual block — only recomputes when media/text/style inputs change

@@ -8,6 +8,7 @@ import MoreHorizontal from 'lucide-react-native/icons/ellipsis';
 import Mic from 'lucide-react-native/icons/mic';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { StoryActionsButton } from './StoryActionsButton';
+import { useWarmStory } from '@/hooks/use-warm-story';
 import { SignedAttachmentImage } from '@/components/ui/SignedAttachmentImage';
 import { TYPE } from '@/constants/typography';
 import { getQuestionIdenticonUrl } from '@/features/explore/question-presentation';
@@ -107,7 +108,8 @@ export const StoryListRow = React.memo(function StoryListRow({ memory, onOpen, f
 
   const scale = useSharedValue(1);
   const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-  const handlePressIn = useCallback(() => { scale.value = withSpring(0.97); }, [scale]);
+  const warmStory = useWarmStory(memory);
+  const handlePressIn = useCallback(() => { scale.value = withSpring(0.97); warmStory(); }, [scale, warmStory]);
   const handlePressOut = useCallback(() => { scale.value = withSpring(1); }, [scale]);
 
   const handlePress = useCallback(() => {

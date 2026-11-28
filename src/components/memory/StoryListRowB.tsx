@@ -7,6 +7,7 @@ import MoreVertical from 'lucide-react-native/icons/ellipsis-vertical';
 import Mic from 'lucide-react-native/icons/mic';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { StoryActionsButton } from './StoryActionsButton';
+import { useWarmStory } from '@/hooks/use-warm-story';
 import { TYPE } from '@/constants/typography';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useUiStore } from '@/store';
@@ -31,7 +32,8 @@ export const StoryListRowB = React.memo(function StoryListRowB({ memory, onOpen 
 
   const scale = useSharedValue(1);
   const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-  const handlePressIn = useCallback(() => { scale.value = withSpring(0.97); }, [scale]);
+  const warmStory = useWarmStory(memory);
+  const handlePressIn = useCallback(() => { scale.value = withSpring(0.97); warmStory(); }, [scale, warmStory]);
   const handlePressOut = useCallback(() => { scale.value = withSpring(1); }, [scale]);
 
   const handlePress = useCallback(() => {
