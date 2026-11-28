@@ -1,3 +1,4 @@
+import '@/components/ui/expo-image-interop';
 import { RecordingSessionProvider } from '@/features/overview/recording-session';
 import { AppTabBar } from '@/components/TabBar';
 import { FloatingActionHost } from '@/components/memory/FloatingActionLayer';

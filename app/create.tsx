@@ -19,9 +19,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
-  Image,
   ActivityIndicator,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -147,7 +147,7 @@ function ImageGrid({ items, onRemove, onPreview }: { items: AttachmentItem[]; on
         const flex = single ? 1 : items.length === 3 && idx === 2 ? 1 : 0.48;
         return (
           <TouchableOpacity key={item.clientId} activeOpacity={0.85} onPress={() => onPreview(idx)} style={{ flex, aspectRatio: single ? undefined : 1, maxHeight: single ? 200 : undefined, position: 'relative' }}>
-            <Image source={{ uri: item.uri }} style={{ width: '100%', height: single ? 200 : '100%', borderRadius: 12 }} resizeMode="cover" />
+            <Image source={{ uri: item.uri }} style={{ width: '100%', height: single ? 200 : '100%', borderRadius: 12 }} contentFit="cover" />
             {isLast && (
               <View style={styles.imgOverlay}>
                 <Text style={styles.imgOverlayText}>+{items.length - 4}</Text>
@@ -209,7 +209,7 @@ function VideoCard({ item, onRemove }: { item: AttachmentItem; onRemove: (id: st
   return (
     <View style={styles.videoCard}>
       {thumbUri ? (
-        <Image source={{ uri: thumbUri }} style={styles.videoThumb} resizeMode="cover" />
+        <Image source={{ uri: thumbUri }} style={styles.videoThumb} contentFit="cover" />
       ) : (
         <View style={styles.videoPlaceholder}>
           {item.isUploading

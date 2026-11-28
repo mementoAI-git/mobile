@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
-import { Image, Text, View, type ImageSourcePropType } from 'react-native';
+import { Text, View, type ImageSourcePropType } from 'react-native';
+import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import MessageCircle from 'lucide-react-native/icons/message-circle';
@@ -67,7 +68,7 @@ export const CategoryCard = React.memo(function CategoryCard({
         </View>
         <View style={{ width: IMAGE_SIZE, height: IMAGE_SIZE, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.fillWeak }}>
           {image ? (
-            <Image source={image} style={{ width: '100%', height: '100%' }} resizeMode="cover" accessibilityElementsHidden />
+            <Image source={image} style={{ width: '100%', height: '100%' }} contentFit="cover" accessibilityElementsHidden />
           ) : null}
         </View>
       </TouchableOpacity>

@@ -6,9 +6,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Image,
   StyleSheet,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -50,7 +50,7 @@ export default function ForgotPasswordScreen() {
                 <Image
                   source={require('../../assets/icon.png')}
                   style={styles.logoIcon}
-                  resizeMode="contain"
+                  contentFit="contain"
                 />
                 <TouchableOpacity
                   onPress={() => {

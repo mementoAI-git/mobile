@@ -1,13 +1,13 @@
 import { useThemeColors, useThemedStyles } from '@/hooks/use-theme-colors';
 import React, { useCallback, useMemo } from 'react';
 import {
-  Image,
   type ImageSourcePropType,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -124,7 +124,7 @@ function ComingSoonContent() {
             <Image
               source={illustration}
               style={styles.heroIllustration}
-              resizeMode="contain"
+              contentFit="contain"
             />
           </View>
         </View>

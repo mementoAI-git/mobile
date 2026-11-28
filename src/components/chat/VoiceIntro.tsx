@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -43,7 +44,7 @@ export function VoiceIntro({ onChooseVoice, onDismiss }: { onChooseVoice: () => 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.hero, { height: heroHeight }]}>
           <LinearGradient colors={[colors.brandTint, 'transparent']} style={StyleSheet.absoluteFill} />
-          <Image source={PHONE_ARTWORK} resizeMode="contain" style={styles.phone} accessibilityIgnoresInvertColors />
+          <Image source={PHONE_ARTWORK} contentFit="contain" style={styles.phone} accessibilityIgnoresInvertColors />
         </View>
         <Animated.View entering={FadeInDown.duration(600)} style={styles.body}>
           <Text accessibilityRole="header" style={[TYPE.uiTitle, styles.title]}>Give Voicemode a Spin</Text>

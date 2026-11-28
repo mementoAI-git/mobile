@@ -26,11 +26,11 @@ import {
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
-  Image,
   ActivityIndicator,
   Keyboard,
   DeviceEventEmitter,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -1053,7 +1053,7 @@ export default function EditorScreen() {
                       <TouchableOpacity key={a.clientId} activeOpacity={0.85}
                         onPress={() => handleOpenAttachmentPreview(targetIdx)}
                         style={{ width: 72, height: 72, borderRadius: 12, overflow: 'hidden', position: 'relative', backgroundColor: COLORS.mediaSurface }}>
-                        <Image source={{ uri: a.uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+                        <Image source={{ uri: a.uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
                         {/* Play overlay for videos */}
                         {isVideo && !a.isUploading && (
                           <View style={{ ...StyleSheet.absoluteFill, backgroundColor: COLORS.mediaScrim, alignItems: 'center', justifyContent: 'center' }}>
@@ -1169,7 +1169,7 @@ export default function EditorScreen() {
                           <TouchableOpacity key={a.clientId} activeOpacity={0.85}
                             onPress={() => handleOpenAttachmentPreview(targetIdx)}
                             style={{ width: '31.5%', aspectRatio: 1, borderRadius: 12, overflow: 'hidden', position: 'relative', backgroundColor: COLORS.mediaSurface }}>
-                            <Image source={{ uri: a.uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+                            <Image source={{ uri: a.uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
                             {/* Play overlay for videos */}
                             {isVideo && !a.isUploading && (
                               <View style={{ ...StyleSheet.absoluteFill, backgroundColor: COLORS.mediaScrim, alignItems: 'center', justifyContent: 'center' }}>

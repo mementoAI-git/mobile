@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { Image } from 'expo-image';
 import Svg, { Rect, Path } from 'react-native-svg';
 import { Avatar } from '@/components/ui/Avatar';
 import { useThemeColors } from '@/hooks/use-theme-colors';
@@ -27,7 +28,7 @@ export function DigitalMindAvatar({ profile, size = 44, userImage, userName, use
         </Svg>}
     </View>
     {badge && <View style={{ position: 'absolute', bottom: badgeOffset, right: badgeOffset, width: badgeSize, height: badgeSize, borderRadius: badgeSize / 2, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' }}>
-      <Image source={MEMENTO_MARK} style={{ width: markSize, height: markSize }} resizeMode="contain" />
+      <Image source={MEMENTO_MARK} style={{ width: markSize, height: markSize }} contentFit="contain" />
     </View>}
   </View>;
 }

@@ -1,13 +1,13 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   Text,
   View,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Check from 'lucide-react-native/icons/check';
@@ -264,7 +264,7 @@ export default function FeedbackSettingsScreen() {
                           backgroundColor: COLORS.fillWeak,
                         }}
                       >
-                        <Image source={{ uri: attachment.uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+                        <Image source={{ uri: attachment.uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
                         {attachment.status === 'uploading' ? (
                           <View
                             accessibilityRole="progressbar"

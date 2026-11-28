@@ -1,6 +1,6 @@
 import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 import React, { useEffect, useCallback, useMemo, useRef } from 'react';
-import { View, Text, Image, Linking, StyleSheet } from 'react-native';
+import { View, Text, Linking, StyleSheet } from 'react-native';
 import { Pressable, TouchableOpacity } from '@/components/ui/Touchable';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { cn } from '@/lib/utils';
@@ -27,7 +27,7 @@ import type { PreviewAttachment } from '@/components/ui/MediaPreviewModal';
 import { VideoThumbnail } from '@/components/ui/VideoThumbnail';
 import { SignedAttachmentImage } from '@/components/ui/SignedAttachmentImage';
 import { useLinkPreview, type LinkPreviewData } from '@/hooks/use-link-preview';
-import { Image as ExpoImage } from 'expo-image';
+import { Image, Image as ExpoImage } from 'expo-image';
 import { getMediaCategory, inferMediaMimeType } from '@/features/media/media-type';
 import { getAttachmentPreviewKind } from '@/features/media/media-runtime-policy';
 import type { SignedMediaAccessMetadata } from '@/features/media/signed-media-access';
@@ -177,7 +177,7 @@ function FaviconBadge({ url, hostname }: { url: string; hostname: string }) {
     <Image
       source={{ uri: url }}
       style={{ width: 22, height: 22, borderRadius: 5, flexShrink: 0, backgroundColor: 'rgba(255,255,255,0.15)' }}
-      resizeMode="contain"
+      contentFit="contain"
       onError={() => setFailed(true)}
     />
   );

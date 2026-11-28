@@ -9,7 +9,6 @@ import {
   StyleSheet,
   Keyboard,
   ScrollView,
-  Image,
   ActivityIndicator,
   AccessibilityInfo,
   useWindowDimensions,
@@ -17,6 +16,7 @@ import {
   UIManager,
   LayoutAnimation,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import ArrowUp from 'lucide-react-native/icons/arrow-up';
 import Mic from 'lucide-react-native/icons/mic';
@@ -153,7 +153,7 @@ const MemoAttachmentTile = React.memo(function MemoAttachmentTile({
       >
         {isMedia ? (
           <>
-            <Image source={{ uri: attachment.uri }} style={chatInputStyles.assetThumb} resizeMode="cover" />
+            <Image source={{ uri: attachment.uri }} style={chatInputStyles.assetThumb} contentFit="cover" />
             {isVideo && (
               <View style={chatInputStyles.videoAssetOverlay}>
                 <Play size={iconSize(18)} color={COLORS.textInverse} fill={COLORS.textInverse} strokeWidth={0} />

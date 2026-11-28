@@ -1,7 +1,8 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useCallback, useMemo, useEffect, useState } from 'react';
 
-import { View, Text, Image, ActivityIndicator } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
+import { Image } from 'expo-image';
 import Svg, { Circle } from 'react-native-svg';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { StoryActionsButton } from './StoryActionsButton';
@@ -280,7 +281,7 @@ function MasonryAudioCardVisual({
   if (albumArt) {
     return (
       <View style={{ aspectRatio }} className="w-full rounded-[14px] overflow-hidden relative">
-        <Image source={{ uri: albumArt }} className="w-full h-full" resizeMode="cover" />
+        <Image source={{ uri: albumArt }} className="w-full h-full" contentFit="cover" />
         <InProgressBadge memory={memory} overlay />
         <View
           className="absolute bottom-0 left-0 right-0 px-3 py-2.5 flex-row items-center gap-2.5"

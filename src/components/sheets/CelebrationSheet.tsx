@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { Image, Text, View, type ImageSourcePropType } from 'react-native';
+import { Text, View, type ImageSourcePropType } from 'react-native';
+import { Image } from 'expo-image';
 import { SheetActions, SHEET_FILL } from './SheetActions';
 import * as Haptics from 'expo-haptics';
 import { TYPE } from '@/constants/typography';
@@ -37,7 +38,7 @@ export function CelebrationSheet({ image, title, description, closeLabel, onClos
           <SheetCloseButton accessibilityLabel={closeLabel} onPress={() => onClose?.()} />
         </View>
         <View style={{ alignItems: 'center', gap: SHEET_SECTION_GAP }}>
-          <Image source={image} style={{ width: 96, height: 96 }} resizeMode="contain" />
+          <Image source={image} style={{ width: 96, height: 96 }} contentFit="contain" />
           <View style={{ alignItems: 'center', gap: 8 }}>
             <Text accessibilityRole="header" style={[TYPE.sheetTitle, { color: colors.textStrong, textAlign: 'center' }]}>
               {title}

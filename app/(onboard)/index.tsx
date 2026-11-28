@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, ScrollView, Text, View, type ImageSourcePropType } from 'react-native';
+import { ScrollView, Text, View, type ImageSourcePropType } from 'react-native';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';

@@ -13,7 +13,6 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Image,
   PanResponder,
   ScrollView,
   StyleSheet,
@@ -23,6 +22,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { LinearGradient } from 'expo-linear-gradient';
 import MaskedView from '@react-native-masked-view/masked-view';
@@ -293,7 +293,7 @@ function AudioVisual({ artworkUri, voice, title }: { artworkUri?: string | null;
   return (
     <View style={styles.visual}>
       {artworkUri ? (
-        <Image source={{ uri: artworkUri }} style={styles.artwork} resizeMode="cover" />
+        <Image source={{ uri: artworkUri }} style={styles.artwork} contentFit="cover" />
       ) : (
         <View style={styles.visualTile}>
           <Icon size={iconSize(44)} color={colors.brand} strokeWidth={1.6} />

@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, Image } from 'react-native';
+import { View, Text } from 'react-native';
+import { Image } from 'expo-image';
 import { SheetActions, SHEET_FILL } from './SheetActions';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { TYPE } from '@/constants/typography';
@@ -77,7 +78,7 @@ export function UpgradePromptSheet({ onClose }: UpgradePromptSheetProps) {
         <Image
           source={STREAK_FLAME}
           style={{ width: 72, height: 72 }}
-          resizeMode="contain"
+          contentFit="contain"
         />
       </View>
 

@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
-import { Image, type ImageSourcePropType, Text, View } from 'react-native';
+import { type ImageSourcePropType, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import Svg, { Defs, Pattern, Path, Rect } from 'react-native-svg';
 import { Button } from '@/components/ui/Button';
 import { TYPE } from '@/constants/typography';

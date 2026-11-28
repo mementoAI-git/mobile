@@ -2,7 +2,8 @@ import { toast } from '@/components/ui/Toast';
 import type { ThemeColors } from '@/constants/tokens';
 import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 import React, { useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SheetScrollView, SheetTextInput } from './SheetScrollView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -113,7 +114,7 @@ export function SetupTwoFactorSheet({
                 <Image
                   source={{ uri: setupData.qr_code }}
                   style={styles.qr}
-                  resizeMode="contain"
+                  contentFit="contain"
                   accessibilityLabel="Authenticator setup QR code"
                 />
               </View>

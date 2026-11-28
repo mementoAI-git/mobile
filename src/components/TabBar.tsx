@@ -20,12 +20,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   Platform,
   PanResponder,
   useWindowDimensions,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { Pressable } from '@/components/ui/Touchable';
 import Timer from 'lucide-react-native/icons/timer';
 import Settings from 'lucide-react-native/icons/settings';
@@ -165,7 +165,7 @@ const TabItem = memo(function TabItem({
           <Image
             source={iconSource}
             style={styles.tabIcon}
-            resizeMode="contain"
+            contentFit="contain"
           />
         ) : tabKey === 'capsule' ? (
           <Timer

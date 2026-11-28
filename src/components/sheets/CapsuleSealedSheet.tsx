@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { View, Text, Image } from 'react-native';
+import { View, Text } from 'react-native';
+import { Image } from 'expo-image';
 import { SheetActions, SHEET_FILL } from './SheetActions';
 import { SheetCloseButton } from '@/components/ui/SheetBarButton';
 import * as Haptics from 'expo-haptics';
@@ -67,7 +68,7 @@ export function CapsuleSealedSheet({
             <Image
               source={EMPTY_CAPSULES_IMG}
               style={{ width: 72, height: 72 }}
-              resizeMode="contain"
+              contentFit="contain"
             />
             <View className="bg-black/40 rounded-full px-3 py-1">
               <Text className="text-white tracking-widest uppercase" style={TYPE.metadata}>

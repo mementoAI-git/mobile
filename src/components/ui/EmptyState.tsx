@@ -1,6 +1,7 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React from 'react';
-import { View, Image, ImageSourcePropType } from 'react-native';
+import { View, ImageSourcePropType } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import Animated from 'react-native-reanimated';
 import { cn } from '@/lib/utils';
@@ -40,7 +41,7 @@ export function EmptyState({
         <Image
           source={image}
           style={{ width: artworkSize, height: artworkSize, marginBottom: responsiveSpace(24) }}
-          resizeMode="contain"
+          contentFit="contain"
         />
       ) : Icon ? (
         <View

@@ -6,7 +6,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Image,
   Keyboard,
   LayoutAnimation,
   Linking,
@@ -14,6 +13,7 @@ import {
   StyleSheet,
   useWindowDimensions,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { Controller } from 'react-hook-form';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -220,7 +220,7 @@ export default function RegisterScreen() {
           >
             {/* Top Navigation Row: App Icon & Close Button */}
             <Animated.View style={[logoStyle, styles.topNavRow]}>
-              <Image source={APP_ICON} style={styles.appIcon} resizeMode="cover" />
+              <Image source={APP_ICON} style={styles.appIcon} contentFit="cover" />
             </Animated.View>
 
             {/* Editorial Heading: "Create an account" */}

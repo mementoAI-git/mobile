@@ -1,6 +1,7 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { Image } from 'expo-image';
 import { SheetCloseButton } from '@/components/ui/SheetBarButton';
 import { SheetView } from './SheetScrollView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -113,7 +114,7 @@ export function StreakSheet() {
           {/* Outer container — arc SVG is absolutely positioned inside */}
           <View style={{ width: CIRCLE_SIZE, height: CIRCLE_SIZE, alignItems: 'center', justifyContent: 'center' }}>
             <StreakArc size={CIRCLE_SIZE} />
-            <Image source={STREAK_FLAME} style={{ width: 72, height: 72 }} resizeMode="contain" />
+            <Image source={STREAK_FLAME} style={{ width: 72, height: 72 }} contentFit="contain" />
           </View>
           {/* Number overlaps the bottom of the arc ring */}
           <Text style={{

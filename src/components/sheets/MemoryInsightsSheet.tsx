@@ -1,7 +1,8 @@
 import { Avatar } from "@/components/ui/Avatar";
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useState, useMemo } from 'react';
-import { View, Text, ScrollView, Image } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SheetScrollView } from '@/components/sheets/SheetScrollView';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -165,7 +166,7 @@ export function MemoryInsightsSheet() {
                 <Image
                   source={EMPTY_EXPLORE}
                   style={{ width: 64, height: 64, marginBottom: 12 }}
-                  resizeMode="contain"
+                  contentFit="contain"
                 />
                 <Text className="text-text-strong text-center" style={TYPE.label}>
                   Insights are generating
@@ -195,7 +196,7 @@ export function MemoryInsightsSheet() {
                 <Image
                   source={EMPTY_EXPLORE}
                   style={{ width: 64, height: 64, marginBottom: 8 }}
-                  resizeMode="contain"
+                  contentFit="contain"
                 />
                 <Text className="text-text-strong" style={TYPE.label}>No insights yet</Text>
                 <Text className="text-text-weak text-center leading-relaxed max-w-[220px]" style={TYPE.metadata}>

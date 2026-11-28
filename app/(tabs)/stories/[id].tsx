@@ -18,9 +18,9 @@ import {
   View,
   Text,
   ScrollView,
-  Image,
   useWindowDimensions,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { StoryActionsButton } from '@/components/memory/StoryActionsButton';
 import { StoryComposerBackdrop } from '@/components/editor/StoryComposerBackdrop';

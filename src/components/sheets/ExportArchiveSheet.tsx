@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import { Image, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -129,7 +130,7 @@ export function ExportArchiveSheet({onClose}: ExportArchiveSheetProps) {
         <Image
           source={EMPTY_MEMORIES_IMG}
           style={{width: 88, height: 88, marginBottom: 12}}
-          resizeMode="contain"
+          contentFit="contain"
         />
         <Text className="px-2 text-center text-text-weak" style={TYPE.body}>
           Create a complete ZIP with every story, capsule, and readable attachment in your vault.

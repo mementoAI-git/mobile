@@ -9,9 +9,9 @@ import {
   RefreshControl,
   StyleSheet,
   ImageBackground,
-  Image,
   type LayoutChangeEvent,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -97,7 +97,7 @@ const OverviewJourneyCard = React.memo(function OverviewJourneyCard({
           <Image
             source={icon}
             style={{ width: 60, height: 60 }}
-            resizeMode="contain"
+            contentFit="contain"
           />
         ) : typeof icon === 'string' ? (
           <Text className="" style={TYPE.screenTitle}>{icon}</Text>

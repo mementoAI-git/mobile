@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
-import { Image, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import PhoneCall from 'lucide-react-native/icons/phone-call';
 import { TAB_ICONS } from '@/constants/tab-icons';

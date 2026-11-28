@@ -1,6 +1,7 @@
 import { useThemedStyles } from '@/hooks/use-theme-colors';
 import React, { useEffect, useState } from 'react';
-import { AppState, View, StyleSheet, Text, Image } from 'react-native';
+import { AppState, View, StyleSheet, Text } from 'react-native';
+import { Image } from 'expo-image';
 import { BlurView } from 'expo-blur';
 import { COLORS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
@@ -42,7 +43,7 @@ export function AppSwitcherPrivacyBlur() {
     <View style={[StyleSheet.absoluteFill, styles.container]} pointerEvents="none">
       <BlurView intensity={70} tint="light" style={StyleSheet.absoluteFill} />
       <View style={styles.content}>
-        <Image source={LOGO} style={{ width: hs(64), height: hs(64), marginBottom: 12 }} resizeMode="contain" />
+        <Image source={LOGO} style={{ width: hs(64), height: hs(64), marginBottom: 12 }} contentFit="contain" />
         <Text style={[TYPE.cardTitle, styles.title]}>Memento Vault</Text>
         <Text style={[TYPE.metadata, styles.subtitle]}>PROTECTED & ENCRYPTED</Text>
       </View>
