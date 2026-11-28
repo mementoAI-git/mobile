@@ -14,11 +14,14 @@ describe('mobile stories layout', () => {
     expect(screen).not.toContain('<TextInput');
     expect(screen).not.toContain('placeholder="Search stories"');
     const header = screen.slice(screen.indexOf('const listHeader'), screen.indexOf('const emptyState'));
-    expect(header).toContain('<StoryFilterButton');
+    expect(header).toContain('<StoryFilterTabs');
     expect(header).toContain('onPress={handleSwitchView}');
   });
-  test('shows a count only on the selected filter', () => {
-    expect(screen).toContain('{active ? <Text');
+  test('shows a count only on the selected filter and slides the highlight between filters', () => {
+    const tabs = readFileSync('src/components/memory/StoryFilterTabs.tsx', 'utf8');
+    expect(tabs).toContain('{active ? (');
+    expect(tabs).toContain('withSpring(target.x');
+    expect(tabs).toContain('layout={LAYOUT}');
   });
   test('renders both grid and list modes with the same visible stories and filters', () => {
     expect(screen).toContain("viewMode === 'grid'");

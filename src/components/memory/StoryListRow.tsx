@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import dayjs from 'dayjs';
 import * as Haptics from 'expo-haptics';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import MoreVertical from 'lucide-react-native/icons/ellipsis-vertical';
+import MoreHorizontal from 'lucide-react-native/icons/ellipsis';
 import Mic from 'lucide-react-native/icons/mic';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SignedAttachmentImage } from '@/components/ui/SignedAttachmentImage';
@@ -17,8 +17,23 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useUiStore } from '@/store';
 import type { IMemory } from '@/types';
 
-const THUMBNAIL_SIZE = 40;
-const THUMBNAIL_STYLE = { width: THUMBNAIL_SIZE, height: THUMBNAIL_SIZE, borderRadius: 8 } as const;
+/** The Topics category row's cover size. */
+const THUMBNAIL_SIZE = 128;
+const THUMBNAIL_STYLE = { width: THUMBNAIL_SIZE, height: THUMBNAIL_SIZE, borderRadius: 16 } as const;
+
+/** The story's own words as plain text (never the AI summary). */
+function storyPreview(memory: IMemory) {
+  return (memory.body ?? '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&amp;/gi, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 /** The story's own image (or a video's poster) when it has one; otherwise null. */
 export function findStoryThumbnail(memory: IMemory) {
@@ -88,7 +103,7 @@ export const StoryListRow = React.memo(function StoryListRow({ memory, onOpen }:
 }) {
   const COLORS = useThemeColors();
   const title = getStoryRowTitle(memory);
-  const date = memory.created_at ? dayjs(memory.created_at).format('MMM DD, YYYY') : '';
+  const date = memory.created_at ? dayjs(memory.created_at).format('MMM D, YYYY') : '';
   const isRecording = useMemo(() => hasAudioAttachment(memory), [memory]);
   const duration = useMemo(() => (isRecording ? recordingDurationLabel(memory) : ''), [isRecording, memory]);
 
@@ -107,70 +122,57 @@ export const StoryListRow = React.memo(function StoryListRow({ memory, onOpen }:
     useUiStore.getState().openSheet('memory-actions', { memory });
   }, [memory]);
 
+  const preview = useMemo(() => storyPreview(memory), [memory]);
+
+  // Laid out like a Topics category row: words on the left, the cover on the right,
+  // a hairline above each row.
   return (
-    <Animated.View
-      style={[animStyle, {
-        backgroundColor: COLORS.fillWeak,
-        borderColor: COLORS.strokeWeak,
-        borderWidth: 1,
-        borderRadius: 16,
-      }]}
-    >
+    <Animated.View style={[animStyle, { borderTopWidth: 1, borderTopColor: COLORS.strokeWeak }]}>
       <TouchableOpacity
         onPress={handlePress}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
-        activeOpacity={0.9}
+        activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel={`Story: ${title}${isRecording ? ', recording' : ''}${duration ? `, ${duration}` : ''}${date ? `, ${date}` : ''}`}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, paddingRight: 64, minHeight: 74 }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 16 }}
       >
-        <StoryThumbnail memory={memory} />
-        <View style={{ flex: 1, gap: 4 }}>
-          <Text numberOfLines={1} style={[TYPE.bodyStrong, { color: COLORS.textStrong }]}>
+        <View style={{ flex: 1, gap: 6 }}>
+          <Text numberOfLines={2} style={[TYPE.bodyLargeSemi, { color: COLORS.textStrong }]}>
             {title}
           </Text>
+          {preview ? (
+            <Text numberOfLines={2} style={[TYPE.bodySmall, { color: COLORS.textWeak }]}>{preview}</Text>
+          ) : null}
           {date || isRecording ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
               {/* Recordings: a mic first, then the date · length. */}
               {isRecording ? (
-                <Mic size={12} color={COLORS.textWeak} strokeWidth={2} accessibilityLabel="Recording" />
+                <Mic size={14} color={COLORS.textWeak} strokeWidth={2} accessibilityLabel="Recording" />
               ) : null}
-              {date ? (
-                <Text style={[TYPE.metadata, { color: COLORS.textWeak }]} className="uppercase tracking-widest">
-                  {date}
-                </Text>
-              ) : null}
+              {date ? <Text style={[TYPE.metadata, { color: COLORS.textWeak }]}>{date}</Text> : null}
               {duration ? (
                 <>
                   {date ? <Text style={[TYPE.metadata, { color: COLORS.textWeak }]}>·</Text> : null}
-                  <Text style={[TYPE.metadata, { color: COLORS.textWeak, fontVariant: ['tabular-nums'] }]} className="tracking-widest">
-                    {duration}
-                  </Text>
+                  <Text style={[TYPE.metadata, { color: COLORS.textWeak, fontVariant: ['tabular-nums'] }]}>{duration}</Text>
                 </>
               ) : null}
             </View>
           ) : null}
         </View>
-      </TouchableOpacity>
-      <TouchableOpacity
-        onPress={handleActions}
-        hitSlop={4}
-        accessibilityRole="button"
-        accessibilityLabel={`Options for ${title}`}
-        style={{
-          position: 'absolute',
-          right: 12,
-          top: '50%',
-          marginTop: -22,
-          width: 44,
-          height: 44,
-          borderRadius: 22,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <MoreVertical size={18} color={COLORS.textStrong} />
+        <View>
+          <StoryThumbnail memory={memory} />
+          {/* Story options, as on the grid cards: a small pill on the cover. */}
+          <TouchableOpacity
+            onPress={handleActions}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`Options for ${title}`}
+            className="absolute top-2 right-2 size-8 rounded-full bg-black/50 items-center justify-center"
+          >
+            <MoreHorizontal size={14} color={COLORS.textInverse} />
+          </TouchableOpacity>
+        </View>
       </TouchableOpacity>
     </Animated.View>
   );

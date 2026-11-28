@@ -26,7 +26,7 @@ test('recording cards follow the masonry ratios and the grid card shape', () => 
 
 test('list rows keep titles to one line and mark recordings with a mic', () => {
   const row = readFileSync('src/components/memory/StoryListRow.tsx', 'utf8');
-  expect(row).toContain('<Text numberOfLines={1} style={[TYPE.bodyStrong');
-  expect(row).toContain('<Mic size={12}');
+  expect(row).toContain('<Text numberOfLines={2} style={[TYPE.bodyLargeSemi');
+  expect(row).toContain('<Mic size={14}');
   expect(row).toContain('>·</Text>');
 });

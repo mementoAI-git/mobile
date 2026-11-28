@@ -1,7 +1,7 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useCallback, useMemo } from 'react';
 import { useVoiceContent } from '@/features/voice-control/hooks';
-import { View, RefreshControl, ScrollView, Text } from 'react-native';
+import { View, RefreshControl } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BookOpen from 'lucide-react-native/icons/book-open';
@@ -11,6 +11,7 @@ import LayoutGrid from 'lucide-react-native/icons/layout-grid';
 import List from 'lucide-react-native/icons/list';
 import { CaptureFab } from '@/components/memory/CaptureFab';
 import { StoryListRow } from '@/components/memory/StoryListRow';
+import { StoryFilterTabs } from '@/components/memory/StoryFilterTabs';
 import { MasonryMemoryGrid } from '@/components/memory/MasonryMemoryGrid';
 import { Button, DashboardHeader, StoriesSkeleton, EmptyState, Spinner } from '@/components/ui';
 import { useGuardianLensStore } from '@/store/guardian-lens.store';
@@ -135,18 +136,7 @@ export default function StoriesScreen() {
   // Filters and the grid/list switch share one row.
   const listHeader = useMemo(() => (
     <View className="flex-row items-center gap-2.5 px-4 pt-4 pb-10">
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-1" contentContainerClassName="gap-2.5">
-        {filterTabs.map((filter) => (
-          <StoryFilterButton
-            key={filter.key}
-            filter={filter.key}
-            label={filter.label}
-            count={filter.count}
-            active={activeFilter === filter.key}
-            onSelect={setActiveFilter}
-          />
-        ))}
-      </ScrollView>
+      <StoryFilterTabs tabs={filterTabs} active={activeFilter} onSelect={setActiveFilter} />
       <Button
         variant="secondary"
         iconOnly
@@ -258,49 +248,12 @@ export default function StoriesScreen() {
 
 function storyKey(story: IMemory) { return story._id; }
 
-const StoryFilterButton = React.memo(function StoryFilterButton({ filter, label, count, active, onSelect }: {
-  filter: string;
-  label: string;
-  count: number;
-  active: boolean;
-  onSelect: (filter: string) => void;
-}) {
-  const COLORS = useThemeColors();
-  const handlePress = useCallback(() => {
-    void Haptics.selectionAsync();
-    onSelect(filter);
-  }, [onSelect, filter]);
-  const textColor = active ? COLORS.activeText : COLORS.textBase;
-  return (
-    <TouchableOpacity
-      onPress={handlePress}
-      activeOpacity={0.8}
-      accessibilityRole="tab"
-      accessibilityState={{ selected: active }}
-      accessibilityLabel={active ? `${label} ${count}` : label}
-      style={{
-        minHeight: minTouchTarget(44),
-        paddingHorizontal: 18,
-        borderRadius: 999,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        backgroundColor: active ? COLORS.activeFill : COLORS.fillWeak,
-      }}
-    >
-      <Text style={[TYPE.label, { color: textColor }]}>{label}</Text>
-      {/* Only the selected filter shows its count. */}
-      {active ? <Text style={[TYPE.label, { color: textColor, opacity: 0.6 }]}>{count}</Text> : null}
-    </TouchableOpacity>
-  );
-});
-
 const StoryListItem = React.memo(function StoryListItem({ memory, onOpen }: {
   memory: IMemory;
   onOpen: (id: string) => void;
 }) {
   return (
-    <View className="px-4 pb-3">
+    <View className="px-4">
       <StoryListRow memory={memory} onOpen={onOpen} />
     </View>
   );
