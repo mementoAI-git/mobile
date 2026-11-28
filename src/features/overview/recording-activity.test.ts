@@ -101,3 +101,13 @@ test('the floating recorder tucks smoothly to the side and has a white icon', ()
   expect(floating).toContain('<AudioLines size={22} color={colors.textStrong} />');
 });
 
+
+test('the timer and waveform live in their own context, so Overview does not re-render while recording', () => {
+  const session = readFileSync('src/features/overview/recording-session.tsx', 'utf8');
+  expect(session).toContain('<RecordingMeterContext.Provider value={meter}>');
+  const value = session.slice(session.indexOf('const value = useMemo<RecordingSession>'), session.indexOf('const meter = useMemo'));
+  expect(value).not.toContain('levels');
+  expect(value).not.toContain('duration');
+  expect(readFileSync('src/components/sheets/RecorderSheet.tsx', 'utf8')).toContain('useRecordingMeter()');
+  expect(readFileSync('src/components/overview/FloatingRecorder.tsx', 'utf8')).toContain('useRecordingMeter()');
+});

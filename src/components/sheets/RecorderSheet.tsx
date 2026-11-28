@@ -10,7 +10,7 @@ import { TYPE } from '@/constants/typography';
 import type { ThemeColors } from '@/constants/tokens';
 import { formatVoiceCallDuration } from '@/features/chat/voice-call-flow';
 import { SHEET_GROUP_GAP } from '@/features/layout/sheet-safe-area';
-import { useRecordingSession } from '@/features/overview/recording-session';
+import { useRecordingMeter, useRecordingSession } from '@/features/overview/recording-session';
 import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 
 const ROUND_BUTTON = { width: 56, height: 56, minHeight: 56 };
@@ -30,7 +30,8 @@ export function RecorderSheet({ onClose }: { onClose: () => void }) {
   const colors = useThemeColors();
   const styles = useThemeStyles(createStyles);
   const session = useRecordingSession();
-  const { isPaused, duration, levels, error, busy, recordingLive, saving, pending, startFailed, closeRequest, done, discard, togglePause } = session;
+  const { isPaused, error, busy, recordingLive, saving, pending, startFailed, closeRequest, done, discard, togglePause } = session;
+  const { duration, levels } = useRecordingMeter();
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
 

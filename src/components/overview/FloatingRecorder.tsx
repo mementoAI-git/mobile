@@ -31,7 +31,7 @@ import {
   floatingCallWidth,
   type FloatingCallSide,
 } from '@/features/chat/floating-call-position';
-import { useRecordingSession } from '@/features/overview/recording-session';
+import { useRecordingMeter, useRecordingSession } from '@/features/overview/recording-session';
 import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 
 /**
@@ -54,7 +54,8 @@ export function FloatingRecorder() {
 function FloatingRecorderCard() {
   const colors = useThemeColors();
   const styles = useThemeStyles(createStyles);
-  const { isPaused, duration, recordingLive, saving, open, done, togglePause } = useRecordingSession();
+  const { isPaused, recordingLive, saving, open, done, togglePause } = useRecordingSession();
+  const { duration } = useRecordingMeter();
   const insets = useSafeAreaInsets();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const width = floatingCallWidth(screenWidth);
