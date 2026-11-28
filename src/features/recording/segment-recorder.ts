@@ -13,6 +13,7 @@ export const RECORDING_BIT_RATE = 48_000;
  * most the segment being written; RNAudioAPI advises at least 200 KB for M4A segments.
  */
 export const SEGMENT_BYTES = 360_000;
+export const MICROPHONE_BUSY = 'The microphone is in use by a call or another recording.';
 /** Microphone level updates for the waveform: 10 a second. */
 const LEVEL_SAMPLE_RATE = 16_000;
 const LEVEL_BUFFER = 1_600;
@@ -78,6 +79,8 @@ export function createSegmentRecorder(takeId: string, events: SegmentRecorderEve
   if (file.status === 'error') throw new Error(file.message);
 
   let released = false;
+  /** True once this recorder configured and activated the audio session (so it may switch it off). */
+  let ownsSession = false;
   let interruptions: { remove(): void } | undefined;
 
   const release = () => {
@@ -86,12 +89,18 @@ export function createSegmentRecorder(takeId: string, events: SegmentRecorderEve
     try { recorder.clearOnAudioReady(); } catch { /* Already cleared. */ }
     try { recorder.clearOnError(); } catch { /* Already cleared. */ }
     interruptions?.remove();
+    // Never touch a session this recorder didn't set up: it may be a voice call's.
+    if (!ownsSession) return;
     try { AudioManager.observeAudioInterruptions(false); } catch { /* Not observing. */ }
     void AudioManager.setAudioSessionActivity(false).catch(() => {});
   };
 
   return {
     async start() {
+      // A voice call (or another take) holds the microphone: refuse before changing the
+      // audio session, which would cut the call's audio.
+      if (AudioRecorder.isRecordingOngoing()) throw new Error(MICROPHONE_BUSY);
+      ownsSession = true;
       // Play-and-record keeps other app sounds (and the call voice engine's setup) intact;
       // Bluetooth HFP lets AirPods and headsets be the microphone.
       AudioManager.setAudioSessionOptions({

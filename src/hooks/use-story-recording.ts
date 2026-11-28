@@ -14,6 +14,7 @@ import {
   writeJournal,
 } from '@/features/recording/recording-journal';
 import {
+  MICROPHONE_BUSY,
   createSegmentRecorder,
   isNativeRecordingOngoing,
   type SegmentRecorder,
@@ -24,6 +25,7 @@ import { logger } from '@/lib/logger';
 type Phase = 'idle' | 'starting' | 'recording' | 'transcribing';
 
 export const START_FAILED_MESSAGE = 'The microphone didn’t start. Close other apps using audio, then try again.';
+export const MIC_BUSY_MESSAGE = 'The microphone is busy with a call. End the call, then record.';
 export const LOW_STORAGE_MESSAGE = 'Your phone is almost out of space. Free up some room to record.';
 export const STORAGE_FULL_MESSAGE = 'Your phone ran out of space, so recording stopped. What was recorded is kept.';
 
@@ -297,7 +299,8 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
           recorder = candidate;
         } catch (cause) {
           candidate.release();
-          if (attempt === 1) throw cause;
+          // A call holds the microphone: retrying won't help.
+          if (attempt === 1 || (cause instanceof Error && cause.message === MICROPHONE_BUSY)) throw cause;
           await new Promise<void>((resolve) => setTimeout(resolve, 400));
         }
       }
@@ -317,7 +320,9 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
       const id = takeId.current;
       if (id) { deleteSegments(id); await clearJournal(owner).catch(() => {}); takeId.current = null; }
       engine.current?.release(); engine.current = null;
-      if (mounted.current) setError(START_FAILED_MESSAGE);
+      if (mounted.current) {
+        setError(cause instanceof Error && cause.message === MICROPHONE_BUSY ? MIC_BUSY_MESSAGE : START_FAILED_MESSAGE);
+      }
       transition('idle'); return false;
     }
   }, [owner, session, setPaused, transition]);

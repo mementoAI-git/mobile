@@ -35,7 +35,9 @@ test('a microphone that fails to start is retried once and then offers Try again
   expect(hook).toContain('setTimeout(resolve, 400)');
   expect(hook).toContain('for (let attempt = 0; attempt < 2 && !recorder; attempt += 1)');
   // The native error is logged, never shown.
-  expect(hook).toContain('setError(START_FAILED_MESSAGE)');
+  expect(hook).toContain(': START_FAILED_MESSAGE);');
+  // A call holding the microphone gets its own message instead.
+  expect(hook).toContain('MIC_BUSY_MESSAGE');
   expect(read('src/components/sheets/RecorderSheet.tsx')).toContain("startFailed ? 'Try again'");
   expect(read('src/features/overview/recording-session.tsx')).toContain('else if (startFailed) void start();');
 });

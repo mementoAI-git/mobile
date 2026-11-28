@@ -25,3 +25,10 @@ test('the iOS join module copies AAC without re-encoding and skips unreadable se
   expect(swift).toContain('AVAssetExportPresetPassthrough');
   expect(swift).toContain('else { continue }');
 });
+
+test('never changes or switches off an audio session it did not set up (a voice call)', () => {
+  const source = readFileSync('src/features/recording/segment-recorder.ts', 'utf8');
+  const start = source.slice(source.indexOf('async start()'));
+  expect(start.indexOf('isRecordingOngoing()')).toBeLessThan(start.indexOf('setAudioSessionOptions'));
+  expect(source).toContain('if (!ownsSession) return;');
+});
