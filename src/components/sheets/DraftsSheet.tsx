@@ -15,16 +15,15 @@ import React, { useEffect, useCallback, useMemo, useRef } from 'react';
 import { View, Text } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { Image } from 'expo-image';
-import { useFonts } from 'expo-font';
 import { getQuestionIdenticonUrl } from '@/features/explore/question-presentation';
 import { SheetScrollView } from './SheetScrollView';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SheetHeader } from './SheetHeader';
+import { ClearDraftsButton } from './ClearDraftsButton';
 import * as Haptics from 'expo-haptics';
 import { useUiStore } from '@/store';
 
-import { FONTS } from '@/constants/tokens';
-import { TYPE, getDraftTypography } from '@/constants/typography';
+import { TYPE } from '@/constants/typography';
 import dayjs from 'dayjs';
 import NetInfo from '@react-native-community/netinfo';
 import { get, post, put, del } from '@/api/mutations';
@@ -113,9 +112,6 @@ export const deleteDraft = (
 
 export function DraftsSheet({ onClose }: { onClose?: () => void } = {}) {
   const COLORS = useThemeColors();
-  const [fontsLoaded] = useFonts({ DraftsDMSans: require('../../../assets/images/drafts/dm-sans.ttf') });
-  const draftFont = fontsLoaded ? 'DraftsDMSans' : FONTS.sans;
-  const draftType = getDraftTypography(draftFont);
   const mutationVersion = useRef(0);
   const sheetProps = useUiStore((s) => s.sheetProps);
   const closeSheet = useUiStore((s) => s.closeSheet);
@@ -185,19 +181,6 @@ export function DraftsSheet({ onClose }: { onClose?: () => void } = {}) {
       <View style={{ height: 1, backgroundColor: COLORS.strokeWeak }}>
         <Image source={require('../../../assets/images/drafts/divider.svg')} contentFit="fill" tintColor={COLORS.textStrong} style={{ width: '100%', height: 1 }} />
       </View>
-      {drafts.length > 0 && (
-        <View style={{ alignItems: 'flex-start', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12 }}>
-          <Button
-            variant="ghost"
-            onPress={handleClearAll}
-            accessibilityLabel="Clear all drafts"
-            style={{ minHeight: 44, paddingHorizontal: 12, gap: 4, borderRadius: 22, backgroundColor: `${COLORS.error}14`, borderWidth: 1, borderColor: `${COLORS.error}30` }}
-            rightIcon={<Image source={require('../../../assets/images/drafts/clear-all.svg')} style={{ width: 16, height: 16 }} tintColor={COLORS.error} />}
-          >
-            <Text style={{ ...draftType.action, color: COLORS.error }}>Clear all</Text>
-          </Button>
-        </View>
-      )}
       <SheetScrollView
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
@@ -205,39 +188,45 @@ export function DraftsSheet({ onClose }: { onClose?: () => void } = {}) {
       >
         {drafts.length === 0 && (
           <View style={{ alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24, gap: 8 }}>
-            <Text style={{ ...draftType.emptyTitle, color: COLORS.textStrong }}>Draft is empty</Text>
-            <Text style={{ ...draftType.emptyDescription, color: COLORS.textBase, textAlign: 'center' }}>Your saved drafts will appear here.</Text>
+            <Text style={{ ...TYPE.button, color: COLORS.textStrong }}>Draft is empty</Text>
+            <Text style={{ ...TYPE.bodySmall, color: COLORS.textBase, textAlign: 'center' }}>Your saved drafts will appear here.</Text>
           </View>
         )}
         {drafts.map((draft) => (
-          <DraftRow key={draft.id} draft={draft} font={draftFont} onLoad={handleLoad} onDelete={handleDelete} />
+          <DraftRow key={draft.id} draft={draft} onLoad={handleLoad} onDelete={handleDelete} />
         ))}
+        {/* iOS puts bulk destructive actions quietly at the end of the list, behind a confirmation. */}
+        {drafts.length > 0 && (
+          <View style={{ paddingHorizontal: 20, paddingTop: 14 }}>
+            <ClearDraftsButton count={drafts.length} onConfirm={handleClearAll} textStyle={TYPE.bodyLarge} />
+          </View>
+        )}
       </SheetScrollView>
     </View>
   );
 }
 
-const DraftRow = React.memo(function DraftRow({ draft, font, onLoad, onDelete }: {
+// iOS list sizes on the app's type roles: title bodyLarge (16, iOS Body is 17), date
+// bodySmall (14), a quieter body-size Delete, all in the app font.
+const DraftRow = React.memo(function DraftRow({ draft, onLoad, onDelete }: {
   draft: StoryDraft;
-  font: string;
   onLoad: (draft: StoryDraft) => void;
   onDelete: (id: string) => void;
 }) {
   const colors = useThemeColors();
-  const draftType = getDraftTypography(font);
   const handleLoad = useCallback(() => onLoad(draft), [onLoad, draft]);
   const handleDelete = useCallback(() => onDelete(draft.id), [onDelete, draft.id]);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: colors.strokeWeak }}>
       <Button variant="ghost" iconOnly onPress={handleLoad} accessibilityLabel={`Open draft: ${draft.title.trim() || 'Untitled draft'}`} style={{ flex: 1, justifyContent: 'flex-start', paddingHorizontal: 0, gap: 12, minHeight: 44 }}>
         <Image source={{ uri: getQuestionIdenticonUrl(draft.id) }} style={{ width: 40, height: 40, borderRadius: 10, flexShrink: 0, backgroundColor: colors.fillWeak }} contentFit="cover" />
-        <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-          <Text numberOfLines={1} style={{ ...draftType.action, color: colors.textStrong }}>{draft.title.trim() || 'Untitled draft'}</Text>
-          <Text numberOfLines={1} style={{ ...draftType.date, color: colors.textBase }}>{dayjs(draft.updatedAt).format('M/D/YYYY, h:mm A')}</Text>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <Text numberOfLines={1} style={{ ...TYPE.bodyLarge, color: colors.textStrong }}>{draft.title.trim() || 'Untitled draft'}</Text>
+          <Text numberOfLines={1} style={{ ...TYPE.bodySmall, color: colors.textWeak }}>{dayjs(draft.updatedAt).format('M/D/YYYY, h:mm A')}</Text>
         </View>
       </Button>
       <Button variant="ghost" onPress={handleDelete} accessibilityLabel={`Delete draft: ${draft.title.trim() || 'Untitled draft'}`} style={{ minHeight: 44, paddingHorizontal: 0 }}>
-        <Text style={{ ...draftType.action, color: colors.textStrong }}>Delete</Text>
+        <Text style={{ ...TYPE.body, color: colors.textBase }}>Delete</Text>
       </Button>
     </View>
   );
