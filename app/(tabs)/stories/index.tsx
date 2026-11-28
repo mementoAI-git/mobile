@@ -11,6 +11,7 @@ import LayoutGrid from 'lucide-react-native/icons/layout-grid';
 import List from 'lucide-react-native/icons/list';
 import { CaptureFab } from '@/components/memory/CaptureFab';
 import { StoryListRow } from '@/components/memory/StoryListRow';
+import { StoryListRowB } from '@/components/memory/StoryListRowB';
 import { StoryFilterTabs } from '@/components/memory/StoryFilterTabs';
 import { MasonryMemoryGrid } from '@/components/memory/MasonryMemoryGrid';
 import { Button, DashboardHeader, StoriesSkeleton, EmptyState, Spinner } from '@/components/ui';
@@ -29,6 +30,12 @@ import { runtimeDiagnostics } from '@/lib/runtime-diagnostics';
 
 
 const FILTERS = ['All', 'Bookmarked', 'Deleted'];
+
+/**
+ * List view row style. A (default): laid out like the Topics category rows. B: the compact
+ * card rows with a small thumbnail. Keep both.
+ */
+const STORY_LIST_STYLE: 'A' | 'B' = 'A';
 
 /** The view switch is a circle the height of the filter pills beside it. */
 const VIEW_SWITCH_HEIGHT = minTouchTarget(44);
@@ -252,9 +259,14 @@ const StoryListItem = React.memo(function StoryListItem({ memory, onOpen }: {
   memory: IMemory;
   onOpen: (id: string) => void;
 }) {
-  return (
+  // Style A rows are divided by hairlines; Style B cards sit 12px apart.
+  return STORY_LIST_STYLE === 'A' ? (
     <View className="px-4">
       <StoryListRow memory={memory} onOpen={onOpen} />
+    </View>
+  ) : (
+    <View className="px-4 pb-3">
+      <StoryListRowB memory={memory} onOpen={onOpen} />
     </View>
   );
 });

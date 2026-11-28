@@ -17,9 +17,12 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useUiStore } from '@/store';
 import type { IMemory } from '@/types';
 
-/** The Topics category row's cover size. */
-const THUMBNAIL_SIZE = 128;
-const THUMBNAIL_STYLE = { width: THUMBNAIL_SIZE, height: THUMBNAIL_SIZE, borderRadius: 16 } as const;
+/**
+ * Style A's cover: the Topics category row's 128px cover, 15% smaller, since most stories
+ * show a pattern rather than a photo. Topics keeps 128px.
+ */
+const COVER_SIZE = Math.round(128 * 0.85);
+const COVER_RADIUS = 14;
 
 /** The story's own words as plain text (never the AI summary). */
 function storyPreview(memory: IMemory) {
@@ -45,8 +48,13 @@ export function findStoryThumbnail(memory: IMemory) {
 }
 
 /** Story thumbnail first; the DiceBear identicon seeded by the story id otherwise, or if the image fails. */
-const StoryThumbnail = React.memo(function StoryThumbnail({ memory }: { memory: IMemory }) {
+export const StoryThumbnail = React.memo(function StoryThumbnail({ memory, size, radius }: {
+  memory: IMemory;
+  size: number;
+  radius: number;
+}) {
   const COLORS = useThemeColors();
+  const coverStyle = { width: size, height: size, borderRadius: radius };
   const attachment = useMemo(() => findStoryThumbnail(memory), [memory]);
   const [failed, setFailed] = useState(false);
   const handleError = useCallback(() => setFailed(true), []);
@@ -59,7 +67,7 @@ const StoryThumbnail = React.memo(function StoryThumbnail({ memory }: { memory: 
         context={{ memory_id: memory._id }}
         preferThumbnail
         resizeMode="cover"
-        style={[THUMBNAIL_STYLE, background]}
+        style={[coverStyle, background]}
         onError={handleError}
       />
     );
@@ -67,7 +75,7 @@ const StoryThumbnail = React.memo(function StoryThumbnail({ memory }: { memory: 
   return (
     <Image
       source={{ uri: getQuestionIdenticonUrl(memory._id) }}
-      style={[THUMBNAIL_STYLE, background]}
+      style={[coverStyle, background]}
       contentFit="cover"
       cachePolicy="disk"
       accessibilityIgnoresInvertColors
@@ -91,12 +99,13 @@ export function recordingDurationLabel(memory: IMemory) {
   return seconds > 0 ? formatVoiceNoteDuration(seconds) : '';
 }
 
-function getStoryRowTitle(memory: IMemory): string {
+export function getStoryRowTitle(memory: IMemory): string {
   const promptText = (memory as IMemory & { prompt_text?: string }).prompt_text?.trim();
   if (memory.prompt_type && promptText) return promptText;
   return memory.title?.trim() || 'Untitled story';
 }
 
+/** Style A (default): laid out like a Topics category row. Style B is StoryListRowB. */
 export const StoryListRow = React.memo(function StoryListRow({ memory, onOpen }: {
   memory: IMemory;
   onOpen: (id: string) => void;
@@ -161,7 +170,7 @@ export const StoryListRow = React.memo(function StoryListRow({ memory, onOpen }:
           ) : null}
         </View>
         <View>
-          <StoryThumbnail memory={memory} />
+          <StoryThumbnail memory={memory} size={COVER_SIZE} radius={COVER_RADIUS} />
           {/* Story options, as on the grid cards: a small pill on the cover. */}
           <TouchableOpacity
             onPress={handleActions}
