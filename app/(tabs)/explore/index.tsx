@@ -62,14 +62,15 @@ export default function ExploreScreen() {
   const voiceScrollRef = useVoiceScroll<FlatList<any>>();
   const listHeader = useMemo(
     () => (
-      <Animated.View entering={FadeInDown.duration(600)} className="pt-4 pb-6">
+      // The first category row's own 16px top padding is the gap under "Categories", like other section headings.
+      <Animated.View entering={FadeInDown.duration(600)} className="pt-4">
         <View className="mb-10"><DailyPromptSection compact /></View>
 
-        <Animated.Text className="text-text-strong mb-4" style={TYPE.sectionTitle}>
+        <Animated.Text className="text-text-strong" style={TYPE.sectionTitle}>
           Categories
         </Animated.Text>
         {usingBundledCatalog && !isLoading && (
-          <Text accessibilityRole="text" className="text-text-weak" style={TYPE.body}>
+          <Text accessibilityRole="text" className="text-text-weak mt-2" style={TYPE.body}>
             Questions are temporarily unavailable while Topics is being updated. Pull down to try again.
           </Text>
         )}
