@@ -28,6 +28,7 @@ import { isPermissionGranted } from '@/lib/permission-recovery';
 import { showPermissionRecoveryAlert } from '@/lib/show-permission-recovery-alert';
 import { useUserStore } from '@/store';
 import { TYPE } from '@/constants/typography';
+import { getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
 
 
 // Same choices as web; values are the API's feedback types.
@@ -181,13 +182,13 @@ export default function FeedbackSettingsScreen() {
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? -insets.bottom + 8 : 0}
       >
         <ResponsiveScreen maxWidth={720}>
           <ScrollView
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingTop: 16, paddingBottom: Math.max(insets.bottom, 16) + 32, gap: 40 }}
+            contentContainerStyle={{ paddingTop: 8, paddingBottom: 24, gap: 24 }}
           >
             {/* Web feedback page: description, then the form. */}
             <Text style={{ ...TYPE.bodyLarge, color: COLORS.textWeak }}>
@@ -202,16 +203,22 @@ export default function FeedbackSettingsScreen() {
               className="h-12 rounded-[12px] border border-stroke-weak bg-fill-weak"
             />
 
-            <TextInput
-              label="Message"
-              value={message}
-              onChangeText={setMessage}
-              placeholder="What happened, or what would you like to see?"
-              variant="filled"
-              multiline
-              textAlignVertical="top"
-              inputClassName="min-h-[128px]"
-            />
+            {/* Own label so it matches the Feedback type label (TextInput's filled label is smaller and indented). */}
+            <View>
+              <Text className="mb-1.5 text-text-strong" style={TYPE.label}>
+                Message
+              </Text>
+              <TextInput
+                accessibilityLabel="Message"
+                value={message}
+                onChangeText={setMessage}
+                placeholder="What happened, or what would you like to see?"
+                variant="filled"
+                multiline
+                textAlignVertical="top"
+                inputClassName="min-h-[128px]"
+              />
+            </View>
 
             <View style={{ gap: 12 }}>
               <TouchableOpacity
@@ -321,7 +328,10 @@ export default function FeedbackSettingsScreen() {
                 </View>
               ) : null}
             </View>
+          </ScrollView>
 
+          {/* Pinned to the bottom, 8px above the home indicator; rises with the keyboard. */}
+          <View style={{ paddingTop: 12, paddingBottom: getSheetActionsBottomPadding(insets.bottom) }}>
             <Button
               size="lg"
               rounded="full"
@@ -332,7 +342,7 @@ export default function FeedbackSettingsScreen() {
             >
               {submitFeedback.isPending ? 'Sending…' : 'Send feedback'}
             </Button>
-          </ScrollView>
+          </View>
         </ResponsiveScreen>
       </KeyboardAvoidingView>
     </SafeAreaView>

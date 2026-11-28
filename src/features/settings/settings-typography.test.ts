@@ -239,7 +239,7 @@ describe('Settings typography', () => {
 
     expect(feedbackScreen).toContain('<SettingsSubpageHeader title="Send" accent="feedback"');
     expect(feedbackScreen).toContain('Share a bug, an idea, or something we could improve.');
-    expect(feedbackScreen).toContain('label="Message"');
+    expect(feedbackScreen).toContain('accessibilityLabel="Message"');
     expect(feedbackScreen).toContain('Add screenshots');
     expect(feedbackScreen).toContain('border border-stroke-weak bg-fill-weak');
     expect(feedbackScreen).toContain('variant="filled"');
