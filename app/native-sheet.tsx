@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUiStore } from '@/store';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { SELF_MANAGED, SHEET_CONFIGS } from '@/components/sheets/SheetManager';
-import { NativeSheetContext, nativeSheetPresence } from '@/components/sheets/native-sheet-context';
+import { NativeSheetContext, nativeSheetPresence, nextNativeSheetRouteId } from '@/components/sheets/native-sheet-context';
 import { getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
 import { nativeSheetDetents } from '@/features/layout/native-sheet-detents';
 
@@ -22,28 +22,53 @@ export default function NativeSheetScreen() {
   const activeSheet = useUiStore((s) => s.activeSheet);
   const sheetProps = useUiStore((s) => s.sheetProps);
   const closeSheet = useUiStore((s) => s.closeSheet);
-  const config = activeSheet ? SHEET_CONFIGS[activeSheet] : undefined;
+
+  // This route owns the open native sheet from mount until it closes.
+  const [routeId] = useState(nextNativeSheetRouteId);
+  const closingRef = useRef(false);
+  useEffect(() => {
+    nativeSheetPresence.owner = routeId;
+    nativeSheetPresence.presented = true;
+  }, [routeId]);
+
+  // What this sheet shows. It follows the store while open (one sheet can open another in
+  // place), but freezes once closing, so a sheet opened during the dismissal never appears
+  // in this one too.
+  const [shown, setShown] = useState({ name: activeSheet, props: sheetProps });
+  useEffect(() => {
+    if (closingRef.current || !activeSheet || !SHEET_CONFIGS[activeSheet]?.native) return;
+    setShown({ name: activeSheet, props: sheetProps });
+  }, [activeSheet, sheetProps]);
+
+  const config = shown.name ? SHEET_CONFIGS[shown.name] : undefined;
   const detents = useMemo(() => nativeSheetDetents(config), [config]);
 
-  // Swiped down (or popped some other way): the sheet is gone, so clear it from the store.
+  // Swiped down (or popped some other way): if this route still owns the sheet, clear it.
   useEffect(() => () => {
+    if (nativeSheetPresence.owner !== routeId) return;
+    nativeSheetPresence.owner = null;
     nativeSheetPresence.presented = false;
     const { activeSheet: open } = useUiStore.getState();
     if (open && SHEET_CONFIGS[open]?.native) useUiStore.getState().closeSheet();
-  }, []);
+  }, [routeId]);
 
   // Closing from inside the sheet; a follow-up (another sheet) waits for the dismissal.
   const close = useCallback((afterDismiss?: unknown) => {
-    nativeSheetPresence.presented = false;
+    if (closingRef.current) return;
+    closingRef.current = true;
+    if (nativeSheetPresence.owner === routeId) {
+      nativeSheetPresence.owner = null;
+      nativeSheetPresence.presented = false;
+    }
     closeSheet();
     if (router.canGoBack()) router.back();
     if (typeof afterDismiss === 'function') setTimeout(afterDismiss as () => void, 350);
-  }, [closeSheet, router]);
+  }, [closeSheet, routeId, router]);
 
   const noop = useCallback(() => {}, []);
-  if (!config || !activeSheet) return null;
+  if (!config || !shown.name) return null;
   const Content = config.component;
-  const selfManaged = SELF_MANAGED.has(activeSheet);
+  const selfManaged = SELF_MANAGED.has(shown.name);
 
   return (
     <NativeSheetContext.Provider value>
@@ -62,7 +87,7 @@ export default function NativeSheetScreen() {
           paddingBottom: getSheetActionsBottomPadding(insets.bottom),
         }}
       >
-        <Content {...sheetProps} onClose={close} expandSheet={noop} collapseSheet={noop} />
+        <Content {...shown.props} onClose={close} expandSheet={noop} collapseSheet={noop} />
       </ScrollView>
     </NativeSheetContext.Provider>
   );

@@ -59,4 +59,13 @@ describe('native sheet rollout', () => {
     expect(route).toContain('<NativeSheetContext.Provider value>');
     for (const name of nativeSheets) expect(manager).not.toMatch(new RegExp(`'${name}'[^\\n]*BottomSheet`));
   });
+
+  test('a closing native sheet keeps its own content and only its owner resets the open state', () => {
+    const route = readFileSync('app/native-sheet.tsx', 'utf8');
+    // Frozen once closing, so a sheet opened during the dismissal never shows in this one too.
+    expect(route).toContain('if (closingRef.current || !activeSheet');
+    expect(route).toContain('<Content {...shown.props}');
+    // A late cleanup from an old route can't close or un-present a newer sheet.
+    expect(route).toContain('if (nativeSheetPresence.owner !== routeId) return;');
+  });
 });
