@@ -90,7 +90,7 @@ test('sheets with bottom buttons pin them with SheetActions on a filling root', 
 });
 
 test('sheets that confirm in place show the iOS Done checkmark in the header', async () => {
-  for (const sheet of ['AppearanceSheet', 'CalendarSheets', 'MemoryActionsSheet']) {
+  for (const sheet of ['AppearanceSheet', 'CalendarSheets', 'StoryDetailsSheet']) {
     const source = await Bun.file(`src/components/sheets/${sheet}.tsx`).text();
     expect(source, sheet).toContain('onDone={');
     expect(source, sheet).not.toContain('>Done</Button>');

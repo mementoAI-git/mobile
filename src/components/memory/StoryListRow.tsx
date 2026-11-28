@@ -7,6 +7,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 import MoreHorizontal from 'lucide-react-native/icons/ellipsis';
 import Mic from 'lucide-react-native/icons/mic';
 import { TouchableOpacity } from '@/components/ui/Touchable';
+import { StoryActionsButton } from './StoryActionsButton';
 import { SignedAttachmentImage } from '@/components/ui/SignedAttachmentImage';
 import { TYPE } from '@/constants/typography';
 import { getQuestionIdenticonUrl } from '@/features/explore/question-presentation';
@@ -114,10 +115,6 @@ export const StoryListRow = React.memo(function StoryListRow({ memory, onOpen, f
     onOpen(memory._id);
   }, [onOpen, memory._id]);
 
-  const handleActions = useCallback(() => {
-    Haptics.selectionAsync();
-    useUiStore.getState().openSheet('memory-actions', { memory });
-  }, [memory]);
 
   // Laid out like a Topics category row: title and date on the left, the cover on the
   // right, a hairline between rows (none above the first). No body preview.
@@ -155,15 +152,7 @@ export const StoryListRow = React.memo(function StoryListRow({ memory, onOpen, f
         <View>
           <StoryThumbnail memory={memory} size={COVER_SIZE} radius={COVER_RADIUS} />
           {/* Story options, as on the grid cards: a small pill on the cover. */}
-          <TouchableOpacity
-            onPress={handleActions}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={`Options for ${title}`}
-            className="absolute top-2 right-2 size-8 rounded-full bg-black/50 items-center justify-center"
-          >
-            <MoreHorizontal size={14} color={COLORS.textInverse} />
-          </TouchableOpacity>
+          <StoryActionsButton memory={memory} accessibilityLabel={`Options for ${title}`} size={32} iconSize={14} iconColor={COLORS.textInverse} background={COLORS.mediaScrim} className="absolute top-2 right-2" />
         </View>
       </TouchableOpacity>
     </Animated.View>

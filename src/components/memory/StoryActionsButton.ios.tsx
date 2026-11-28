@@ -1,0 +1,92 @@
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { Button, ConfirmationDialog, Host, Image, Menu, Section, Text } from '@expo/ui/swift-ui';
+import { accessibilityLabel as a11yLabel, background as backgroundModifier, font, foregroundStyle, frame, shapes } from '@expo/ui/swift-ui/modifiers';
+import { useResolvedAppearance } from '@/hooks/use-theme-colors';
+import { useStoryActions } from '@/hooks/use-story-actions';
+import { toSwiftColor } from '@/lib/swift-color';
+import { STORY_ACTIONS_TAP_SIZE, type StoryActionsButtonProps } from './StoryActionsButton.types';
+
+/**
+ * iOS: the story's ••• is the system menu, as in Photos and Notes. Share, Copy Link and
+ * Bookmark act in one tap; Edit Details… opens the Story details sheet; Delete Story
+ * asks first in the system confirmation dialog, anchored to the button.
+ */
+export function StoryActionsButton({
+  memory, accessibilityLabel, size = 32, iconColor, background, style, className, onDeleted,
+}: StoryActionsButtonProps) {
+  const scheme = useResolvedAppearance() === 'light' ? 'light' : 'dark';
+  const actions = useStoryActions(memory, { onDeleted });
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const tap = Math.max(size, STORY_ACTIONS_TAP_SIZE);
+  // Bare glyphs (no circle) use the toolbar size; in a circle, about half its diameter.
+  const glyph = background ? Math.max(13, Math.min(17, Math.round(size * 0.47))) : 17;
+  const bleed = (tap - size) / 2;
+  const title = memory.title?.trim();
+
+  return (
+    // The tap area is 44pt; the margin keeps the visible circle where the old button sat.
+    <View style={style} className={className} pointerEvents="box-none">
+      <Host matchContents colorScheme={scheme} style={{ margin: -bleed }}>
+        <ConfirmationDialog
+          title={title ? `Delete “${title}”?` : 'Delete this story?'}
+          titleVisibility="visible"
+          isPresented={confirmingDelete}
+          onIsPresentedChange={setConfirmingDelete}
+        >
+          <ConfirmationDialog.Trigger>
+            <Menu
+              modifiers={[a11yLabel(accessibilityLabel)]}
+              label={(
+                <Image
+                  // iOS menus use the horizontal ellipsis everywhere (Style B's ⋮ included),
+                  // semibold at about half the circle, as on Photos' overlay buttons.
+                  systemName="ellipsis"
+                  modifiers={[
+                    font({ size: glyph, weight: 'semibold' }),
+                    foregroundStyle(iconColor),
+                    frame({ width: size, height: size }),
+                    ...(background ? [backgroundModifier(toSwiftColor(background), shapes.circle())] : []),
+                    frame({ width: tap, height: tap }),
+                  ]}
+                />
+              )}
+            >
+              <Section>
+                <Button label="Share" systemImage="square.and.arrow.up" onPress={() => { void actions.share(); }} />
+                <Button label="Copy Link" systemImage="link" onPress={() => { void actions.copyLink(); }} />
+                <Button
+                  label={actions.bookmarked ? 'Remove Bookmark' : 'Add Bookmark'}
+                  systemImage={actions.bookmarked ? 'bookmark.slash' : 'bookmark'}
+                  onPress={actions.bookmark}
+                />
+              </Section>
+              <Section>
+                <Button label="Edit Details…" systemImage="slider.horizontal.3" onPress={actions.editDetails} />
+              </Section>
+              <Section>
+              <Button
+                role="destructive"
+                label="Delete Story"
+                systemImage="trash"
+                onPress={() => {
+                  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                  setConfirmingDelete(true);
+                }}
+              />
+              </Section>
+            </Menu>
+          </ConfirmationDialog.Trigger>
+          <ConfirmationDialog.Actions>
+            <Button role="destructive" label="Delete Story" onPress={() => { setConfirmingDelete(false); actions.deleteStory(); }} />
+            <Button role="cancel" label="Cancel" onPress={() => setConfirmingDelete(false)} />
+          </ConfirmationDialog.Actions>
+          <ConfirmationDialog.Message>
+            <Text>This can’t be undone.</Text>
+          </ConfirmationDialog.Message>
+        </ConfirmationDialog>
+      </Host>
+    </View>
+  );
+}

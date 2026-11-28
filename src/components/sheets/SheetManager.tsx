@@ -15,6 +15,7 @@ import { CreateCapsuleSheet } from './CreateCapsuleSheet';
 import { AddBeneficiarySheet } from './AddBeneficiarySheet';
 import { BeneficiaryActionsSheet } from './BeneficiaryActionsSheet';
 import { MemoryActionsSheet } from './MemoryActionsSheet';
+import { StoryDetailsSheet } from './StoryDetailsSheet';
 import { CapsuleActionsSheet } from './CapsuleActionsSheet';
 import { CreateGroupSheet } from './CreateGroupSheet';
 import { ShareMemorySheet } from './ShareMemorySheet';
@@ -74,6 +75,8 @@ export const SHEET_CONFIGS: Record<string, {
   'add-beneficiary': { component: AddBeneficiarySheet, native: true, snapPoints: ['92%'], dynamic: false, keyboardBehavior: 'fillParent', androidKeyboardInputMode: 'adjustResize' },
   'beneficiary-actions': { component: BeneficiaryActionsSheet, native: true, dynamic: true },
   'memory-actions': { component: MemoryActionsSheet, native: true, dynamic: true },
+  // A SwiftUI Form on iOS scrolls, so the sheet has fixed heights instead of fitting its content.
+  'memory-details': { component: StoryDetailsSheet, native: true, nativeDetents: [0.6, 0.92], horizontalPadding: 0, dynamic: false, snapPoints: ['60%', '92%'] },
   'capsule-actions': { component: CapsuleActionsSheet, dynamic: true },
   'share-memory': { component: ShareMemorySheet, native: true, dynamic: true },
   'add-member-to-group': { component: AddMemberToGroupSheet, native: true, snapPoints: ['88%'], dynamic: false, keyboardBehavior: 'fillParent', androidKeyboardInputMode: 'adjustResize' },

@@ -4,6 +4,10 @@ import React, { useCallback, useMemo, useEffect, useState } from 'react';
 import { View, Text, Image, ActivityIndicator } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { TouchableOpacity } from '@/components/ui/Touchable';
+import { StoryActionsButton } from './StoryActionsButton';
+
+/** The white-tinted ••• pill on photo, video and recording covers (white at 20%). */
+const OVERLAY_WHITE = 'rgba(255,255,255,0.2)';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import Animated, {
@@ -154,13 +158,12 @@ function formatRecordingClock(secs: number) {
 }
 
 /** Voice recording story card: weak fill, two faint rings, a white waveform and the time in a chip. */
-function VoiceRecordingCardVisual({ memory, seconds, aspectRatio, onOpenPlayer, onActions }: {
+function VoiceRecordingCardVisual({ memory, seconds, aspectRatio, onOpenPlayer }: {
   memory: IMemory;
   seconds: number;
   /** The grid's seeded masonry ratio, so recordings vary in height like other cards. */
   aspectRatio: number;
   onOpenPlayer: () => void;
-  onActions: () => void;
 }) {
   const colors = useThemeColors();
   const waveformColor = recordingWaveformColor(colors);
@@ -204,14 +207,7 @@ function VoiceRecordingCardVisual({ memory, seconds, aspectRatio, onOpenPlayer, 
           <Text style={{ ...TYPE.metadata, color: colors.textStrong, fontVariant: ['tabular-nums'] }}>{clock}</Text>
         </View>
       </TouchableOpacity>
-      <TouchableOpacity
-        onPress={onActions}
-        hitSlop={8}
-        accessibilityLabel="Story options"
-        className="absolute top-2 right-2 size-7 rounded-full bg-fill-weak items-center justify-center"
-      >
-        <MoreHorizontal size={12} color={colors.textBase} />
-      </TouchableOpacity>
+      <StoryActionsButton memory={memory} accessibilityLabel="Story options" size={28} iconSize={12} iconColor={colors.textBase} background={colors.fillWeak} className="absolute top-2 right-2" />
     </View>
   );
 }
@@ -220,12 +216,10 @@ function MasonryAudioCardVisual({
   memory,
   audioMedia,
   aspectRatio,
-  handleActions,
 }: {
   memory: IMemory;
   audioMedia: any;
   aspectRatio: number;
-  handleActions: () => void;
 }) {
   const COLORS = useThemeColors();
   const isPlaying = useFeedAudioPlaybackStore(
@@ -315,13 +309,7 @@ function MasonryAudioCardVisual({
             {displayDuration}
           </Text>
         </View>
-        <TouchableOpacity
-          onPress={handleActions}
-          hitSlop={8}
-          className="absolute top-2 right-2 size-8 rounded-full bg-white/20 items-center justify-center"
-        >
-          <MoreHorizontal size={14} color={COLORS.textInverse} />
-        </TouchableOpacity>
+        <StoryActionsButton memory={memory} accessibilityLabel="Story options" size={32} iconSize={14} iconColor={COLORS.textInverse} background={OVERLAY_WHITE} className="absolute top-2 right-2" />
       </View>
     );
   }
@@ -335,7 +323,6 @@ function MasonryAudioCardVisual({
         seconds={totalSecs}
         aspectRatio={aspectRatio}
         onOpenPlayer={handleOpenPlayer}
-        onActions={handleActions}
       />
       {playerOpen ? (
         <MediaPreviewModal
@@ -411,11 +398,6 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
   const handlePressIn = useCallback(() => { cardScale.value = withSpring(0.97); }, [cardScale]);
   const handlePressOut = useCallback(() => { cardScale.value = withSpring(1); }, [cardScale]);
 
-  const handleActions = useCallback(() => {
-    Haptics.selectionAsync();
-    useUiStore.getState().openSheet('memory-actions', { memory });
-  }, [memory]);
-
   // Memoized visual block — only recomputes when media/text/style inputs change
   const visual = useMemo(() => {
 
@@ -434,16 +416,7 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
             />
             <InProgressBadge memory={memory} overlay />
             <AttachmentCount memory={memory} />
-            <TouchableOpacity
-              onPress={handleActions}
-              hitSlop={8}
-              accessible={true}
-              accessibilityRole="button"
-              accessibilityLabel={`Options for ${storyTitle}`}
-              className="absolute top-2 right-2 size-8 rounded-full bg-white/20 items-center justify-center"
-            >
-              <MoreHorizontal size={14} color={COLORS.textInverse} />
-            </TouchableOpacity>
+            <StoryActionsButton memory={memory} accessibilityLabel={`Options for ${storyTitle}`} size={32} iconSize={14} iconColor={COLORS.textInverse} background={OVERLAY_WHITE} className="absolute top-2 right-2" />
           </View>
         );
       }
@@ -470,16 +443,7 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
           />
           <InProgressBadge memory={memory} overlay />
           <AttachmentCount memory={memory} />
-          <TouchableOpacity
-            onPress={handleActions}
-            hitSlop={8}
-            accessible={true}
-            accessibilityRole="button"
-            accessibilityLabel={`Options for ${storyTitle}`}
-            className="absolute top-2 right-2 size-8 rounded-full bg-card-overlay items-center justify-center shadow-sm"
-          >
-            <MoreHorizontal size={14} color={COLORS.textBase} />
-          </TouchableOpacity>
+          <StoryActionsButton memory={memory} accessibilityLabel={`Options for ${storyTitle}`} size={32} iconSize={14} iconColor={COLORS.textBase} background={COLORS.cardOverlay} className="absolute top-2 right-2" />
         </View>
       );
     }
@@ -491,7 +455,6 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
           memory={memory}
           audioMedia={audioMedia}
           aspectRatio={aspectRatio}
-          handleActions={handleActions}
         />
       );
     }
@@ -517,21 +480,11 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
             {bodyText}
           </Text>
         ) : null}
-        <TouchableOpacity
-          onPress={handleActions}
-          hitSlop={8}
-          accessible={true}
-          accessibilityRole="button"
-          accessibilityLabel={`Options for ${storyTitle}`}
-          className="absolute top-2 right-2 size-7 rounded-full items-center justify-center"
-          style={{ backgroundColor: COLORS.fillWeak }}
-        >
-          <MoreHorizontal size={12} color={COLORS.textWeak} />
-        </TouchableOpacity>
+        <StoryActionsButton memory={memory} accessibilityLabel={`Options for ${storyTitle}`} size={28} iconSize={12} iconColor={COLORS.textWeak} background={COLORS.fillWeak} className="absolute top-2 right-2" />
       </View>
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [COLORS, bannerMedia, audioMedia, bodyText, isCallRecording, aspectRatio, textCardMinHeight, textBodyLines, memory, handleActions, handleVideoPress]);
+  }, [COLORS, bannerMedia, audioMedia, bodyText, isCallRecording, aspectRatio, textCardMinHeight, textBodyLines, memory, handleVideoPress]);
 
 
   if (variant === 'list') {
@@ -575,16 +528,7 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
             ) : null}
           </View>
         </TouchableOpacity>
-        <TouchableOpacity
-          onPress={handleActions}
-          hitSlop={8}
-          accessible={true}
-          accessibilityRole="button"
-          accessibilityLabel={`Options for ${storyTitle}`}
-          className="absolute top-3 right-3 size-8 rounded-full bg-fill-weak border border-stroke-weaker items-center justify-center"
-        >
-          <MoreHorizontal size={14} color={COLORS.textBase} />
-        </TouchableOpacity>
+        <StoryActionsButton memory={memory} accessibilityLabel={`Options for ${storyTitle}`} size={32} iconSize={14} iconColor={COLORS.textBase} background={COLORS.fillWeak} className="absolute top-3 right-3" />
       </Animated.View>
     );
   }

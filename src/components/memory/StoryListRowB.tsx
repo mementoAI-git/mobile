@@ -6,6 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 import MoreVertical from 'lucide-react-native/icons/ellipsis-vertical';
 import Mic from 'lucide-react-native/icons/mic';
 import { TouchableOpacity } from '@/components/ui/Touchable';
+import { StoryActionsButton } from './StoryActionsButton';
 import { TYPE } from '@/constants/typography';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useUiStore } from '@/store';
@@ -38,10 +39,6 @@ export const StoryListRowB = React.memo(function StoryListRowB({ memory, onOpen 
     onOpen(memory._id);
   }, [onOpen, memory._id]);
 
-  const handleActions = useCallback(() => {
-    Haptics.selectionAsync();
-    useUiStore.getState().openSheet('memory-actions', { memory });
-  }, [memory]);
 
   return (
     <Animated.View
@@ -89,25 +86,15 @@ export const StoryListRowB = React.memo(function StoryListRowB({ memory, onOpen 
           ) : null}
         </View>
       </TouchableOpacity>
-      <TouchableOpacity
-        onPress={handleActions}
-        hitSlop={4}
-        accessibilityRole="button"
+      <StoryActionsButton
+        memory={memory}
         accessibilityLabel={`Options for ${title}`}
-        style={{
-          position: 'absolute',
-          right: 12,
-          top: '50%',
-          marginTop: -22,
-          width: 44,
-          height: 44,
-          borderRadius: 22,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <MoreVertical size={18} color={COLORS.textStrong} />
-      </TouchableOpacity>
+        size={44}
+        iconSize={18}
+        iconColor={COLORS.textStrong}
+        vertical
+        style={{ position: 'absolute', right: 12, top: '50%', marginTop: -22 }}
+      />
     </Animated.View>
   );
 });

@@ -16,6 +16,7 @@ export type SheetName =
   | 'add-member-to-group'
   | 'search-memory'
   | 'memory-actions'
+  | 'memory-details'
   | 'capsule-actions'
   | 'capsule-detail'
   | 'quick-capture'

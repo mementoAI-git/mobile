@@ -35,7 +35,11 @@ describe('article audience wiring', () => {
 describe('remaining memory audience flows', () => {
   test('create and edit sheets use the shared audience contract and privacy sheet', () => {
     const createSheet = readFileSync('src/components/sheets/CreateMemorySheet.tsx', 'utf8');
-    const actionsSheet = readFileSync('src/components/sheets/MemoryActionsSheet.tsx', 'utf8');
+    // Who can see a story is edited in Story details (the ••• menu's Edit Details…): the
+    // shared draft hook holds the audience contract, both sheets render the privacy sheet.
+    const actionsSheet = readFileSync('src/hooks/use-story-details-draft.ts', 'utf8')
+      + readFileSync('src/components/sheets/StoryDetailsSheet.tsx', 'utf8')
+      + readFileSync('src/components/sheets/StoryDetailsSheet.ios.tsx', 'utf8');
 
     for (const source of [createSheet, actionsSheet]) {
       expect(source).toContain('deriveMemoryAudience');

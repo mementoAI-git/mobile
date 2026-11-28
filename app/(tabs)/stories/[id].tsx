@@ -22,11 +22,11 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
+import { StoryActionsButton } from '@/components/memory/StoryActionsButton';
 import { StoryComposerBackdrop } from '@/components/editor/StoryComposerBackdrop';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Pencil from 'lucide-react-native/icons/pencil';
-import MoreHorizontal from 'lucide-react-native/icons/ellipsis';
 import FileText from 'lucide-react-native/icons/file-text';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import MessageSquare from 'lucide-react-native/icons/message-square';
@@ -232,7 +232,6 @@ export default function StoryDetailScreen() {
     isLoading,
     handleDelete,
     handleEdit,
-    handleOpenActions,
     deleting,
     imageAttachments,
     audioAttachments,
@@ -279,10 +278,6 @@ export default function StoryDetailScreen() {
     handleEdit();
   }, [handleEdit]);
 
-  const handleActionsPress = useCallback(() => {
-    Haptics.selectionAsync();
-    handleOpenActions();
-  }, [handleOpenActions]);
 
   const modalAttachments = useMemo(
     () => allPreviewAttachments.map(a => {
@@ -387,16 +382,16 @@ export default function StoryDetailScreen() {
           <Text style={styles.editLabel}>Edit</Text>
         </TouchableOpacity>
 
-        {/* Actions menu */}
-        <TouchableOpacity
-          onPress={handleActionsPress}
-          style={styles.iconBtn}
-          activeOpacity={0.7}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        {/* Actions menu (the system menu on iOS); deleting leaves the story page. */}
+        <StoryActionsButton
+          memory={memory}
           accessibilityLabel="Story actions"
-        >
-          <MoreHorizontal size={iconSize(20)} color={COLORS.textBase} strokeWidth={2} />
-        </TouchableOpacity>
+          size={36}
+          iconSize={iconSize(18)}
+          iconColor={COLORS.textBase}
+          background={COLORS.fillWeak}
+          onDeleted={handleBack}
+        />
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 60 }}>
