@@ -142,7 +142,9 @@ export default function StoriesScreen() {
 
   // Filters and the grid/list switch share one row.
   const listHeader = useMemo(() => (
-    <View className="flex-row items-center gap-2.5 px-4 pt-4 pb-10">
+    // 24px from the header and 24px to the first story: list rows (Style A) bring 16px of
+    // their own top padding, so the row adds 8px; grid cards and Style B cards start flush.
+    <View className={`flex-row items-center gap-2.5 px-4 pt-3 ${viewMode === 'list' && STORY_LIST_STYLE === 'A' ? 'pb-2' : 'pb-6'}`}>
       <StoryFilterTabs tabs={filterTabs} active={activeFilter} onSelect={setActiveFilter} />
       <Button
         variant="secondary"
