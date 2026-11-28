@@ -18,25 +18,11 @@ import { useUiStore } from '@/store';
 import type { IMemory } from '@/types';
 
 /**
- * Style A's cover: the Topics category row's 128px cover, 15% smaller, since most stories
- * show a pattern rather than a photo. Topics keeps 128px.
+ * Style A's cover: the Topics category row's 128px cover made 15% smaller twice (about 92px),
+ * since most stories show a pattern rather than a photo. Topics keeps 128px.
  */
-const COVER_SIZE = Math.round(128 * 0.85);
-const COVER_RADIUS = 14;
-
-/** The story's own words as plain text (never the AI summary). */
-function storyPreview(memory: IMemory) {
-  return (memory.body ?? '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#0?39;|&apos;/gi, "'")
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&amp;/gi, '&')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+const COVER_SIZE = Math.round(128 * 0.85 * 0.85);
+const COVER_RADIUS = 12;
 
 /** The story's own image (or a video's poster) when it has one; otherwise null. */
 export function findStoryThumbnail(memory: IMemory) {
@@ -131,10 +117,8 @@ export const StoryListRow = React.memo(function StoryListRow({ memory, onOpen }:
     useUiStore.getState().openSheet('memory-actions', { memory });
   }, [memory]);
 
-  const preview = useMemo(() => storyPreview(memory), [memory]);
-
-  // Laid out like a Topics category row: words on the left, the cover on the right,
-  // a hairline above each row.
+  // Laid out like a Topics category row: title and date on the left, the cover on the
+  // right, a hairline above each row. No body preview.
   return (
     <Animated.View style={[animStyle, { borderTopWidth: 1, borderTopColor: COLORS.strokeWeak }]}>
       <TouchableOpacity
@@ -150,9 +134,6 @@ export const StoryListRow = React.memo(function StoryListRow({ memory, onOpen }:
           <Text numberOfLines={2} style={[TYPE.bodyLargeSemi, { color: COLORS.textStrong }]}>
             {title}
           </Text>
-          {preview ? (
-            <Text numberOfLines={2} style={[TYPE.bodySmall, { color: COLORS.textWeak }]}>{preview}</Text>
-          ) : null}
           {date || isRecording ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
               {/* Recordings: a mic first, then the date · length. */}

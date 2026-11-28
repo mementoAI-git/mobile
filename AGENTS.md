@@ -528,7 +528,7 @@ The simple form is an icon, the title and a CTA, with no illustration or descrip
 
 ### Memories (Stories) Tab
 - **Grid mode**: `MasonryMemoryGrid` with 2-column column-balancing algorithm
-- **List mode**: two row styles, picked by `STORY_LIST_STYLE` in `app/(tabs)/stories/index.tsx`; keep both. **Style A** (default, `StoryListRow`): laid out like the Topics category row — hairline divider, title, a two-line preview of the story's own words, date and length, and a cover on the right 15% smaller than Topics' 128px (most stories show a pattern, not a photo), with the ••• pill on it. **Style B** (`StoryListRowB`): the compact card row with a 40px thumbnail.
+- **List mode**: two row styles, picked by `STORY_LIST_STYLE` in `app/(tabs)/stories/index.tsx`; keep both. **Style A** (default, `StoryListRow`): laid out like the Topics category row — hairline divider, title, date and length (no body preview), and a cover on the right about 92px — Topics' 128px made 15% smaller twice, since most stories show a pattern, not a photo — with the ••• pill on it. **Style B** (`StoryListRowB`): the compact card row with a 40px thumbnail.
 - **Filters**: `StoryFilterTabs` — the selected highlight springs between All / Bookmarked / Deleted; only the selected filter shows its count.
 - Never show AI `summary` or `topics` on feed cards
 - Masonry cards: seeded aspect ratio + seeded pastel surface (text-only) — consistent per memory across sessions

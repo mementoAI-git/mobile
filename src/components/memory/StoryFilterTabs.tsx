@@ -126,9 +126,10 @@ const FilterPill = React.memo(function FilterPill({ tab, active, onSelect, onLay
         <Animated.Text style={[TYPE.label, textStyle]}>{tab.label}</Animated.Text>
         {/* Only the selected filter shows its count. */}
         {active ? (
-          <Animated.Text entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} style={[TYPE.label, textStyle, { opacity: 0.6 }]}>
-            {tab.count}
-          </Animated.Text>
+          // The fade runs on a wrapper so it doesn't fight the count's own 60% opacity.
+          <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)}>
+            <Animated.Text style={[TYPE.label, textStyle, { opacity: 0.6 }]}>{tab.count}</Animated.Text>
+          </Animated.View>
         ) : null}
       </TouchableOpacity>
     </Animated.View>

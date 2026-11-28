@@ -35,13 +35,14 @@ describe('mobile stories layout', () => {
     expect(card).toContain('rounded-[14px]');
     expect(card).toContain('borderRadius={14}');
   });
-  test('keeps both list styles: A like Topics with a 15% smaller cover, B the compact cards', () => {
+  test('keeps both list styles: A like Topics with a smaller cover and no body preview, B the compact cards', () => {
     const rowA = readFileSync('src/components/memory/StoryListRow.tsx', 'utf8');
     const rowB = readFileSync('src/components/memory/StoryListRowB.tsx', 'utf8');
     const topics = readFileSync('src/components/explore/CategoryCard.tsx', 'utf8');
     expect(screen).toMatch(/const STORY_LIST_STYLE: 'A' \| 'B' = 'A';/);
     expect(screen).toContain('<StoryListRowB');
-    expect(rowA).toContain('const COVER_SIZE = Math.round(128 * 0.85);');
+    expect(rowA).toContain('const COVER_SIZE = Math.round(128 * 0.85 * 0.85);');
+    expect(rowA).not.toContain('storyPreview');
     expect(topics).toContain('const IMAGE_SIZE = 128;');
     expect(rowB).toContain('size={40} radius={8}');
   });
