@@ -27,7 +27,6 @@ export type SheetName =
   | 'delete-account-reason'
   | 'streak'
   | 'story-drafts'
-  | 'edit-profile'
   | 'edit-about-me'
   | 'cancel-subscription-confirmation'
   | 'change-password'

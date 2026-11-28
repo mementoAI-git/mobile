@@ -28,7 +28,6 @@ import { SelectSheet } from './SelectSheet';
 import { DeleteAccountReasonSheet } from './DeleteAccountReasonSheet';
 import { StreakSheet } from './StreakSheet';
 import { DraftsSheet } from './DraftsSheet';
-import { EditProfileSheet } from './EditProfileSheet';
 import { EditAboutMeSheet } from './EditAboutMeSheet';
 import { ChangePasswordSheet } from './ChangePasswordSheet';
 import { SetupTwoFactorSheet } from './SetupTwoFactorSheet';
@@ -90,7 +89,6 @@ const SHEET_CONFIGS: Record<string, {
   'streak': { component: StreakSheet, dynamic: true },
   'story-drafts': { component: DraftsSheet, dynamic: false, snapPoints: ['75%'], keyboardBehavior: 'interactive' },
   'edit-about-me': { component: EditAboutMeSheet, dynamic: true, keyboardBehavior: 'interactive', androidKeyboardInputMode: 'adjustResize' },
-  'edit-profile': { component: EditProfileSheet, snapPoints: ['100%'], dynamic: false, keyboardBehavior: 'fillParent' },
   'cancel-subscription-confirmation': { component: CancelSubscriptionConfirmationSheet, horizontalPadding: 0, dynamic: true, compact: true },
   'change-password': { component: ChangePasswordSheet, snapPoints: ['100%'], dynamic: true, keyboardBehavior: 'interactive', keyboardBlurBehavior: 'restore', androidKeyboardInputMode: 'adjustResize' },
   'setup-two-factor': { component: SetupTwoFactorSheet, snapPoints: ['92%'], dynamic: false, keyboardBehavior: 'fillParent' },
@@ -114,7 +112,7 @@ const SELF_MANAGED = new Set([
   'calendar-stories',
   'create-capsule', 'capsule-detail', 'memory-insights',
   'create-memory', 'create-group', 'add-beneficiary', 'streak',
-  'edit-profile', 'add-member-to-group',
+  'add-member-to-group',
   'change-password', 'setup-two-factor',
   'emoji-picker', 'story-drafts', 'delete-account-reason',
   'voice-call-settings',
