@@ -713,6 +713,28 @@ function RootLayout() {
                             }}
                           />
 
+                          {/* Native sheets (formSheet) for app sheets marked `native` in SheetManager. */}
+                          <Stack.Screen
+                            name="native-sheet"
+                            options={{
+                              presentation: 'formSheet',
+                              sheetGrabberVisible: true,
+                              sheetAllowedDetents: 'fitToContents',
+                              contentStyle: { backgroundColor: COLORS.sheet },
+                            }}
+                          />
+
+                          {/* A picker opened from inside a native sheet stacks over it. */}
+                          <Stack.Screen
+                            name="native-sheet-stacked"
+                            options={{
+                              presentation: 'formSheet',
+                              sheetGrabberVisible: true,
+                              sheetAllowedDetents: [0.92],
+                              contentStyle: { backgroundColor: COLORS.sheet },
+                            }}
+                          />
+
                           <Stack.Screen name="accept-invite/[id]" />
 
                           <Stack.Screen name="+not-found" />

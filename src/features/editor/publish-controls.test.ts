@@ -35,7 +35,7 @@ test('draft rows keep images and copy in native layout instead of the button tex
 });
 
 test('audience search uses the shared focus-aware input with bottom-sheet keyboard handling', () => {
-  expect(privacy).toContain('InputComponent={BottomSheetTextInput}');
+  expect(privacy).toContain('InputComponent={SheetTextInput}');
   expect(privacy).toContain('accessibilityLabel="Search user or group"');
   expect(privacy).toContain('variant="rounded"');
 });

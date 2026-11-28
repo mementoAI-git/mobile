@@ -16,7 +16,8 @@ import { useFileUpload } from '@/hooks/use-file-upload';
 
 import { COLORS, FONTS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
-import { BottomSheetTextInput, BottomSheetScrollView, BottomSheetModal } from '@gorhom/bottom-sheet';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { SheetScrollView, SheetTextInput } from './SheetScrollView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SelectFromMediaModal } from './SelectFromMediaModal';
 import * as Haptics from 'expo-haptics';
@@ -212,7 +213,7 @@ export function CreateMemorySheet({ onClose, editData }: Props) {
         closeLabel="Close memory"
         style={{ paddingHorizontal: 20 }}
       />
-      <BottomSheetScrollView
+      <SheetScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
@@ -228,7 +229,7 @@ export function CreateMemorySheet({ onClose, editData }: Props) {
             <Text className="text-text-strong" style={TYPE.label}>
               Title
             </Text>
-            <BottomSheetTextInput
+            <SheetTextInput
               value={title}
               onChangeText={setTitle}
               placeholder="What's this memory about?"
@@ -243,7 +244,7 @@ export function CreateMemorySheet({ onClose, editData }: Props) {
             <Text className="text-text-strong" style={TYPE.label}>
               The Story
             </Text>
-            <BottomSheetTextInput
+            <SheetTextInput
               value={body}
               onChangeText={setBody}
               placeholder="Write about your cherished moment"
@@ -265,7 +266,7 @@ export function CreateMemorySheet({ onClose, editData }: Props) {
               {tags.map((tag) => (
                 <MemoTagPillItem key={tag} tag={tag} onRemove={removeTag} />
               ))}
-              <BottomSheetTextInput
+              <SheetTextInput
                 value={tagInput}
                 onChangeText={handleTagInputChange}
                 onSubmitEditing={handleTagSubmit}
@@ -347,7 +348,7 @@ export function CreateMemorySheet({ onClose, editData }: Props) {
           selectedIds={attachments}
           onConfirm={setAttachments}
         />
-      </BottomSheetScrollView>
+      </SheetScrollView>
 
       <PublishPrivacySheet
         ref={privacyModalRef}

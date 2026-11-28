@@ -1,7 +1,7 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useCallback, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
-import { BottomSheetScrollView, BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { SheetScrollView, SheetTextInput } from './SheetScrollView';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TouchableOpacity } from '@/components/ui/Touchable';
@@ -41,7 +41,7 @@ export function DeleteAccountReasonSheet({ reason: initialReason, details: initi
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <SheetHeader title="Choose a reason" onClose={() => onClose?.()} style={{ paddingHorizontal: 20 }} />
 
-        <BottomSheetScrollView
+        <SheetScrollView
           style={{ flex: 1 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -84,7 +84,7 @@ export function DeleteAccountReasonSheet({ reason: initialReason, details: initi
           {reason === 'other' ? (
             <TextInput
               bordered
-              InputComponent={BottomSheetTextInput}
+              InputComponent={SheetTextInput}
               label="Tell us more"
               value={details}
               onChangeText={setDetails}
@@ -95,7 +95,7 @@ export function DeleteAccountReasonSheet({ reason: initialReason, details: initi
               inputClassName="min-h-[96px]"
             />
           ) : null}
-        </BottomSheetScrollView>
+        </SheetScrollView>
 
         <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: getSheetActionsBottomPadding(insets.bottom), backgroundColor: COLORS.sheet }}>
           <Button size="lg" rounded="full" className="h-14 w-full" onPress={save}>

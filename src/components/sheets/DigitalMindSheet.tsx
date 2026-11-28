@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Keyboard, Text, View } from 'react-native';
 import { SheetActions, SHEET_FILL } from './SheetActions';
-import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { SheetTextInput } from '@/components/sheets/SheetScrollView';
 import Check from 'lucide-react-native/icons/check';
 import * as Haptics from 'expo-haptics';
 import { Button } from '@/components/ui/Button';
@@ -43,7 +43,7 @@ export function DigitalMindSheet({ userId, onClose }: { userId: string; onClose:
       <DigitalMindAvatar profile={preview} size={128} userImage={account?.picture_url || account?.picture} userName={account?.fullname || account?.first_name} userId={userId} userSeed={account?.email} />
     </View>
     <TextInput label="Name" accessibilityLabel="Digital mind name" value={draft.name} onChangeText={changeName} placeholder={DEFAULT_DIGITAL_MIND.name}
-      maxLength={DIGITAL_MIND_NAME_LIMIT} returnKeyType="done" variant="rounded" InputComponent={BottomSheetTextInput} />
+      maxLength={DIGITAL_MIND_NAME_LIMIT} returnKeyType="done" variant="rounded" InputComponent={SheetTextInput} />
     <View className="gap-3">
       <Text style={TYPE.label} className="text-text-strong">Avatar style</Text>
       <View className="flex-row gap-3">

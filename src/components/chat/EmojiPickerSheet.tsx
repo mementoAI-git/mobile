@@ -8,10 +8,8 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import {
-  BottomSheetModal,
-  BottomSheetScrollView,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { SheetScrollView } from '@/components/sheets/SheetScrollView';
 import * as Haptics from 'expo-haptics';
 import type { ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
@@ -100,7 +98,7 @@ export const EmojiPickerSheet = forwardRef<BottomSheetModal, EmojiPickerSheetPro
           </View>
 
           {/* Emoji Grid */}
-          <BottomSheetScrollView
+          <SheetScrollView
             contentContainerStyle={[styles.gridContent, {paddingBottom: getSheetBottomPadding(insets.bottom, 16)}]}
             showsVerticalScrollIndicator={false}
           >
@@ -119,7 +117,7 @@ export const EmojiPickerSheet = forwardRef<BottomSheetModal, EmojiPickerSheetPro
                 </TouchableOpacity>
               ))}
             </View>
-          </BottomSheetScrollView>
+          </SheetScrollView>
         </View>
     );
 

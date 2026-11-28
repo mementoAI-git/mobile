@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/Button';
 import { TYPE } from '@/constants/typography';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { SHEET_CLOSE_BUTTON_STYLE } from '@/features/layout/sheet-safe-area';
+import { NativeSheetHeader } from '@/components/ui/NativeSheetHeader';
+import { useInNativeSheet } from './native-sheet-context';
 
 interface SheetHeaderProps {
   title: string;
@@ -22,6 +24,14 @@ interface SheetHeaderProps {
  */
 export function SheetHeader({ title, onClose, closeLabel = 'Close', style }: SheetHeaderProps) {
   const colors = useThemeColors();
+  // In a native sheet: the system-style bar (glass close button on iOS).
+  if (useInNativeSheet()) {
+    return (
+      <View style={style}>
+        <NativeSheetHeader title={title} onClose={onClose} closeLabel={closeLabel} bare />
+      </View>
+    );
+  }
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }, style]}>
       <View style={{ flex: 1, minWidth: 0, justifyContent: 'center', minHeight: 44 }}>

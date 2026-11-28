@@ -4,7 +4,7 @@ import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 import React, { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import { BottomSheetScrollView, BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { SheetScrollView, SheetTextInput } from './SheetScrollView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
@@ -63,7 +63,7 @@ export function SetupTwoFactorSheet({
     <View style={{ flex: 1 }}>
       <SheetHeader title="Set up 2FA" onClose={() => onClose?.()} style={styles.header} />
 
-      <BottomSheetScrollView
+      <SheetScrollView
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -137,7 +137,7 @@ export function SetupTwoFactorSheet({
             Enter the 6-digit code from your authenticator app.
           </Text>
           <TextInput bordered
-            InputComponent={BottomSheetTextInput}
+            InputComponent={SheetTextInput}
             accessibilityLabel="Verification code"
             value={twoFactor.token}
             onChangeText={(value) => twoFactor.setToken(sanitizeTotpCode(value))}
@@ -154,7 +154,7 @@ export function SetupTwoFactorSheet({
           />
           {twoFactor.error ? <Text style={[TYPE.metadata, styles.error]}>{twoFactor.error}</Text> : null}
         </View>
-      </BottomSheetScrollView>
+      </SheetScrollView>
 
       <View style={[styles.actions, { paddingBottom: getSheetActionsBottomPadding(insets.bottom) }]}>
         <Button variant="secondary" size="lg" rounded="full" className="h-14 flex-1" onPress={onClose}>

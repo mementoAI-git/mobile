@@ -8,7 +8,7 @@ import ImageIcon from 'lucide-react-native/icons/image';
 import { SheetHeader } from './SheetHeader';
 import { SHEET_GROUP_GAP } from '@/features/layout/sheet-safe-area';
 import { useQuickCapture } from '@/hooks/mutations/use-quick-capture';
-import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { SheetTextInput } from './SheetScrollView';
 import { useUiStore } from '@/store';
 import { useFileUpload } from '@/hooks/mutations/use-file-upload';
 import { useAudioRecorder } from '@/hooks/use-audio-recorder';
@@ -37,7 +37,7 @@ export function QuickCaptureSheet({ onClose }: { onClose?: () => void }) {
   const [text, setText] = useState<string>('');
   const [isPickingImage, setIsPickingImage] = useState<boolean>(false);
 
-  // Cast to any: BottomSheetTextInput ref type doesn't perfectly overlap RNTextInput
+  // Cast to any: SheetTextInput ref type doesn't perfectly overlap RNTextInput
   const inputRef = useRef<any>(null);
   // Guard state updates after the sheet has been closed/unmounted
   const isMountedRef = useRef(true);
@@ -213,7 +213,7 @@ export function QuickCaptureSheet({ onClose }: { onClose?: () => void }) {
       ) : null}
 
       <View className="bg-fill-weaker border border-stroke-weaker rounded-2xl p-4 min-h-[160px]">
-        <BottomSheetTextInput
+        <SheetTextInput
           ref={inputRef}
           value={text}
           onChangeText={setText}

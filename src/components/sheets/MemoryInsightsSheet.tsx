@@ -3,7 +3,7 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, Image } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { SheetScrollView } from '@/components/sheets/SheetScrollView';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Plus from 'lucide-react-native/icons/plus';
 import { useUiStore } from '@/store';
@@ -93,7 +93,7 @@ export function MemoryInsightsSheet() {
     <View className="px-5" style={{ flex: 1 }}>
       <SheetHeader title="Memory insights" onClose={closeSheet} closeLabel="Close insights" />
 
-      <BottomSheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: SHEET_SECTION_GAP, paddingTop: SHEET_GROUP_GAP, paddingBottom: getSheetActionsBottomPadding(insets.bottom) }}>
+      <SheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: SHEET_SECTION_GAP, paddingTop: SHEET_GROUP_GAP, paddingBottom: getSheetActionsBottomPadding(insets.bottom) }}>
         {/* Beneficiaries section */}
         <View>
           <Text className="uppercase tracking-widest text-text-weak mb-3" style={TYPE.metadata}>
@@ -222,7 +222,7 @@ export function MemoryInsightsSheet() {
             )}
           </View>
         )}
-      </BottomSheetScrollView>
+      </SheetScrollView>
     </View>
   );
 }

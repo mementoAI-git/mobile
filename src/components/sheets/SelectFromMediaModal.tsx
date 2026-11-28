@@ -3,7 +3,10 @@ import React, { forwardRef, useState, useCallback, useMemo } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import { BottomSheetModal, BottomSheetTextInput, BottomSheetFlatList } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { SheetFlatList, SheetTextInput } from './SheetScrollView';
+import { StackedNativeSheet } from './StackedNativeSheet';
+import { useInNativeSheet } from './native-sheet-context';
 import Search from 'lucide-react-native/icons/search';
 import Check from 'lucide-react-native/icons/check';
 import Play from 'lucide-react-native/icons/play';
@@ -38,6 +41,7 @@ export const SelectFromMediaModal = React.memo(
   forwardRef<BottomSheetModal, SelectFromMediaModalProps>((props, ref) => {
   const COLORS = useThemeColors();
   const sheetChrome = useSheetChrome();
+  const inNativeSheet = useInNativeSheet();
     const { selectedIds, onConfirm } = props;
     const { width: screenWidth } = useWindowDimensions();
     const itemWidth = useMemo(() => (screenWidth - 56) / 2, [screenWidth]);
@@ -131,19 +135,7 @@ export const SelectFromMediaModal = React.memo(
       );
     }, [itemWidth, selectedSet, toggleSelection]);
 
-    return (
-      <BottomSheetModal
-        ref={ref}
-        {...sheetChrome.props}
-        snapPoints={sheetChrome.snapPoints(['90%'])}
-        onAnimate={(fromIndex, toIndex) => {
-          if (fromIndex === -1 && toIndex === 0) {
-            handlePresent();
-          }
-        }}
-        keyboardBehavior="interactive"
-        keyboardBlurBehavior="restore"
-      >
+    const body = (
         <View className="flex-1 px-5" style={{ paddingBottom: getSheetActionsBottomPadding(insets.bottom) }}>
           <SheetHeader
             title="Select media"
@@ -155,7 +147,7 @@ export const SelectFromMediaModal = React.memo(
           {/* Search Input */}
           <View className="flex-row items-center bg-fill-weak border border-stroke-weaker rounded-lg px-4 h-12 mb-6">
             <Search size={18} color={COLORS.textWeak} className="mr-2" />
-            <BottomSheetTextInput
+            <SheetTextInput
               placeholder="Search media files..."
               placeholderTextColor={COLORS.textMuted}
               value={query}
@@ -178,7 +170,7 @@ export const SelectFromMediaModal = React.memo(
               ))}
             </View>
           ) : (
-            <BottomSheetFlatList
+            <SheetFlatList
               data={results}
               keyExtractor={(item) => item._id || item.id || ''}
               renderItem={renderItem}
@@ -200,6 +192,27 @@ export const SelectFromMediaModal = React.memo(
             </Button>
           </View>
         </View>
+    );
+
+    // Opened from a native sheet (Create memory): stack a native sheet over it.
+    if (inNativeSheet) {
+      return <StackedNativeSheet ref={ref as never} onPresent={handlePresent}>{body}</StackedNativeSheet>;
+    }
+
+    return (
+      <BottomSheetModal
+        ref={ref}
+        {...sheetChrome.props}
+        snapPoints={sheetChrome.snapPoints(['90%'])}
+        onAnimate={(fromIndex, toIndex) => {
+          if (fromIndex === -1 && toIndex === 0) {
+            handlePresent();
+          }
+        }}
+        keyboardBehavior="interactive"
+        keyboardBlurBehavior="restore"
+      >
+        {body}
       </BottomSheetModal>
     );
   })

@@ -38,12 +38,12 @@ describe('Security sheets', () => {
       new URL('../../../app/_layout.tsx', import.meta.url),
     ).text();
 
-    expect(password).toContain('BottomSheetTextInput');
-    expect(password.match(/InputComponent=\{BottomSheetTextInput\}/g)).toHaveLength(4);
+    expect(password).toContain('SheetTextInput');
+    expect(password.match(/InputComponent=\{SheetTextInput\}/g)).toHaveLength(4);
     expect(password).not.toContain('KeyboardAvoidingView');
     expect(password).toContain('KeyboardAwareScrollView');
     expect(password).toContain('bottomOffset={24}');
-    expect(password).toContain('ScrollViewComponent={BottomSheetScrollViewComponent}');
+    expect(password).toContain('ScrollViewComponent={SheetScrollViewComponent}');
     expect(password).toContain('onFocus={expandSheet}');
     expect(password).toContain("Keyboard.addListener('keyboardDidHide', collapseSheet)");
     expect(passwordInput).toContain('InputComponent?:');

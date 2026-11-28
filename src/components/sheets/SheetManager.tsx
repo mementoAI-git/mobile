@@ -6,7 +6,8 @@ import {
   BottomSheetView,
 } from '@gorhom/bottom-sheet';
 import { useUiStore } from '@/store';
-import { useRootNavigationState, useSegments } from 'expo-router';
+import { useRootNavigationState, useRouter, useSegments } from 'expo-router';
+import { nativeSheetPresence } from './native-sheet-context';
 import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CreateMemorySheet } from './CreateMemorySheet';
@@ -49,8 +50,12 @@ import { AiDataConsentSheet } from './AiDataConsentSheet';
 import { EmojiPickerSheet } from '@/components/chat/EmojiPickerSheet';
 import { getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
 
-const SHEET_CONFIGS: Record<string, {
+export const SHEET_CONFIGS: Record<string, {
   component: React.ComponentType<any>;
+  /** Present as a native sheet (app/native-sheet.tsx) instead of an app sheet. Being rolled out page by page. */
+  native?: boolean;
+  /** Fixed native sheet heights (fractions of the screen); native sheets otherwise fit their content. */
+  nativeDetents?: number[];
   snapPoints?: string[];
   horizontalPadding?: number;
   dynamic?: boolean;
@@ -62,53 +67,53 @@ const SHEET_CONFIGS: Record<string, {
   /** Fixed height as a share of the screen, like web's `h-[80dvh]` search sheet. */
   screenHeightRatio?: number;
 }> = {
-  'calendar-date': { component: CalendarDateSheet, dynamic: true },
-  'calendar-stories': { component: CalendarStoriesSheet, dynamic: false, snapPoints: ['65%'] },
-  'create-memory': { component: CreateMemorySheet, snapPoints: ['90%'], keyboardBehavior: 'extend' },
+  'calendar-date': { component: CalendarDateSheet, native: true, dynamic: true },
+  'calendar-stories': { component: CalendarStoriesSheet, native: true, dynamic: false, snapPoints: ['65%'] },
+  'create-memory': { component: CreateMemorySheet, native: true, snapPoints: ['90%'], keyboardBehavior: 'extend' },
   'create-capsule': { component: CreateCapsuleSheet, snapPoints: ['92%'], keyboardBehavior: 'fillParent' },
-  'add-beneficiary': { component: AddBeneficiarySheet, snapPoints: ['92%'], dynamic: false, keyboardBehavior: 'fillParent', androidKeyboardInputMode: 'adjustResize' },
-  'beneficiary-actions': { component: BeneficiaryActionsSheet, dynamic: true },
-  'memory-actions': { component: MemoryActionsSheet, dynamic: true },
+  'add-beneficiary': { component: AddBeneficiarySheet, native: true, snapPoints: ['92%'], dynamic: false, keyboardBehavior: 'fillParent', androidKeyboardInputMode: 'adjustResize' },
+  'beneficiary-actions': { component: BeneficiaryActionsSheet, native: true, dynamic: true },
+  'memory-actions': { component: MemoryActionsSheet, native: true, dynamic: true },
   'capsule-actions': { component: CapsuleActionsSheet, dynamic: true },
-  'share-memory': { component: ShareMemorySheet, dynamic: true },
-  'add-member-to-group': { component: AddMemberToGroupSheet, snapPoints: ['88%'], dynamic: false, keyboardBehavior: 'fillParent', androidKeyboardInputMode: 'adjustResize' },
-  'create-group': { component: CreateGroupSheet, snapPoints: ['78%'], dynamic: false, keyboardBehavior: 'fillParent', androidKeyboardInputMode: 'adjustResize' },
-  'quick-capture': { component: QuickCaptureSheet, dynamic: true, keyboardBlurBehavior: 'none' },
+  'share-memory': { component: ShareMemorySheet, native: true, dynamic: true },
+  'add-member-to-group': { component: AddMemberToGroupSheet, native: true, snapPoints: ['88%'], dynamic: false, keyboardBehavior: 'fillParent', androidKeyboardInputMode: 'adjustResize' },
+  'create-group': { component: CreateGroupSheet, native: true, snapPoints: ['78%'], dynamic: false, keyboardBehavior: 'fillParent', androidKeyboardInputMode: 'adjustResize' },
+  'quick-capture': { component: QuickCaptureSheet, native: true, dynamic: true, keyboardBlurBehavior: 'none' },
   // Overview record button: a short recorder that saves straight to Stories.
-  'recorder': { component: RecorderSheet, dynamic: true, compact: true },
-  'memory-insights': { component: MemoryInsightsSheet, snapPoints: ['88%'] },
-  'search-memory': { component: SearchMemorySheet, horizontalPadding: 0, screenHeightRatio: 0.8, dynamic: false, keyboardBehavior: 'extend', keyboardBlurBehavior: 'none' },
+  'recorder': { component: RecorderSheet, native: true, dynamic: true, compact: true },
+  'memory-insights': { component: MemoryInsightsSheet, native: true, snapPoints: ['88%'] },
+  'search-memory': { component: SearchMemorySheet, native: true, nativeDetents: [0.8], horizontalPadding: 0, screenHeightRatio: 0.8, dynamic: false, keyboardBehavior: 'extend', keyboardBlurBehavior: 'none' },
   'feedback': { component: FeedbackSheet, snapPoints: ['90%'], dynamic: true, keyboardBehavior: 'fillParent' },
   'capsule-detail': { component: CapsuleDetailSheet, snapPoints: ['92%'] },
   'upgrade-prompt': { component: UpgradePromptSheet, dynamic: true },
-  'upgrade-success': { component: UpgradeSuccessSheet, dynamic: true },
+  'upgrade-success': { component: UpgradeSuccessSheet, native: true, dynamic: true },
   'capsule-sealed': { component: CapsuleSealedSheet, dynamic: true },
-  'first-story-milestone': { component: FirstStoryMilestoneSheet, dynamic: true },
-  'select': { component: SelectSheet, dynamic: true },
-  'delete-account-reason': { component: DeleteAccountReasonSheet, snapPoints: ['92%'], dynamic: false, keyboardBehavior: 'fillParent', androidKeyboardInputMode: 'adjustResize' },
-  'streak': { component: StreakSheet, dynamic: true },
-  'story-drafts': { component: DraftsSheet, dynamic: false, snapPoints: ['75%'], keyboardBehavior: 'interactive' },
-  'edit-about-me': { component: EditAboutMeSheet, dynamic: true, keyboardBehavior: 'interactive', androidKeyboardInputMode: 'adjustResize' },
-  'cancel-subscription-confirmation': { component: CancelSubscriptionConfirmationSheet, horizontalPadding: 0, dynamic: true, compact: true },
-  'change-password': { component: ChangePasswordSheet, snapPoints: ['100%'], dynamic: true, keyboardBehavior: 'interactive', keyboardBlurBehavior: 'restore', androidKeyboardInputMode: 'adjustResize' },
-  'setup-two-factor': { component: SetupTwoFactorSheet, snapPoints: ['92%'], dynamic: false, keyboardBehavior: 'fillParent' },
-  'security-confirmation': { component: SecurityConfirmationSheet, horizontalPadding: 0, dynamic: true, compact: true },
-  'digital-mind': { component: DigitalMindSheet, dynamic: true },
+  'first-story-milestone': { component: FirstStoryMilestoneSheet, native: true, dynamic: true },
+  'select': { component: SelectSheet, native: true, dynamic: true },
+  'delete-account-reason': { component: DeleteAccountReasonSheet, native: true, snapPoints: ['92%'], dynamic: false, keyboardBehavior: 'fillParent', androidKeyboardInputMode: 'adjustResize' },
+  'streak': { component: StreakSheet, native: true, dynamic: true },
+  'story-drafts': { component: DraftsSheet, native: true, dynamic: false, snapPoints: ['75%'], keyboardBehavior: 'interactive' },
+  'edit-about-me': { component: EditAboutMeSheet, native: true, dynamic: true, keyboardBehavior: 'interactive', androidKeyboardInputMode: 'adjustResize' },
+  'cancel-subscription-confirmation': { component: CancelSubscriptionConfirmationSheet, native: true, horizontalPadding: 0, dynamic: true, compact: true },
+  'change-password': { component: ChangePasswordSheet, native: true, snapPoints: ['100%'], dynamic: true, keyboardBehavior: 'interactive', keyboardBlurBehavior: 'restore', androidKeyboardInputMode: 'adjustResize' },
+  'setup-two-factor': { component: SetupTwoFactorSheet, native: true, snapPoints: ['92%'], dynamic: false, keyboardBehavior: 'fillParent' },
+  'security-confirmation': { component: SecurityConfirmationSheet, native: true, horizontalPadding: 0, dynamic: true, compact: true },
+  'digital-mind': { component: DigitalMindSheet, native: true, dynamic: true },
   // Taller than one screen with every voice listed: it scrolls inside a full-height sheet.
-  'voice-call-settings': { component: VoiceCallSettingsSheet, snapPoints: ['92%'], dynamic: false },
-  'end-voice-session': { component: EndVoiceSessionSheet, dynamic: true, compact: true },
-  'guardian-lens': { component: GuardianLensSheet, dynamic: true },
-  'export-archive': { component: ExportArchiveSheet, dynamic: true },
-  'appearance': { component: AppearanceSheet, dynamic: true },
-  'daily-ritual': { component: DailyRitualSheet, dynamic: true },
-  'observation-note': { component: ObservationNoteSheet, dynamic: true, keyboardBehavior: 'interactive', androidKeyboardInputMode: 'adjustResize' },
-  'emoji-picker': { component: EmojiPickerSheet, dynamic: false, snapPoints: ['42%', '65%'] },
+  'voice-call-settings': { component: VoiceCallSettingsSheet, native: true, snapPoints: ['92%'], dynamic: false },
+  'end-voice-session': { component: EndVoiceSessionSheet, native: true, dynamic: true, compact: true },
+  'guardian-lens': { component: GuardianLensSheet, native: true, dynamic: true },
+  'export-archive': { component: ExportArchiveSheet, native: true, dynamic: true },
+  'appearance': { component: AppearanceSheet, native: true, dynamic: true },
+  'daily-ritual': { component: DailyRitualSheet, native: true, dynamic: true },
+  'observation-note': { component: ObservationNoteSheet, native: true, dynamic: true, keyboardBehavior: 'interactive', androidKeyboardInputMode: 'adjustResize' },
+  'emoji-picker': { component: EmojiPickerSheet, native: true, nativeDetents: [0.42, 0.65], dynamic: false, snapPoints: ['42%', '65%'] },
   // One-time AI data disclosure before the first chat message or voice call.
-  'ai-data-consent': { component: AiDataConsentSheet, dynamic: true },
+  'ai-data-consent': { component: AiDataConsentSheet, native: true, dynamic: true },
 };
 
 // Sheets that manage their own BottomSheetView / layout
-const SELF_MANAGED = new Set([
+export const SELF_MANAGED = new Set([
   'calendar-stories',
   'create-capsule', 'capsule-detail', 'memory-insights',
   'create-memory', 'create-group', 'add-beneficiary', 'streak',
@@ -142,6 +147,8 @@ export function SheetManager({ isModal = false }: { isModal?: boolean }) {
   const afterDismissRef = useRef<(() => void) | null>(null);
   const insets = useSafeAreaInsets();
   const navigationReady = Boolean(rootNavigationState?.key);
+  const router = useRouter();
+  const isNativeSheet = Boolean(activeSheet && SHEET_CONFIGS[activeSheet]?.native);
 
   const currentSegment = segments[0] as string | undefined;
   const isCurrentSegmentModal = currentSegment ? MODAL_SEGMENTS.has(currentSegment) : false;
@@ -157,6 +164,20 @@ export function SheetManager({ isModal = false }: { isModal?: boolean }) {
       return;
     }
 
+    // Native sheets are a route: push it when one opens, pop it when the sheet closes.
+    if (rendersHere) {
+      if (isNativeSheet && !nativeSheetPresence.presented) {
+        nativeSheetPresence.presented = true;
+        router.push('/native-sheet');
+        return;
+      }
+      if (!isNativeSheet && nativeSheetPresence.presented) {
+        nativeSheetPresence.presented = false;
+        if (router.canGoBack()) router.back();
+      }
+      if (isNativeSheet) return;
+    }
+
     // A sheet opened while another instance's route was in front (a call
     // starting as the voice page closes) presents once this one renders.
     if (activeSheet && rendersHere) {
@@ -167,7 +188,7 @@ export function SheetManager({ isModal = false }: { isModal?: boolean }) {
     } else if (!activeSheet) {
       modalRef.current?.dismiss();
     }
-  }, [activeSheet, closeSheet, navigationReady, rendersHere]);
+  }, [activeSheet, closeSheet, isNativeSheet, navigationReady, rendersHere, router]);
 
   const handleDismiss = useCallback(() => {
     // Called by the sheet when the user swipes it down or taps the backdrop
@@ -193,7 +214,7 @@ export function SheetManager({ isModal = false }: { isModal?: boolean }) {
   }, []);
 
 
-  const config = activeSheet ? SHEET_CONFIGS[activeSheet] : null;
+  const config = activeSheet && !isNativeSheet ? SHEET_CONFIGS[activeSheet] : null;
   const SheetContent = config?.component ?? null;
   const chrome = useSheetChrome({ compact: config?.compact });
   const { height: windowHeight } = useWindowDimensions();

@@ -2,11 +2,10 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useMemo, useCallback, useState, useEffect, forwardRef } from 'react';
 import { View, Text } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import {
-  BottomSheetModal,
-  BottomSheetScrollView,
-  BottomSheetTextInput,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { SheetScrollView, SheetTextInput } from './SheetScrollView';
+import { StackedNativeSheet } from './StackedNativeSheet';
+import { useInNativeSheet } from './native-sheet-context';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Check from 'lucide-react-native/icons/check';
 import Lock from 'lucide-react-native/icons/lock';
@@ -54,6 +53,7 @@ export const PublishPrivacySheet = forwardRef<BottomSheetModal, Props>(function 
   const COLORS = useThemeColors();
   const insets = useSafeAreaInsets();
   const sheetChrome = useSheetChrome();
+  const inNativeSheet = useInNativeSheet();
   const [search, setSearch] = useState('');
 
   // Draft states so Dismiss vs Apply changes function cleanly
@@ -167,20 +167,7 @@ export const PublishPrivacySheet = forwardRef<BottomSheetModal, Props>(function 
   ]);
 
 
-  return (
-    <BottomSheetModal
-      ref={ref}
-      {...sheetChrome.props}
-      index={0}
-      snapPoints={sheetChrome.snapPoints(['92%'])}
-      enableDynamicSizing={false}
-      stackBehavior="push"
-      enablePanDownToClose
-      onDismiss={resetDraft}
-      keyboardBehavior="interactive"
-      keyboardBlurBehavior="restore"
-      android_keyboardInputMode="adjustResize"
-    >
+  const body = (
       <View style={{ flex: 1, backgroundColor: COLORS.sheet }}>
         {/* ── Header ── */}
         <SheetHeader
@@ -190,7 +177,7 @@ export const PublishPrivacySheet = forwardRef<BottomSheetModal, Props>(function 
           style={{ paddingHorizontal: 20 }}
         />
 
-        <BottomSheetScrollView
+        <SheetScrollView
           style={{ flex: 1 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -330,7 +317,7 @@ export const PublishPrivacySheet = forwardRef<BottomSheetModal, Props>(function 
           {/* Shared input keeps focus, selection and keyboard behavior consistent. */}
           <View style={{ marginHorizontal: 20, marginTop: 16 }}>
             <TextInput
-              InputComponent={BottomSheetTextInput}
+              InputComponent={SheetTextInput}
               accessibilityLabel="Search user or group"
               value={search}
               onChangeText={setSearch}
@@ -484,7 +471,7 @@ export const PublishPrivacySheet = forwardRef<BottomSheetModal, Props>(function 
               </Text>
             )}
           </View>
-        </BottomSheetScrollView>
+        </SheetScrollView>
 
         {/* ── Bottom Action Buttons: Dismiss & Apply changes ── */}
         <View
@@ -508,6 +495,28 @@ export const PublishPrivacySheet = forwardRef<BottomSheetModal, Props>(function 
           </Button>
         </View>
       </View>
+  );
+
+  // Opened from a native sheet (Story actions): stack a native sheet over it.
+  if (inNativeSheet) {
+    return <StackedNativeSheet ref={ref as never} onDismiss={resetDraft}>{body}</StackedNativeSheet>;
+  }
+
+  return (
+    <BottomSheetModal
+      ref={ref}
+      {...sheetChrome.props}
+      index={0}
+      snapPoints={sheetChrome.snapPoints(['92%'])}
+      enableDynamicSizing={false}
+      stackBehavior="push"
+      enablePanDownToClose
+      onDismiss={resetDraft}
+      keyboardBehavior="interactive"
+      keyboardBlurBehavior="restore"
+      android_keyboardInputMode="adjustResize"
+    >
+      {body}
     </BottomSheetModal>
   );
 });

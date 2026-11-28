@@ -7,7 +7,7 @@ import { calendarStoryThumbnail, storiesOnDay } from '@/features/overview/story-
 import React, { useCallback, useMemo, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { SheetScrollView } from './SheetScrollView';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Button, EmptyState, Spinner } from '@/components/ui';
@@ -83,8 +83,8 @@ export function CalendarStoriesSheet({ date, onClose }: { date: Date; onClose?: 
       closeLabel="Close stories"
       style={{ marginBottom: SHEET_GROUP_GAP }}
     />
-    <BottomSheetScrollView contentContainerStyle={{ gap: 8, paddingBottom: 24 }}>
+    <SheetScrollView contentContainerStyle={{ gap: 8, paddingBottom: 24 }}>
       {isPending ? <Spinner /> : isError ? <EmptyState title="Your stories couldn’t load" description="Please try again." actionLabel="Try again" onAction={retry} /> : stories.length ? stories.map(story => <DayStoryRow key={story._id} story={story} onSelect={select} />) : <EmptyState title="A quiet day" description="No stories were added on this date." />}
-    </BottomSheetScrollView>
+    </SheetScrollView>
   </View>;
 }

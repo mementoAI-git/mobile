@@ -12,7 +12,7 @@ import type { ThemeColors } from '@/constants/tokens';
 import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, StyleSheet, Text, View } from 'react-native';
-import { BottomSheetScrollView, BottomSheetTextInput, BottomSheetView } from '@gorhom/bottom-sheet';
+import { SheetScrollView, SheetTextInput, SheetView } from './SheetScrollView';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -165,11 +165,11 @@ export function SearchMemorySheet() {
   const status = showRecent ? null : searchStatusText({ isSearching, failed: searchError, search: data?.search });
 
   return (
-    <BottomSheetView style={styles.container}>
+    <SheetView style={styles.container}>
       <View style={styles.header}>
         <View style={[styles.field, focused && styles.fieldFocused]}>
           <Search size={16} color={COLORS.textWeak} />
-          <BottomSheetTextInput
+          <SheetTextInput
             ref={inputRef}
             value={query}
             onChangeText={setQuery}
@@ -207,7 +207,7 @@ export function SearchMemorySheet() {
         </View>
       ) : null}
 
-      <BottomSheetScrollView
+      <SheetScrollView
         style={styles.list}
         contentContainerStyle={styles.listContent}
         keyboardShouldPersistTaps="handled"
@@ -236,8 +236,8 @@ export function SearchMemorySheet() {
             </View>
           </View>
         ) : null}
-      </BottomSheetScrollView>
-    </BottomSheetView>
+      </SheetScrollView>
+    </SheetView>
   );
 }
 

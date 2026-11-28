@@ -26,7 +26,7 @@ import Users from 'lucide-react-native/icons/users';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import Trash2 from 'lucide-react-native/icons/trash';
 import AlertTriangle from 'lucide-react-native/icons/triangle-alert';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import * as Haptics from 'expo-haptics';
 import * as Clipboard from 'expo-clipboard';
 import {

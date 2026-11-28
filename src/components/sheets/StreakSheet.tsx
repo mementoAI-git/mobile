@@ -2,7 +2,7 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, Image } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import { BottomSheetView } from '@gorhom/bottom-sheet';
+import { SheetView } from './SheetScrollView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import X from 'lucide-react-native/icons/x';
@@ -103,7 +103,7 @@ export function StreakSheet() {
   const CIRCLE_SIZE = 120;
 
   return (
-    <BottomSheetView style={{ paddingTop: 8, paddingBottom: getSheetActionsBottomPadding(insets.bottom) }}>
+    <SheetView style={{ paddingTop: 8, paddingBottom: getSheetActionsBottomPadding(insets.bottom) }}>
       {/* ── Top close button ── */}
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 20, marginBottom: 8 }}>
         <TouchableOpacity
@@ -274,6 +274,6 @@ export function StreakSheet() {
           Reflect daily to keep your memory archive alive and unlock deeper life insights.
         </Text>
       </View>
-    </BottomSheetView>
+    </SheetView>
   );
 }

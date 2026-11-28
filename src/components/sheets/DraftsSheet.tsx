@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/Button';
 import { Image } from 'expo-image';
 import { useFonts } from 'expo-font';
 import { getQuestionIdenticonUrl } from '@/features/explore/question-presentation';
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { SheetScrollView } from './SheetScrollView';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SheetHeader } from './SheetHeader';
 import * as Haptics from 'expo-haptics';
@@ -198,7 +198,7 @@ export function DraftsSheet({ onClose }: { onClose?: () => void } = {}) {
           </Button>
         </View>
       )}
-      <BottomSheetScrollView
+      <SheetScrollView
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: 10, paddingBottom: 24, gap: 10 }}
@@ -212,7 +212,7 @@ export function DraftsSheet({ onClose }: { onClose?: () => void } = {}) {
         {drafts.map((draft) => (
           <DraftRow key={draft.id} draft={draft} font={draftFont} onLoad={handleLoad} onDelete={handleDelete} />
         ))}
-      </BottomSheetScrollView>
+      </SheetScrollView>
     </View>
   );
 }
