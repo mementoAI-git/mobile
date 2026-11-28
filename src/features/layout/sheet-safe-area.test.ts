@@ -55,9 +55,9 @@ test('bottom CTAs sit 8px above the home indicator', async () => {
   const { getSheetActionsBottomPadding } = await import('./sheet-safe-area');
   expect(getSheetActionsBottomPadding(34)).toBe(42);
   expect(getSheetActionsBottomPadding(0)).toBe(20);
-  const editor = await Bun.file('app/editor.tsx').text();
-  expect(editor).toContain('paddingBottom: getSheetActionsBottomPadding(insets.bottom)');
-  expect(editor).not.toContain('insets.bottom + 24');
+  // The editor's publish sheet is a stacked native sheet; its route pads the bottom.
+  const stacked = await Bun.file('app/native-sheet-stacked.tsx').text();
+  expect(stacked).toContain('paddingBottom: getSheetActionsBottomPadding(insets.bottom)');
 });
 
 test('every sheet places its bottom CTA with the shared helper', async () => {
@@ -66,7 +66,6 @@ test('every sheet places its bottom CTA with the shared helper', async () => {
     'src/components/sheets/MemoryInsightsSheet.tsx', 'src/components/sheets/StreakSheet.tsx', 'src/components/sheets/VoiceCallSettingsSheet.tsx',
     'src/components/sheets/PreviewCapsuleModal.tsx', 'src/components/sheets/SelectFromMemoryModal.tsx', 'src/components/sheets/SelectFromMediaModal.tsx',
     'src/components/sheets/PublishPrivacySheet.tsx', 'src/components/capsule/StylePicker.tsx', 'src/components/ui/ConfirmDialog.tsx',
-    'src/components/chat/ChatAttachmentPickerSheet.tsx',
   ];
   for (const file of files) {
     const source = await Bun.file(file).text();

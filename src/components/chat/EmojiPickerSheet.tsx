@@ -8,7 +8,8 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { StackedNativeSheet } from '@/components/sheets/StackedNativeSheet';
 import { SheetScrollView } from '@/components/sheets/SheetScrollView';
 import * as Haptics from 'expo-haptics';
 import type { ThemeColors } from '@/constants/tokens';
@@ -16,7 +17,6 @@ import { TYPE } from '@/constants/typography';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import { getSheetBottomPadding } from '@/features/layout/sheet-safe-area';
 import { EMOJI_CATEGORIES, type EmojiCategory } from '@/features/chat/emoji-data';
-import { useSheetChrome } from '@/components/sheets/use-sheet-chrome';
 import { SheetHeader } from '@/components/sheets/SheetHeader';
 import { SHEET_SECTION_GAP } from '@/features/layout/sheet-safe-area';
 
@@ -31,14 +31,12 @@ const NUM_COLUMNS = 7;
 export const EmojiPickerSheet = forwardRef<BottomSheetModal, EmojiPickerSheetProps>(
   function EmojiPickerSheet({ onSelectEmoji, onClose, managed = false }, ref) {
   const styles = useThemeStyles(createStyles);
-  const sheetChrome = useSheetChrome();
     const { width: windowWidth } = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const emojiSize = useMemo(() => {
       const columns = Math.min(NUM_COLUMNS, Math.floor((windowWidth - 40) / 44));
       return Math.floor((windowWidth - 40) / Math.max(1, columns));
     }, [windowWidth]);
-    const snapPoints = useMemo(() => ['42%', '65%'], []);
     const [activeCategoryId, setActiveCategoryId] = useState<string>(EMOJI_CATEGORIES[0].id);
 
 
@@ -123,15 +121,11 @@ export const EmojiPickerSheet = forwardRef<BottomSheetModal, EmojiPickerSheetPro
 
     if (managed) return content;
 
+    // Opened from the chat input: a native sheet, half the screen.
     return (
-      <BottomSheetModal
-        ref={ref}
-        {...sheetChrome.props}
-        snapPoints={sheetChrome.snapPoints(snapPoints)}
-        onDismiss={onClose}
-      >
+      <StackedNativeSheet ref={ref as never} onDismiss={onClose} detents={[0.5, 0.92]}>
         {content}
-      </BottomSheetModal>
+      </StackedNativeSheet>
     );
   }
 );

@@ -3,10 +3,9 @@ import React, { forwardRef, useState, useCallback, useMemo } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { SheetFlatList, SheetTextInput } from './SheetScrollView';
 import { StackedNativeSheet } from './StackedNativeSheet';
-import { useInNativeSheet } from './native-sheet-context';
 import Search from 'lucide-react-native/icons/search';
 import Check from 'lucide-react-native/icons/check';
 import Play from 'lucide-react-native/icons/play';
@@ -18,7 +17,6 @@ import { Button, Spinner, Skeleton } from '@/components/ui';
 import { iconSize, radius, minTouchTarget } from '@/constants/responsive';
 import { useFiles } from '@/hooks/queries/use-files';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useSheetChrome } from '@/components/sheets/use-sheet-chrome';
 import { SHEET_GROUP_GAP, getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
 import { SheetHeader } from './SheetHeader';
 
@@ -40,8 +38,6 @@ type MediaFileItem = {
 export const SelectFromMediaModal = React.memo(
   forwardRef<BottomSheetModal, SelectFromMediaModalProps>((props, ref) => {
   const COLORS = useThemeColors();
-  const sheetChrome = useSheetChrome();
-  const inNativeSheet = useInNativeSheet();
     const { selectedIds, onConfirm } = props;
     const { width: screenWidth } = useWindowDimensions();
     const itemWidth = useMemo(() => (screenWidth - 56) / 2, [screenWidth]);
@@ -194,27 +190,8 @@ export const SelectFromMediaModal = React.memo(
         </View>
     );
 
-    // Opened from a native sheet (Create memory): stack a native sheet over it.
-    if (inNativeSheet) {
-      return <StackedNativeSheet ref={ref as never} onPresent={handlePresent}>{body}</StackedNativeSheet>;
-    }
-
-    return (
-      <BottomSheetModal
-        ref={ref}
-        {...sheetChrome.props}
-        snapPoints={sheetChrome.snapPoints(['90%'])}
-        onAnimate={(fromIndex, toIndex) => {
-          if (fromIndex === -1 && toIndex === 0) {
-            handlePresent();
-          }
-        }}
-        keyboardBehavior="interactive"
-        keyboardBlurBehavior="restore"
-      >
-        {body}
-      </BottomSheetModal>
-    );
+    // A native sheet, stacked over whatever opened it.
+    return <StackedNativeSheet ref={ref as never} onPresent={handlePresent}>{body}</StackedNativeSheet>;
   })
 );
 

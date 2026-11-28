@@ -12,9 +12,9 @@ describe('story publishing controls', () => {
     expect(editor).toContain('Tags (optional)');
     expect(editor).toContain('Relevant tags will be added in the background');
   });
-  test('opens the audience sheet at its full snap point with a scrollable body', () => {
-    expect(privacy).toContain('enableDynamicSizing={false}');
-    expect(privacy).toContain("snapPoints={sheetChrome.snapPoints(['92%'])}");
+  test('opens the audience sheet as a stacked native sheet with a scrollable body', () => {
+    // A native sheet at 92% (StackedNativeSheet's default height).
+    expect(privacy).toContain('<StackedNativeSheet ref={ref as never} onDismiss={resetDraft}>');
     expect(privacy).toContain('style={{ flex: 1 }}');
   });
   test('leaves room around selection checks and gives each selected card a tinted border', () => {

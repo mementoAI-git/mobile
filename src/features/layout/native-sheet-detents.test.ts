@@ -36,13 +36,19 @@ describe('native sheet rollout', () => {
     ].sort());
   });
 
-  test('pickers opened inside a native sheet stack a native sheet over it', () => {
+  test('pickers and the editor and chat sheets open as stacked native sheets', () => {
     const layout = readFileSync('app/_layout.tsx', 'utf8');
     expect(layout).toMatch(/name="native-sheet-stacked"[\s\S]*?presentation: 'formSheet'/);
-    for (const picker of ['PublishPrivacySheet', 'SelectFromMediaModal']) {
-      const source = readFileSync(`src/components/sheets/${picker}.tsx`, 'utf8');
+    for (const file of [
+      'src/components/sheets/PublishPrivacySheet.tsx',
+      'src/components/sheets/SelectFromMediaModal.tsx',
+      'src/components/chat/EmojiPickerSheet.tsx',
+      'src/components/chat/ChatAttachmentPickerSheet.tsx',
+      'app/editor.tsx',
+    ]) {
+      const source = readFileSync(file, 'utf8');
       expect(source).toContain('<StackedNativeSheet');
-      expect(source).toContain('useInNativeSheet()');
+      expect(source).not.toMatch(/<BottomSheetModal\s/);
     }
   });
 

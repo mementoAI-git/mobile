@@ -1,4 +1,6 @@
-import { PublishSheetHeader } from '@/components/editor/PublishSheetHeader';
+import { NativeSheetHeader } from '@/components/ui/NativeSheetHeader';
+import { StackedNativeSheet, type SheetModalHandle } from '@/components/sheets/StackedNativeSheet';
+import { SheetScrollView, SheetTextInput } from '@/components/sheets/SheetScrollView';
 import { PublishSuccessView } from '@/components/editor/PublishSuccessView';
 import { hasMeaningfulStoryBodyContent } from '@/features/editor/story-content';
 import { useThemeColors } from '@/hooks/use-theme-colors';
@@ -27,7 +29,7 @@ import {
   DeviceEventEmitter,
 } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import { SafeAreaView, SafeAreaInsetsContext, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeModalSafeAreaBoundary } from '@/components/system/NativeModalSafeAreaBoundary';
 import MoreHorizontal from 'lucide-react-native/icons/ellipsis';
@@ -70,7 +72,7 @@ import { StoryRecordingPanel } from '@/components/editor/StoryRecordingPanel';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import { extractUrls } from '@/hooks/use-link-preview';
 import { useToast, ToastViewport } from '@/components/ui/Toast';
-import { BottomSheetModal, BottomSheetView, BottomSheetModalProvider, BottomSheetScrollView, BottomSheetTextInput, type BottomSheetHandleProps } from '@gorhom/bottom-sheet';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { upsertDraft, saveLocalDraft, loadDrafts, readLocalDrafts, deleteDraft, DraftsSheet, type StoryDraft, type StoryDraftAttachment } from '@/components/sheets/DraftsSheet';
 import { File, Paths, Directory } from 'expo-file-system';
 import { saveDraftAndExit, snapshotEditorBody } from '@/features/editor/exit-editor';
@@ -97,7 +99,6 @@ import { singleLineTitle } from '@/features/editor/title-input';
 import { publishedPostUrl } from '@/lib/env';
 import { isPermissionGranted, type PermissionLike } from '@/lib/permission-recovery';
 import { showPermissionRecoveryAlert } from '@/lib/show-permission-recovery-alert';
-import { getSheetBottomPadding, getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
 import {
   DOCUMENT_PICKER_MIME_TYPES,
   MAX_ATTACHMENT_FILE_MB,
@@ -111,7 +112,6 @@ import {
   type UploadAttachment,
 } from '@/features/media/attachment-upload-state';
 import { useAttachmentUploads } from '@/features/media/use-attachment-uploads';
-import { useSheetChrome } from '@/components/sheets/use-sheet-chrome';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -157,7 +157,6 @@ function PublishModalInner({
   initialVisibility?: MemoryVisibility;
 }) {
   const COLORS = useThemeColors();
-  const insets = useSafeAreaInsets();
   const [tags, setTags] = useState(initialTags ?? '');
   const [audience, setAudience] = useState<MemoryAudienceSelection>(() => deriveMemoryAudience({ visibility: initialVisibility, beneficiaries: initialBeneficiaryIds, groups: initialGroupIds }));
   const privacySheetRef = useRef<BottomSheetModal>(null);
@@ -250,11 +249,11 @@ function PublishModalInner({
 
     return (
       <>
-        <BottomSheetScrollView
-          style={{ backgroundColor: COLORS.background }}
+        <SheetScrollView
+          style={{ backgroundColor: COLORS.sheet }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 32, gap: 32, paddingBottom: getSheetActionsBottomPadding(insets.bottom) }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, gap: 32 }}
         >
               {/* Body: visibility and tags share one 24px section rhythm. */}
               <View style={{ gap: 24 }}>
@@ -280,7 +279,7 @@ function PublishModalInner({
                     <Text style={{ ...TYPE.metadata, color: COLORS.info }}>Autotag</Text>
                   </TouchableOpacity>
                 </View>
-                <BottomSheetTextInput value={tags} onChangeText={setTags} placeholder="Add tags if you like" placeholderTextColor={COLORS.textMuted} returnKeyType="done"
+                <SheetTextInput value={tags} onChangeText={setTags} placeholder="Add tags if you like" placeholderTextColor={COLORS.textMuted} returnKeyType="done"
                   style={{ backgroundColor: COLORS.card, borderRadius: 12, borderWidth: 1, borderColor: COLORS.strokeWeaker, paddingHorizontal: 14, paddingVertical: 14, ...TYPE.label, color: COLORS.textStrong, minHeight: 50 }} />
                 <Text style={{ ...TYPE.metadata, color: COLORS.textWeak, marginTop: 8 }}>Relevant tags will be added in the background if you leave this blank.</Text>
               </View>
@@ -292,7 +291,7 @@ function PublishModalInner({
                 {isPending ? <ActivityIndicator color={COLORS.textInverse} /> : <Text style={{ ...TYPE.button, color: COLORS.textInverse }}>Post now</Text>}
               </TouchableOpacity>
               </View>
-        </BottomSheetScrollView>
+        </SheetScrollView>
       <PublishPrivacySheet
         ref={privacySheetRef}
         mode={audience.mode === 'everyone' ? 'all' : audience.mode}
@@ -337,7 +336,6 @@ function VoiceRecordingCards({ attachments, title, onRemove }: {
 
 export default function EditorScreen() {
   const COLORS = useThemeColors();
-  const sheetChrome = useSheetChrome();
   const router = useRouter();
   const { mode: rawMode, memoryId, initialData, lockMode, initialDraft, autoRecord } = useLocalSearchParams<{
     mode?: string; memoryId?: string; initialData?: string; lockMode?: string;
@@ -440,8 +438,8 @@ export default function EditorScreen() {
   // fullScreenModal native window on iOS (not behind it in the tabs window).
   // Props are injected into the global sheetProps store so DraftsSheet can read them,
   // but we present via a local BottomSheetModal ref rather than the global SheetManager.
-  const draftsSheetRef = useRef<BottomSheetModal>(null);
-  const publishSheetRef = useRef<BottomSheetModal>(null);
+  const draftsSheetRef = useRef<SheetModalHandle>(null);
+  const publishSheetRef = useRef<SheetModalHandle>(null);
   const pendingPublishedUrlRef = useRef<string | null>(null);
 
   const { mutate: createMemory } = useCreateMemory();
@@ -794,9 +792,6 @@ export default function EditorScreen() {
     publishSheetRef.current?.dismiss();
   }, []);
 
-  const renderPublishHeader = useCallback((props: BottomSheetHandleProps) => (
-    <PublishSheetHeader {...props} onClose={handleClosePublishSheet} />
-  ), [handleClosePublishSheet]);
 
   const handlePublishFlowComplete = useCallback(() => {
     pendingPublishedUrlRef.current = null;
@@ -1278,16 +1273,11 @@ export default function EditorScreen() {
         onCapture={handleCameraCapture}
       />
 
-      {/* Local sheets — must live inside a BottomSheetModalProvider scoped to
-          this editor window so they display correctly on iOS fullScreenModal */}
-      <SafeAreaInsetsContext.Consumer>
-        {(modalInsets) => (
+      {/* The editor's own sheets: native sheets stacked over the editor. */}
           <>
-        <BottomSheetModal
+        {/* Native sheet stacked over the editor (iOS sheet / Material bottom sheet). */}
+        <StackedNativeSheet
           ref={publishSheetRef}
-          {...sheetChrome.props}
-          snapPoints={sheetChrome.snapPoints(['92%'])}
-          enablePanDownToClose
           onDismiss={() => {
             setShowPublish(false);
             if (pendingPublishedUrlRef.current) {
@@ -1296,11 +1286,10 @@ export default function EditorScreen() {
               setPublishedUrl(url);
             }
           }}
-          keyboardBehavior="fillParent"
-          keyboardBlurBehavior="restore"
-          android_keyboardInputMode="adjustResize"
-          handleComponent={renderPublishHeader}
         >
+          <View style={{ paddingHorizontal: 20 }}>
+            <NativeSheetHeader title="Publish post" onClose={handleClosePublishSheet} closeLabel="Close publish post" bare />
+          </View>
             <PublishModalInner
               title={title}
               body={storyBody}
@@ -1316,23 +1305,11 @@ export default function EditorScreen() {
               onComplete={handlePublishFlowComplete}
               onPublished={handlePublishCreated}
             />
-        </BottomSheetModal>
-        <BottomSheetModal
-          ref={draftsSheetRef}
-          {...sheetChrome.props}
-          snapPoints={sheetChrome.snapPoints(['75%'])}
-          enableDynamicSizing={false}
-          enablePanDownToClose
-          keyboardBehavior="interactive"
-          keyboardBlurBehavior="restore"
-        >
-          <View style={{ flex: 1, paddingBottom: getSheetBottomPadding(modalInsets?.bottom ?? 0, 16) }}>
-            <DraftsSheet onClose={() => draftsSheetRef.current?.dismiss()} />
-          </View>
-        </BottomSheetModal>
+        </StackedNativeSheet>
+        <StackedNativeSheet ref={draftsSheetRef}>
+          <DraftsSheet onClose={() => draftsSheetRef.current?.dismiss()} />
+        </StackedNativeSheet>
           </>
-        )}
-      </SafeAreaInsetsContext.Consumer>
     </NativeModalSafeAreaBoundary>
   );
 }

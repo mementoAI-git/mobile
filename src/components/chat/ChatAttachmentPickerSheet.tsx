@@ -2,7 +2,8 @@ import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 import React, { forwardRef, useCallback, useRef } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { StackedNativeSheet } from '@/components/sheets/StackedNativeSheet';
 import * as ImagePicker from 'expo-image-picker';
 import * as Haptics from 'expo-haptics';
 import Camera from 'lucide-react-native/icons/camera';
@@ -12,8 +13,7 @@ import ImageIcon from 'lucide-react-native/icons/image';
 import Music from 'lucide-react-native/icons/music';
 import { SheetHeader } from '@/components/sheets/SheetHeader';
 import { SheetActions, SHEET_FILL } from '@/components/sheets/SheetActions';
-import { SHEET_GROUP_GAP, getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SHEET_GROUP_GAP } from '@/features/layout/sheet-safe-area';
 import { Button } from '@/components/ui/Button';
 import { type ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
@@ -25,7 +25,6 @@ import {
   type ChatLibraryPick,
   type ChatPickerAsset,
 } from '@/features/media/picker-assets';
-import { useSheetChrome } from '@/components/sheets/use-sheet-chrome';
 
 export type { ChatPickerAsset };
 
@@ -49,9 +48,7 @@ const SHEET_HORIZONTAL = 20;
 export const ChatAttachmentPickerSheet = forwardRef<BottomSheetModal, ChatAttachmentPickerSheetProps>(
   function ChatAttachmentPickerSheet({ onCamera, onDocs, onAudio, onConfirm }, ref) {
     const COLORS = useThemeColors();
-    const sheetChrome = useSheetChrome();
     const styles = useThemeStyles(createStyles);
-    const insets = useSafeAreaInsets();
     const pickingRef = useRef(false);
 
     const dismiss = useCallback(() => {
@@ -107,16 +104,10 @@ export const ChatAttachmentPickerSheet = forwardRef<BottomSheetModal, ChatAttach
     }, [dismiss, onAudio]);
 
     return (
-      <BottomSheetModal
-        ref={ref}
-        {...sheetChrome.props}
-        enablePanDownToClose
-      >
-        <BottomSheetView
-          style={[
-            styles.container,
-            { minHeight: sheetChrome.minContentHeight, paddingBottom: getSheetActionsBottomPadding(insets.bottom) },
-          ]}
+      // A native sheet sized to its content (Android; iOS attaches through the system menu).
+      <StackedNativeSheet ref={ref as never} detents="fitToContents">
+        <View
+          style={styles.container}
         >
           <SheetHeader
             title="Attach media"
@@ -185,8 +176,8 @@ export const ChatAttachmentPickerSheet = forwardRef<BottomSheetModal, ChatAttach
               </View>
             </View>
           </SheetActions>
-        </BottomSheetView>
-      </BottomSheetModal>
+        </View>
+      </StackedNativeSheet>
     );
   },
 );

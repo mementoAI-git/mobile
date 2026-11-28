@@ -37,15 +37,12 @@ describe('bottom sheets match web phone sheets', () => {
     for (const file of [
       'src/components/sheets/SheetManager.tsx',
       'src/components/ui/ConfirmDialog.tsx',
-      'src/components/sheets/PublishPrivacySheet.tsx',
       'src/components/sheets/PreviewCapsuleModal.tsx',
       'src/components/sheets/SelectFromMemoryModal.tsx',
-      'src/components/sheets/SelectFromMediaModal.tsx',
       'src/components/sheets/CreateCapsuleSheet.tsx',
       'src/components/capsule/StylePicker.tsx',
-      'src/components/chat/EmojiPickerSheet.tsx',
-      'src/components/chat/ChatAttachmentPickerSheet.tsx',
-      'app/editor.tsx',
+      // The publish/audience/media pickers, chat emoji and attachment pickers and the
+      // editor's sheets are native sheets now (StackedNativeSheet); their chrome is the system's.
     ]) {
       const source = readFileSync(file, 'utf8');
       expect(source).toContain('useSheetChrome(');

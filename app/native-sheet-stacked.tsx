@@ -1,26 +1,27 @@
 import React, { useEffect } from 'react';
 import { ScrollView } from 'react-native';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { NativeSheetContext } from '@/components/sheets/native-sheet-context';
-import { useStackedSheetStore } from '@/components/sheets/StackedNativeSheet';
+import { releaseStackedLevel, useStackedSheetStore } from '@/components/sheets/StackedNativeSheet';
 import { getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
 
-/** A native sheet stacked over another native sheet; shows what StackedNativeSheet mirrors into it. */
+/** A native sheet stacked over the screen or another sheet; shows what StackedNativeSheet mirrors into its level. */
 export default function StackedNativeSheetScreen() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
-  const content = useStackedSheetStore((s) => s.content);
+  const params = useLocalSearchParams<{ level?: string; detents?: string }>();
+  const level = Number(params.level ?? 1);
+  const detents = parseDetents(params.detents);
+  const content = useStackedSheetStore((s) => s.slots[level]?.content ?? null);
 
-  // However it closes (button, swipe), tell the picker and clear the mirror.
-  useEffect(() => () => {
-    const { onDismissed } = useStackedSheetStore.getState();
-    useStackedSheetStore.setState({ content: null, onDismissed: undefined });
-    onDismissed?.();
-  }, []);
+  // However it closes (button, swipe), tell the owner and clear the level.
+  useEffect(() => () => releaseStackedLevel(level), [level]);
 
   return (
     <NativeSheetContext.Provider value>
+      <Stack.Screen options={{ sheetAllowedDetents: detents }} />
       <ScrollView
         contentInsetAdjustmentBehavior="never"
         automaticallyAdjustKeyboardInsets
@@ -33,4 +34,15 @@ export default function StackedNativeSheetScreen() {
       </ScrollView>
     </NativeSheetContext.Provider>
   );
+}
+
+function parseDetents(raw?: string): number[] | 'fitToContents' {
+  try {
+    const value = raw ? JSON.parse(raw) : null;
+    if (value === 'fitToContents') return value;
+    if (Array.isArray(value) && value.every((v) => typeof v === 'number')) return value;
+  } catch {
+    // Fall through to the default.
+  }
+  return [0.92];
 }
