@@ -19,6 +19,7 @@ import {
   Text,
   ScrollView,
   useWindowDimensions,
+  type LayoutChangeEvent,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
@@ -26,11 +27,12 @@ import { StoryActionsButton } from '@/components/memory/StoryActionsButton';
 import { GlassIconButton } from '@/components/ui/GlassIconButton';
 import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
 import { StoryComposerBackdrop } from '@/components/editor/StoryComposerBackdrop';
+import { RuledPaper } from '@/components/editor/RuledPaper';
+import { RULED_RIGHT_INSET, RULED_TEXT_INSET, RULED_TITLE_RULE_LIFT, ruledLineColor } from '@/features/editor/ruled-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Pencil from 'lucide-react-native/icons/pencil';
 import FileText from 'lucide-react-native/icons/file-text';
-import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import MessageSquare from 'lucide-react-native/icons/message-square';
 import dayjs from 'dayjs';
 import Animated from 'react-native-reanimated';
@@ -307,10 +309,24 @@ export default function StoryDetailScreen() {
   const row1 = useMemo(() => shownImgs.slice(0, 2), [shownImgs]);
   const row2 = useMemo(() => shownImgs.slice(2, 5), [shownImgs]);
 
-  // ── Tag display ───────────────────────────────────────────────────────────
-  const MAX_TAGS = 3;
-  const visibleTags = useMemo(() => (memory?.tags ?? []).slice(0, MAX_TAGS), [memory?.tags]);
-  const extraTags = useMemo(() => Math.max(0, (memory?.tags?.length ?? 0) - MAX_TAGS), [memory?.tags]);
+  // ── Ruled page: rules run from the top of the body to the end of the page ──
+  const [bodyTop, setBodyTop] = useState(0);
+  const [pageHeight, setPageHeight] = useState(0);
+  const viewportHeight = React.useRef(0);
+  const handleBodyLayout = useCallback((event: LayoutChangeEvent) => {
+    const { y } = event.nativeEvent.layout;
+    setBodyTop(y);
+  }, []);
+  const handlePageLayout = useCallback((event: LayoutChangeEvent) => {
+    // Read the height now: the event is gone by the time the state updater runs.
+    const { height } = event.nativeEvent.layout;
+    viewportHeight.current = height;
+    setPageHeight((current) => Math.max(current, height));
+  }, []);
+  const handlePageContentSize = useCallback((_width: number, height: number) => {
+    const page = Math.max(height, viewportHeight.current);
+    setPageHeight((current) => (Math.abs(current - page) < 1 ? current : page));
+  }, []);
 
   // ── Loading / not found ───────────────────────────────────────────────────
 
@@ -389,44 +405,15 @@ export default function StoryDetailScreen() {
         />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 60 }}>
-
-        {/* ── Title ── */}
-        <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 }}>
-          <Animated.Text
-            {...{ sharedTransitionTag: `memory-title-${memory._id}` } as any}
-            style={styles.title}
-          >
-            {memory.title || 'Untitled Memory'}
-          </Animated.Text>
-        </View>
-
-        {/* ── Tags + date bar ── */}
-        {((memory.tags?.length ?? 0) > 0 || memory.created_at) && (
-          <View style={styles.metaRow}>
-            {/* Tag pills */}
-            <View style={styles.tagRow}>
-              {visibleTags.map(tag => (
-                <View key={tag} style={styles.tagPill}>
-                  <Text style={styles.tagText}>{tag}</Text>
-                </View>
-              ))}
-              {extraTags > 0 && (
-                <View style={[styles.tagPill, { backgroundColor: COLORS.fillWeak }]}>
-                  <Text style={styles.tagText}>+{extraTags}</Text>
-                </View>
-              )}
-            </View>
-
-            {/* Date */}
-            {memory.created_at && (
-              <View style={styles.dateRow}>
-                <CalendarDays size={14} color={COLORS.brand} strokeWidth={1.8} />
-                <Text style={styles.dateText}>{dayjs(memory.created_at).format('ddd, MMM D')}</Text>
-              </View>
-            )}
-          </View>
-        )}
+      {/* One sheet of ruled paper, as on Add story: media first, then the date and title on
+          their own rule, then the story on the ruled lines. Tags stay off this page. */}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 60 }}
+        onLayout={handlePageLayout}
+        onContentSizeChange={handlePageContentSize}
+      >
+        <RuledPaper bodyTop={bodyTop} pageHeight={pageHeight} />
 
         {/* ── Image mosaic ── */}
         {imgOnly.length > 0 && (
@@ -500,12 +487,26 @@ export default function StoryDetailScreen() {
           </View>
         )}
 
-        {/* ── Body ── */}
-        {memory.body ? (
-          <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
-            <StoryHtmlBody html={memory.body} />
+        {/* ── Date and title ── */}
+        <View style={{ paddingTop: 12 }}>
+          {memory.created_at ? (
+            <Text style={styles.dateText}>{dayjs(memory.created_at).format('dddd, MMMM D, YYYY')}</Text>
+          ) : null}
+          {/* The title's own rule, just under its baseline, like the editor's. */}
+          <View style={{ borderBottomWidth: 1, borderBottomColor: ruledLineColor(COLORS) }}>
+            <Animated.Text
+              {...{ sharedTransitionTag: `memory-title-${memory._id}` } as any}
+              style={styles.title}
+            >
+              {memory.title || 'Untitled Memory'}
+            </Animated.Text>
           </View>
-        ) : null}
+        </View>
+
+        {/* ── Body, on the rules ── */}
+        <View onLayout={handleBodyLayout}>
+          {memory.body ? <StoryHtmlBody html={memory.body} ruled /> : null}
+        </View>
 
         {/* ── Prompt reply thread (for conversation/prompt memories) ── */}
         {memory.type === 'conversation' && !memory.body && (
@@ -552,37 +553,16 @@ const createStyles = (COLORS: ThemeColors) => ({
     paddingBottom: 10,
     gap: 8,
   },
+  // The editor's title, on the ruled page's header band.
   title: {
-    ...TYPE.screenTitle,
+    ...TYPE.editorTitle,
     color: COLORS.textStrong,
+    paddingLeft: RULED_TEXT_INSET,
+    paddingRight: RULED_RIGHT_INSET,
+    marginBottom: -RULED_TITLE_RULE_LIFT,
+    marginTop: 4,
   },
-  metaRow: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'space-between' as const,
-    paddingHorizontal: 16,
-    paddingBottom: 14,
-    gap: 8,
-    flexWrap: 'wrap' as const,
-  },
-  tagRow: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    flexWrap: 'wrap' as const,
-    gap: 6,
-    flex: 1,
-  },
-  tagPill: {
-    paddingHorizontal: 12, paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: COLORS.card,
-    borderWidth: 1, borderColor: COLORS.strokeWeak,
-  },
-  tagText: { ...TYPE.bodySmall, color: COLORS.textBase },
-  dateRow: {
-    flexDirection: 'row' as const, alignItems: 'center' as const, gap: 5,
-  },
-  dateText: { ...TYPE.bodySmall, color: COLORS.textBase },
+  dateText: { ...TYPE.bodySmall, color: COLORS.textWeak, paddingLeft: RULED_TEXT_INSET, paddingRight: RULED_RIGHT_INSET },
   body: {
     ...TYPE.body,
     color: COLORS.textStrong,

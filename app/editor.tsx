@@ -1,7 +1,7 @@
 import { NativeSheetHeader } from '@/components/ui/NativeSheetHeader';
 import { SheetCloseButton } from '@/components/ui/SheetBarButton';
 import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
-import { RULED_MARGIN_X, RULED_PITCH, RULED_RIGHT_INSET, RULED_TEXT_INSET, RULED_TITLE_RULE_LIFT, ruledLineColor, ruledMarginColor } from '@/features/editor/ruled-paper';
+import { RULED_PITCH, RULED_RIGHT_INSET, RULED_TEXT_INSET, RULED_TITLE_RULE_LIFT, ruledLineColor } from '@/features/editor/ruled-paper';
 import { StackedNativeSheet, type SheetModalHandle } from '@/components/sheets/StackedNativeSheet';
 import { SheetScrollView, SheetTextInput } from '@/components/sheets/SheetScrollView';
 import { PublishSuccessView } from '@/components/editor/PublishSuccessView';
@@ -90,6 +90,7 @@ import { useVoiceTextField } from '@/features/voice-control/hooks';
 import { plainTextToStoryHtml, storyHtmlToPlainText } from '@/features/voice-control/story-text';
 import { StoryRichEditor, FormattingToolbar, type StoryRichEditorRef } from '@/components/ui/StoryRichEditor';
 import { StoryComposerBackdrop } from '@/components/editor/StoryComposerBackdrop';
+import { RuledPaper } from '@/components/editor/RuledPaper';
 import { LinkPreviews } from '@/components/ui/LinkPreview';
 import { AudioAttachmentCard } from '@/components/media/AudioAttachmentCard';
 import type { EditorBridge } from '@10play/tentap-editor';
@@ -398,11 +399,6 @@ export default function EditorScreen() {
   const storyCaret = useRef<{ top: number; bottom: number } | null>(null);
   const [storyBodyY, setStoryBodyY] = useState(0);
   const [storyPageHeight, setStoryPageHeight] = useState(0);
-  // A rule at the bottom of every body line, from the top of the body to the end of the page.
-  const storyRuleOffsets = useMemo(() => {
-    const count = Math.max(0, Math.ceil((storyPageHeight - storyBodyY) / RULED_PITCH) + 1);
-    return Array.from({ length: count }, (_, index) => (index + 1) * RULED_PITCH - 1);
-  }, [storyBodyY, storyPageHeight]);
   /** Keep the caret between the top of the page and the keyboard while typing. */
   const keepStoryCaretInView = useCallback(() => {
     const caret = storyCaret.current;
@@ -1099,13 +1095,8 @@ export default function EditorScreen() {
               onLayout={handleStoryViewport}
               onContentSizeChange={handleStoryContentSize}
             >
-              <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: RULED_MARGIN_X, width: 1, backgroundColor: ruledMarginColor(COLORS) }} />
-              {/* Body rules, one body line apart from the top of the body to the end of the page. */}
-              <View pointerEvents="none" style={{ position: 'absolute', top: storyBodyY, left: 0, right: 0, bottom: 0, overflow: 'hidden' }}>
-                {storyRuleOffsets.map((top) => (
-                  <View key={top} style={{ position: 'absolute', top, left: 0, right: 0, height: 1, backgroundColor: ruledLineColor(COLORS) }} />
-                ))}
-              </View>
+              {/* The margin and the body rules, shared with the story page. */}
+              <RuledPaper bodyTop={storyBodyY} pageHeight={storyPageHeight} />
               {/* ── Attachment strip ── */}
               {mediaAttachments.length + documentAttachments.length > 0 && (
                 <ScrollView

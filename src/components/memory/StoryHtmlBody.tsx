@@ -4,6 +4,7 @@ import React from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { COLORS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
+import { RULED_FIRST_LINE_OFFSET, RULED_PITCH, RULED_RIGHT_INSET, RULED_TEXT_INSET } from '@/features/editor/ruled-paper';
 import { decodeHtmlEntities, parseStoryHtmlBlocks, type StoryHtmlBlock } from '@/features/memories/story-html';
 
 function renderInlineHtml(html: string, keyPrefix: string, styles: ReturnType<typeof createStyles>, inlineStyles: ReturnType<typeof createInlineStyles>): React.ReactNode[] {
@@ -103,14 +104,25 @@ function renderBlock(block: StoryHtmlBlock, index: number, styles: ReturnType<ty
   }
 }
 
-export function StoryHtmlBody({ html }: { html?: string | null }) {
-  const styles = useThemeStyles(createStyles);
+/**
+ * `ruled`: the story page's notebook paper, as the editor lays it out. Every line is one
+ * rule apart (no paragraph gaps, headings two lines), blank lines are kept, and the text
+ * starts right of the margin line, its baseline just above each rule.
+ */
+export function StoryHtmlBody({ html, ruled = false }: { html?: string | null; ruled?: boolean }) {
+  const plainStyles = useThemeStyles(createStyles);
+  const ruledStyles = useThemeStyles(createRuledStyles);
+  const styles = ruled ? ruledStyles : plainStyles;
   const inlineStyles = useThemeStyles(createInlineStyles);
-  const blocks = React.useMemo(() => parseStoryHtmlBlocks(html), [html]);
+  const blocks = React.useMemo(() => parseStoryHtmlBlocks(html, { keepBlankLines: ruled }), [html, ruled]);
 
   if (blocks.length === 0) return null;
 
-  return <View>{blocks.map((block, index) => renderBlock(block, index, styles, inlineStyles))}</View>;
+  return (
+    <View style={ruled ? { paddingTop: RULED_FIRST_LINE_OFFSET, paddingLeft: RULED_TEXT_INSET, paddingRight: RULED_RIGHT_INSET } : undefined}>
+      {blocks.map((block, index) => renderBlock(block, index, styles, inlineStyles))}
+    </View>
+  );
 }
 
 const createInlineStyles = (COLORS: ThemeColors) => ({
@@ -123,6 +135,22 @@ const createInlineStyles = (COLORS: ThemeColors) => ({
   u: { textDecorationLine: 'underline' as const },
   a: { color: COLORS.brand, textDecorationLine: 'underline' as const },
 });
+
+/** The ruled page: everything on the body pitch, with no gaps between blocks. */
+const createRuledStyles = (COLORS: ThemeColors) => {
+  const base = createStyles(COLORS);
+  return StyleSheet.create({
+    inlineBase: { ...base.inlineBase, lineHeight: RULED_PITCH },
+    paragraph: { ...base.paragraph, lineHeight: RULED_PITCH, marginBottom: 0, minHeight: RULED_PITCH },
+    h1: { ...base.h1, lineHeight: RULED_PITCH * 2, marginBottom: 0 },
+    h2: { ...base.h2, lineHeight: RULED_PITCH * 2, marginBottom: 0 },
+    blockquoteWrap: { ...base.blockquoteWrap, marginBottom: 0 },
+    blockquoteText: { ...base.blockquoteText, lineHeight: RULED_PITCH },
+    listWrap: { ...base.listWrap, marginBottom: 0, gap: 0 },
+    listRow: base.listRow,
+    listMarker: { ...base.listMarker, lineHeight: RULED_PITCH },
+  });
+};
 
 const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   inlineBase: {

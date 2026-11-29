@@ -25,7 +25,9 @@ test('every recording attachment uses the one recording card', () => {
   expect(readFileSync('src/components/overview/OverviewCaptureCard.tsx', 'utf8')).not.toContain('voiceChip');
 });
 
-test('the story date icon uses the brand colour', () => {
+test('the story page shows the date above the title, with no tags', () => {
   const page = readFileSync('app/(tabs)/stories/[id].tsx', 'utf8');
-  expect(page).toContain('<CalendarDays size={14} color={COLORS.brand}');
+  expect(page).toContain("dayjs(memory.created_at).format('dddd, MMMM D, YYYY')");
+  expect(page).not.toContain('styles.tagPill');
+  expect(page.indexOf("format('dddd, MMMM D, YYYY')")).toBeLessThan(page.indexOf("sharedTransitionTag: `memory-title-"));
 });

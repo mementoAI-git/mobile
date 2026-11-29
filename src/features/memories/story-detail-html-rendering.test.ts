@@ -8,7 +8,7 @@ const component = readFileSync('src/components/memory/StoryHtmlBody.tsx', 'utf8'
 describe('story detail html rendering', () => {
   test('renders rich story HTML instead of stripping tags with a regex', () => {
     expect(screen).toContain("import { StoryHtmlBody } from '@/components/memory/StoryHtmlBody';");
-    expect(screen).toContain('<StoryHtmlBody html={memory.body} />');
+    expect(screen).toContain('<StoryHtmlBody html={memory.body} ruled />');
     expect(screen).not.toContain("memory.body?.replace(/<[^>]+>/g, '')");
   });
 

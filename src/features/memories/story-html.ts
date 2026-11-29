@@ -34,7 +34,12 @@ export function hasMeaningfulInlineHtmlContent(html?: string | null) {
   return normalized.length > 0;
 }
 
-export function parseStoryHtmlBlocks(rawHtml?: string | null): StoryHtmlBlock[] {
+/**
+ * `keepBlankLines` keeps empty paragraphs (the blank lines people leave between paragraphs
+ * in the ruled editor, which has no paragraph gaps) as empty paragraph blocks; trailing
+ * ones are still dropped.
+ */
+export function parseStoryHtmlBlocks(rawHtml?: string | null, { keepBlankLines = false }: { keepBlankLines?: boolean } = {}): StoryHtmlBlock[] {
   if (!rawHtml?.trim()) return [];
 
   const blocks: StoryHtmlBlock[] = [];
@@ -65,7 +70,14 @@ export function parseStoryHtmlBlocks(rawHtml?: string | null): StoryHtmlBlock[] 
         : tag as StoryHtmlTextBlockType;
 
       blocks.push({ type: normalizedType, html: normalizedInner });
+    } else if (keepBlankLines && tag === 'p' && blocks.length > 0) {
+      blocks.push({ type: 'paragraph', html: '' });
     }
+  }
+  while (keepBlankLines && blocks.length > 0) {
+    const last = blocks[blocks.length - 1];
+    if (last.type !== 'paragraph' || last.html !== '') break;
+    blocks.pop();
   }
 
   if (!matchedAny && hasMeaningfulInlineHtmlContent(html)) {

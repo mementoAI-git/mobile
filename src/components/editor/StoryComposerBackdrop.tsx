@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { useResolvedAppearance } from '@/hooks/use-theme-colors';
+import { useResolvedAppearance, useThemeColors } from '@/hooks/use-theme-colors';
 import { storyComposerPaperFrame } from '@/features/editor/story-composer-paper';
 
 const ALBUM_LIGHT = require('../../../assets/images/story-composer/album-light.webp');
@@ -14,6 +14,7 @@ const PAPER_GRAIN = require('../../../assets/images/story-composer/paper-grain.p
  */
 export const StoryComposerBackdrop = React.memo(function StoryComposerBackdrop() {
   const appearance = useResolvedAppearance();
+  const colors = useThemeColors();
   const { width, height } = useWindowDimensions();
   const frame = storyComposerPaperFrame(width, height);
   const dark = appearance === 'dark';
@@ -26,6 +27,9 @@ export const StoryComposerBackdrop = React.memo(function StoryComposerBackdrop()
         resizeMode="stretch"
         style={[styles.paper, frame]}
       />
+      {/* Dark modes: the dark album artwork reads grey on the phone, so a wash of the
+          page colour deepens it toward the app's dark background. */}
+      {dark && <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.canvas, opacity: 0.55 }]} />}
       {!dark && (
         <Image
           source={PAPER_GRAIN}

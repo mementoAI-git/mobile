@@ -86,7 +86,15 @@ describe('ruled notebook paper (mobile story editor)', () => {
     const editor = readFileSync('app/editor.tsx', 'utf8');
     expect(editor).toContain('ruled\n');
     expect(editor).toContain('paddingLeft: RULED_TEXT_INSET');
-    expect(editor).toContain('left: RULED_MARGIN_X');
+    expect(editor).toContain('<RuledPaper bodyTop={storyBodyY} pageHeight={storyPageHeight} />');
+    const paper = readFileSync('src/components/editor/RuledPaper.tsx', 'utf8');
+    expect(paper).toContain('left: RULED_MARGIN_X');
+  });
+
+  test('the story page uses the same ruled paper and lays the body on the rules', () => {
+    const page = readFileSync('app/(tabs)/stories/[id].tsx', 'utf8');
+    expect(page).toContain('<RuledPaper bodyTop={bodyTop} pageHeight={pageHeight} />');
+    expect(page).toContain('<StoryHtmlBody html={memory.body} ruled />');
   });
 });
 
@@ -104,7 +112,7 @@ describe('the ruled story page scrolls as one sheet', () => {
     const editor = readFileSync('app/editor.tsx', 'utf8');
     expect(editor).toContain('autoHeight');
     expect(editor).toContain('onCaret={handleStoryCaret}');
-    expect(editor).toContain('storyRuleOffsets.map');
+    expect(editor).toContain('<RuledPaper bodyTop={storyBodyY}');
     const rich = readFileSync('src/components/ui/StoryRichEditor.tsx', 'utf8');
     expect(rich).toContain('dynamicHeight: autoHeight');
     expect(rich).toContain('bounces={!autoHeight}');
