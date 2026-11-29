@@ -34,8 +34,10 @@ export function FrostedHeaderBackdrop({ fade = 36, opacity = 0.98 }: { fade?: nu
         />
       )}
     >
-      {Platform.OS === 'ios' && <BlurView tint={dark ? 'dark' : 'light'} intensity={90} style={StyleSheet.absoluteFill} />}
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: Platform.OS === 'ios' ? colors.glass : colors.popover }]} />
+      {/* The page colour, so the fade blends into the screen. Sky themes have a transparent
+          page, so they frost the sky with a blur under their translucent fade instead. */}
+      {Platform.OS === 'ios' && colors.background === 'transparent' && <BlurView tint={dark ? 'dark' : 'light'} intensity={90} style={StyleSheet.absoluteFill} />}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.pageFade }]} />
     </MaskedView>
   );
 }

@@ -318,10 +318,11 @@ export function TabBar({ state, navigation }: TabBarProps) {
           />
         }
       >
-        {Platform.OS === 'ios' && (
+        {/* The page colour, so the fade blends into the screen; sky themes blur the sky under it. */}
+        {Platform.OS === 'ios' && COLORS.background === 'transparent' && (
           <BlurView tint={dark ? 'dark' : 'light'} intensity={90} style={StyleSheet.absoluteFill} />
         )}
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: Platform.OS === 'ios' ? COLORS.glass : COLORS.popover }]} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: COLORS.pageFade }]} />
       </MaskedView>
       {/* ── Main pill ── */}
       <View style={[styles.pill, { backgroundColor: COLORS.popover, borderColor: COLORS.strokeWeak, borderWidth: 1 }]}>

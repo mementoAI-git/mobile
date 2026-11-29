@@ -752,12 +752,13 @@ export default function ChatScreen() {
             </View>
           }
         >
-          {Platform.OS === 'ios' && (
+          {/* The page colour, so the fade blends into the screen. Sky themes blur the sky under
+              it; in voice mode iOS keeps only the blur, so the beam glows through behind the input. */}
+          {Platform.OS === 'ios' && (COLORS.background === 'transparent' || showInlineVoice) && (
             <BlurView tint={dark ? 'dark' : 'light'} intensity={90} style={StyleSheet.absoluteFill} />
           )}
-          {/* In voice mode iOS keeps only the blur, so the beam glows through behind the input. */}
           {!(showInlineVoice && Platform.OS === 'ios') && (
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: Platform.OS === 'ios' ? COLORS.glass : COLORS.popover }]} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: COLORS.pageFade }]} />
           )}
         </MaskedView>
         {/* ── Reply Quote Preview Panel ────────────────────────────── */}

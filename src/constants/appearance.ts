@@ -57,6 +57,7 @@ export const DARK_COLORS: typeof COLORS = {
   chatSettingsWash: 'rgba(233,130,70,0.12)',
   chatSettingsWashEnd: 'rgba(233,130,70,0.03)',
   glass: 'rgba(29,30,38,0.85)',
+  pageFade: '#12131a',
 };
 
 export const APPEARANCE_VARIABLES = {
@@ -116,6 +117,7 @@ export const DEEP_SKY_COLORS: typeof COLORS = {
   sheet: DARK_COLORS.sheet,
   cardOverlay: 'rgba(25,30,44,0.92)',
   glass: 'rgba(17,23,40,0.9)',
+  pageFade: 'rgba(17,23,40,0.9)',
 };
 
 /** Web Light Sky foundation: a pale, warm-horizon sky under translucent white surfaces. */
@@ -137,6 +139,7 @@ export const LIGHT_SKY_COLORS: typeof COLORS = {
   mediaViewer: LIGHT_SKY.canvas,
   cardOverlay: 'rgba(255,255,255,0.8)',
   glass: LIGHT_SKY.surface,
+  pageFade: LIGHT_SKY.surface,
   activeFill: '#1b1d23',
   activeText: '#FFFFFF',
   textStrong: '#1b1d23',

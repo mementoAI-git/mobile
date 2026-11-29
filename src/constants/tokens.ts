@@ -196,6 +196,9 @@ export const COLORS = {
   // Effects
   shadow: '#170B00',
   glass: 'rgba(255, 255, 255, 0.7)',
+  // The fades under floating headers, the tab bar and the chat composer: the page colour,
+  // so they blend into the screen. Sky themes use their translucent glass over a blur.
+  pageFade: '#ffffff',
   glassDark: 'rgba(23, 11, 0, 0.05)',
 };
 
