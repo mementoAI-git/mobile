@@ -79,9 +79,16 @@ describe('overview navigation', () => {
     expect(section).not.toContain("openSheet('quick-capture'");
   });
 
-  test('tapping the capture card opens the add story page', () => {
+  test('the capture card is a composer: type in place, save a quick note, or expand into Add story', () => {
     const card = readFileSync('src/components/overview/OverviewCaptureCard.tsx', 'utf8');
+    expect(card).toContain('<TextInput');
+    // Expand opens the Add story page, carrying the text and voice notes.
     expect(card).toContain('onPress={handleOpenComposer}');
-    expect(card).not.toContain('<TextInput');
+    // Save (the one prominent action) appears only with something to save.
+    expect(card).toContain('{hasDraft && (');
+    expect(card).toContain('variant="prominent"');
+    // The serif question sits over the empty field; typed text uses the body font.
+    expect(card).toContain('<View pointerEvents="none" style={styles.placeholderOverlay}>');
+    expect(card).toContain('TYPE.bodyLarge, styles.input');
   });
 });
