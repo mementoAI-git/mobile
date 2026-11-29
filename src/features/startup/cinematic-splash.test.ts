@@ -110,3 +110,15 @@ describe('cinematic startup splash', () => {
     }
   });
 });
+test('returning launches open on the right screen: covered until the first route settles', async () => {
+  const layout = await Bun.file(new URL('../../../app/_layout.tsx', import.meta.url)).text();
+  // The native splash and an in-app cover stay until the session's screen is showing.
+  expect(layout).toContain('if (appReady && routeSettled) void hideNativeSplash();');
+  expect(layout).toContain('{!routeSettled && (');
+  // Not settled while the route group or the signed-in person's onboarding status is unknown.
+  expect(layout).toContain("Boolean(snapshot.group) && (phase === 'anonymous' || (phase === 'authenticated' && snapshot.onboardingStatus))");
+  // After a launch redirect, lifted when the redirected-to screen finishes coming in, with backstops.
+  expect(layout).toContain('screenListeners={stackListeners}');
+  expect(layout).toContain('ROUTE_TRANSITION_FALLBACK_MS');
+  expect(layout).toContain('ROUTE_SETTLE_TIMEOUT_MS');
+});
