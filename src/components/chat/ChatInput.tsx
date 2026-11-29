@@ -1138,7 +1138,7 @@ export function ChatInput({
                         style={[styles.compactMicButton, isRecording && styles.dictationStopButton]}
                       >
                         {isRecording ? (
-                          <Square size={iconSize(12)} color={COLORS.textInverse} fill={COLORS.textInverse} strokeWidth={0} />
+                          <Square size={iconSize(12)} color={COLORS.activeText} fill={COLORS.activeText} strokeWidth={0} />
                         ) : <Mic
                           size={18}
                           color={COLORS.textBase}
@@ -1222,7 +1222,7 @@ export function ChatInput({
                       style={[styles.compactMicButton, isRecording && styles.dictationStopButton]}
                     >
                       {isRecording ? (
-                        <Square size={iconSize(12)} color={COLORS.textInverse} fill={COLORS.textInverse} strokeWidth={0} />
+                        <Square size={iconSize(12)} color={COLORS.activeText} fill={COLORS.activeText} strokeWidth={0} />
                       ) : <Mic
                         size={iconSize(18)}
                         color={COLORS.textBase}
@@ -1494,10 +1494,11 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  // Dictating: the mic becomes a stop button, an ink disc with a white square (Messages'
-  // and Voice Memos' stop), not a brand-orange circle.
+  // Dictating: the mic becomes a stop button (Messages' and Voice Memos' stop), not a
+  // brand-orange circle. activeFill/activeText pair per theme: an ink disc with a white
+  // square in Light, a white disc with an ink square in Dark and Deep Sky.
   dictationStopButton: {
-    backgroundColor: COLORS.textStrong,
+    backgroundColor: COLORS.activeFill,
     borderRadius: SECONDARY_ACTION_SIZE / 2,
   },
   compactEmojiButton: {
