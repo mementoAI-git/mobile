@@ -1,9 +1,8 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
-import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { View, Text } from 'react-native';
 import { GlassIconButton } from '@/components/ui/GlassIconButton';
 import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
-import Mic from 'lucide-react-native/icons/mic';
 import ImageIcon from 'lucide-react-native/icons/image';
 import { SheetHeader } from './SheetHeader';
 import { SHEET_GROUP_GAP } from '@/features/layout/sheet-safe-area';
@@ -11,18 +10,15 @@ import { useQuickCapture } from '@/hooks/mutations/use-quick-capture';
 import { SheetTextInput } from './SheetScrollView';
 import { useUiStore } from '@/store';
 import { useFileUpload } from '@/hooks/mutations/use-file-upload';
-import { useAudioRecorder } from '@/hooks/use-audio-recorder';
 import * as ImagePicker from 'expo-image-picker';
 import { requestLibraryPickerAccess } from '@/features/media/library-picker-access';
 
 import { COLORS, FONTS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
-import { RecordingIconButton } from '@/components/ui/RecordingIconButton';
-import { RecordingStatus } from '@/components/ui/RecordingStatus';
 import { LinkPreviews } from '@/components/ui/LinkPreview';
 import type { IDailyPromptCapture } from '@/types';
 import { toast } from '@/components/ui/Toast';
-import { isPermissionGranted, type PermissionLike } from '@/lib/permission-recovery';
+import { isPermissionGranted } from '@/lib/permission-recovery';
 import { showPermissionRecoveryAlert } from '@/lib/show-permission-recovery-alert';
 import { getMediaUploadInput } from '@/features/media/attachments';
 import {
@@ -44,19 +40,6 @@ export function QuickCaptureSheet({ onClose }: { onClose?: () => void }) {
   useEffect(() => {
     return () => { isMountedRef.current = false; };
   }, []);
-  const handleMicrophonePermissionDenied = useCallback((permission: PermissionLike) => {
-    showPermissionRecoveryAlert({
-      permission,
-      title: 'Microphone is off',
-      description: 'Allow microphone access to add a voice note to this quick capture.',
-      settingsDescription: 'Microphone access is turned off in Settings. Turn it back on to add a voice note to this quick capture.',
-    });
-  }, []);
-
-  const { isRecording, duration, start, stop } = useAudioRecorder({
-    onPermissionDenied: handleMicrophonePermissionDenied,
-  });
-
   const closeSheet = useUiStore((s) => s.closeSheet);
   const sheetProps = useUiStore((s) => s.sheetProps);
   const dailyPrompt = sheetProps?.daily_prompt as IDailyPromptCapture | undefined;
@@ -86,21 +69,6 @@ export function QuickCaptureSheet({ onClose }: { onClose?: () => void }) {
   // The sheet never closes itself when the keyboard hides: the note field focuses as the
   // native sheet presents, and iOS can drop that focus mid-presentation, which closed an
   // empty sheet the moment it opened. Closing is the person's choice (✕ or swipe down).
-
-  const handleRecord = async () => {
-    if (isRecording) {
-      const uri = await stop();
-      if (!isMountedRef.current) return;
-      if (uri) {
-        await uploadAndAdd(uri, 'audio/m4a', 'voice_note.m4a', {
-          isVoice: true,
-          duration,
-        });
-      }
-    } else {
-      await start();
-    }
-  };
 
   const handlePickImage = async () => {
     if (!isMountedRef.current) return;
@@ -211,7 +179,7 @@ export function QuickCaptureSheet({ onClose }: { onClose?: () => void }) {
           ref={inputRef}
           value={text}
           onChangeText={setText}
-          placeholder={dailyPrompt ? 'Your reflection' : "What's on your mind? Type or speak"}
+          placeholder={dailyPrompt ? 'Your reflection' : "What's on your mind?"}
           placeholderTextColor={COLORS.textWeak}
           multiline
           autoFocus
@@ -223,27 +191,12 @@ export function QuickCaptureSheet({ onClose }: { onClose?: () => void }) {
 
         <View className="flex-row items-center justify-between mt-4">
           <View className="flex-row items-center gap-4">
-            <RecordingIconButton
-              onPress={handleRecord}
-              active={isRecording}
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                backgroundColor: COLORS.card,
-                borderWidth: 1,
-                borderColor: COLORS.strokeWeak,
-              }}
-            >
-              <Mic size={20} color={isRecording ? COLORS.textInverse : COLORS.brand} />
-            </RecordingIconButton>
-            {isRecording && <RecordingStatus seconds={duration} />}
             <GlassIconButton
               symbol={attachments.length > 0 ? 'photo.fill' : 'photo'}
               fallbackIcon={<ImageIcon size={20} color={attachments.length > 0 ? COLORS.brand : COLORS.textBase} />}
               color={attachments.length > 0 ? COLORS.brand : undefined}
               onPress={() => { void handlePickImage(); }}
-              disabled={isUploadingAttachment || isPickingImage || isRecording}
+              disabled={isUploadingAttachment || isPickingImage}
               accessibilityLabel={attachments.length > 0 ? `Add photos, ${attachments.length} added` : 'Add photos'}
             />
             {attachments.length > 0 && <Text className="text-brand" style={TYPE.metadata}>{attachments.length}</Text>}
