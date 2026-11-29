@@ -5,7 +5,7 @@ import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring, wi
 import { scheduleOnRN } from 'react-native-worklets';
 import * as Haptics from 'expo-haptics';
 import Mic from 'lucide-react-native/icons/mic';
-import Plus from 'lucide-react-native/icons/plus';
+import SquarePen from 'lucide-react-native/icons/square-pen';
 import X from 'lucide-react-native/icons/x';
 import PhoneCall from 'lucide-react-native/icons/phone-call';
 import PenLine from 'lucide-react-native/icons/pen-line';
@@ -56,7 +56,11 @@ export function CaptureFab({ onTalk, onWrite, onRecord, icon, revealStyle }: Cap
   return null;
 }
 
-function CaptureFabView({ onTalk, onWrite, onRecord, icon: Icon = Plus, revealStyle }: CaptureFabProps) {
+/** The tab bar's root (with its fade) is zIndex 100 and its pill elevation 8; the button sits above both. */
+const FAB_Z_INDEX = 110;
+const FAB_ELEVATION = 12;
+
+function CaptureFabView({ onTalk, onWrite, onRecord, icon: Icon = SquarePen, revealStyle }: CaptureFabProps) {
   const COLORS = useThemeColors();
   const insets = useSafeAreaInsets();
   const bottom = tabBarPillTop(insets.bottom) + TAB_BAR_CLEARANCE;
@@ -115,7 +119,8 @@ function CaptureFabView({ onTalk, onWrite, onRecord, icon: Icon = Plus, revealSt
 
   return (
     <>
-      <Animated.View style={[anchor, { zIndex: 50 }, revealStyle]}>
+      {/* Above the tab bar and its frosted fade (TabBar root: zIndex 100, pill elevation 8). */}
+      <Animated.View style={[anchor, { zIndex: FAB_Z_INDEX, elevation: FAB_ELEVATION }, revealStyle]}>
         <TouchableOpacity
           onPress={expand}
           activeOpacity={0.85}

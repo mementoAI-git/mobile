@@ -41,3 +41,14 @@ test('a microphone that fails to start is retried once and then offers Try again
   expect(read('src/components/sheets/RecorderSheet.tsx')).toContain("startFailed ? 'Try again'");
   expect(read('src/features/overview/recording-session.tsx')).toContain('else if (startFailed) void start();');
 });
+
+test('the capture button shows an edit icon and sits above the tab bar fade', () => {
+  const fab = read('src/components/memory/CaptureFab.tsx');
+  expect(fab).toContain('icon: Icon = SquarePen');
+  // The tab bar's root (with its fade) is zIndex 100: the button must be above it.
+  const z = Number(/const FAB_Z_INDEX = (\d+)/.exec(fab)?.[1]);
+  const tabBar = read('src/components/TabBar.tsx');
+  const tabZ = Number(/zIndex: (\d+)/.exec(tabBar.slice(tabBar.indexOf('  root: {')))?.[1]);
+  expect(z).toBeGreaterThan(tabZ);
+  expect(read('app/(tabs)/overview/index.tsx')).not.toContain('icon={Plus}');
+});

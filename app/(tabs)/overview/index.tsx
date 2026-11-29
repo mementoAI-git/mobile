@@ -18,7 +18,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 /** Header height before its first layout, so the content starts below it. */
 const OVERVIEW_HEADER_HEIGHT = 60;
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import Plus from 'lucide-react-native/icons/plus';
 import { CaptureFab } from '@/components/memory/CaptureFab';
 import Zap from 'lucide-react-native/icons/zap';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
@@ -473,7 +472,7 @@ export default function OverviewScreen() {
           </Animated.ScrollView>
 
           {/* Floating + capture button, revealed on scroll; opens Talk / Write / Record like Stories. */}
-          <CaptureFab icon={Plus} revealStyle={fabStyle} onTalk={handleTalk} onWrite={handleAddStory} onRecord={handleRecord} />
+          <CaptureFab revealStyle={fabStyle} onTalk={handleTalk} onWrite={handleAddStory} onRecord={handleRecord} />
         </>
       )}
 
