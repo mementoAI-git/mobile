@@ -1,7 +1,7 @@
 import React from 'react';
 import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { Button, Circle, HStack, Host, ProgressView, Text } from '@expo/ui/swift-ui';
+import { Button, Circle, HStack, Host, Image, ProgressView, Text } from '@expo/ui/swift-ui';
 import {
   accessibilityLabel as a11yLabel,
   buttonStyle,
@@ -42,6 +42,8 @@ export function ToolbarTextButton(props: ToolbarTextButtonProps) {
     disabled = false,
     loading = false,
     dotColor,
+    symbol,
+    symbolColor,
   } = props;
   const prominent = variant === 'prominent';
   const ink = prominent ? colors.textInverse : colors.textStrong;
@@ -74,6 +76,9 @@ export function ToolbarTextButton(props: ToolbarTextButtonProps) {
           {loading ? <ProgressView modifiers={[tint(ink)]} /> : null}
           {dotColor && !loading ? (
             <Circle modifiers={[frame({ width: 6, height: 6 }), foregroundStyle(dotColor)]} />
+          ) : null}
+          {symbol && !loading ? (
+            <Image systemName={symbol} modifiers={[font({ size: 15, weight: 'semibold' }), foregroundStyle(symbolColor ?? ink)]} />
           ) : null}
           <Text modifiers={[font({ size: 17, weight: prominent ? 'semibold' : 'regular', design: 'rounded' }), foregroundStyle(ink)]}>
             {label}

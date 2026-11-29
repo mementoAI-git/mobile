@@ -15,6 +15,7 @@ export function ToolbarTextButton({
   disabled = false,
   loading = false,
   dotColor,
+  fallbackIcon,
 }: ToolbarTextButtonProps) {
   const colors = useThemeColors();
   const prominent = variant === 'prominent';
@@ -46,6 +47,7 @@ export function ToolbarTextButton({
     >
       {loading ? <ActivityIndicator size="small" color={ink} /> : null}
       {dotColor && !loading ? <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: dotColor }} /> : null}
+      {fallbackIcon && !loading ? fallbackIcon : null}
       <Text style={{ ...(prominent ? TYPE.toolbarButtonStrong : TYPE.toolbarButton), color: ink }}>{label}</Text>
     </TouchableOpacity>
   );

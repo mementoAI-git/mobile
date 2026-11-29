@@ -19,6 +19,8 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import PhoneCall from 'lucide-react-native/icons/phone-call';
+import Menu from 'lucide-react-native/icons/menu';
+import { GlassIconButton } from '@/components/ui/GlassIconButton';
 import { useSpokenReplies } from '@/hooks/use-spoken-replies';
 import X from 'lucide-react-native/icons/x';
 import {
@@ -28,7 +30,7 @@ import {
 import { VoiceSessionDivider } from '@/components/chat/VoiceSessionDivider';
 import { DigitalMindHeader } from '@/components/chat/DigitalMindHeader';
 import { VoiceScreenBeam, useHostVoiceBeam } from '@/components/effects/VoiceGlow';
-import { FrostedHeaderBackdrop, HeaderButtonBlur } from '@/components/ui/FrostedHeaderBackdrop';
+import { FrostedHeaderBackdrop } from '@/components/ui/FrostedHeaderBackdrop';
 import { MessageActionsProvider } from '@/components/chat/MessageActionsProvider';
 import { TypingIndicator } from '@/components/chat/TypingIndicator';
 import { ThinkingOrb } from '@/components/effects/thinking-orb/ThinkingOrb';
@@ -53,7 +55,7 @@ import { queryKeys } from '@/constants/query-keys';
 import * as Haptics from 'expo-haptics';
 import { savedCallVoice } from '@/features/chat/voice-call-voice';
 import { useVoiceCall } from '@/hooks/use-voice-call';
-import { useAuthStore, useUserStore } from '@/store';
+import { useAuthStore, useUiStore, useUserStore } from '@/store';
 import type { ChatReplyQuote } from '@/lib/utils';
 import {
   vs,
@@ -184,6 +186,7 @@ export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   const styles = useThemeStyles(createStyles);
   const dark = useResolvedAppearance() === 'dark';
+  const openMenu = useUiStore((s) => s.openMenu);
   React.useEffect(() => {
     runtimeDiagnostics.record('screen', 'mount', { screen: 'chat' });
     return () => runtimeDiagnostics.record('screen', 'unmount', { screen: 'chat' });
@@ -659,41 +662,39 @@ export default function ChatScreen() {
       {/* ── Header ───────────────────────────────────────────────────── */}
       <View style={styles.header} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
         <FrostedHeaderBackdrop fade={HEADER_FADE_HEIGHT} />
-        <TouchableOpacity
-          accessibilityLabel="Go back"
-          accessibilityRole="button"
-          onPress={handleBack}
-          activeOpacity={0.7}
-          style={styles.headerButton}
-        >
-          <HeaderButtonBlur dark={dark} />
-          <ArrowLeft size={21} color={COLORS.textStrong} strokeWidth={2.2} />
-        </TouchableOpacity>
+        {/* The main chat is a menu destination; a reflection opened from a topic steps back to it. */}
+        {isPromptType ? (
+          <GlassIconButton
+            symbol="arrow.left"
+            fallbackIcon={<ArrowLeft size={21} color={COLORS.textStrong} strokeWidth={2.2} />}
+            onPress={handleBack}
+            accessibilityLabel="Go back"
+          />
+        ) : (
+          <GlassIconButton
+            symbol="line.3.horizontal"
+            fallbackIcon={<Menu size={20} color={COLORS.textStrong} strokeWidth={1.8} />}
+            onPress={openMenu}
+            accessibilityLabel="Open app menu"
+          />
+        )}
 
         {isPromptType ? <Text numberOfLines={1} style={styles.headerTitle}>Reflection</Text> : <DigitalMindHeader />}
 
         <View style={styles.headerActions}>
-          <TouchableOpacity
-            accessibilityLabel="Start voice call"
-            accessibilityRole="button"
-            activeOpacity={0.7}
+          <GlassIconButton
+            symbol="phone"
+            fallbackIcon={<PhoneCall size={20} color={COLORS.textStrong} strokeWidth={2.2} />}
             onPress={handleVoiceCall}
-            style={styles.headerButton}
-          >
-            <HeaderButtonBlur dark={dark} />
-            <PhoneCall size={20} color={COLORS.textStrong} strokeWidth={2.2} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            accessibilityLabel={isPromptType ? 'Open prompt settings' : 'Open chat settings'}
-            accessibilityRole="button"
-            activeOpacity={0.7}
+            accessibilityLabel="Start voice call"
+          />
+          {/* Web host chat header: SlidersHorizontal for Chat settings. */}
+          <GlassIconButton
+            symbol="slider.horizontal.3"
+            fallbackIcon={<SlidersHorizontal size={20} color={COLORS.textStrong} strokeWidth={1.75} />}
             onPress={handleActions}
-            style={styles.headerButton}
-          >
-            <HeaderButtonBlur dark={dark} />
-            {/* Web host chat header: SlidersHorizontal for Chat settings. */}
-            <SlidersHorizontal size={20} color={COLORS.textStrong} strokeWidth={1.75} />
-          </TouchableOpacity>
+            accessibilityLabel={isPromptType ? 'Open prompt settings' : 'Open chat settings'}
+          />
         </View>
       </View>
 
@@ -869,15 +870,6 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     height: 70,
     paddingHorizontal: 16,
   },
-  headerButton: {
-    alignItems: 'center',
-    backgroundColor: COLORS.fillWeak,
-    borderRadius: radius(20),
-    height: minTouchTarget(40),
-    justifyContent: 'center',
-    overflow: 'hidden',
-    width: minTouchTarget(40),
-  },
   headerTitle: {
     color: COLORS.textStrong,
     flex: 1,
@@ -887,7 +879,7 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   },
   headerActions: {
     flexDirection: 'row',
-    gap: 4,
+    gap: 8,
   },
   messageList: {
     flex: 1,

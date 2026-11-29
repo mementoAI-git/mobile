@@ -20,7 +20,7 @@ describe('chat screen voice session', () => {
   test('lets messages scroll under a transparent header', async () => {
     const source = await read('../../screens/ChatScreen.tsx');
     expect(source).toContain('marginTop: -listUnderHeader');
-    const header = source.slice(source.indexOf('  header: {'), source.indexOf('  headerButton: {'));
+    const header = source.slice(source.indexOf('  header: {'), source.indexOf('  headerTitle: {'));
     expect(header).toContain('zIndex: 10');
     expect(header).not.toContain('backgroundColor');
     expect(header).not.toContain('borderBottom');

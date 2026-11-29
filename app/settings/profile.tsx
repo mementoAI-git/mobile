@@ -15,7 +15,8 @@ import * as Clipboard from 'expo-clipboard';
 import Copy from 'lucide-react-native/icons/copy';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { useToast } from '@/components/ui/Toast';
-import { Button, ResponsiveScreen } from '@/components/ui';
+import { ResponsiveScreen } from '@/components/ui';
+import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
 import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
 import { ProfilePhotoPicker } from '@/components/settings/ProfilePhotoPicker';
 import { TYPE } from '@/constants/typography';
@@ -112,16 +113,7 @@ export default function PersonalInfoScreen() {
 
           <View style={styles.sectionHeader}>
             <Text style={{ ...TYPE.body, color: COLORS.textStrong }}>About me</Text>
-            <Button
-              variant="secondary"
-              size="sm"
-              rounded="full"
-              className="h-10 px-4"
-              onPress={handleEditAboutMe}
-              accessibilityLabel="Edit About me"
-            >
-              Edit
-            </Button>
+            <ToolbarTextButton label="Edit" onPress={handleEditAboutMe} accessibilityLabel="Edit About me" />
           </View>
 
           <View style={styles.aboutCard}>
@@ -132,15 +124,7 @@ export default function PersonalInfoScreen() {
 
           <View style={[styles.sectionHeader, { marginTop: 20 }]}>
             <Text style={{ ...TYPE.body, color: COLORS.textStrong }}>Profile details</Text>
-            <Button
-              variant="secondary"
-              size="sm"
-              rounded="full"
-              className="h-10 px-4"
-              onPress={handleEdit}
-            >
-              Edit Profile
-            </Button>
+            <ToolbarTextButton label="Edit" onPress={handleEdit} accessibilityLabel="Edit profile details" />
           </View>
 
           <View style={styles.card}>

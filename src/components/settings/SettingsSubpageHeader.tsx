@@ -1,12 +1,14 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React from 'react';
 import { Text, View } from 'react-native';
-import { TouchableOpacity } from '@/components/ui/Touchable';
+import Menu from 'lucide-react-native/icons/menu';
+import { GlassIconButton } from '@/components/ui/GlassIconButton';
+import { useUiStore } from '@/store';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import { iconSize } from '@/constants/responsive';
 import { TYPE } from '@/constants/typography';
 import { getSettingsHeaderLayout } from '@/features/settings/settings-header-layout';
 import { SCREEN_HEADER_ROW, SCREEN_HEADER_TITLE_GAP } from '@/components/ui/screen-header-layout';
-import { HeaderMenuButton } from '@/components/ui/DashboardHeader';
 
 interface SettingsSubpageHeaderProps {
   /** Omit for a back-only header (the person detail page shows the name below). */
@@ -29,26 +31,26 @@ export const SettingsSubpageHeader = React.memo(function SettingsSubpageHeader({
   right,
 }: SettingsSubpageHeaderProps) {
   const COLORS = useThemeColors();
+  const openMenu = useUiStore((s) => s.openMenu);
   return (
     <View style={SCREEN_HEADER_ROW}>
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: SCREEN_HEADER_TITLE_GAP, marginRight: right ? 8 : 0 }}>
-        {onBack ? <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          activeOpacity={0.78}
-          onPress={onBack}
-          style={{
-            width: layout.actionSize,
-            height: layout.actionSize,
-            flexShrink: 0,
-            borderRadius: layout.actionSize / 2,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: COLORS.fillWeak,
-          }}
-        >
-          <ArrowLeft size={layout.iconSize} color={COLORS.textStrong} />
-        </TouchableOpacity> : <HeaderMenuButton />}
+        {/* iOS 26: Liquid Glass toolbar buttons (GlassIconButton); the app's round buttons elsewhere. */}
+        {onBack ? (
+          <GlassIconButton
+            symbol="arrow.left"
+            fallbackIcon={<ArrowLeft size={layout.iconSize} color={COLORS.textStrong} />}
+            onPress={onBack}
+            accessibilityLabel="Go back"
+          />
+        ) : (
+          <GlassIconButton
+            symbol="line.3.horizontal"
+            fallbackIcon={<Menu size={iconSize(20)} color={COLORS.textStrong} strokeWidth={1.8} />}
+            onPress={openMenu}
+            accessibilityLabel="Open app menu"
+          />
+        )}
         {title ? (
           <Text numberOfLines={1} accessibilityRole="header" style={[TYPE.dashboardTitle, { color: COLORS.textStrong, flexShrink: 1 }]}>
             {title}

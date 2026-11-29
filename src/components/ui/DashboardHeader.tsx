@@ -1,12 +1,13 @@
-import { useResolvedAppearance, useThemeColors } from '@/hooks/use-theme-colors';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useCallback } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
-import { FrostedHeaderBackdrop, HeaderButtonBlur } from './FrostedHeaderBackdrop';
+import { FrostedHeaderBackdrop } from './FrostedHeaderBackdrop';
+import { GlassIconButton } from './GlassIconButton';
+import { ToolbarTextButton } from './ToolbarTextButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import Animated from 'react-native-reanimated';
 import Menu from 'lucide-react-native/icons/menu';
-import { Button } from './Button';
 import Search from 'lucide-react-native/icons/search';
 import { Avatar } from './Avatar';
 import { useRouter } from 'expo-router';
@@ -33,17 +34,17 @@ interface DashboardHeaderProps {
 }
 
 /** The round menu button that leads every main page header. */
-export function HeaderMenuButton({ blur = false }: { blur?: boolean }) {
+export function HeaderMenuButton(_props: { blur?: boolean }) {
   const COLORS = useThemeColors();
-  const dark = useResolvedAppearance() === 'dark';
   const openMenu = useUiStore((s) => s.openMenu);
+  // iOS 26: a Liquid Glass toolbar button; the round blurred button elsewhere.
   return (
-    <View style={{ width: 44, height: 44, flexShrink: 0, borderRadius: 22, overflow: 'hidden' }}>
-      {blur && <HeaderButtonBlur dark={dark} />}
-      <Button onPress={openMenu} variant="secondary" rounded="full" iconOnly className="w-full h-full" style={{ width: 44, height: 44, minHeight: 44 }} accessibilityLabel="Open app menu">
-        <Menu size={iconSize(20)} color={COLORS.textStrong} strokeWidth={1.8} />
-      </Button>
-    </View>
+    <GlassIconButton
+      symbol="line.3.horizontal"
+      fallbackIcon={<Menu size={iconSize(20)} color={COLORS.textStrong} strokeWidth={1.8} />}
+      onPress={openMenu}
+      accessibilityLabel="Open app menu"
+    />
   );
 }
 
@@ -66,8 +67,8 @@ export function DashboardHeader({
   const router = useRouter();
   const streakCount = Number(activeUser?.streak) || 0;
 
+  // The glass buttons fire their own haptic.
   const handleStreakPress = useCallback(() => {
-    Haptics.selectionAsync();
     if (onStreakPress) {
       onStreakPress();
     } else {
@@ -76,7 +77,6 @@ export function DashboardHeader({
   }, [onStreakPress, openSheet]);
 
   const handleSearchPress = useCallback(() => {
-    Haptics.selectionAsync();
     if (onSearchPress) {
       onSearchPress();
     } else {
@@ -110,44 +110,22 @@ export function DashboardHeader({
         <View className="flex-row items-center" style={{ gap: responsiveSpace(8) }}>
           {rightElement}
           {showSearch && (
-            <TouchableOpacity
+            <GlassIconButton
+              symbol="magnifyingglass"
+              fallbackIcon={<Search size={iconSize(19)} color={COLORS.textStrong} strokeWidth={2} />}
               onPress={handleSearchPress}
-              activeOpacity={0.7}
-              accessibilityRole="button"
               accessibilityLabel="Search memories"
-              hitSlop={8}
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: 999,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Search size={iconSize(19)} color={COLORS.textStrong} strokeWidth={2} />
-            </TouchableOpacity>
+            />
           )}
           {showStreak && (
-            <TouchableOpacity
+            <ToolbarTextButton
+              label={String(streakCount)}
+              symbol="bolt.fill"
+              symbolColor={COLORS.brand}
+              fallbackIcon={<ZapIconWarm size={iconSize(20)} />}
               onPress={handleStreakPress}
-              activeOpacity={0.8}
-              accessibilityRole="button"
               accessibilityLabel={`Current streak: ${streakCount} days`}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                width: 44,
-                height: 44,
-                justifyContent: 'center',
-                gap: 3,
-                borderRadius: 22,
-              }}
-            >
-              <ZapIconWarm size={iconSize(20)} />
-              <Animated.Text style={{ ...TYPE.label, color: COLORS.textStrong }}>
-                {streakCount}
-              </Animated.Text>
-            </TouchableOpacity>
+            />
           )}
           <TouchableOpacity
             onPress={handleAccountPress}
