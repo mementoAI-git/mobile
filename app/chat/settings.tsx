@@ -11,10 +11,11 @@
  * cards on the page rather than web's menu.
  */
 import type { ThemeColors } from '@/constants/tokens';
-import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
+import { useResolvedAppearance, useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   PanResponder,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -32,13 +33,16 @@ import Check from 'lucide-react-native/icons/check';
 import ImageIcon from 'lucide-react-native/icons/image';
 import VolumeX from 'lucide-react-native/icons/volume-x';
 import { TYPE } from '@/constants/typography';
-import { minTouchTarget, radius } from '@/constants/responsive';
 import { getChatSettingsLayout } from '@/features/chat/chat-settings-layout';
 import { mapAttachmentsToShared } from '@/features/chat/shared-media';
 import { VoiceArtwork } from '@/components/chat/VoiceArtwork';
 import { EnrichmentSummaryCard } from '@/components/overview/EnrichmentSummaryCard';
 import { VOICE_CATALOG, getVoiceById, getVoiceByProviderName, type VoiceId } from '@/features/chat/voice-catalog';
 import { Switch } from '@/components/ui/Switch';
+import { GlassIconButton } from '@/components/ui/GlassIconButton';
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
+import { Host, Slider } from '@expo/ui/swift-ui';
+import { tint } from '@expo/ui/swift-ui/modifiers';
 import { useSpokenRepliesStore } from '@/store/spoken-replies.store';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useAuthStore, useVoicePreferenceStore } from '@/store';
@@ -50,33 +54,9 @@ import { useConversationAttachments } from '@/hooks/queries/use-memories';
 import { useToast } from '@/components/ui/Toast';
 import { useVoiceSampleClips } from '@/hooks/use-voice-sample-clips';
 
-function RoundButton({
-  children,
-  label,
-  onPress,
-}: {
-  children: React.ReactNode;
-  label: string;
-  onPress: () => void;
-}) {
-  const styles = useThemeStyles(createStyles);
-  const handlePress = useCallback(() => {
-    Haptics.selectionAsync();
-    onPress();
-  }, [onPress]);
-
-  return (
-    <TouchableOpacity
-      accessibilityLabel={label}
-      accessibilityRole="button"
-      activeOpacity={0.72}
-      onPress={handlePress}
-      style={styles.roundButton}
-    >
-      {children}
-    </TouchableOpacity>
-  );
-}
+const USE_LIQUID_GLASS = Platform.OS === 'ios' && (() => {
+  try { return isLiquidGlassAvailable(); } catch { return false; }
+})();
 
 /** Voice and tune cards: two per row, outline only; the chosen one gets a weak fill and a tick. */
 function SelectionCard({
@@ -94,6 +74,7 @@ function SelectionCard({
 }) {
   const COLORS = useThemeColors();
   const styles = useThemeStyles(createStyles);
+  const glassScheme = useResolvedAppearance() === 'light' ? 'light' : 'dark';
   const scale = useSharedValue(1);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
@@ -106,8 +87,18 @@ function SelectionCard({
         onPress={onPress}
         onPressIn={() => { scale.value = withSpring(0.98); }}
         onPressOut={() => { scale.value = withSpring(1); }}
-        style={[styles.selectionCard, selected && styles.selectionCardSelected]}
+        style={[styles.selectionCard, USE_LIQUID_GLASS ? styles.selectionCardGlass : selected && styles.selectionCardSelected, selected && styles.selectionCardChosen]}
       >
+        {USE_LIQUID_GLASS ? (
+          // Liquid Glass card; the chosen one is brand-tinted glass with a brand rim.
+          <GlassView
+            pointerEvents="none"
+            glassEffectStyle="regular"
+            colorScheme={glassScheme}
+            tintColor={selected ? COLORS.brandTint : undefined}
+            style={[StyleSheet.absoluteFill, { borderRadius: 20 }]}
+          />
+        ) : null}
         {children}
         {selected && (
           <View style={styles.selectedMark}>
@@ -121,6 +112,34 @@ function SelectionCard({
 
 /** Web `volume-control.tsx`: "Volume", a track you tap or drag anywhere on, and the percentage. */
 function VolumeSlider({ onChange, value }: { onChange: (value: number) => void; value: number }) {
+  if (USE_LIQUID_GLASS) return <NativeVolumeSlider onChange={onChange} value={value} />;
+  return <AppVolumeSlider onChange={onChange} value={value} />;
+}
+
+/** iOS 26: the system SwiftUI slider (Liquid Glass thumb), between the same labels. */
+function NativeVolumeSlider({ onChange, value }: { onChange: (value: number) => void; value: number }) {
+  const COLORS = useThemeColors();
+  const styles = useThemeStyles(createStyles);
+  const scheme = useResolvedAppearance() === 'light' ? 'light' : 'dark';
+  return (
+    <View style={styles.volumeRow}>
+      <Text style={[TYPE.bodySmall, styles.volumeLabel]} accessibilityElementsHidden>Volume</Text>
+      <Host colorScheme={scheme} style={styles.sliderHitArea}>
+        <Slider
+          value={value}
+          min={0}
+          max={100}
+          step={1}
+          onValueChange={(next) => onChange(Math.round(next))}
+          modifiers={[tint(COLORS.textStrong)]}
+        />
+      </Host>
+      <Text style={[TYPE.bodySmall, styles.volumeValue]} accessibilityElementsHidden>{value}%</Text>
+    </View>
+  );
+}
+
+function AppVolumeSlider({ onChange, value }: { onChange: (value: number) => void; value: number }) {
   const styles = useThemeStyles(createStyles);
   const [trackWidth, setTrackWidth] = useState(0);
   const updateValue = useCallback((x: number) => {
@@ -314,9 +333,12 @@ export default function ChatSettingsScreen() {
 
       <View style={[styles.page, { width: layout.pageWidth }]}>
         <View style={styles.header}>
-          <RoundButton label="Go back" onPress={goBack}>
-            <ArrowLeft size={21} color={COLORS.textStrong} strokeWidth={2.2} />
-          </RoundButton>
+          <GlassIconButton
+            symbol="chevron.left"
+            fallbackIcon={<ArrowLeft size={21} color={COLORS.textStrong} strokeWidth={2.2} />}
+            onPress={goBack}
+            accessibilityLabel="Go back"
+          />
           <Text accessibilityRole="header" style={[TYPE.cardTitle, styles.screenTitle]}>Chat settings</Text>
         </View>
 
@@ -330,7 +352,7 @@ export default function ChatSettingsScreen() {
               activeOpacity={0.8}
               disabled={!chatId}
               onPress={openSharedMedia}
-              style={styles.sharedRow}
+              style={[styles.tray, styles.trayRow]}
             >
               <ImageIcon size={20} color={COLORS.textStrong} strokeWidth={1.75} />
               <Text numberOfLines={1} style={[TYPE.label, styles.sharedLabel]}>
@@ -343,7 +365,9 @@ export default function ChatSettingsScreen() {
           {/* ── AI Voice ── */}
           <View style={styles.section}>
             <Text accessibilityRole="header" style={[TYPE.bodyLargeSemi, styles.sectionTitle]}>AI Voice</Text>
-            <View style={[styles.settingsCard, styles.narrationRow]}>
+            {/* One grouped tray, like Settings: the two switches with an inset hairline between. */}
+            <View style={styles.tray}>
+            <View style={styles.trayRow}>
               <View style={styles.narrationWords}>
                 <Text nativeID="voice-narration-label" style={[TYPE.label, styles.fieldLabel]}>Voice narration</Text>
                 <Text style={[TYPE.bodySmall, styles.optionSubtitle]}>Read new replies aloud.</Text>
@@ -355,7 +379,8 @@ export default function ChatSettingsScreen() {
                 accessibilityHint="Reads new chat replies aloud"
               />
             </View>
-            <View style={[styles.settingsCard, styles.narrationRow]}>
+            <View style={styles.trayDivider} />
+            <View style={styles.trayRow}>
               <View style={styles.narrationWords}>
                 <Text nativeID="record-conversations-label" style={[TYPE.label, styles.fieldLabel]}>Record conversations</Text>
                 <Text style={[TYPE.bodySmall, styles.optionSubtitle]}>Save voice conversations to Stories with their audio.</Text>
@@ -366,6 +391,7 @@ export default function ChatSettingsScreen() {
                 accessibilityLabel="Record conversations"
                 accessibilityHint="Saves each voice conversation as a story with its recording"
               />
+            </View>
             </View>
             <View style={styles.twoColumnGrid}>
               {VOICE_CATALOG.map((voice) => (
@@ -446,14 +472,6 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
-  roundButton: {
-    alignItems: 'center',
-    backgroundColor: COLORS.fillWeak,
-    borderRadius: radius(22),
-    height: minTouchTarget(44),
-    justifyContent: 'center',
-    width: minTouchTarget(44),
-  },
   screenTitle: {
     color: COLORS.textStrong,
     flex: 1,
@@ -477,24 +495,26 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 20,
   },
-  // Web chatSettingsCard: rounded-[12px] bg-fill-neutral-weaker p-3.
-  settingsCard: {
-    backgroundColor: COLORS.fillWeaker,
-    borderRadius: 12,
-    padding: 12,
+  sharedLabel: { color: COLORS.textStrong, flex: 1 },
+  // Settings-style grouped tray: 20px radius, 56px rows, a hairline inset to the text.
+  tray: {
+    backgroundColor: COLORS.fillWeak,
+    borderRadius: 20,
+    overflow: 'hidden',
   },
-  sharedRow: {
+  trayRow: {
     alignItems: 'center',
-    backgroundColor: COLORS.fillWeaker,
-    borderRadius: 12,
     flexDirection: 'row',
     gap: 12,
-    minHeight: 44,
-    paddingHorizontal: 20,
-    paddingVertical: 16,
+    minHeight: 56,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
-  sharedLabel: { color: COLORS.textStrong, flex: 1 },
-  narrationRow: { alignItems: 'center', flexDirection: 'row', gap: 16 },
+  trayDivider: {
+    backgroundColor: COLORS.strokeWeak,
+    height: StyleSheet.hairlineWidth,
+    marginLeft: 16,
+  },
   narrationWords: { flex: 1, minWidth: 0 },
   fieldLabel: { color: COLORS.textStrong },
   optionSubtitle: { color: COLORS.textWeak },
@@ -515,6 +535,14 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   },
   selectionCardSelected: {
     backgroundColor: COLORS.fillWeak,
+  },
+  // On glass the outline is a hairline rim; the chosen card's rim turns brand.
+  selectionCardGlass: {
+    borderColor: COLORS.strokeWeak,
+    overflow: 'hidden',
+  },
+  selectionCardChosen: {
+    borderColor: COLORS.brand,
   },
   selectedMark: {
     alignItems: 'center',
