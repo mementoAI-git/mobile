@@ -5,6 +5,7 @@ import { Pressable } from '@/components/ui/Touchable';
 import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
 import { StoryFilterTabs } from '@/components/memory/StoryFilterTabs';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import FileText from 'lucide-react-native/icons/file-text';
 import Link2 from 'lucide-react-native/icons/link-2';
@@ -137,6 +138,8 @@ export default function ChatMediaScreen() {
         <StoryFilterTabs tabs={filterTabs} active={tab} onSelect={selectTab} />
       </View>
 
+      {/* Each tab's content fades in, rather than swapping in one frame. */}
+      <Animated.View key={tab} entering={FadeIn.duration(220)} style={{ flex: 1 }}>
       {attachmentsQuery.isLoading ? (
         <View className="flex-1 items-center justify-center"><ActivityIndicator color={COLORS.brand} /></View>
       ) : tab === 'links' ? (
@@ -146,6 +149,7 @@ export default function ChatMediaScreen() {
       ) : (
         <FlatList key="attachment-list" data={activeAttachments} renderItem={renderAttachmentItem} keyExtractor={(item) => item.clientId} contentContainerStyle={{ flexGrow: 1, paddingTop: 8 }} {...listPerformance} removeClippedSubviews ListEmptyComponent={<EmptyState title={tab === 'docs' ? 'No shared documents yet' : 'No shared audio yet'} description={`${tab === 'docs' ? 'Documents' : 'Audio'} from this conversation will collect here.`} />} />
       )}
+      </Animated.View>
 
       {previewIndex !== null && activeAttachments[previewIndex] ? (
         <MediaPreviewModal visible presentation="gallery" attachments={activeAttachments} initialIndex={previewIndex} memoryId={chatId} onClose={() => setPreviewIndex(null)} onViewMessage={onViewMessage} onDeletePersisted={onDelete} />

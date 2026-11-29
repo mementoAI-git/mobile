@@ -10,6 +10,7 @@ import { contentMaxWidth, screenGutter } from '@/constants/responsive';
 import Animated, {
   runOnJS,
   useAnimatedScrollHandler,
+  useAnimatedStyle,
   useSharedValue,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -41,6 +42,8 @@ interface MasonryMemoryGridProps {
   ListEmptyComponent?: React.ReactElement | null;
   onMemoryPress?: (memory: IMemory) => void;
   scrollY?: SharedValue<number>;
+  /** Opacity for the cards (not the header), e.g. to fade stories while a filter switches. */
+  contentOpacity?: SharedValue<number>;
 }
 
 /**
@@ -63,7 +66,9 @@ export function MasonryMemoryGrid({
   ListEmptyComponent,
   onMemoryPress,
   scrollY,
+  contentOpacity,
 }: MasonryMemoryGridProps) {
+  const contentFadeStyle = useAnimatedStyle(() => ({ opacity: contentOpacity ? contentOpacity.value : 1 }));
   const COLORS = useThemeColors();
   const { width, height: windowHeight } = useWindowDimensions();
 
@@ -286,13 +291,13 @@ export function MasonryMemoryGrid({
       {/* Two-column masonry layout or empty state */}
       {stableMemories.length === 0 ? (
         ListEmptyComponent ? (
-          <View style={{ maxWidth: effectiveWidth, width: '100%', alignSelf: 'center', paddingHorizontal: gutter, paddingTop: 32 }}>
+          <Animated.View style={[{ maxWidth: effectiveWidth, width: '100%', alignSelf: 'center', paddingHorizontal: gutter, paddingTop: 32 }, contentFadeStyle]}>
             {ListEmptyComponent}
-          </View>
+          </Animated.View>
         ) : null
       ) : (
-        <View
-          style={{
+        <Animated.View
+          style={[{
             maxWidth: effectiveWidth,
             width: '100%',
             alignSelf: 'center',
@@ -300,7 +305,7 @@ export function MasonryMemoryGrid({
             gap: COLUMN_GAP,
             paddingHorizontal: gutter,
             height: masonryLayout.containerHeight,
-          }}
+          }, contentFadeStyle]}
         >
           {visibleColumns.map((col, colIndex) => (
             <View key={`col-${colIndex}`} style={{ flex: 1, height: masonryLayout.containerHeight, position: 'relative' }}>
@@ -314,7 +319,7 @@ export function MasonryMemoryGrid({
               ))}
             </View>
           ))}
-        </View>
+        </Animated.View>
       )}
 
       {/* Pagination footer — visible while the next page loads */}

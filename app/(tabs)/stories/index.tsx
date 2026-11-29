@@ -1,5 +1,5 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { useVoiceContent } from '@/features/voice-control/hooks';
 import { View, RefreshControl } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
@@ -21,6 +21,11 @@ import { minTouchTarget } from '@/constants/responsive';
 import Animated, {
   useSharedValue,
   useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useReducedMotion,
+  withDelay,
+  withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
 import { useStoriesLogic } from '@/hooks/use-stories-logic';
 import { useRouter } from 'expo-router';
@@ -66,6 +71,7 @@ export default function StoriesScreen() {
     fetchNextPage,
     hasNextPage,
     handleCreateNew,
+    isSwitchingFilter,
   } = useStoriesLogic();
   // "Which stories do I have?": the titles in the list, newest first.
   useVoiceContent('Stories in the list', () =>
@@ -82,6 +88,21 @@ export default function StoriesScreen() {
     if (!simulatedBeneficiary) return stories;
     return stories.filter((s) => s.visibility !== 'private');
   }, [simulatedBeneficiary, stories]);
+
+  // Switching filters: the stories dip as the tab changes and fade back in once the new
+  // tab's stories are in, so the grid never swaps (or re-flows) in one jump. The tabs
+  // themselves sit in the list header and stay put.
+  const contentOpacity = useSharedValue(1);
+  const reducedMotion = useReducedMotion();
+  const filterMounted = useRef(false);
+  useEffect(() => {
+    if (!filterMounted.current) { filterMounted.current = true; return; }
+    if (reducedMotion) return;
+    contentOpacity.value = withTiming(0.35, { duration: 110 });
+  }, [activeFilter, reducedMotion, contentOpacity]);
+  useEffect(() => {
+    if (!isSwitchingFilter) contentOpacity.value = withDelay(110, withTiming(1, { duration: 240 }));
+  }, [isSwitchingFilter, displayedStories, contentOpacity]);
 
   const handleMemoryPress = useCallback(
     (id: string) => router.push({ pathname: '/(tabs)/stories/[id]', params: { id } }),
@@ -178,6 +199,7 @@ export default function StoriesScreen() {
   );
 
   return (
+    <StoriesContentFade.Provider value={contentOpacity}>
     <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }} edges={['top']}>
       <DashboardHeader title="My Stories" />
 
@@ -227,6 +249,7 @@ export default function StoriesScreen() {
             loadingMore={isFetchingNextPage}
             onRefresh={pullToRefresh}
             scrollY={scrollY}
+            contentOpacity={contentOpacity}
           />
         ) : (
           <Animated.FlatList
@@ -246,31 +269,43 @@ export default function StoriesScreen() {
             onEndReached={handleGridEndReached}
             onEndReachedThreshold={0.5}
             ListFooterComponent={isFetchingNextPage ? <View className="py-6"><Spinner size="small" /></View> : null}
-            ListEmptyComponent={emptyState}
+            ListEmptyComponent={<FadingContent>{emptyState}</FadingContent>}
           />
         )}
 
         <CaptureFab onTalk={handleTalk} onWrite={handleCreateNew} onRecord={handleRecord} />
       </View>
     </SafeAreaView>
+    </StoriesContentFade.Provider>
   );
 }
 
 function storyKey(story: IMemory) { return story._id; }
+
+/** The stories' fade while a filter switches (list mode); the grid takes it as a prop. */
+const StoriesContentFade = React.createContext<SharedValue<number> | null>(null);
+
+function FadingContent({ children }: { children: React.ReactNode }) {
+  const fade = useContext(StoriesContentFade);
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: fade ? fade.value : 1 }));
+  return <Animated.View style={fadeStyle}>{children}</Animated.View>;
+}
 
 const StoryListItem = React.memo(function StoryListItem({ memory, onOpen, first }: {
   memory: IMemory;
   onOpen: (id: string) => void;
   first: boolean;
 }) {
+  const fade = useContext(StoriesContentFade);
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: fade ? fade.value : 1 }));
   // Style A rows are divided by hairlines; Style B cards sit 12px apart.
   return STORY_LIST_STYLE === 'A' ? (
-    <View className="px-4">
+    <Animated.View style={[{ paddingHorizontal: 16 }, fadeStyle]}>
       <StoryListRow memory={memory} onOpen={onOpen} first={first} />
-    </View>
+    </Animated.View>
   ) : (
-    <View className="px-4 pb-3">
+    <Animated.View style={[{ paddingHorizontal: 16, paddingBottom: 12 }, fadeStyle]}>
       <StoryListRowB memory={memory} onOpen={onOpen} />
-    </View>
+    </Animated.View>
   );
 });
