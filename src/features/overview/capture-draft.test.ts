@@ -84,9 +84,11 @@ describe('overview navigation', () => {
     expect(card).toContain('<TextInput');
     // Expand opens the Add story page, carrying the text and voice notes.
     expect(card).toContain('onPress={handleOpenComposer}');
-    // Save (the one prominent action) appears only with something to save.
-    expect(card).toContain('{hasDraft && (');
-    expect(card).toContain('variant="prominent"');
+    // Empty: Talk is the hero, in the call green. With a draft, Save is the one prominent action.
+    expect(card).toContain('{hasDraft ? (');
+    expect(card).toContain('label="Talk"');
+    expect(card).toContain('tint={COLORS.talk}');
+    expect(card).toContain('label="Save"');
     // The serif question sits over the empty field; typed text uses the body font.
     expect(card).toContain('<View pointerEvents="none" style={styles.placeholderOverlay}>');
     expect(card).toContain('TYPE.bodyLarge, styles.input');

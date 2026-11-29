@@ -18,6 +18,8 @@ export interface ToolbarTextButtonProps {
   symbolColor?: string;
   /** The icon before the label everywhere else (Android, web, iOS before 26). */
   fallbackIcon?: React.ReactNode;
+  /** Prominent fill (defaults to brand); e.g. the call green for Talk. Its label stays white. */
+  tint?: string;
 }
 
 /** iOS toolbar buttons are 44pt tall. */

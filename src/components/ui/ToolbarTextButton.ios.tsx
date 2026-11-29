@@ -46,6 +46,7 @@ export function ToolbarTextButton(props: ToolbarTextButtonProps) {
     symbolColor,
   } = props;
   const prominent = variant === 'prominent';
+  const tintColor = props.tint;
   const ink = prominent ? colors.textInverse : colors.textStrong;
   const blocked = disabled || loading;
   return (
@@ -63,7 +64,7 @@ export function ToolbarTextButton(props: ToolbarTextButtonProps) {
           frame({ height: TOOLBAR_BUTTON_HEIGHT }),
           contentShape(shapes.capsule()),
           glassEffect({
-            glass: { variant: 'regular', interactive: true, ...(prominent ? { tint: colors.brand } : {}) },
+            glass: { variant: 'regular', interactive: true, ...(prominent ? { tint: tintColor ?? colors.brand } : {}) },
             shape: 'capsule',
           }),
           a11yLabel(accessibilityLabel ?? label),

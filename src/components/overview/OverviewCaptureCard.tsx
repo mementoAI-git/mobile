@@ -227,6 +227,16 @@ export function OverviewCaptureCard({ userId, onAddStory, placeholder = 'Add som
     }
   }, [handleUseAsStory, onAddStory, voiceNotes.length]);
 
+  const recordButton = (
+    <GlassIconButton
+      symbol="mic"
+      fallbackIcon={<Mic size={iconSize(20)} color={COLORS.textStrong} strokeWidth={1.75} />}
+      onPress={handleRecord}
+      disabled={busy}
+      accessibilityLabel={hasDraft ? 'Record more' : 'Record your thoughts'}
+    />
+  );
+
   // Opens the Add story page, carrying the text and any voice notes.
   const expandButton = (
     <GlassIconButton
@@ -287,50 +297,53 @@ export function OverviewCaptureCard({ userId, onAddStory, placeholder = 'Add som
         </View>
       )}
 
-      {/* One row of tools in one glass style. Save is the only prominent action, and only
-          once there's something to save. */}
+      {/* Empty: Talk is the hero (the call-green capsule, first in the row) with record and
+          expand as small glass buttons on the right. With a draft, Save becomes the one main
+          action, so Talk steps aside and the tools move left. */}
       <View style={styles.actions}>
-        <View style={styles.tools}>
-          <GlassIconButton
-            symbol="mic"
-            fallbackIcon={<Mic size={iconSize(20)} color={COLORS.textStrong} strokeWidth={1.75} />}
-            onPress={handleRecord}
-            disabled={busy}
-            accessibilityLabel={hasDraft ? 'Record more' : 'Record your thoughts'}
-          />
-          {!hasDraft && (
-            <GlassIconButton
-              symbol="phone"
-              fallbackIcon={<PhoneCall size={iconSize(19)} color={COLORS.textStrong} strokeWidth={1.75} />}
-              onPress={handleTalk}
+        {hasDraft ? (
+          <>
+            <View style={styles.tools}>
+              {recordButton}
+              {expandButton}
+              {voiceNotes.length > 0 && (
+                <GlassIconButton
+                  symbol="trash"
+                  color={COLORS.error}
+                  fallbackIcon={<Trash2 size={iconSize(19)} color={COLORS.error} strokeWidth={1.75} />}
+                  onPress={handleClear}
+                  disabled={busy}
+                  accessibilityLabel="Clear this draft"
+                />
+              )}
+            </View>
+            <Animated.View entering={FadeIn.duration(200)}>
+              <ToolbarTextButton
+                label="Save"
+                variant="prominent"
+                loading={saving}
+                accessibilityLabel="Save as a quick note"
+                onPress={() => { void handleSaveNow(); }}
+              />
+            </Animated.View>
+          </>
+        ) : (
+          <>
+            <ToolbarTextButton
+              label="Talk"
+              variant="prominent"
+              tint={COLORS.talk}
+              symbol="phone.fill"
+              fallbackIcon={<PhoneCall size={iconSize(17)} color={COLORS.textInverse} strokeWidth={2} />}
               disabled={busy}
               accessibilityLabel="Talk to Memento"
+              onPress={handleTalk}
             />
-          )}
-          {hasDraft && expandButton}
-          {voiceNotes.length > 0 && (
-            <GlassIconButton
-              symbol="trash"
-              color={COLORS.error}
-              fallbackIcon={<Trash2 size={iconSize(19)} color={COLORS.error} strokeWidth={1.75} />}
-              onPress={handleClear}
-              disabled={busy}
-              accessibilityLabel="Clear this draft"
-            />
-          )}
-        </View>
-        {/* Empty: expand sits on the right. With a draft, Save takes its place. */}
-        {!hasDraft && expandButton}
-        {hasDraft && (
-          <Animated.View entering={FadeIn.duration(200)}>
-            <ToolbarTextButton
-              label="Save"
-              variant="prominent"
-              loading={saving}
-              accessibilityLabel="Save as a quick note"
-              onPress={() => { void handleSaveNow(); }}
-            />
-          </Animated.View>
+            <View style={styles.tools}>
+              {recordButton}
+              {expandButton}
+            </View>
+          </>
         )}
       </View>
     </Animated.View>

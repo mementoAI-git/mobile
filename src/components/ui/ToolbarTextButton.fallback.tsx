@@ -16,6 +16,7 @@ export function ToolbarTextButton({
   loading = false,
   dotColor,
   fallbackIcon,
+  tint,
 }: ToolbarTextButtonProps) {
   const colors = useThemeColors();
   const prominent = variant === 'prominent';
@@ -37,7 +38,7 @@ export function ToolbarTextButton({
         height: TOOLBAR_BUTTON_HEIGHT,
         paddingHorizontal: 16,
         borderRadius: TOOLBAR_BUTTON_HEIGHT / 2,
-        backgroundColor: prominent ? colors.brand : colors.fillWeak,
+        backgroundColor: prominent ? (tint ?? colors.brand) : colors.fillWeak,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',

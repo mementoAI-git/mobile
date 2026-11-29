@@ -101,6 +101,12 @@ export const COLORS = {
   /** Web --icon-neutral-disabled (--brown-50). */
   iconDisabled: 'rgba(23,11,0,0.04)',
 
+  /**
+   * Talk (voice conversations with Memento): the call green, the same in every
+   * appearance (like an iOS call button), always with white text and icons.
+   */
+  talk: '#20C660',
+
   // Status
   success: '#067A57',
   /** Aligned with web #C73A3A (brick red) — team confirmed. */
