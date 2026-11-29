@@ -86,14 +86,16 @@ describe('ruled notebook paper (mobile story editor)', () => {
     const editor = readFileSync('app/editor.tsx', 'utf8');
     expect(editor).toContain('ruled\n');
     expect(editor).toContain('paddingLeft: RULED_TEXT_INSET');
-    expect(editor).toContain('<RuledPaper bodyTop={storyBodyY} pageHeight={storyPageHeight} />');
+    expect(editor).toContain('<RuledPaper bodyTop={storyBodyY - RULED_TITLE_GAP} pageHeight={storyPageHeight} />');
     const paper = readFileSync('src/components/editor/RuledPaper.tsx', 'utf8');
     expect(paper).toContain('left: RULED_MARGIN_X');
   });
 
   test('the story page uses the same ruled paper and lays the body on the rules', () => {
     const page = readFileSync('app/(tabs)/stories/[id].tsx', 'utf8');
-    expect(page).toContain('<RuledPaper bodyTop={bodyTop} pageHeight={pageHeight} />');
+    expect(page).toContain('<RuledPaper bodyTop={bodyTop - RULED_TITLE_GAP} pageHeight={pageHeight} />');
+    // The title sits on clear paper: no rule of its own.
+    expect(page).not.toContain('borderBottomColor: ruledLineColor');
     expect(page).toContain('<StoryHtmlBody html={memory.body} ruled />');
   });
 });
@@ -112,7 +114,7 @@ describe('the ruled story page scrolls as one sheet', () => {
     const editor = readFileSync('app/editor.tsx', 'utf8');
     expect(editor).toContain('autoHeight');
     expect(editor).toContain('onCaret={handleStoryCaret}');
-    expect(editor).toContain('<RuledPaper bodyTop={storyBodyY}');
+    expect(editor).toContain('<RuledPaper bodyTop={storyBodyY - RULED_TITLE_GAP}');
     const rich = readFileSync('src/components/ui/StoryRichEditor.tsx', 'utf8');
     expect(rich).toContain('dynamicHeight: autoHeight');
     expect(rich).toContain('bounces={!autoHeight}');

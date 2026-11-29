@@ -27,16 +27,14 @@ export const StoryComposerBackdrop = React.memo(function StoryComposerBackdrop()
         resizeMode="stretch"
         style={[styles.paper, frame]}
       />
-      {/* Dark modes: the dark album artwork reads grey on the phone, so a wash of the
-          page colour deepens it toward the app's dark background. */}
-      {dark && <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.canvas, opacity: 0.55 }]} />}
-      {!dark && (
-        <Image
-          source={PAPER_GRAIN}
-          resizeMode="repeat"
-          style={[styles.grain, { width, height: frame.height }]}
-        />
-      )}
+      {/* Dark modes: a light wash of the page colour deepens the artwork a little, and the
+          paper grain stays on top so it still reads as paper. */}
+      {dark && <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.canvas, opacity: 0.28 }]} />}
+      <Image
+        source={PAPER_GRAIN}
+        resizeMode="repeat"
+        style={[styles.grain, { width, height: frame.height, opacity: dark ? 0.16 : 0.1 }]}
+      />
     </View>
   );
 });

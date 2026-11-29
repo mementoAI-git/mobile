@@ -28,7 +28,7 @@ import { GlassIconButton } from '@/components/ui/GlassIconButton';
 import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
 import { StoryComposerBackdrop } from '@/components/editor/StoryComposerBackdrop';
 import { RuledPaper } from '@/components/editor/RuledPaper';
-import { RULED_RIGHT_INSET, RULED_TEXT_INSET, RULED_TITLE_RULE_LIFT, ruledLineColor } from '@/features/editor/ruled-paper';
+import { RULED_RIGHT_INSET, RULED_TEXT_INSET, RULED_TITLE_GAP, RULED_TITLE_RULE_LIFT } from '@/features/editor/ruled-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Pencil from 'lucide-react-native/icons/pencil';
@@ -413,7 +413,7 @@ export default function StoryDetailScreen() {
         onLayout={handlePageLayout}
         onContentSizeChange={handlePageContentSize}
       >
-        <RuledPaper bodyTop={bodyTop} pageHeight={pageHeight} />
+        <RuledPaper bodyTop={bodyTop - RULED_TITLE_GAP} pageHeight={pageHeight} />
 
         {/* ── Image mosaic ── */}
         {imgOnly.length > 0 && (
@@ -492,8 +492,8 @@ export default function StoryDetailScreen() {
           {memory.created_at ? (
             <Text style={styles.dateText}>{dayjs(memory.created_at).format('dddd, MMMM D, YYYY')}</Text>
           ) : null}
-          {/* The title's own rule, just under its baseline, like the editor's. */}
-          <View style={{ borderBottomWidth: 1, borderBottomColor: ruledLineColor(COLORS) }}>
+          {/* The title sits on clear paper above the ruled lines, like the editor's. */}
+          <View>
             <Animated.Text
               {...{ sharedTransitionTag: `memory-title-${memory._id}` } as any}
               style={styles.title}
@@ -502,6 +502,9 @@ export default function StoryDetailScreen() {
             </Animated.Text>
           </View>
         </View>
+
+        {/* One empty ruled line between the title and the story. */}
+        <View style={{ height: RULED_TITLE_GAP }} />
 
         {/* ── Body, on the rules ── */}
         <View onLayout={handleBodyLayout}>

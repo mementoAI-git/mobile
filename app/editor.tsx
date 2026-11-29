@@ -1,7 +1,7 @@
 import { NativeSheetHeader } from '@/components/ui/NativeSheetHeader';
 import { SheetCloseButton } from '@/components/ui/SheetBarButton';
 import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
-import { RULED_PITCH, RULED_RIGHT_INSET, RULED_TEXT_INSET, RULED_TITLE_RULE_LIFT, ruledLineColor } from '@/features/editor/ruled-paper';
+import { RULED_PITCH, RULED_RIGHT_INSET, RULED_TEXT_INSET, RULED_TITLE_GAP, RULED_TITLE_RULE_LIFT } from '@/features/editor/ruled-paper';
 import { StackedNativeSheet, type SheetModalHandle } from '@/components/sheets/StackedNativeSheet';
 import { SheetScrollView, SheetTextInput } from '@/components/sheets/SheetScrollView';
 import { PublishSuccessView } from '@/components/editor/PublishSuccessView';
@@ -1096,7 +1096,7 @@ export default function EditorScreen() {
               onContentSizeChange={handleStoryContentSize}
             >
               {/* The margin and the body rules, shared with the story page. */}
-              <RuledPaper bodyTop={storyBodyY} pageHeight={storyPageHeight} />
+              <RuledPaper bodyTop={storyBodyY - RULED_TITLE_GAP} pageHeight={storyPageHeight} />
               {/* ── Attachment strip ── */}
               {mediaAttachments.length + documentAttachments.length > 0 && (
                 <ScrollView
@@ -1159,8 +1159,8 @@ export default function EditorScreen() {
               {/* Title */}
               {/* Multiline so long titles wrap. Return still moves to the body
                   instead of adding a line break, and pasted line breaks become spaces. */}
-              {/* The title's own rule, just under its baseline; above the body so an opaque page can't hide descenders. */}
-              <View style={{ zIndex: 1, borderBottomWidth: 1, borderBottomColor: ruledLineColor(COLORS) }}>
+              {/* The title sits on clear paper; the ruled lines start below it, after one blank line. */}
+              <View style={{ zIndex: 1 }}>
               <TextInput
                 selectionColor={COLORS.brand}
                 cursorColor={COLORS.brand}
@@ -1185,6 +1185,8 @@ export default function EditorScreen() {
                   "Add another story" is tapped after publishing. */}
               {isDraftLoaded ? (
                 <>
+                  {/* One empty ruled line between the title and the story. */}
+                  <Pressable accessible={false} onPress={() => richEditorRef.current?.focus()} style={{ height: RULED_TITLE_GAP }} />
                   <View onLayout={handleStoryBodyLayout}>
                     <StoryRichEditor
                       key={editorInstanceKey}

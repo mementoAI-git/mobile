@@ -12,11 +12,11 @@ describe('add story album paper', () => {
     expect(frame.right).toBeCloseTo(-46.209, 2);
   });
 
-  test('switches artwork with appearance and only adds grain on light', () => {
+  test('switches artwork with appearance and keeps the paper grain in every mode', () => {
     const source = readFileSync('src/components/editor/StoryComposerBackdrop.tsx', 'utf8');
     expect(source).toContain('useResolvedAppearance');
     expect(source).toContain('dark ? ALBUM_DARK : ALBUM_LIGHT');
-    expect(source).toContain('{!dark && (');
+    expect(source).toContain('opacity: dark ? 0.16 : 0.1');
   });
 
   test('the add story editor lets the paper show through', () => {

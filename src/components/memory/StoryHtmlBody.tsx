@@ -1,7 +1,7 @@
 import { useThemeStyles } from '@/hooks/use-theme-colors';
 import type { ThemeColors } from '@/constants/tokens';
 import React from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { COLORS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { RULED_FIRST_LINE_OFFSET, RULED_PITCH, RULED_RIGHT_INSET, RULED_TEXT_INSET } from '@/features/editor/ruled-paper';
@@ -105,6 +105,12 @@ function renderBlock(block: StoryHtmlBlock, index: number, styles: ReturnType<ty
 }
 
 /**
+ * iOS sets React Native text about 2pt lower in a tall line box than the editor's WebView
+ * does; lifting the block keeps each line centred between its two rules, as in the editor.
+ */
+const NATIVE_TEXT_NUDGE = Platform.OS === 'ios' ? -2 : 0;
+
+/**
  * `ruled`: the story page's notebook paper, as the editor lays it out. Every line is one
  * rule apart (no paragraph gaps, headings two lines), blank lines are kept, and the text
  * starts right of the margin line, its baseline just above each rule.
@@ -119,7 +125,7 @@ export function StoryHtmlBody({ html, ruled = false }: { html?: string | null; r
   if (blocks.length === 0) return null;
 
   return (
-    <View style={ruled ? { paddingTop: RULED_FIRST_LINE_OFFSET, paddingLeft: RULED_TEXT_INSET, paddingRight: RULED_RIGHT_INSET } : undefined}>
+    <View style={ruled ? { paddingTop: RULED_FIRST_LINE_OFFSET, marginTop: NATIVE_TEXT_NUDGE, paddingLeft: RULED_TEXT_INSET, paddingRight: RULED_RIGHT_INSET } : undefined}>
       {blocks.map((block, index) => renderBlock(block, index, styles, inlineStyles))}
     </View>
   );

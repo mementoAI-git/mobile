@@ -11,19 +11,23 @@ export const RULED_MARGIN_X = 24;
 /** Where title and body text start: just right of the margin line. */
 export const RULED_TEXT_INSET = 36;
 export const RULED_RIGHT_INSET = 20;
-export const RULED_PITCH = Math.round(TYPE_METRICS.body.lineHeight);
-const BODY_FONT = TYPE_METRICS.body.fontSize;
 /**
- * Space above the body's first line so its baseline sits 1pt above the first rule
- * (rules are drawn at the bottom of each pitch, from the top of the page). The
- * baseline is half the leading plus the ascent (about 0.8em) below the line top.
+ * One ruled line: roomy enough that a line of body text sits in the middle of the band
+ * between two rules, clear of both, like writing on notebook paper.
  */
-export const RULED_FIRST_LINE_OFFSET = Math.max(0, Math.round(RULED_PITCH / 2 - BODY_FONT * 0.3 - 2));
+export const RULED_PITCH = Math.round(TYPE_METRICS.body.fontSize * 1.9);
 /**
- * The title's own rule: the title's line box is lifted this much so the rule under
- * it sits just below the title baseline (editorTitle 24/32: baseline ~23pt down).
+ * Text is centred in each line's band (CSS and React Native both split the extra leading
+ * above and below the glyphs), so the first line needs no offset.
  */
-export const RULED_TITLE_RULE_LIFT = 7;
+export const RULED_FIRST_LINE_OFFSET = 0;
+/** One empty ruled line between the title's rule and the first line of the story. */
+export const RULED_TITLE_GAP = RULED_PITCH;
+/**
+ * The title's own rule sits at the bottom of the title's line box, clear of its
+ * descenders (editorTitle 24/32), so the title never sits on top of the line.
+ */
+export const RULED_TITLE_RULE_LIFT = 0;
 
 export const ruledLineColor = (colors: ThemeColors) => colors.strokeWeak;
 /** The classic notebook margin, in a soft brand tint (20%). */
