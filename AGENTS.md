@@ -4,6 +4,8 @@ This document describes the design language, technical architecture, and impleme
 
 > 🧭 **The code is the source of truth.** Token values live in `src/constants/tokens.ts`, `src/constants/typography.ts` and `tailwind.config.ts`, and are enforced by the startup tests in `src/features/startup/` and the checks in `bun run verify`. If this document disagrees with the code or those checks, follow the code and update this document in the same change.
 
+> 🧰 **Skills live in `~/.codex/skills/<name>/SKILL.md`.** When someone names a skill (`/transitions-dev`, "use git-pr"), read it from there and follow it, even if your tool's own skill list doesn't show it. Run `ls ~/.codex/skills` to see them all; never say a skill doesn't exist without checking there.
+
 ---
 
 ## 🎯 Design Identity: "Crispy, Sharp, Smooth, Happy"
@@ -392,6 +394,9 @@ onPressIn: cardScale.value = withSpring(0.97)  // cards
 onPressIn: cardScale.value = withSpring(0.98)  // buttons
 onPressOut: cardScale.value = withSpring(1)
 ```
+
+#### Motion tokens
+`MOTION` in `src/constants/motion.ts` holds the transitions.dev tokens for Reanimated (`durationFast` 250ms, `durationQuick` 150ms, `distanceBase` 8px, `easeSmoothOut` = cubic-bezier(0.22, 1, 0.36, 1)). Match a token by what the motion does, not by its number. Insights uses them: `GlassTabs` slides the selected tab (on iOS 26 the selected Liquid Glass morphs between tabs via `glassEffectId`) and the section content enters 8px from the side of the tab picked. Respect `useReducedMotion()`.
 
 #### Enter Animations
 - New screens / list headers: `FadeInDown.duration(600)` with staggered children using `.delay(100 * index)`

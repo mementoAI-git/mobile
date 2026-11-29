@@ -9,7 +9,13 @@ import { getQuestionIdenticonUrl } from '@/features/explore/question-presentatio
 import type { ObservationItem } from '@/features/insights/insights-model';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useUiStore } from '@/store';
-import { INSIGHTS_RADIUS, InsightsPressable } from './InsightsPrimitives';
+import {
+  INSIGHTS_CARD_GAP,
+  INSIGHTS_CARD_MIN_HEIGHT,
+  INSIGHTS_CARD_PADDING,
+  INSIGHTS_RADIUS,
+  InsightsPressable,
+} from './InsightsPrimitives';
 
 const ObservationCard = React.memo(function ObservationCard({
   item,
@@ -30,20 +36,21 @@ const ObservationCard = React.memo(function ObservationCard({
       onPress={open}
       accessibilityLabel={item.title}
       style={{
-        minHeight: 84,
+        minHeight: INSIGHTS_CARD_MIN_HEIGHT,
         flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: 16,
-        paddingVertical: 20,
-        paddingLeft: 16,
-        paddingRight: 8,
+        alignItems: 'center',
+        gap: 14,
+        paddingVertical: INSIGHTS_CARD_PADDING,
+        paddingLeft: INSIGHTS_CARD_PADDING,
+        // The ••• button's own 44pt target makes up the right padding.
+        paddingRight: 4,
         borderRadius: INSIGHTS_RADIUS,
         backgroundColor: colors.fillWeak,
       }}
     >
       <Image
         source={{ uri: getQuestionIdenticonUrl(item.id) }}
-        style={{ width: 40, height: 40, borderRadius: 6, backgroundColor: colors.fillWeak }}
+        style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: colors.fillWeak }}
         contentFit="cover"
         accessibilityElementsHidden
       />
@@ -51,7 +58,7 @@ const ObservationCard = React.memo(function ObservationCard({
         <Text style={[TYPE.bodyStrong, { color: colors.textStrong }]} numberOfLines={1}>
           {item.title}
         </Text>
-        <Text style={[TYPE.bodySmall, { color: colors.textBase, marginTop: 4 }]} numberOfLines={1}>
+        <Text style={[TYPE.bodySmall, { color: colors.textBase, marginTop: 2 }]} numberOfLines={1}>
           {item.detail}
         </Text>
       </View>
@@ -60,7 +67,7 @@ const ObservationCard = React.memo(function ObservationCard({
         accessibilityRole="button"
         accessibilityLabel={`Options for ${item.title}`}
         hitSlop={4}
-        style={{ width: 40, height: 40, marginTop: -8, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }}
+        style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }}
       >
         <MoreHorizontal size={20} color={colors.textBase} />
       </TouchableOpacity>
@@ -77,7 +84,7 @@ export function ObservationList({
   onOpen: (item: ObservationItem) => void;
 }) {
   return (
-    <View style={{ gap: 16 }}>
+    <View style={{ gap: INSIGHTS_CARD_GAP }}>
       {items.map((item) => (
         <ObservationCard key={item.id} item={item} onOpen={onOpen} />
       ))}

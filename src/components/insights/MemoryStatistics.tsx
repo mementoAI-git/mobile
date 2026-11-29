@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Button } from '@/components/ui';
+import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
 import { TYPE } from '@/constants/typography';
 import { enrichmentStrength } from '@/features/overview/enrichment-strength';
 import { useMemoriesStats, useUserStats } from '@/hooks/queries/use-overview';
@@ -51,9 +51,9 @@ export function MemoryStatistics() {
         ))}
       </View>
       {failed ? (
-        <Button variant="outline" size="md" onPress={() => void refetch()}>
-          Retry statistics
-        </Button>
+        <View style={{ alignSelf: 'center' }}>
+          <ToolbarTextButton label="Retry statistics" onPress={() => void refetch()} />
+        </View>
       ) : null}
     </View>
   );
