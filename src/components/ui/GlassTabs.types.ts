@@ -1,6 +1,8 @@
 export interface GlassTab<K extends string = string> {
   key: K;
   label: string;
+  /** Shown after the label, dimmed, on the selected tab only (the Stories filters). */
+  count?: number;
 }
 
 export interface GlassTabsProps<K extends string = string> {

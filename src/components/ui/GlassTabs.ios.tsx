@@ -15,6 +15,7 @@ import {
   frame,
   glassEffect,
   glassEffectId,
+  opacity,
   padding,
   scrollClipDisabled,
   shapes,
@@ -74,13 +75,21 @@ export function GlassTabs<K extends string>(props: GlassTabsProps<K>) {
                     }),
                     // The selected glass keeps one id, so it travels to the new tab.
                     glassEffectId(active ? 'selected' : tab.key, namespace),
-                    a11yLabel(tab.label),
+                    a11yLabel(active && tab.count !== undefined ? `${tab.label} ${tab.count}` : tab.label),
                     ...(active ? [accessibilityAddTraits(['isSelected'])] : []),
                   ]}
                 >
-                  <Text modifiers={[font({ size: 15, weight: active ? 'semibold' : 'medium' }), foregroundStyle(active ? colors.activeText : colors.textBase)]}>
-                    {tab.label}
-                  </Text>
+                  <HStack spacing={6}>
+                    <Text modifiers={[font({ size: 15, weight: active ? 'semibold' : 'medium', design: 'rounded' }), foregroundStyle(active ? colors.activeText : colors.textBase)]}>
+                      {tab.label}
+                    </Text>
+                    {/* Only the selected tab shows its count, dimmed. */}
+                    {active && tab.count !== undefined ? (
+                      <Text modifiers={[font({ size: 15, weight: 'medium', design: 'rounded' }), foregroundStyle(colors.activeText), opacity(0.6)]}>
+                        {String(tab.count)}
+                      </Text>
+                    ) : null}
+                  </HStack>
                 </Button>
               );
             })}

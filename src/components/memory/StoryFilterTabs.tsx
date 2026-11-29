@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ScrollView, View, type LayoutChangeEvent } from 'react-native';
+import { Platform, ScrollView, View, type LayoutChangeEvent } from 'react-native';
+import { GlassTabs } from '@/components/ui/GlassTabs';
 import * as Haptics from 'expo-haptics';
 import Animated, {
   FadeIn,
@@ -31,7 +32,25 @@ const LAYOUT = LinearTransition.springify().damping(20).stiffness(220);
  * The Stories filters (All / Bookmarked / Deleted). The selected highlight slides between
  * pills, the text colour fades, and pills resize smoothly as the selected one gains its count.
  */
-export function StoryFilterTabs({ tabs, active, onSelect }: {
+// iOS 26 uses the SwiftUI Liquid Glass tabs (GlassTabs); other platforms keep these pills.
+const USE_GLASS_TABS = Platform.OS === 'ios' && parseFloat(String(Platform.Version)) >= 26;
+
+export function StoryFilterTabs(props: {
+  tabs: StoryFilterTab[];
+  active: string;
+  onSelect: (key: string) => void;
+}) {
+  if (USE_GLASS_TABS) {
+    return (
+      <View style={{ flex: 1 }}>
+        <GlassTabs tabs={props.tabs} selected={props.active} onSelect={props.onSelect} inset={0} accessibilityLabel="Filters" />
+      </View>
+    );
+  }
+  return <PillFilterTabs {...props} />;
+}
+
+function PillFilterTabs({ tabs, active, onSelect }: {
   tabs: StoryFilterTab[];
   active: string;
   onSelect: (key: string) => void;
