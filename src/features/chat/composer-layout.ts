@@ -125,8 +125,9 @@ export function getChatComposerControls({
   return {
     showStop: loading,
     showMic: !loading,
-    // Dictating keeps the row to cancel, the live text and stop.
-    showEmoji: !loading && !isRecording,
+    // The call button sits where send goes, until there is something to send; dictating
+    // keeps the row to cancel, the live text and stop.
+    showCall: !loading && !isRecording && !showSend,
     showSend,
     sendDisabled: disabled || !hasContent || anyUploading || isRecording,
   };

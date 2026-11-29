@@ -331,10 +331,10 @@ Body text:   TYPE.bodySmall, text-text-base — user's own words only
 Provider:      @gorhom/bottom-sheet via SheetManager
 Header:        <SheetHeader title onClose onDone? /> (no description line under the title) (src/components/sheets/SheetHeader.tsx). Close and Done are
                `SheetCloseButton` / `SheetDoneButton` (src/components/ui/SheetBarButton): on iOS 26 Apple's sheet toolbar buttons (SwiftUI
-               Button(role: .close), 44pt Liquid Glass circle, 17pt semibold xmark / brand-tinted checkmark); elsewhere the round app button at 44px.
+               Button(role: .close) as a fixed 44pt Liquid Glass circle with a hairline strokeWeak rim, since glass on the opaque sheet reads flat; 17pt semibold xmark / brand-tinted checkmark); elsewhere the round app button at 44px.
                Never draw a sheet close X by hand. Placement follows iOS: a sheet with Done puts close on the LEFT and Done on the right;
-               a close-only sheet puts close on the RIGHT (Apple's information sheets). Native sheets centre the title (iOS 26: a real
-               SwiftUI toolbar, NativeSheetHeader.ios.tsx); close-only gorhom sheets keep the title left with close right.
+               a close-only sheet puts close on the RIGHT (Apple's information sheets). Native sheets centre the title (NativeSheetHeader.base.tsx,
+               with the SwiftUI glass buttons on iOS 26); close-only gorhom sheets keep the title left with close right.
                Done (`onDone`) goes on sheets that apply changes as you tap or save on confirm and have no primary action
                (Appearance, Choose a date, Story options, where close discards the tag/audience edits). Sheets with a primary CTA keep it in <SheetActions>.
                32px (SHEET_GROUP_GAP) between header, body and actions; 24px (SHEET_SECTION_GAP) between body sections.
@@ -539,7 +539,10 @@ The simple form is an icon, the title and a CTA, with no illustration or descrip
 - Entry screen: resolves `primary_conversation_id` then `router.replace` — never shows a blank spinner for long
 - Voice mode: with a saved voice, the chat call button starts the call directly (no `/voice-call` page); the page only opens for the intro, the voice picker or the upgrade screen. When a call ends, a toast confirms the recording was saved to Stories (iOS records calls).
 - Chat screen: `FlatList inverted`, `TypingIndicator` when streaming, `MilestoneCard` for enrichment milestones
-- Input: `ChatInput` floating pill with glassmorphism background on iOS
+- Header follows Messages: a glass back button (left), the digital mind centred (`DigitalMindHeader`: 40pt avatar with no badge, the name in a glass capsule with ›, opens the customise sheet), chat settings (right). Digital mind shape avatars have no tinted circle behind them.
+- Input: `ChatInput` floating pill with glassmorphism background on iOS: + (system menu), the field, mic, then the green call button (`COLORS.talk`, `onVoiceCall`), which becomes Send once there is something to send. No emoji button (the keyboard has one); the emoji picker sheet stays for message reactions.
+- Empty chat: the `listening` ThinkingOrb and "What shall we talk about?" centred, and the starters (things a fresh chat can do) in one grouped tray above the composer.
+- Long-press a message: a glass tapback capsule of quick reactions and a glass Reply/Copy card (`MessageActionsProvider`), kept clear of the composer (`bottomInset`).
 - Deep Dive: `DeepDiveBanner` + `DeepDiveNudge` surface contextually — never persistently
 - Chat settings (`app/chat/settings.tsx`): full-screen with the warm gradient; sections 32px apart. Enrichment summary (20px padding and radius) + "Shared media & links" row; AI Voice: Voice narration switch, then two-column voice cards; Background Ambience: volume slider, then two-column tune cards. Voice narration (`useSpokenRepliesStore`, `useSpokenReplies`) reads each finished reply aloud via `/ai/spoken-reply`; the chat header speaker button toggles the same setting.
 

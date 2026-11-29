@@ -34,7 +34,7 @@ describe('emoji picker & data', () => {
     expect(newText).toBe('Great👍');
   });
 
-  test('ChatInput mounts EmojiPickerSheet and Smile trigger', async () => {
+  test('ChatInput leaves emoji to the keyboard; the picker sheet still exists for reactions', async () => {
     const chatInput = await Bun.file(
       new URL('../../components/chat/ChatInput.tsx', import.meta.url),
     ).text();
@@ -42,9 +42,9 @@ describe('emoji picker & data', () => {
       new URL('../../components/chat/EmojiPickerSheet.tsx', import.meta.url),
     ).text();
 
-    expect(chatInput).toContain('<EmojiPickerSheet');
-    expect(chatInput).toContain('handleOpenEmojiPicker');
-    expect(chatInput).toContain('<Smile');
+    expect(chatInput).not.toContain('<EmojiPickerSheet');
+    expect(chatInput).not.toContain('handleOpenEmojiPicker');
+    expect(chatInput).toContain('accessibilityLabel="Start voice call"');
     expect(pickerSheet).toContain('export const EmojiPickerSheet');
   });
 });

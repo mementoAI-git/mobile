@@ -61,12 +61,11 @@ describe('friendly avatar geometry and chat surfaces', () => {
     expect(sheet).not.toContain('<SheetActions');
   });
 
-  test('the host chat header opens the menu with Liquid Glass toolbar buttons', async () => {
+  test('the host chat header follows Messages with Liquid Glass toolbar buttons', async () => {
     const screen = await Bun.file(new URL('../../screens/ChatScreen.tsx', import.meta.url)).text();
-    expect(screen).toContain('symbol="line.3.horizontal"');
-    expect(screen).toContain('onPress={openMenu}');
-    expect(screen).toContain('symbol="phone.fill"');
-    expect(screen).toContain('tint={COLORS.talk}');
+    expect(screen).toContain('symbol="chevron.left"');
+    expect(screen).toContain('onPress={handleBack}');
+    expect(screen).toContain('onVoiceCall={handleVoiceCall}');
     expect(screen).toContain('symbol="slider.horizontal.3"');
     expect(screen).not.toContain('HeaderButtonBlur');
     const glass = await Bun.file(new URL('../../components/ui/GlassIconButton.ios.tsx', import.meta.url)).text();

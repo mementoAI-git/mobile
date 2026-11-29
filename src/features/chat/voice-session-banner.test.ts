@@ -14,7 +14,7 @@ describe('chat screen voice session', () => {
     // The beam is drawn before the screen content, so it sits beneath it.
     const beam = source.indexOf('<VoiceScreenBeam');
     expect(beam).toBeGreaterThan(source.indexOf("edges={['top', 'bottom']}>"));
-    expect(beam).toBeLessThan(source.indexOf('<MessageActionsProvider>'));
+    expect(beam).toBeLessThan(source.indexOf('<MessageActionsProvider bottomInset'));
   });
 
   test('lets messages scroll under a transparent header', async () => {

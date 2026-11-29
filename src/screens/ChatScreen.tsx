@@ -19,8 +19,6 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import ArrowUpRight from 'lucide-react-native/icons/arrow-up-right';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
-import PhoneCall from 'lucide-react-native/icons/phone-call';
-import Menu from 'lucide-react-native/icons/menu';
 import { GlassIconButton } from '@/components/ui/GlassIconButton';
 import { useSpokenReplies } from '@/hooks/use-spoken-replies';
 import X from 'lucide-react-native/icons/x';
@@ -108,7 +106,7 @@ function ChatEmptyOrb() {
   const appearance = useResolvedAppearance();
   return (
     <ThinkingOrb
-      state="breathing"
+      state="listening"
       size={64}
       paused={!focused}
       theme={appearance === 'light' ? 'light' : 'dark'}
@@ -190,7 +188,6 @@ export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   const styles = useThemeStyles(createStyles);
   const dark = useResolvedAppearance() === 'dark';
-  const openMenu = useUiStore((s) => s.openMenu);
   React.useEffect(() => {
     runtimeDiagnostics.record('screen', 'mount', { screen: 'chat' });
     return () => runtimeDiagnostics.record('screen', 'unmount', { screen: 'chat' });
@@ -655,43 +652,26 @@ export default function ChatScreen() {
       {/* ── Header ───────────────────────────────────────────────────── */}
       <View style={styles.header} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
         <FrostedHeaderBackdrop fade={HEADER_FADE_HEIGHT} />
-        {/* The main chat is a menu destination; a reflection opened from a topic steps back to it. */}
-        {isPromptType ? (
-          <GlassIconButton
-            symbol="arrow.left"
-            fallbackIcon={<ArrowLeft size={21} color={COLORS.textStrong} strokeWidth={2.2} />}
-            onPress={handleBack}
-            accessibilityLabel="Go back"
-          />
-        ) : (
-          <GlassIconButton
-            symbol="line.3.horizontal"
-            fallbackIcon={<Menu size={20} color={COLORS.textStrong} strokeWidth={1.8} />}
-            onPress={openMenu}
-            accessibilityLabel="Open app menu"
-          />
-        )}
+        {/* Messages layout: back on the left, the digital mind centred, settings on the right.
+            The call button lives in the composer. */}
+        <GlassIconButton
+          symbol="chevron.left"
+          fallbackIcon={<ArrowLeft size={21} color={COLORS.textStrong} strokeWidth={2.2} />}
+          onPress={handleBack}
+          accessibilityLabel="Go back"
+        />
 
-        {isPromptType ? <Text numberOfLines={1} style={styles.headerTitle}>Reflection</Text> : <DigitalMindHeader />}
-
-        <View style={styles.headerActions}>
-          <GlassIconButton
-            symbol="phone.fill"
-            // Call green, like the Overview Talk button: white phone on a green circle.
-            tint={COLORS.talk}
-            color={COLORS.textInverse}
-            fallbackIcon={<PhoneCall size={20} color={COLORS.textInverse} strokeWidth={2.2} />}
-            onPress={handleVoiceCall}
-            accessibilityLabel="Start voice call"
-          />
-          {/* Web host chat header: SlidersHorizontal for Chat settings. */}
-          <GlassIconButton
-            symbol="slider.horizontal.3"
-            fallbackIcon={<SlidersHorizontal size={20} color={COLORS.textStrong} strokeWidth={1.75} />}
-            onPress={handleActions}
-            accessibilityLabel={isPromptType ? 'Open prompt settings' : 'Open chat settings'}
-          />
+        <View style={styles.headerCenter}>
+          {isPromptType ? <Text numberOfLines={1} style={styles.headerTitle}>Reflection</Text> : <DigitalMindHeader />}
         </View>
+
+        {/* Web host chat header: SlidersHorizontal for Chat settings. */}
+        <GlassIconButton
+          symbol="slider.horizontal.3"
+          fallbackIcon={<SlidersHorizontal size={20} color={COLORS.textStrong} strokeWidth={1.75} />}
+          onPress={handleActions}
+          accessibilityLabel={isPromptType ? 'Open prompt settings' : 'Open chat settings'}
+        />
       </View>
 
       {/* ── Contextual chat surfaces ───────────────────────────── */}
@@ -812,6 +792,7 @@ export default function ChatScreen() {
         <View>
           <ChatInput
             maxComposerHeight={composerOverlayMaxHeight}
+            onVoiceCall={handleVoiceCall}
             parentOwnsBottomSafeArea
             voiceMode={showInlineVoice}
             initialAudioUri={initialAudioUri}
@@ -841,12 +822,12 @@ export default function ChatScreen() {
       {Platform.OS === 'ios' ? (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
           <View style={styles.screenSurface}>
-            <MessageActionsProvider>{content}</MessageActionsProvider>
+            <MessageActionsProvider bottomInset={messageBottomPadding}>{content}</MessageActionsProvider>
           </View>
         </KeyboardAvoidingView>
       ) : (
         <View style={styles.screenSurface}>
-          <MessageActionsProvider>{content}</MessageActionsProvider>
+          <MessageActionsProvider bottomInset={messageBottomPadding}>{content}</MessageActionsProvider>
         </View>
       )}
     </SafeAreaView>
@@ -866,16 +847,16 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     height: 70,
     paddingHorizontal: 16,
   },
+  headerCenter: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: 8,
+  },
   headerTitle: {
     color: COLORS.textStrong,
-    flex: 1,
     ...TYPE.uiTitle,
     lineHeight: 22,
-    marginLeft: 8,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    gap: 8,
   },
   messageList: {
     flex: 1,

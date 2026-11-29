@@ -25,7 +25,7 @@ import Plus from 'lucide-react-native/icons/plus';
 import X from 'lucide-react-native/icons/x';
 import FileText from 'lucide-react-native/icons/file-text';
 import Play from 'lucide-react-native/icons/play';
-import Smile from 'lucide-react-native/icons/face-slightly-smiling';
+import Phone from 'lucide-react-native/icons/phone';
 import { MediaPreviewModal, type PreviewAttachment } from '@/components/ui/MediaPreviewModal';
 import { AudioAttachmentCard } from '@/components/media/AudioAttachmentCard';
 import * as Haptics from 'expo-haptics';
@@ -36,9 +36,7 @@ import {
   ChatAttachmentPickerSheet,
   type ChatPickerAsset,
 } from '@/components/chat/ChatAttachmentPickerSheet';
-import { EmojiPickerSheet } from '@/components/chat/EmojiPickerSheet';
 import { HAS_NATIVE_MEDIA_MENU, NativeMediaMenu } from '@/components/ui/NativeMediaMenu';
-import { insertEmojiAtPosition } from '@/features/chat/emoji-data';
 import { RecordingIconButton } from '@/components/ui/RecordingIconButton';
 import { COLORS, type ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
@@ -203,6 +201,8 @@ interface ChatInputProps {
   parentOwnsBottomSafeArea?: boolean;
   initialAudioUri?: string;
   voiceMode?: boolean;
+  /** Starts a voice call. Shown as the green call button while the composer is empty. */
+  onVoiceCall?: () => void;
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -248,6 +248,7 @@ export function ChatInput({
   maxComposerHeight,
   parentOwnsBottomSafeArea = false,
   initialAudioUri,
+  onVoiceCall,
 }: ChatInputProps) {
   const COLORS = useThemeColors();
   const styles = useThemeStyles(createStyles);
@@ -266,7 +267,6 @@ export function ChatInput({
   const selectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
 
   const attachmentPickerRef = useRef<BottomSheetModal>(null);
-  const emojiPickerRef = useRef<BottomSheetModal>(null);
   const textInputRef = useRef<TextInput>(null);
   const [reduceMotionEnabled, setReduceMotionEnabled] = useState(false);
 
@@ -725,29 +725,10 @@ export function ChatInput({
     setPreviewVisible(true);
   }, []);
 
-  // ─── Emoji picker opener ──────────────────────────────────────────────────
-
-  const handleOpenEmojiPicker = useCallback(() => {
+  const handleVoiceCallPress = useCallback(() => {
     if (disabled) return;
-    Haptics.selectionAsync();
-    Keyboard.dismiss();
-    if (Platform.OS === 'android') {
-      const task = InteractionManager.runAfterInteractions(() => {
-        emojiPickerRef.current?.present();
-      });
-      return () => task.cancel();
-    }
-    emojiPickerRef.current?.present();
-  }, [disabled]);
-
-  const handleSelectEmoji = useCallback((emoji: string) => {
-    setText((prevText) => {
-      const { newText, newCursor } = insertEmojiAtPosition(prevText, emoji, selectionRef.current);
-      selectionRef.current = { start: newCursor, end: newCursor };
-      return newText;
-    });
-    setIsTextComposerExpanded(true);
-  }, []);
+    onVoiceCall?.();
+  }, [disabled, onVoiceCall]);
 
   // ─── Attachment picker opener ─────────────────────────────────────────────
 
@@ -1147,18 +1128,17 @@ export function ChatInput({
                       </RecordingIconButton>
                     </Animated.View>
                   )}
-                  {controls.showEmoji && (
+                  {controls.showCall && onVoiceCall && !voiceMode && (
                     <TouchableOpacity
-                      onPress={handleOpenEmojiPicker}
+                      onPress={handleVoiceCallPress}
                       disabled={disabled}
-                      style={styles.compactEmojiButton}
-                      activeOpacity={0.7}
+                      hitSlop={6}
+                      accessibilityRole="button"
+                      accessibilityLabel="Start voice call"
+                      style={styles.callButton}
+                      activeOpacity={0.8}
                     >
-                      <Smile
-                        size={iconSize(20)}
-                        color={COLORS.textBase}
-                        strokeWidth={1.8}
-                      />
+                      <Phone size={iconSize(17)} color={COLORS.textInverse} fill={COLORS.textInverse} strokeWidth={0} />
                     </TouchableOpacity>
                   )}
                   {controls.showSend && (
@@ -1231,19 +1211,17 @@ export function ChatInput({
                     </RecordingIconButton>
                   </Animated.View>
                 )}
-                {controls.showEmoji && (
+                {controls.showCall && onVoiceCall && !voiceMode && (
                   <TouchableOpacity
-                    onPress={handleOpenEmojiPicker}
+                    onPress={handleVoiceCallPress}
                     disabled={disabled}
                     hitSlop={6}
-                    style={styles.compactEmojiButton}
-                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel="Start voice call"
+                    style={styles.callButton}
+                    activeOpacity={0.8}
                   >
-                    <Smile
-                      size={iconSize(20)}
-                      color={COLORS.textBase}
-                      strokeWidth={1.8}
-                    />
+                    <Phone size={iconSize(17)} color={COLORS.textInverse} fill={COLORS.textInverse} strokeWidth={0} />
                   </TouchableOpacity>
                 )}
                 {controls.showSend && (
@@ -1291,11 +1269,6 @@ export function ChatInput({
           onConfirm={handleAddPickerAssets}
         />
       )}
-
-      <EmojiPickerSheet
-        ref={emojiPickerRef}
-        onSelectEmoji={handleSelectEmoji}
-      />
     </Animated.View>
   );
 }
@@ -1500,6 +1473,17 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   dictationStopButton: {
     backgroundColor: COLORS.activeFill,
     borderRadius: SECONDARY_ACTION_SIZE / 2,
+  },
+  // The green call button (COLORS.talk, as on Overview's Talk), where send appears once
+  // there's something to send.
+  callButton: {
+    width: PRIMARY_ACTION_SIZE,
+    height: PRIMARY_ACTION_SIZE,
+    borderRadius: PRIMARY_ACTION_SIZE / 2,
+    backgroundColor: COLORS.talk,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
   },
   compactEmojiButton: {
     backgroundColor: 'transparent',

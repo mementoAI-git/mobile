@@ -12,11 +12,11 @@ import {
 } from './composer-layout';
 
 describe('chat composer layout', () => {
-  test('keeps mic and emoji visible in idle state, morphing send when active', async () => {
+  test('keeps mic and the call button visible in idle state, swapping call for send when active', async () => {
     const composer = await import('./composer-layout');
     expect(composer.getChatComposerControls).toBeFunction();
 
-    // Idle state: empty -> send button hidden, emoji visible
+    // Idle state: empty -> send button hidden, call visible
     expect(composer.getChatComposerControls({
       anyUploading: false,
       disabled: false,
@@ -27,7 +27,7 @@ describe('chat composer layout', () => {
     })).toEqual({
       sendDisabled: true,
       showMic: true,
-      showEmoji: true,
+      showCall: true,
       showSend: false,
       showStop: false,
     });
@@ -43,7 +43,7 @@ describe('chat composer layout', () => {
     })).toEqual({
       sendDisabled: false,
       showMic: true,
-      showEmoji: true,
+      showCall: false,
       showSend: true,
       showStop: false,
     });
@@ -58,7 +58,7 @@ describe('chat composer layout', () => {
     })).toEqual({
       sendDisabled: true,
       showMic: true,
-      showEmoji: true,
+      showCall: true,
       showSend: false,
       showStop: false,
     });
