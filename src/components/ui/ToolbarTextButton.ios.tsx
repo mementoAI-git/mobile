@@ -4,6 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { Button, Circle, HStack, Host, Image, ProgressView, Text } from '@expo/ui/swift-ui';
 import {
   accessibilityLabel as a11yLabel,
+  background,
   buttonStyle,
   contentShape,
   disabled as disabledModifier,
@@ -25,6 +26,13 @@ export { TOOLBAR_BUTTON_HEIGHT, type ToolbarTextButtonProps };
 const HAS_LIQUID_GLASS = parseFloat(String(Platform.Version)) >= 26;
 // Room for the glass rim light and shadow, which draw just outside the capsule.
 const GLASS_BLEED = 8;
+// BRAND_BUTTON_GRADIENT in SwiftUI: white at 34% across the top, clear by the bottom.
+const PROMINENT_HIGHLIGHT = {
+  type: 'linearGradient' as const,
+  colors: ['#FFFFFF57', '#FFFFFF00'],
+  startPoint: { x: 0.5, y: 0 },
+  endPoint: { x: 0.5, y: 1 },
+};
 
 /**
  * iOS 26: a Liquid Glass toolbar text button, 44pt tall with 17pt text (semibold and
@@ -63,6 +71,8 @@ export function ToolbarTextButton(props: ToolbarTextButtonProps) {
           padding({ horizontal: 16 }),
           frame({ height: TOOLBAR_BUTTON_HEIGHT }),
           contentShape(shapes.capsule()),
+          // The brand button's soft top highlight (web's gradient), drawn over the tinted glass.
+          ...(prominent ? [background(PROMINENT_HIGHLIGHT, shapes.capsule())] : []),
           glassEffect({
             glass: { variant: 'regular', interactive: true, ...(prominent ? { tint: tintColor ?? colors.brand } : {}) },
             shape: 'capsule',

@@ -10,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { cn } from '@/lib/utils';
-import { COLORS } from '@/constants/tokens';
+import { BRAND_BUTTON_GRADIENT } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { minTouchTarget, mvs, responsiveSpace } from '@/constants/responsive';
 import { useVoicePressTarget } from '@/features/voice-control/hooks';
@@ -259,6 +259,13 @@ export function Button({
           colorScheme={glassScheme}
           tintColor={glassTint}
           style={[StyleSheet.absoluteFill, { borderRadius: glassRadius }]}
+        />
+      )}
+      {glass === 'brand' && (
+        // The brand button's soft top highlight (web's gradient), laid over the tinted glass.
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { borderRadius: glassRadius, overflow: 'hidden', experimental_backgroundImage: BRAND_BUTTON_GRADIENT }]}
         />
       )}
       {loading ? (
