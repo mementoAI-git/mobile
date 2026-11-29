@@ -209,7 +209,7 @@ export default function SetPasswordScreen() {
                 fullWidth
                 size="lg"
                 rounded="xl"
-                className="!h-[52px] bg-brand"
+                className="!h-[52px]"
               >
                 Reset password
               </Button>
@@ -252,7 +252,7 @@ export default function SetPasswordScreen() {
                 fullWidth
                 size="lg"
                 rounded="xl"
-                className="!h-[52px] bg-brand mt-6"
+                className="!h-[52px] mt-6"
               >
                 Done
               </Button>

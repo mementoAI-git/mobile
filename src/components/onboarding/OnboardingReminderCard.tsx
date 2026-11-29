@@ -1,8 +1,7 @@
 import React, { useCallback } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
-import { TouchableOpacity } from '@/components/ui/Touchable';
+import { Button } from '@/components/ui/Button';
 import type { ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { COMPACT_CARD, COMPACT_CARD_BORDER } from '@/components/settings/compact-card-layout';
@@ -21,7 +20,6 @@ export function OnboardingReminderCard() {
   const router = useRouter();
   const styles = useThemeStyles(createStyles);
   const open = useCallback(() => {
-    void Haptics.selectionAsync();
     openOnboarding(router);
   }, [router]);
   if (!user || isOnboardingComplete(user)) return null;
@@ -32,18 +30,20 @@ export function OnboardingReminderCard() {
         {/* One line, like the Pro card's status line, so both cards stay the same height. */}
         <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.body}>A few quick questions so Memento fits you.</Text>
       </View>
-      <TouchableOpacity
-        accessibilityRole="button"
+      {/* Glass on iOS 26 with web's ink wash on top: color-mix(text-neutral-strong 16%). */}
+      <Button
+        variant="secondary"
+        rounded="full"
+        iconOnly
         accessibilityLabel="Complete onboarding"
         onPress={open}
-        activeOpacity={0.8}
         hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-        style={COMPACT_CARD.action}
+        className="bg-transparent"
+        style={[COMPACT_CARD.action, { minHeight: 0 }]}
       >
-        {/* Web: color-mix(text-neutral-strong 16%). */}
         <View style={styles.actionFill} />
         <Text style={styles.actionText}>Start</Text>
-      </TouchableOpacity>
+      </Button>
     </View>
   );
 }

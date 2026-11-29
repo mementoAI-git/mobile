@@ -223,7 +223,7 @@ export function VoiceUpgradeScreen({ onClose }: VoiceUpgradeScreenProps) {
             disabled={loading || purchasing}
             onPress={onClose}
             variant="outline"
-            className="h-14 bg-card"
+            className="h-14"
           >
             Let me think about it
           </Button>

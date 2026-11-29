@@ -2,7 +2,7 @@ import type { ThemeColors } from '@/constants/tokens';
 import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { TouchableOpacity } from '@/components/ui/Touchable';
+import { Button } from '@/components/ui/Button';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { hs, responsiveSpace, vs } from '@/constants/responsive';
@@ -85,18 +85,21 @@ export const PlanSummaryBanner = React.memo(function PlanSummaryBanner({
                   </View>
                 ) : null}
               </View>
-              <TouchableOpacity
-                accessibilityRole="button"
+              {/* Glass on iOS 26 with web's 16% ink wash on top; the flat wash elsewhere. */}
+              <Button
+                variant="secondary"
+                rounded="full"
+                iconOnly
                 accessibilityLabel={presentation.actionLabel}
                 onPress={onPress}
                 disabled={loading}
-                activeOpacity={0.8}
                 hitSlop={{ top: 6, bottom: 6 }}
-                style={COMPACT_CARD.action}
+                className="bg-transparent"
+                style={[COMPACT_CARD.action, { minHeight: 0 }]}
               >
                 <View style={styles.compactActionFill} />
                 <Text style={styles.compactActionText}>{presentation.actionLabel}</Text>
-              </TouchableOpacity>
+              </Button>
             </View>
           </View>
         </LinearGradient>
@@ -153,15 +156,16 @@ export const PlanSummaryBanner = React.memo(function PlanSummaryBanner({
 
           {/* Bottom row: Manage plan button, then the renewal date */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginTop: 14 }}>
-          <TouchableOpacity
-            accessibilityRole="button"
+          <Button
+            variant="secondary"
+            rounded="full"
+            iconOnly
             accessibilityLabel={presentation.actionLabel}
             onPress={onPress}
             disabled={loading}
-            activeOpacity={0.8}
             style={{
               backgroundColor: 'rgba(255, 255, 255, 0.28)',
-              borderRadius: 999,
+              minHeight: 0,
               paddingHorizontal: 16,
               paddingVertical: 8,
               alignSelf: 'flex-start',
@@ -170,7 +174,7 @@ export const PlanSummaryBanner = React.memo(function PlanSummaryBanner({
             <Text style={{ ...TYPE.buttonSmall, color: COLORS.textInverse }}>
               {presentation.actionLabel}
             </Text>
-          </TouchableOpacity>
+          </Button>
           {periodLabel ? (
             <Text style={{ ...TYPE.metadata, color: COLORS.textInverse }}>{periodLabel}</Text>
           ) : null}
@@ -202,18 +206,19 @@ export const PlanSummaryBanner = React.memo(function PlanSummaryBanner({
           >
             {presentation.title}
           </Text>
-          <TouchableOpacity
-            accessibilityRole="button"
+          <Button
+            variant="secondary"
+            rounded="full"
+            iconOnly
             accessibilityLabel="Upgrade"
             onPress={onPress}
             disabled={loading}
-            activeOpacity={0.8}
             style={[styles.badge, styles.upgradeBadge]}
           >
             <Text style={[styles.badgeText, { color: COLORS.textInverse }]}>
               {presentation.actionLabel}
             </Text>
-          </TouchableOpacity>
+          </Button>
         </View>
 
         {/* Subtitle */}

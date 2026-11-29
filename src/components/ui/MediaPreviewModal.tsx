@@ -25,6 +25,7 @@ import {
   Platform,
 } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
+import { Button } from '@/components/ui/Button';
 // Type-only import: erased at compile time, never triggers the native module
 // lookup — safe to keep even when the real package isn't usable (Expo Go).
 import type * as MediaLibraryType from 'expo-media-library/legacy';
@@ -958,12 +959,12 @@ function ModalInner({ attachments, initialIndex, onClose, onRemove, memoryId, he
             <Text style={styles.galleryConfirmationTitle}>Delete this attachment?</Text>
             <Text style={styles.galleryConfirmationCopy}>This removes it from the conversation and cannot be undone.</Text>
             <View style={styles.galleryConfirmationActions}>
-              <TouchableOpacity disabled={isDeleting} onPress={() => setDeleteCandidate(null)} style={styles.galleryConfirmationCancel}>
-                <Text style={styles.galleryConfirmationCancelText}>Keep it</Text>
-              </TouchableOpacity>
-              <TouchableOpacity disabled={isDeleting} onPress={() => void handleConfirmDelete()} style={styles.galleryConfirmationDelete}>
-                {isDeleting ? <ActivityIndicator color={COLORS.textInverse} /> : <Text style={styles.galleryConfirmationDeleteText}>Delete</Text>}
-              </TouchableOpacity>
+              <Button variant="secondary" rounded="full" size="lg" disabled={isDeleting} onPress={() => setDeleteCandidate(null)} style={styles.galleryConfirmationButton}>
+                Keep it
+              </Button>
+              <Button variant="destructive" rounded="full" size="lg" disabled={isDeleting} loading={isDeleting} onPress={() => void handleConfirmDelete()} style={styles.galleryConfirmationButton}>
+                Delete
+              </Button>
             </View>
           </View>
         </View>
@@ -1284,34 +1285,11 @@ const stylesBase = StyleSheet.create({
     lineHeight: 20,
     textAlign: 'center',
   },
+  galleryConfirmationButton: { flex: 1, height: 54, minHeight: 54 },
   galleryConfirmationActions: {
     flexDirection: 'row',
     gap: 12,
     marginTop: 12,
     width: '100%',
-  },
-  galleryConfirmationCancel: {
-    alignItems: 'center',
-    backgroundColor: COLORS.fillWeak,
-    borderRadius: 999,
-    flex: 1,
-    height: 54,
-    justifyContent: 'center',
-  },
-  galleryConfirmationCancelText: {
-    color: COLORS.textStrong,
-    ...TYPE.body,
-  },
-  galleryConfirmationDelete: {
-    alignItems: 'center',
-    backgroundColor: COLORS.error,
-    borderRadius: 999,
-    flex: 1,
-    height: 54,
-    justifyContent: 'center',
-  },
-  galleryConfirmationDeleteText: {
-    color: COLORS.textInverse,
-    ...TYPE.body,
   },
 });

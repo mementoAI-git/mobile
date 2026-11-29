@@ -12,6 +12,11 @@ export interface StoryActionsButtonProps {
   iconColor: string;
   /** Circle fill; omit for a bare glyph. */
   background?: string;
+  /**
+   * A 44pt Liquid Glass toolbar circle on iOS 26 (screen headers, beside GlassIconButton).
+   * Elsewhere it falls back to `size` and `background`.
+   */
+  glass?: boolean;
   /** `vertical` draws ⋮ instead of •••. */
   vertical?: boolean;
   /** Positioning (e.g. absolute in a card corner). */

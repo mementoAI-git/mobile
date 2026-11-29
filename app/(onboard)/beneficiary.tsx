@@ -129,7 +129,6 @@ export default function BeneficiaryOnboardScreen() {
             size="lg"
             rounded="full"
             style={ONBOARDING_BUTTON_STYLE}
-            className={`shadow-md ${isFormValid ? 'bg-brand shadow-brand/20' : 'bg-brand-weak shadow-none'}`}
           >
             <Animated.Text className="text-white" style={TYPE.button}>
               {isFormValid ? 'Add & Finish Setup' : 'Finish Setup'}

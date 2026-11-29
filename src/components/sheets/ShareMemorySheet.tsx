@@ -122,7 +122,7 @@ export function ShareMemorySheet({ onClose }: { onClose?: (afterDismiss?: () => 
               <Text className="text-text-weak" style={TYPE.metadata}>Or share natively</Text>
               <View className="h-px flex-1 bg-stroke-weaker" />
             </View>
-            <Button variant="outline" onPress={handleShare} className="h-12 rounded-xl bg-card border-stroke-weak">
+            <Button variant="outline" onPress={handleShare} className="h-12 rounded-xl">
               <ShareIcon size={18} color={COLORS.textBase} className="mr-2" />
               <Text className="text-text-strong" style={TYPE.button}>Share Options...</Text>
             </Button>

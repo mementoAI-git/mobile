@@ -108,7 +108,7 @@ export default function ForgotPasswordScreen() {
                 fullWidth
                 size="lg"
                 rounded="xl"
-                className="!h-[52px] bg-brand"
+                className="!h-[52px]"
               >
                 Send code
               </Button>

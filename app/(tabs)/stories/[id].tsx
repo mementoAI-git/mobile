@@ -23,6 +23,8 @@ import {
 import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { StoryActionsButton } from '@/components/memory/StoryActionsButton';
+import { GlassIconButton } from '@/components/ui/GlassIconButton';
+import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
 import { StoryComposerBackdrop } from '@/components/editor/StoryComposerBackdrop';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
@@ -317,10 +319,10 @@ export default function StoryDetailScreen() {
       <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }} edges={['top']}>
         {/* Header skeleton */}
         <View style={styles.header}>
-          <Skeleton style={{ width: 36, height: 36, borderRadius: 18 }} />
+          <Skeleton style={{ width: 44, height: 44, borderRadius: 22 }} />
           <View style={{ flex: 1 }} />
-          <Skeleton style={{ width: 80, height: 36, borderRadius: 18 }} />
-          <Skeleton style={{ width: 36, height: 36, borderRadius: 18 }} />
+          <Skeleton style={{ width: 80, height: 44, borderRadius: 22 }} />
+          <Skeleton style={{ width: 44, height: 44, borderRadius: 22 }} />
         </View>
         <StoryDetailSkeleton />
       </SafeAreaView>
@@ -331,14 +333,12 @@ export default function StoryDetailScreen() {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }} edges={['top']}>
         <View style={styles.header}>
-          <TouchableOpacity
+          <GlassIconButton
+            symbol="chevron.left"
+            fallbackIcon={<ChevronLeft size={20} color={COLORS.textBase} strokeWidth={2} />}
             onPress={handleBack}
-            style={styles.iconBtn}
-            activeOpacity={0.7}
             accessibilityLabel="Go back"
-          >
-            <ChevronLeft size={20} color={COLORS.textBase} strokeWidth={2} />
-          </TouchableOpacity>
+          />
         </View>
         <EmptyState
           image={EMPTY_MEMORIES_IMG}
@@ -359,28 +359,22 @@ export default function StoryDetailScreen() {
 
       {/* ── Header ── */}
       <View style={styles.header}>
-        <TouchableOpacity
+        {/* iOS 26: Liquid Glass toolbar buttons; the app's round buttons elsewhere. */}
+        <GlassIconButton
+          symbol="chevron.left"
+          fallbackIcon={<ChevronLeft size={iconSize(20)} color={COLORS.textBase} strokeWidth={2} />}
           onPress={handleBack}
-          style={styles.iconBtn}
-          activeOpacity={0.7}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityLabel="Go back"
-        >
-          <ChevronLeft size={iconSize(20)} color={COLORS.textBase} strokeWidth={2} />
-        </TouchableOpacity>
+        />
 
         <View style={{ flex: 1 }} />
 
-        {/* Edit pill */}
-        <TouchableOpacity
+        <ToolbarTextButton
+          label="Edit"
+          symbol="pencil"
+          fallbackIcon={<Pencil size={iconSize(14)} color={COLORS.textBase} strokeWidth={2} />}
           onPress={handleEditPress}
-          style={styles.editPill}
-          activeOpacity={0.8}
-          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-        >
-          <Pencil size={iconSize(14)} color={COLORS.textBase} strokeWidth={2} />
-          <Text style={styles.editLabel}>Edit</Text>
-        </TouchableOpacity>
+        />
 
         {/* Actions menu (the system menu on iOS); deleting leaves the story page. */}
         <StoryActionsButton
@@ -388,8 +382,9 @@ export default function StoryDetailScreen() {
           accessibilityLabel="Story actions"
           size={36}
           iconSize={iconSize(18)}
-          iconColor={COLORS.textBase}
+          iconColor={COLORS.textStrong}
           background={COLORS.fillWeak}
+          glass
           onDeleted={handleBack}
         />
       </View>
@@ -557,22 +552,6 @@ const createStyles = (COLORS: ThemeColors) => ({
     paddingBottom: 10,
     gap: 8,
   },
-  iconBtn: {
-    width: 36, height: 36, borderRadius: radius(18),
-    backgroundColor: COLORS.fillWeak,
-    borderWidth: 1, borderColor: COLORS.strokeWeaker,
-    alignItems: 'center' as const, justifyContent: 'center' as const,
-  },
-  editPill: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: 6,
-    height: 36, paddingHorizontal: 14,
-    borderRadius: radius(18),
-    backgroundColor: COLORS.fillWeak,
-    borderWidth: 1, borderColor: COLORS.strokeWeaker,
-  },
-  editLabel: { ...TYPE.label, color: COLORS.textBase },
   title: {
     ...TYPE.screenTitle,
     color: COLORS.textStrong,

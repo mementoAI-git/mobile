@@ -18,7 +18,6 @@ import { Button, DashboardHeader, StoriesSkeleton, EmptyState, Spinner } from '@
 import { useGuardianLensStore } from '@/store/guardian-lens.store';
 import { TYPE } from '@/constants/typography';
 import { minTouchTarget } from '@/constants/responsive';
-import * as Haptics from 'expo-haptics';
 import Animated, {
   useSharedValue,
   useAnimatedScrollHandler,
@@ -195,17 +194,19 @@ export default function StoriesScreen() {
               </Animated.Text>
             </View>
           </View>
-          <TouchableOpacity
-            onPress={() => {
-              void Haptics.selectionAsync();
-              clearSimulation();
-            }}
-            className="px-3 py-1.5 rounded-full bg-warning/25"
+          <Button
+            variant="secondary"
+            rounded="full"
+            iconOnly
+            onPress={clearSimulation}
+            accessibilityLabel="Exit Lens"
+            className="bg-warning/25"
+            style={{ minHeight: 0, paddingHorizontal: 12, paddingVertical: 6 }}
           >
             <Animated.Text style={[TYPE.buttonSmall, { color: COLORS.warning }]}>
               Exit Lens
             </Animated.Text>
-          </TouchableOpacity>
+          </Button>
         </View>
       )}
 

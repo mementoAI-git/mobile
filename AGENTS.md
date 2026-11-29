@@ -290,6 +290,7 @@ Destructive:     border-error/20, bg-error/5, text-error
 Icon-only round: size-10 or size-11, rounded-full, bg-fill-weaker, border-stroke-weaker
 Overlay pill:    bg-black/50, rounded-full, px-2.5 py-1 (for on-image overlays)
 ```
+On iOS 26 `Button` draws Apple's Liquid Glass (`expo-glass-effect` `GlassView`, following the app's appearance) behind every variant except ghost: primary is brand-tinted, destructive error-tinted, black ink-tinted, and secondary and outline are clear glass. The glass is touch-transparent; an interactive glass view swallows the Pressable's taps. Don't hand-build filled CTA buttons with `TouchableOpacity`. Use `Button`, `GlassIconButton` for 44pt round icon buttons, or `ToolbarTextButton` for toolbar and composer text actions, so every action gets the glass and its rim.
 
 #### Inputs
 ```

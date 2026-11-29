@@ -8,11 +8,10 @@ import {
   View,
 } from 'react-native';
 import { Image } from 'expo-image';
-import { TouchableOpacity } from '@/components/ui/Touchable';
+import { GlassIconButton } from '@/components/ui/GlassIconButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import * as Haptics from 'expo-haptics';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Headphones from 'lucide-react-native/icons/headphones';
 import Heart from 'lucide-react-native/icons/heart';
@@ -86,7 +85,6 @@ function ComingSoonContent() {
   }, [feature]);
 
   const handleBack = useCallback(() => {
-    Haptics.selectionAsync();
     dismiss();
   }, [dismiss]);
 
@@ -100,15 +98,12 @@ function ComingSoonContent() {
       />
 
       <View style={styles.header}>
-        <TouchableOpacity
-          accessibilityLabel="Go back"
-          accessibilityRole="button"
-          activeOpacity={0.76}
+        <GlassIconButton
+          symbol="arrow.left"
+          fallbackIcon={<ArrowLeft size={22} color={COLORS.textStrong} strokeWidth={2.2} />}
           onPress={handleBack}
-          style={styles.backButton}
-        >
-          <ArrowLeft size={22} color={COLORS.textStrong} strokeWidth={2.2} />
-        </TouchableOpacity>
+          accessibilityLabel="Go back"
+        />
         <View style={styles.headerSpacer} />
       </View>
 
@@ -164,14 +159,6 @@ const stylesBase = StyleSheet.create({
     height: 64,
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-  },
-  backButton: {
-    alignItems: 'center',
-    backgroundColor: COLORS.card,
-    borderRadius: 22,
-    height: 44,
-    justifyContent: 'center',
-    width: 44,
   },
   headerSpacer: { width: 44 },
   content: {

@@ -290,10 +290,9 @@ function PublishModalInner({
               </View>
               {/* Actions are separated from the body by the 32px container gap. */}
               <View>
-              <TouchableOpacity onPress={handlePost} activeOpacity={0.85} disabled={!canPost || isPending}
-                style={[{ height: 56, borderRadius: 999, backgroundColor: COLORS.brand, alignItems: 'center', justifyContent: 'center' }, (!canPost || isPending) && { opacity: 0.45 }]}>
-                {isPending ? <ActivityIndicator color={COLORS.textInverse} /> : <Text style={{ ...TYPE.button, color: COLORS.textInverse }}>Post now</Text>}
-              </TouchableOpacity>
+              <Button onPress={handlePost} disabled={!canPost} loading={isPending} size="lg" rounded="full" fullWidth style={{ height: 56 }}>
+                Post now
+              </Button>
               </View>
         </SheetScrollView>
       <PublishPrivacySheet

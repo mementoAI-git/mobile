@@ -1,9 +1,9 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
-import { View, Text, ActivityIndicator, Keyboard, TextInput as RNTextInput, Platform } from 'react-native';
-import { TouchableOpacity } from '@/components/ui/Touchable';
+import { View, Text } from 'react-native';
+import { GlassIconButton } from '@/components/ui/GlassIconButton';
+import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
 import Mic from 'lucide-react-native/icons/mic';
-import Send from 'lucide-react-native/icons/send';
 import ImageIcon from 'lucide-react-native/icons/image';
 import { SheetHeader } from './SheetHeader';
 import { SHEET_GROUP_GAP } from '@/features/layout/sheet-safe-area';
@@ -83,15 +83,9 @@ export function QuickCaptureSheet({ onClose }: { onClose?: () => void }) {
     [attachments],
   );
 
-  useEffect(() => {
-    const eventName = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const sub = Keyboard.addListener(eventName, () => {
-      if (!isRecording && !isPickingImage && text.trim() === '' && attachments.length === 0) {
-        if (onClose) onClose();
-      }
-    });
-    return () => sub.remove();
-  }, [isRecording, isPickingImage, text, attachments, onClose]);
+  // The sheet never closes itself when the keyboard hides: the note field focuses as the
+  // native sheet presents, and iOS can drop that focus mid-presentation, which closed an
+  // empty sheet the moment it opened. Closing is the person's choice (✕ or swipe down).
 
   const handleRecord = async () => {
     if (isRecording) {
@@ -244,28 +238,25 @@ export function QuickCaptureSheet({ onClose }: { onClose?: () => void }) {
               <Mic size={20} color={isRecording ? COLORS.textInverse : COLORS.brand} />
             </RecordingIconButton>
             {isRecording && <RecordingStatus seconds={duration} />}
-            <TouchableOpacity
-              onPress={handlePickImage}
+            <GlassIconButton
+              symbol={attachments.length > 0 ? 'photo.fill' : 'photo'}
+              fallbackIcon={<ImageIcon size={20} color={attachments.length > 0 ? COLORS.brand : COLORS.textBase} />}
+              color={attachments.length > 0 ? COLORS.brand : undefined}
+              onPress={() => { void handlePickImage(); }}
               disabled={isUploadingAttachment || isPickingImage || isRecording}
-              className={`p-2 rounded-full border shadow-sm flex-row items-center gap-1 ${attachments.length > 0 ? 'bg-brand-tint border-brand-weak' : 'bg-card border-stroke-weaker'} ${isRecording ? 'opacity-50' : ''}`}
-            >
-              <ImageIcon size={20} color={attachments.length > 0 ? COLORS.brand : COLORS.textBase} />
-              {attachments.length > 0 && <Text className="text-brand ml-1" style={TYPE.metadata}>{attachments.length}</Text>}
-            </TouchableOpacity>
+              accessibilityLabel={attachments.length > 0 ? `Add photos, ${attachments.length} added` : 'Add photos'}
+            />
+            {attachments.length > 0 && <Text className="text-brand" style={TYPE.metadata}>{attachments.length}</Text>}
           </View>
 
-          <TouchableOpacity
+          <ToolbarTextButton
+            label="Save"
+            variant="prominent"
             onPress={handleSave}
-            disabled={isCreating || isUploadingAttachment || (!text.trim() && uploadedAttachmentIds.length === 0)}
-            className={`p-3 rounded-full flex-row items-center justify-center ${(text.trim() || uploadedAttachmentIds.length > 0) && !isCreating && !isUploadingAttachment ? 'bg-brand' : 'bg-fill-weak'
-              }`}
-          >
-            {isCreating || isUploadingAttachment ? (
-              <ActivityIndicator size="small" color={COLORS.textInverse} />
-            ) : (
-              <Send size={18} color={(text.trim() || uploadedAttachmentIds.length > 0) ? COLORS.textInverse : COLORS.textMuted} />
-            )}
-          </TouchableOpacity>
+            loading={isCreating || isUploadingAttachment}
+            disabled={!text.trim() && uploadedAttachmentIds.length === 0}
+            accessibilityLabel="Save note"
+          />
         </View>
       </View>
     </View>

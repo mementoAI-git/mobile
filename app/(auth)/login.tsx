@@ -126,11 +126,13 @@ export default function LoginScreen() {
             <Animated.View entering={FadeInDown.delay(100).duration(400)} className="gap-3">
               {/* Passkey button */}
               {isSecurityLoginAvailable && (
-                <TouchableOpacity
+                <Button
+                  variant="outline"
+                  rounded="full"
+                  iconOnly
                   onPress={handlePasskeyLogin}
                   disabled={googleLoading || appleLoading || passkeyLoading || isPending}
-                  activeOpacity={0.8}
-                  className="flex-row items-center justify-center gap-3 rounded-full min-h-[52px] px-4 bg-card-raised border border-stroke-weak"
+                  style={{ minHeight: 52, paddingHorizontal: 16, gap: 12 }}
                 >
                   {passkeyLoading ? (
                     <ActivityIndicator size="small" color={COLORS.brand} />
@@ -138,15 +140,17 @@ export default function LoginScreen() {
                     <Fingerprint size={20} color={COLORS.textStrong} strokeWidth={2} />
                   )}
                   <Text style={styles.authButtonText}>{securityLoginLabel}</Text>
-                </TouchableOpacity>
+                </Button>
               )}
 
               {/* Google button */}
-              <TouchableOpacity
+              <Button
+                variant="outline"
+                rounded="full"
+                iconOnly
                 onPress={handleGoogleLogin}
                 disabled={googleLoading || appleLoading || passkeyLoading || isPending}
-                activeOpacity={0.8}
-                className="flex-row items-center justify-center gap-3 rounded-full min-h-[52px] px-4 bg-card-raised border border-stroke-weak"
+                style={{ minHeight: 52, paddingHorizontal: 16, gap: 12 }}
               >
                 {googleLoading ? (
                   <ActivityIndicator size="small" color={COLORS.brand} />
@@ -154,15 +158,17 @@ export default function LoginScreen() {
                   <GoogleSvgIcon size={20} />
                 )}
                 <Text style={styles.authButtonText}>Sign in with Google</Text>
-              </TouchableOpacity>
+              </Button>
 
               {/* Apple button: iOS only */}
               {appleSignInShown() && (
-              <TouchableOpacity
+              <Button
+                variant="outline"
+                rounded="full"
+                iconOnly
                 onPress={handleAppleLogin}
                 disabled={googleLoading || appleLoading || passkeyLoading || isPending}
-                activeOpacity={0.8}
-                className="flex-row items-center justify-center gap-3 rounded-full min-h-[52px] px-4 bg-card-raised border border-stroke-weak"
+                style={{ minHeight: 52, paddingHorizontal: 16, gap: 12 }}
               >
                 {appleLoading ? (
                   <ActivityIndicator size="small" color={COLORS.brand} />
@@ -170,7 +176,7 @@ export default function LoginScreen() {
                   <AppleSvgIcon size={20} />
                 )}
                 <Text style={styles.authButtonText}>Sign in with Apple</Text>
-              </TouchableOpacity>
+              </Button>
               )}
             </Animated.View>
 

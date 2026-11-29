@@ -2,6 +2,7 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Text, View, useWindowDimensions } from 'react-native';
 import { Pressable } from '@/components/ui/Touchable';
+import { GlassIconButton } from '@/components/ui/GlassIconButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
@@ -57,7 +58,6 @@ export default function ChatMediaScreen() {
   const tileSize = Math.floor((width - gap * 3) / 4);
 
   const goBack = useCallback(() => {
-    Haptics.selectionAsync();
     if (router.canGoBack()) router.back();
     else router.replace('/(tabs)/chat');
   }, [router]);
@@ -120,7 +120,7 @@ export default function ChatMediaScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
       <View className="flex-row items-center gap-3 px-4 py-3">
-        <Pressable onPress={goBack} className="size-11 items-center justify-center rounded-full bg-fill-weak"><ArrowLeft size={22} color={COLORS.textStrong} /></Pressable>
+        <GlassIconButton symbol="arrow.left" fallbackIcon={<ArrowLeft size={22} color={COLORS.textStrong} />} onPress={goBack} accessibilityLabel="Go back" />
         {([['media', 'Media', ImageIcon], ['docs', 'Docs', FileText], ['links', 'Links', Link2]] as const).map(([id, label, Icon]) => {
           const active = tab === id;
           return (

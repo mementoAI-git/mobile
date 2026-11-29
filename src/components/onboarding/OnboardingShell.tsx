@@ -16,6 +16,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import { Button, Logo } from '@/components/ui';
+import { GlassIconButton } from '@/components/ui/GlassIconButton';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { TYPE } from '@/constants/typography';
 import { cn } from '@/lib/utils';
@@ -113,15 +114,12 @@ export function OnboardingShell({
         <View className="flex-row items-center justify-between px-4" style={{ height: 72 }}>
           <View style={{ width: 92 }} className="items-start justify-center">
             {onBack ? (
-              <Button
-                variant="ghost"
+              <GlassIconButton
+                symbol="chevron.left"
+                fallbackIcon={<ChevronLeft size={20} color={colors.textStrong} />}
                 onPress={onBack}
                 accessibilityLabel="Go back"
-                leftIcon={<ChevronLeft size={20} color={colors.textStrong} />}
-                className="size-11 px-0 gap-0 rounded-full bg-fill-weak"
-              >
-                {null}
-              </Button>
+              />
             ) : showLogo ? (
               <Logo size="md" />
             ) : null}
