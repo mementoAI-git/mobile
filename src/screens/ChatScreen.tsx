@@ -17,6 +17,7 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import { FlashList } from '@shopify/flash-list';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ArrowUpRight from 'lucide-react-native/icons/arrow-up-right';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import PhoneCall from 'lucide-react-native/icons/phone-call';
 import Menu from 'lucide-react-native/icons/menu';
@@ -598,60 +599,49 @@ export default function ChatScreen() {
     send(prompt);
   }, [send]);
 
+  // The empty chat fills the space between the header and the composer: a quiet greeting
+  // in the middle and the suggestions in one tray just above the composer, where the thumb is.
+  const emptyMinHeight = Math.max(0, chatSurfaceHeight - listUnderHeader - messageBottomPadding - 8);
   const listEmptyComponent = React.useMemo(() => {
     if (isPromptType) return null;
 
     return (
-      <View className="items-center justify-center px-6 py-12 gap-6">
-        {/* Memento's thinking orb, breathing while the chat is empty */}
-        <Animated.View entering={FadeInUp.duration(600)}>
-          <ChatEmptyOrb />
-        </Animated.View>
-
-        {/* Heading & Subtitle */}
-        <View className="items-center gap-2 px-4">
+      <View style={[styles.emptyChat, { minHeight: emptyMinHeight }]}>
+        <View style={styles.emptyGreeting}>
+          {/* Memento's thinking orb, breathing while the chat is empty */}
+          <Animated.View entering={FadeInUp.duration(600)}>
+            <ChatEmptyOrb />
+          </Animated.View>
           <Animated.Text
             entering={FadeInDown.delay(200)}
-            className="text-text-strong text-center"
-            style={TYPE.screenTitle}
+            style={[TYPE.screenTitle, styles.emptyTitle]}
           >
-            Your story begins here
-          </Animated.Text>
-          <Animated.Text
-            entering={FadeInDown.delay(300)}
-            className="text-text-weak text-center leading-relaxed"
-            style={TYPE.body}
-          >
-            Say hello or tap a thought below to start reflecting with your companion.
+            What shall we talk about?
           </Animated.Text>
         </View>
 
-        {/* Actionable Conversation Starter Chips */}
-        <Animated.View
-          entering={FadeInDown.delay(400)}
-          className="w-full gap-2.5 mt-2"
-        >
-          {STARTER_PROMPTS.map((prompt) => (
+        <Animated.View entering={FadeInDown.delay(300)} style={styles.starterTray}>
+          {STARTER_PROMPTS.map((prompt, index) => (
             <TouchableOpacity
               key={prompt}
               onPress={() => handleSelectStarter(prompt)}
               activeOpacity={0.7}
-              className="flex-row items-center gap-3 bg-fill-weaker border border-stroke-weaker rounded-2xl px-4 py-3.5"
+              accessibilityRole="button"
+              accessibilityHint="Sends this to your companion"
+              style={styles.starterRow}
             >
-              <View className="size-1.5 rounded-full bg-brand" />
-              <Text
-                className="flex-1 text-text-strong"
-                style={TYPE.label}
-                numberOfLines={2}
-              >
-                {prompt}
-              </Text>
+              <View style={[styles.starterRowInner, index > 0 && styles.starterRowDivider]}>
+                <Text style={[TYPE.body, styles.starterText]} numberOfLines={2}>
+                  {prompt}
+                </Text>
+                <ArrowUpRight size={18} color={COLORS.textWeak} strokeWidth={1.8} />
+              </View>
             </TouchableOpacity>
           ))}
         </Animated.View>
       </View>
     );
-  }, [handleSelectStarter, isPromptType]);
+  }, [handleSelectStarter, isPromptType, emptyMinHeight, styles, COLORS.textWeak]);
 
   const content = (
     <View
@@ -888,6 +878,47 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   messagesContent: {
     paddingHorizontal: 16,
     paddingTop: 8,
+  },
+  emptyChat: {
+    justifyContent: 'space-between',
+    gap: 32,
+  },
+  emptyGreeting: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 16,
+    paddingHorizontal: 24,
+  },
+  emptyTitle: {
+    color: COLORS.textStrong,
+    textAlign: 'center',
+  },
+  // One grouped tray like Settings: hairline dividers inset to the text.
+  starterTray: {
+    borderRadius: 20,
+    backgroundColor: COLORS.fillWeak,
+    overflow: 'hidden',
+  },
+  starterRow: {
+    minHeight: 52,
+    paddingLeft: 16,
+  },
+  starterRowInner: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 14,
+    paddingRight: 16,
+  },
+  starterRowDivider: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: COLORS.strokeWeak,
+  },
+  starterText: {
+    flex: 1,
+    color: COLORS.textStrong,
   },
   dateSeparator: {
     alignItems: 'center',
