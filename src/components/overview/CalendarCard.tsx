@@ -144,7 +144,7 @@ export function CalendarCard({
 
                     <ChevronRight
                         size={18}
-                        color={COLORS.brand}
+                        color={COLORS.textBase}
                         strokeWidth={2.4}
                     />
                 </Pressable>
@@ -158,7 +158,7 @@ export function CalendarCard({
                     >
                         <ChevronLeft
                             size={24}
-                            color={COLORS.brand}
+                            color={COLORS.textStrong}
                             strokeWidth={2.4}
                         />
                     </Pressable>
@@ -171,7 +171,7 @@ export function CalendarCard({
                     >
                         <ChevronRight
                             size={24}
-                            color={COLORS.brand}
+                            color={COLORS.textStrong}
                             strokeWidth={2.4}
                         />
                     </Pressable>
@@ -403,24 +403,25 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
         includeFontPadding: false,
     },
 
+    // Brand only on today's number: a weak neutral fill, the date in brand.
     todayDay: {
-        backgroundColor: COLORS.brand,
+        backgroundColor: COLORS.fillWeak,
     },
 
     todayDayNumber: {
         ...TYPE.stat,
-        color: COLORS.textInverse,
+        color: COLORS.brand,
     },
 
+    // A picked day that isn't today: a neutral ring, so it never outshines today.
     selectedDay: {
         borderWidth: 1.5,
-        borderColor: COLORS.brand,
-        backgroundColor: COLORS.brandSubtle,
+        borderColor: COLORS.strokeStrong,
     },
 
     selectedDayNumber: {
         ...TYPE.stat,
-        color: COLORS.brand,
+        color: COLORS.textStrong,
     },
 
     // Tucked just under the number; below the circle on today / the selected day.
