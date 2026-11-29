@@ -50,7 +50,7 @@ describe('chat settings details', () => {
     const card = await Bun.file(new URL('../../components/overview/EnrichmentSummaryCard.tsx', import.meta.url)).text();
     const hook = await Bun.file(new URL('../../hooks/use-voice-sample-clips.ts', import.meta.url)).text();
     // Liquid Glass back button; shared media and the switches sit in Settings-style trays.
-    expect(source).toContain('symbol="chevron.left"');
+    expect(source).toContain('<SettingsSubpageHeader title="Chat settings" onBack={goBack} />');
     expect(source).toContain('style={[styles.tray, styles.trayRow]}');
     expect(source).toContain('minHeight: 56,');
     expect(source).toContain("router.push({ pathname: '/insights', params: { section: 'enrichment' } })");

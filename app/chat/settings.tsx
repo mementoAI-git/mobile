@@ -27,7 +27,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Check from 'lucide-react-native/icons/check';
 import ImageIcon from 'lucide-react-native/icons/image';
@@ -39,7 +38,7 @@ import { VoiceArtwork } from '@/components/chat/VoiceArtwork';
 import { EnrichmentSummaryCard } from '@/components/overview/EnrichmentSummaryCard';
 import { VOICE_CATALOG, getVoiceById, getVoiceByProviderName, type VoiceId } from '@/features/chat/voice-catalog';
 import { Switch } from '@/components/ui/Switch';
-import { GlassIconButton } from '@/components/ui/GlassIconButton';
+import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Host, Slider } from '@expo/ui/swift-ui';
 import { tint } from '@expo/ui/swift-ui/modifiers';
@@ -90,12 +89,12 @@ function SelectionCard({
         style={[styles.selectionCard, USE_LIQUID_GLASS ? styles.selectionCardGlass : selected && styles.selectionCardSelected, selected && styles.selectionCardChosen]}
       >
         {USE_LIQUID_GLASS ? (
-          // Liquid Glass card; the chosen one is brand-tinted glass with a brand rim.
+          // Liquid Glass card; the chosen one is a touch lighter with a stronger neutral rim.
           <GlassView
             pointerEvents="none"
             glassEffectStyle="regular"
             colorScheme={glassScheme}
-            tintColor={selected ? COLORS.brandTint : undefined}
+            tintColor={selected ? COLORS.fillWeak : undefined}
             style={[StyleSheet.absoluteFill, { borderRadius: 20 }]}
           />
         ) : null}
@@ -332,15 +331,8 @@ export default function ChatSettingsScreen() {
       />
 
       <View style={[styles.page, { width: layout.pageWidth }]}>
-        <View style={styles.header}>
-          <GlassIconButton
-            symbol="chevron.left"
-            fallbackIcon={<ArrowLeft size={21} color={COLORS.textStrong} strokeWidth={2.2} />}
-            onPress={goBack}
-            accessibilityLabel="Go back"
-          />
-          <Text accessibilityRole="header" style={[TYPE.cardTitle, styles.screenTitle]}>Chat settings</Text>
-        </View>
+        {/* The shared page header: glass back button and the title in TYPE.dashboardTitle, as on Topics and Settings. */}
+        <SettingsSubpageHeader title="Chat settings" onBack={goBack} />
 
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           {/* ── Enrichment summary + shared files (web enrichment-summary.tsx) ── */}
@@ -355,7 +347,7 @@ export default function ChatSettingsScreen() {
               style={[styles.tray, styles.trayRow]}
             >
               <ImageIcon size={20} color={COLORS.textStrong} strokeWidth={1.75} />
-              <Text numberOfLines={1} style={[TYPE.label, styles.sharedLabel]}>
+              <Text numberOfLines={1} style={[TYPE.rowTitle, styles.sharedLabel]}>
                 Shared media & links{fileCount === undefined ? '' : ` (${fileCount})`}
               </Text>
               <ChevronRight size={20} color={COLORS.textWeak} />
@@ -369,7 +361,7 @@ export default function ChatSettingsScreen() {
             <View style={styles.tray}>
             <View style={styles.trayRow}>
               <View style={styles.narrationWords}>
-                <Text nativeID="voice-narration-label" style={[TYPE.label, styles.fieldLabel]}>Voice narration</Text>
+                <Text nativeID="voice-narration-label" style={[TYPE.rowTitle, styles.fieldLabel]}>Voice narration</Text>
                 <Text style={[TYPE.bodySmall, styles.optionSubtitle]}>Read new replies aloud.</Text>
               </View>
               <Switch
@@ -382,7 +374,7 @@ export default function ChatSettingsScreen() {
             <View style={styles.trayDivider} />
             <View style={styles.trayRow}>
               <View style={styles.narrationWords}>
-                <Text nativeID="record-conversations-label" style={[TYPE.label, styles.fieldLabel]}>Record conversations</Text>
+                <Text nativeID="record-conversations-label" style={[TYPE.rowTitle, styles.fieldLabel]}>Record conversations</Text>
                 <Text style={[TYPE.bodySmall, styles.optionSubtitle]}>Save voice conversations to Stories with their audio.</Text>
               </View>
               <Switch
@@ -404,7 +396,7 @@ export default function ChatSettingsScreen() {
                 >
                   <VoiceArtwork voice={voice} size={32} />
                   <View style={styles.cardText}>
-                    <Text style={[TYPE.label, styles.cardTitle]}>{voice.name}</Text>
+                    <Text style={[TYPE.rowTitle, styles.cardTitle]}>{voice.name}</Text>
                     <Text style={[TYPE.bodySmall, styles.cardSubtitle]}>{voice.subtitle}</Text>
                   </View>
                 </SelectionCard>
@@ -433,7 +425,7 @@ export default function ChatSettingsScreen() {
                     <MusicPlayerIcon />
                   )}
                   <View style={styles.cardText}>
-                    <Text numberOfLines={1} style={[TYPE.label, styles.cardTitle]}>{ambience.name}</Text>
+                    <Text numberOfLines={1} style={[TYPE.rowTitle, styles.cardTitle]}>{ambience.name}</Text>
                     <Text style={[TYPE.bodySmall, styles.cardSubtitle]}>{ambience.subtitle}</Text>
                   </View>
                 </SelectionCard>
@@ -461,19 +453,6 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   },
   page: {
     alignSelf: 'center',
-    flex: 1,
-  },
-  header: {
-    alignItems: 'center',
-    borderBottomColor: COLORS.strokeWeaker,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    flexDirection: 'row',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  screenTitle: {
-    color: COLORS.textStrong,
     flex: 1,
   },
   // Sections sit 32px apart.
@@ -536,13 +515,13 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   selectionCardSelected: {
     backgroundColor: COLORS.fillWeak,
   },
-  // On glass the outline is a hairline rim; the chosen card's rim turns brand.
+  // On glass the outline is a hairline rim; the chosen card's rim is the strong neutral stroke.
   selectionCardGlass: {
     borderColor: COLORS.strokeWeak,
     overflow: 'hidden',
   },
   selectionCardChosen: {
-    borderColor: COLORS.brand,
+    borderColor: COLORS.strokeStrong,
   },
   selectedMark: {
     alignItems: 'center',

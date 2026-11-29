@@ -44,7 +44,7 @@ export const EnrichmentSummaryCard = React.memo(function EnrichmentSummaryCard({
         <Text
           accessibilityRole="header"
           accessibilityLabel={`Enrichment score: ${strength}`}
-          style={[TYPE.button, styles.title]}
+          style={[TYPE.bodyLargeSemi, styles.title]}
         >
           {strength}
         </Text>
@@ -61,7 +61,7 @@ export const EnrichmentSummaryCard = React.memo(function EnrichmentSummaryCard({
           View Insight
         </Button>
       </View>
-      <Text style={[TYPE.label, styles.description]}>
+      <Text style={[TYPE.bodySmall, styles.description]}>
         {'Your Enrichment score reflects\nyour memory health across 10 key life areas.'}
       </Text>
     </TouchableOpacity>
