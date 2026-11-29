@@ -38,6 +38,7 @@ import {
 } from '@/components/chat/ChatAttachmentPickerSheet';
 import { HAS_NATIVE_MEDIA_MENU, NativeMediaMenu } from '@/components/ui/NativeMediaMenu';
 import { RecordingIconButton } from '@/components/ui/RecordingIconButton';
+import { GlassIconButton } from '@/components/ui/GlassIconButton';
 import { COLORS, type ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import Animated, {
@@ -207,13 +208,15 @@ interface ChatInputProps {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const INPUT_PILL_INSET = 6;
+// The pill wraps the 44pt call button concentrically: the same 4pt inset on every side.
+const INPUT_PILL_INSET = 4;
 const INPUT_PILL_GAP = 4;
 const SECONDARY_ACTION_SIZE = 36;
 const PRIMARY_ACTION_SIZE = 36;
 const EXPANDED_ACTION_SIZE = 44;
-const INPUT_PILL_VERTICAL_INSET = 6;
-const INPUT_PILL_HEIGHT = PRIMARY_ACTION_SIZE + INPUT_PILL_VERTICAL_INSET * 2;
+const CALL_ACTION_SIZE = 44;
+const INPUT_PILL_VERTICAL_INSET = 4;
+const INPUT_PILL_HEIGHT = CALL_ACTION_SIZE + INPUT_PILL_VERTICAL_INSET * 2;
 const INPUT_PILL_RADIUS = INPUT_PILL_HEIGHT / 2;
 const COMPACT_COMPOSER_CONTENT_RADIUS = INPUT_PILL_RADIUS;
 const PLUS_ICON_SURFACE_SIZE = 36;
@@ -1129,17 +1132,16 @@ export function ChatInput({
                     </Animated.View>
                   )}
                   {controls.showCall && onVoiceCall && !voiceMode && (
-                    <TouchableOpacity
+                    // The header's call button, moved down: a 44pt call-green glass circle.
+                    <GlassIconButton
+                      symbol="phone.fill"
+                      tint={COLORS.talk}
+                      color={COLORS.textInverse}
+                      fallbackIcon={<Phone size={iconSize(20)} color={COLORS.textInverse} fill={COLORS.textInverse} strokeWidth={0} />}
                       onPress={handleVoiceCallPress}
                       disabled={disabled}
-                      hitSlop={6}
-                      accessibilityRole="button"
                       accessibilityLabel="Start voice call"
-                      style={styles.callButton}
-                      activeOpacity={0.8}
-                    >
-                      <Phone size={iconSize(17)} color={COLORS.textInverse} fill={COLORS.textInverse} strokeWidth={0} />
-                    </TouchableOpacity>
+                    />
                   )}
                   {controls.showSend && (
                     <Animated.View style={[btnAnimStyle, { flexShrink: 0 }]}>
@@ -1212,17 +1214,16 @@ export function ChatInput({
                   </Animated.View>
                 )}
                 {controls.showCall && onVoiceCall && !voiceMode && (
-                  <TouchableOpacity
+                  // The header's call button, moved down: a 44pt call-green glass circle.
+                  <GlassIconButton
+                    symbol="phone.fill"
+                    tint={COLORS.talk}
+                    color={COLORS.textInverse}
+                    fallbackIcon={<Phone size={iconSize(20)} color={COLORS.textInverse} fill={COLORS.textInverse} strokeWidth={0} />}
                     onPress={handleVoiceCallPress}
                     disabled={disabled}
-                    hitSlop={6}
-                    accessibilityRole="button"
                     accessibilityLabel="Start voice call"
-                    style={styles.callButton}
-                    activeOpacity={0.8}
-                  >
-                    <Phone size={iconSize(17)} color={COLORS.textInverse} fill={COLORS.textInverse} strokeWidth={0} />
-                  </TouchableOpacity>
+                  />
                 )}
                 {controls.showSend && (
                   <Animated.View style={[btnAnimStyle, { flexShrink: 0 }]}>
@@ -1473,17 +1474,6 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   dictationStopButton: {
     backgroundColor: COLORS.activeFill,
     borderRadius: SECONDARY_ACTION_SIZE / 2,
-  },
-  // The green call button (COLORS.talk, as on Overview's Talk), where send appears once
-  // there's something to send.
-  callButton: {
-    width: PRIMARY_ACTION_SIZE,
-    height: PRIMARY_ACTION_SIZE,
-    borderRadius: PRIMARY_ACTION_SIZE / 2,
-    backgroundColor: COLORS.talk,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
   },
   compactEmojiButton: {
     backgroundColor: 'transparent',

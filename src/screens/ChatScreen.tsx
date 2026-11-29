@@ -79,7 +79,8 @@ import {
   shouldShowChatDaySeparator,
 } from '@/features/chat/chat-timeline';
 
-const COLLAPSED_COMPOSER_HEIGHT = minTouchTarget(58);
+// The 52pt composer pill plus its top padding.
+const COLLAPSED_COMPOSER_HEIGHT = minTouchTarget(62);
 const COMPOSER_OVERLAY_GAP = responsiveSpace(8);
 const COMPOSER_OVERLAY_MIN_HEIGHT = vs(180);
 const DEFAULT_HEADER_HEIGHT = 70;

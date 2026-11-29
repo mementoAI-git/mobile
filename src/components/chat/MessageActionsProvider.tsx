@@ -240,10 +240,14 @@ function QuickReaction({ emoji, selected, onReact }: { emoji: string; selected: 
       onPress={handlePress}
       style={[tapbackStyles.reaction, selected && { backgroundColor: colors.fillWeak }]}
     >
-      <Text style={[TYPE.uiTitle, { transform: [{ scale: 0.9 }] }]}>{emoji}</Text>
+      {/* Emoji glyphs sit high in their line box; nudge them onto the capsule's centre line,
+          level with the + beside them. */}
+      <Text style={[TYPE.uiTitle, styles_emoji]}>{emoji}</Text>
     </TouchableOpacity>
   );
 }
+
+const styles_emoji = { transform: [{ scale: 0.9 }, { translateY: 1.5 }] } as const;
 
 const tapbackStyles = StyleSheet.create({
   row: {
