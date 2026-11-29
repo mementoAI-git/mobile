@@ -39,7 +39,7 @@ export function GlassIconButton(props: GlassIconButtonProps) {
   const colors = useThemeColors();
   const scheme = useResolvedAppearance() === 'light' ? 'light' : 'dark';
   if (!HAS_LIQUID_GLASS) return <FallbackGlassIconButton {...props} />;
-  const { symbol, onPress, accessibilityLabel, disabled = false, color } = props;
+  const { symbol, onPress, accessibilityLabel, disabled = false, color, tint } = props;
   return (
     <Host matchContents colorScheme={scheme} style={BLEED}>
       <Button
@@ -51,7 +51,7 @@ export function GlassIconButton(props: GlassIconButtonProps) {
           buttonStyle('plain'),
           BOX,
           HIT,
-          glassEffect({ glass: { variant: 'regular', interactive: true }, shape: 'circle' }),
+          glassEffect({ glass: { variant: 'regular', interactive: true, ...(tint ? { tint } : {}) }, shape: 'circle' }),
           a11yLabel(accessibilityLabel),
           disabledModifier(disabled),
           opacity(disabled ? 0.4 : 1),

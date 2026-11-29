@@ -117,10 +117,13 @@ function ChatEmptyOrb() {
   );
 }
 
+// What a fresh chat can actually do (the API's chat tools): interview the person and save
+// what they tell it as a story, suggest topics from what Memento knows least, and recall
+// what it has learned about them. Each one works with no earlier conversation.
 const STARTER_PROMPTS = [
-  "Ask me about a memory I never want to forget.",
-  "Ask me about the happiest chapter of my life.",
-  "Ask me about someone who shaped who I am.",
+  'Help me write down a memory as a story.',
+  'What should I write about today?',
+  'What have you learned about me so far?',
 ] as const;
 
 function ChatDateSeparator({ label }: { label: string }) {
@@ -673,8 +676,11 @@ export default function ChatScreen() {
 
         <View style={styles.headerActions}>
           <GlassIconButton
-            symbol="phone"
-            fallbackIcon={<PhoneCall size={20} color={COLORS.textStrong} strokeWidth={2.2} />}
+            symbol="phone.fill"
+            // Call green, like the Overview Talk button: white phone on a green circle.
+            tint={COLORS.talk}
+            color={COLORS.textInverse}
+            fallbackIcon={<PhoneCall size={20} color={COLORS.textInverse} strokeWidth={2.2} />}
             onPress={handleVoiceCall}
             accessibilityLabel="Start voice call"
           />

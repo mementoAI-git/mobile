@@ -7,7 +7,7 @@ import { useResolvedAppearance, useThemeColors } from '@/hooks/use-theme-colors'
 import { GLASS_ICON_BUTTON_SIZE, type GlassIconButtonProps } from './GlassIconButton.types';
 
 /** Android, web and iOS before 26: the app's round blurred header button at the toolbar size. */
-export function GlassIconButton({ fallbackIcon, onPress, accessibilityLabel, disabled }: GlassIconButtonProps) {
+export function GlassIconButton({ fallbackIcon, onPress, accessibilityLabel, disabled, tint }: GlassIconButtonProps) {
   const colors = useThemeColors();
   const dark = useResolvedAppearance() !== 'light';
   return (
@@ -21,9 +21,9 @@ export function GlassIconButton({ fallbackIcon, onPress, accessibilityLabel, dis
         void Haptics.selectionAsync();
         onPress();
       }}
-      style={[styles.button, { backgroundColor: colors.fillWeak, opacity: disabled ? 0.4 : 1 }]}
+      style={[styles.button, { backgroundColor: tint ?? colors.fillWeak, opacity: disabled ? 0.4 : 1 }]}
     >
-      <HeaderButtonBlur dark={dark} />
+      {tint ? null : <HeaderButtonBlur dark={dark} />}
       {fallbackIcon}
     </TouchableOpacity>
   );

@@ -11,6 +11,8 @@ export interface GlassIconButtonProps {
   disabled?: boolean;
   /** Glyph colour on iOS 26 (defaults to textStrong); e.g. `colors.error` for a delete button. */
   color?: string;
+  /** Fills the circle with a colour (tinted glass on iOS 26), e.g. `colors.talk` for a call button. Pair with a light `color`. */
+  tint?: string;
 }
 
 /** Apple's toolbar button: a 44pt circle. */

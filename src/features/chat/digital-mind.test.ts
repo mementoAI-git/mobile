@@ -65,11 +65,12 @@ describe('friendly avatar geometry and chat surfaces', () => {
     const screen = await Bun.file(new URL('../../screens/ChatScreen.tsx', import.meta.url)).text();
     expect(screen).toContain('symbol="line.3.horizontal"');
     expect(screen).toContain('onPress={openMenu}');
-    expect(screen).toContain('symbol="phone"');
+    expect(screen).toContain('symbol="phone.fill"');
+    expect(screen).toContain('tint={COLORS.talk}');
     expect(screen).toContain('symbol="slider.horizontal.3"');
     expect(screen).not.toContain('HeaderButtonBlur');
     const glass = await Bun.file(new URL('../../components/ui/GlassIconButton.ios.tsx', import.meta.url)).text();
-    expect(glass).toContain("glassEffect({ glass: { variant: 'regular', interactive: true }, shape: 'circle' })");
+    expect(glass).toContain("glassEffect({ glass: { variant: 'regular', interactive: true, ...(tint ? { tint } : {}) }, shape: 'circle' })");
     expect(glass).toContain('GLASS_ICON_BUTTON_SIZE');
   });
 });
