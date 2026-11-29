@@ -7,7 +7,7 @@ import Plus from 'lucide-react-native/icons/plus';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
-import { Pressable } from '@/components/ui/Touchable';
+import { Pressable, TouchableOpacity } from '@/components/ui/Touchable';
 import { useUiStore } from '@/store/ui.store';
 import { useResolvedAppearance, useThemeColors } from '@/hooks/use-theme-colors';
 import { TYPE } from '@/constants/typography';
@@ -33,13 +33,19 @@ const ROW_HEIGHT = 44;
 const MessageActionsContext = createContext<((target: MessageActionTarget) => void) | null>(null);
 export const useMessageActions = () => useContext(MessageActionsContext);
 
-export function MessageActionsProvider({ children }: PropsWithChildren) {
+/**
+ * `bottomInset` is the space the composer floats over at the bottom; the menu keeps clear
+ * of it and opens above the message instead.
+ */
+export function MessageActionsProvider({ children, bottomInset = 0 }: PropsWithChildren<{ bottomInset?: number }>) {
   const colors = useThemeColors();
   const viewport = useWindowDimensions();
   const rootRef = useRef<View>(null);
   const menuRef = useRef<View>(null);
   const emojiTargetRef = useRef<MessageActionTarget | null>(null);
   const mountedRef = useRef(true);
+  const bottomInsetRef = useRef(bottomInset);
+  bottomInsetRef.current = bottomInset;
   const [menu, setMenu] = useState<(MessageActionTarget & { x: number; y: number; width: number; height: number; viewport: { width: number; height: number } }) | null>(null);
   // The actions card alone (Reply, Copy); the tapback has a fixed height.
   const [menuHeight, setMenuHeight] = useState(ROW_HEIGHT * 2 + 1);
@@ -64,7 +70,7 @@ export function MessageActionsProvider({ children }: PropsWithChildren) {
       rootRef.current?.measureInWindow((rootX, rootY, rootWidth, rootHeight) => {
         if (!mountedRef.current) return;
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-        setMenu({ ...target, x: x - rootX, y: y - rootY, width, height, viewport: { width: rootWidth, height: rootHeight } });
+        setMenu({ ...target, x: x - rootX, y: y - rootY, width, height, viewport: { width: rootWidth, height: Math.max(0, rootHeight - bottomInsetRef.current) } });
       });
     });
   }, []);
@@ -187,14 +193,15 @@ function Tapback({ selectedReaction, onReact, onMore }: { selectedReaction?: str
         {QUICK_MESSAGE_REACTIONS.map((emoji) => (
           <QuickReaction key={emoji} emoji={emoji} selected={selectedReaction === emoji} onReact={onReact} />
         ))}
-        <Pressable
+        <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="More reactions"
+          activeOpacity={0.6}
           onPress={() => { void Haptics.selectionAsync(); onMore(); }}
-          style={({ pressed }) => [tapbackStyles.reaction, pressed && { backgroundColor: colors.fillWeak }]}
+          style={tapbackStyles.reaction}
         >
           <Plus size={20} color={colors.textBase} strokeWidth={2} />
-        </Pressable>
+        </TouchableOpacity>
       </View>
     </MenuSurface>
   );
@@ -204,21 +211,20 @@ function Tapback({ selectedReaction, onReact, onMore }: { selectedReaction?: str
 function MenuRow({ label, icon, onPress, disabled }: { label: string; icon: React.ReactNode; onPress: () => void; disabled?: boolean }) {
   const colors = useThemeColors();
   return (
-    <Pressable
+    // Plain style objects: the app's Pressable wrapper drops function styles on native, which
+    // left these rows unlaid-out (icon under the label, no padding).
+    <TouchableOpacity
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
+      activeOpacity={0.6}
       onPress={() => { void Haptics.selectionAsync(); onPress(); }}
-      style={({ pressed }) => [
-        { minHeight: ROW_HEIGHT, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16 },
-        pressed && { backgroundColor: colors.fillWeak },
-        disabled && { opacity: 0.35 },
-      ]}
+      style={[tapbackStyles.row, disabled && { opacity: 0.35 }]}
     >
       <Text style={[TYPE.toolbarButton, { color: colors.textStrong }]}>{label}</Text>
       {icon}
-    </Pressable>
+    </TouchableOpacity>
   );
 }
 
@@ -226,19 +232,28 @@ function QuickReaction({ emoji, selected, onReact }: { emoji: string; selected: 
   const colors = useThemeColors();
   const handlePress = useCallback(() => { void Haptics.selectionAsync(); onReact(emoji); }, [emoji, onReact]);
   return (
-    <Pressable
+    <TouchableOpacity
       accessibilityRole="button"
       accessibilityLabel={`${selected ? 'Remove' : 'React with'} ${emoji}`}
       accessibilityState={{ selected }}
+      activeOpacity={0.6}
       onPress={handlePress}
-      style={({ pressed }) => [tapbackStyles.reaction, (selected || pressed) && { backgroundColor: colors.fillWeak }]}
+      style={[tapbackStyles.reaction, selected && { backgroundColor: colors.fillWeak }]}
     >
       <Text style={[TYPE.uiTitle, { transform: [{ scale: 0.9 }] }]}>{emoji}</Text>
-    </Pressable>
+    </TouchableOpacity>
   );
 }
 
 const tapbackStyles = StyleSheet.create({
+  row: {
+    minHeight: ROW_HEIGHT,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingHorizontal: 16,
+  },
   reaction: {
     width: 44,
     height: 44,
