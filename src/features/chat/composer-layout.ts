@@ -120,7 +120,8 @@ export function getChatComposerControls({
   return {
     showStop: loading,
     showMic: !loading,
-    showEmoji: !loading,
+    // Dictating keeps the row to cancel, the live text and stop.
+    showEmoji: !loading && !isRecording,
     showSend,
     sendDisabled: disabled || !hasContent || anyUploading || isRecording,
   };
