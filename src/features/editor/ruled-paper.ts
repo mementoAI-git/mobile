@@ -7,7 +7,8 @@ import { TYPE_METRICS } from '@/constants/typography';
  * the body's text sits on the rules, so the pitch is the body line height (rounded to
  * whole points so the rules never drift from the text).
  */
-export const RULED_MARGIN_X = 24;
+/** The margin line, at the page gutter. */
+export const RULED_MARGIN_X = 16;
 /** Where title and body text start: just right of the margin line. */
 export const RULED_TEXT_INSET = 36;
 export const RULED_RIGHT_INSET = 20;
