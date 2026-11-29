@@ -286,5 +286,8 @@ export const VOICE_GLOW_PALETTE = {
 /** Exact --gradient-brand-button-surface from Web/memento-web/src/index.css.
  * A background image only: the existing brand fill, shape and layout stay intact.
  */
+/** Clear Liquid Glass buttons: a faint specular sheen across the top, so the glass reads on flat surfaces. */
+export const GLASS_BUTTON_HIGHLIGHT =
+  'radial-gradient(ellipse 100% 100% at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 100%)';
 export const BRAND_BUTTON_GRADIENT =
   'radial-gradient(ellipse 100% 100% at 50% 0%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 100%)';

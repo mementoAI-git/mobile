@@ -290,7 +290,7 @@ Destructive:     border-error/20, bg-error/5, text-error
 Icon-only round: size-10 or size-11, rounded-full, bg-fill-weaker, border-stroke-weaker
 Overlay pill:    bg-black/50, rounded-full, px-2.5 py-1 (for on-image overlays)
 ```
-On iOS 26 `Button` draws Apple's Liquid Glass (`expo-glass-effect` `GlassView`, following the app's appearance) behind every variant except ghost: primary is brand-tinted with the `BRAND_BUTTON_GRADIENT` top highlight laid over it (`ToolbarTextButton` prominent draws the same highlight in SwiftUI), destructive error-tinted, black ink-tinted, and secondary and outline are clear glass. The glass is touch-transparent; an interactive glass view swallows the Pressable's taps. Don't hand-build filled CTA buttons with `TouchableOpacity`. Use `Button`, `GlassIconButton` for 44pt round icon buttons, or `ToolbarTextButton` for toolbar and composer text actions, so every action gets the glass and its rim.
+On iOS 26 `Button` draws Apple's Liquid Glass (`expo-glass-effect` `GlassView`, following the app's appearance) behind every variant except ghost: primary is brand-tinted with the `BRAND_BUTTON_GRADIENT` top highlight laid over it (`ToolbarTextButton` prominent draws the same highlight in SwiftUI), destructive error-tinted, black ink-tinted, and secondary and outline are clear glass with a hairline `strokeWeak` rim and a faint `GLASS_BUTTON_HIGHLIGHT` sheen, so they read as glass on flat surfaces. The glass is touch-transparent; an interactive glass view swallows the Pressable's taps. Don't hand-build filled CTA buttons with `TouchableOpacity`. Use `Button`, `GlassIconButton` for 44pt round icon buttons, or `ToolbarTextButton` for toolbar and composer text actions, so every action gets the glass and its rim.
 
 #### Inputs
 ```
@@ -330,8 +330,9 @@ Body text:   TYPE.bodySmall, text-text-base — user's own words only
 ```
 Provider:      @gorhom/bottom-sheet via SheetManager
 Header:        <SheetHeader title onClose onDone? /> (no description line under the title) (src/components/sheets/SheetHeader.tsx). Close and Done are
-               `SheetCloseButton` / `SheetDoneButton` (src/components/ui/SheetBarButton): on iOS 26 Apple's sheet toolbar buttons (SwiftUI
-               Button(role: .close) as a fixed 44pt Liquid Glass circle with a hairline strokeWeak rim, since glass on the opaque sheet reads flat; 17pt semibold xmark / brand-tinted checkmark); elsewhere the round app button at 44px.
+               `SheetCloseButton` / `SheetDoneButton` (src/components/ui/SheetBarButton): the round 44pt `Button` (close: outline, Done:
+               primary), so on iOS 26 they get the app's Liquid Glass (clear glass with a rim and sheen / brand glass with the gradient).
+               SwiftUI's own sheet buttons drew flat discs on the opaque sheet.
                Never draw a sheet close X by hand. Placement follows iOS: a sheet with Done puts close on the LEFT and Done on the right;
                a close-only sheet puts close on the RIGHT (Apple's information sheets). Native sheets centre the title (NativeSheetHeader.base.tsx,
                with the SwiftUI glass buttons on iOS 26); close-only gorhom sheets keep the title left with close right.

@@ -10,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { cn } from '@/lib/utils';
-import { BRAND_BUTTON_GRADIENT } from '@/constants/tokens';
+import { BRAND_BUTTON_GRADIENT, GLASS_BUTTON_HIGHLIGHT } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { minTouchTarget, mvs, responsiveSpace } from '@/constants/responsive';
 import { useVoicePressTarget } from '@/features/voice-control/hooks';
@@ -266,6 +266,20 @@ export function Button({
         <View
           pointerEvents="none"
           style={[StyleSheet.absoluteFill, { borderRadius: glassRadius, overflow: 'hidden', experimental_backgroundImage: BRAND_BUTTON_GRADIENT }]}
+        />
+      )}
+      {glass === 'clear' && (
+        // Clear glass on a flat surface has nothing to refract and reads as a plain disc: a
+        // hairline rim and a faint top sheen give it the glass edge.
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, {
+            borderRadius: glassRadius,
+            overflow: 'hidden',
+            borderWidth: StyleSheet.hairlineWidth * 2,
+            borderColor: COLORS.strokeWeak,
+            experimental_backgroundImage: GLASS_BUTTON_HIGHLIGHT,
+          }]}
         />
       )}
       {loading ? (

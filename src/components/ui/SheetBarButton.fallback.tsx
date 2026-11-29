@@ -17,13 +17,18 @@ const ROUND = {
   flexShrink: 0,
 } as const;
 
-/** Android, web and iOS before 26: the app's round buttons at the iOS toolbar size. */
+/**
+ * The sheet's close and Done buttons: the app's round Button at the iOS toolbar size, so on
+ * iOS 26 they get the same Liquid Glass as every other button (clear glass with a hairline rim
+ * for close, brand glass with the gradient highlight for Done). SwiftUI's own sheet buttons
+ * drew flat discs on the opaque sheet, with nothing behind them to refract.
+ */
 export function SheetCloseButton({ onPress, accessibilityLabel = 'Close', disabled }: SheetBarButtonProps) {
   const colors = useThemeColors();
   return (
     <Button
       iconOnly
-      variant="secondary"
+      variant="outline"
       rounded="full"
       accessibilityLabel={accessibilityLabel}
       disabled={disabled}
