@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
-import Svg, { Rect, Path } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import { Avatar } from '@/components/ui/Avatar';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { avatarBadgeOffset, DIGITAL_MIND_COLOURS, type DigitalMindProfile } from '@/features/chat/digital-mind';
@@ -20,10 +20,13 @@ export function DigitalMindAvatar({ profile, size = 44, userImage, userName, use
   const badgeSize = markSize + 4;
   const badgeOffset = avatarBadgeOffset(size, badgeSize);
   return <View accessible={false} style={{ width: size, height: size }}>
-    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: colors.cardRaised }}>
+    {/* The identicon is a round photo-like avatar; the shapes stand on their own, with no
+        tinted circle behind them. */}
+    <View style={profile.style === 'identicon'
+      ? { width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: colors.cardRaised }
+      : { width: size, height: size }}>
       {profile.style === 'identicon' ? <Avatar uri={userImage} seed={userSeed} userId={userId} name={userName} size="xl" className="h-full w-full border-0" /> :
         <Svg width={size} height={size} viewBox={`0 0 ${AVATAR_VIEWBOX} ${AVATAR_VIEWBOX}`}>
-          <Rect width={AVATAR_VIEWBOX} height={AVATAR_VIEWBOX} fill={ink} opacity={0.16} />
           <Path d={roundedAvatarPath(profile.style)} fill={ink} />
         </Svg>}
     </View>
