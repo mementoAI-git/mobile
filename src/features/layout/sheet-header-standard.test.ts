@@ -14,11 +14,9 @@ describe('bottom sheet header standard', () => {
   });
 
   test('close sits left only when the sheet has Done; close-only sheets put it right', () => {
-    const toolbar = read('src/components/ui/NativeSheetHeader.ios.tsx');
     const bar = read('src/components/ui/NativeSheetHeader.base.tsx');
-    expect(toolbar).toContain("placement={onConfirm ? 'cancellationAction' : 'topBarTrailing'}");
-    expect(toolbar).toContain('placement="confirmationAction"');
     expect(bar).toContain('{onConfirm && onClose ? <SheetCloseButton');
+    expect(bar).toContain(') : onClose ? (\n        <SheetCloseButton');
   });
 
   test('the Select sheet uses the shared header titled by the field label', () => {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Button, Host, Image, ProgressView } from '@expo/ui/swift-ui';
 import {
@@ -39,6 +39,16 @@ const HIT = contentShape(shapes.circle());
 const GLASS_BLEED = 8;
 const ROOM = padding({ all: GLASS_BLEED });
 const BLEED = { margin: -GLASS_BLEED } as const;
+const RIM_BOX = { width: SHEET_BAR_BUTTON_SIZE, height: SHEET_BAR_BUTTON_SIZE } as const;
+const RIM = {
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  width: SHEET_BAR_BUTTON_SIZE,
+  height: SHEET_BAR_BUTTON_SIZE,
+  borderRadius: SHEET_BAR_BUTTON_SIZE / 2,
+  borderWidth: 1,
+} as const;
 
 function useScheme() {
   // Follow the app's appearance, not the system's.
@@ -52,7 +62,12 @@ export function SheetCloseButton(props: SheetBarButtonProps) {
   if (!HAS_LIQUID_GLASS) return <FallbackCloseButton {...props} />;
   const { onPress, accessibilityLabel = 'Close', disabled = false } = props;
   return (
-    <Host matchContents colorScheme={scheme} style={BLEED}>
+    // On a sheet's flat, opaque surface the glass has nothing to refract and reads as a flat
+    // disc, so a hairline rim (as the outline Button keeps around its glass) defines its edge.
+    // A fixed 44pt glass circle (as Done draws it) so the rim sits exactly on its edge;
+    // the system's large close control is a little bigger and would sit off the rim.
+    <View style={RIM_BOX}>
+    <Host matchContents colorScheme={scheme}>
       <Button
         role="close"
         onPress={() => {
@@ -60,17 +75,20 @@ export function SheetCloseButton(props: SheetBarButtonProps) {
           onPress();
         }}
         modifiers={[
-          buttonStyle('glass'),
-          buttonBorderShape('circle'),
-          controlSize('large'),
+          buttonStyle('plain'),
+          BOX,
+          HIT,
+          glassEffect({ glass: { variant: 'regular', interactive: true }, shape: 'circle' }),
           a11yLabel(accessibilityLabel),
           disabledModifier(disabled),
-          ROOM,
+          opacity(disabled ? 0.4 : 1),
         ]}
       >
         <Image systemName="xmark" modifiers={[GLYPH, foregroundStyle(colors.textStrong)]} />
       </Button>
     </Host>
+    <View pointerEvents="none" style={[RIM, { borderColor: colors.strokeWeak }]} />
+    </View>
   );
 }
 

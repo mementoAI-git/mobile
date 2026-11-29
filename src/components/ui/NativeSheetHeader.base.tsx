@@ -8,8 +8,9 @@ import type { NativeSheetHeaderProps } from './NativeSheetHeader.types';
 /**
  * The top bar of a sheet, laid out like an iOS sheet toolbar with a centred title. With Done:
  * close (xmark) on the left, Done (checkmark) on the right. Close-only: close on the right,
- * like Apple's information sheets. Used on Android, web and iOS before 26; iOS 26 uses the
- * SwiftUI toolbar in NativeSheetHeader.ios.tsx.
+ * like Apple's information sheets. Used everywhere: on iOS 26 the buttons are SwiftUI Liquid
+ * Glass (SheetBarButton.ios.tsx). A SwiftUI toolbar drew the same glass but left no room for the
+ * rim that keeps the close button from reading as a flat disc on the opaque sheet.
  */
 export function NativeSheetHeader({
   title,
