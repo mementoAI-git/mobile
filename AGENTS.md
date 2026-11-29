@@ -47,7 +47,7 @@ All colors come from `COLORS` in `src/constants/tokens.ts` and the Tailwind conf
 | Primary CTA, active states | `COLORS.brand` | `#E98246` | `bg-brand`, `text-brand`, `border-brand` |
 | Button hover/press tint | `COLORS.brandTint` | `rgba(233,130,70,0.2)` | `bg-brand/20` |
 | Very subtle brand wash | `COLORS.brandSubtle` | `rgba(233,130,70,0.05)` | `bg-brand/5` |
-| Talk (voice conversation) | `COLORS.talk` | `#20C660` (every appearance) | — (the Overview Talk button; white text and icon) |
+| Talk (voice conversation) | `COLORS.talk` | `#20C660` (every appearance) | — (the Overview Talk button and the chat header call button; white text and icon) |
 
 #### Text — Always Warm Brown, Never Cool Grey
 The text system is built on `rgba(23, 11, 0, *)` — a warm, almost-black brown. This is what makes Memento feel editorial and grounded, not clinical.
