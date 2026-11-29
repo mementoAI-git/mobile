@@ -560,6 +560,7 @@ The simple form is an icon, the title and a CTA, with no illustration or descrip
 - `useFocusEffect` to refetch on tab focus
 
 ### Insights Screen (`app/insights.tsx`)
+- The `MemoryStatistics` tiles are Liquid Glass on iOS 26 (`GlassSurface` in `src/components/ui/GlassSurface.tsx`: clear glass with a hairline `strokeWeak` rim; `fillWeak` elsewhere). Use `GlassSurface` for other glass cards.
 - Ported from web `src/pages/dashboard/insights` + `src/features/insights`: title, `MemoryStatistics` and the sections tabs 40px apart; sections Observations, Insights, Preferences, Enrichment fields, and Milestones (web has the same five tabs). Milestones is the milestone cards only, with no heading or "X of Y reached" count, like the other tabs (`MILESTONE_CATALOGUE`, closest unreached first, brand-orange ticks, green Unlocked pill, counts on multi-step goals; Future Messenger dimmed as Coming soon while capsules are paused; plan in `docs/milestones-plan.md`) — no ritual row, streak card or ceremony lab. The Enrichment score tile uses the enrichment card scale (`features/overview/enrichment-strength.ts`).
 - Celebration sheets (`CelebrationSheet`): `first-story-milestone` opens once per account after the first story's publish success page closes (`celebrateFirstStory`); `upgrade-success` opens after a confirmed Pro store purchase or the web checkout return (`/overview?checkout=success`).
 - Detail pages (insight, note, enrichment field) open in place with their memory sources; Android back steps out of them first. `/insights?observation=<id>` opens that note.

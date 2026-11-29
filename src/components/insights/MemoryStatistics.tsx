@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
+import { GlassSurface } from '@/components/ui/GlassSurface';
 import { TYPE } from '@/constants/typography';
 import { enrichmentStrength } from '@/features/overview/enrichment-strength';
 import { useMemoriesStats, useUserStats } from '@/hooks/queries/use-overview';
@@ -28,17 +29,17 @@ export function MemoryStatistics() {
     <View accessibilityLabel="Memory statistics" style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {metrics.map((metric) => (
-          <View
+          // Liquid Glass tiles on iOS 26; the weak fill elsewhere.
+          <GlassSurface
             key={metric.label}
+            radius={INSIGHTS_RADIUS}
             style={{
               flexGrow: 1,
               flexBasis: '45%',
               minHeight: 76,
               justifyContent: 'center',
               gap: 6,
-              borderRadius: INSIGHTS_RADIUS,
               padding: 14,
-              backgroundColor: colors.fillWeak,
             }}
           >
             <Text style={[TYPE.insightStat, { color: colors.textStrong, fontVariant: ['tabular-nums'] }]} numberOfLines={1}>
@@ -47,7 +48,7 @@ export function MemoryStatistics() {
             <Text style={[TYPE.bodySmall, { color: colors.textBase }]} numberOfLines={1}>
               {metric.label}
             </Text>
-          </View>
+          </GlassSurface>
         ))}
       </View>
       {failed ? (
