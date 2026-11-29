@@ -1,10 +1,8 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Keyboard, Text, View } from 'react-native';
-import { SheetActions, SHEET_FILL } from './SheetActions';
 import { SheetTextInput } from '@/components/sheets/SheetScrollView';
 import Check from 'lucide-react-native/icons/check';
 import * as Haptics from 'expo-haptics';
-import { Button } from '@/components/ui/Button';
 import { TextInput } from '@/components/ui/TextInput';
 import { Pressable } from '@/components/ui/Touchable';
 import { DigitalMindAvatar } from '@/components/chat/DigitalMindAvatar';
@@ -36,8 +34,10 @@ export function DigitalMindSheet({ userId, onClose }: { userId: string; onClose:
     if (!userId) return;
     Keyboard.dismiss(); saveProfile(userId, preview); onClose();
   }, [userId, saveProfile, preview, onClose]);
-  return <View style={{ ...SHEET_FILL, gap: SHEET_GROUP_GAP }}>
-    <SheetHeader title="Your digital mind" onClose={onClose} closeLabel="Close digital mind customization" />
+  // Like Edit profile: the ✓ in the header saves, the ✕ discards.
+  return <View style={{ gap: SHEET_GROUP_GAP }}>
+    <SheetHeader title="Your digital mind" onClose={onClose} closeLabel="Close digital mind customization"
+      onDone={save} doneLabel="Save digital mind" doneDisabled={!userId} />
     <View style={{ gap: SHEET_SECTION_GAP }}>
     <View className="items-center py-2">
       <DigitalMindAvatar profile={preview} size={128} userImage={account?.picture_url || account?.picture} userName={account?.fullname || account?.first_name} userId={userId} userSeed={account?.email} />
@@ -65,8 +65,5 @@ export function DigitalMindSheet({ userId, onClose }: { userId: string; onClose:
       </View>
     </View>
     </View>
-    <SheetActions><Button onPress={save} disabled={!userId} fullWidth variant="ghost" accessibilityLabel="Save" style={{ height: 48, minHeight: 48, borderRadius: 100, paddingVertical: 0, backgroundColor: colors.activeFill }}>
-      <Text style={[TYPE.button, { color: colors.activeText }]}>Save</Text>
-    </Button></SheetActions>
   </View>;
 }

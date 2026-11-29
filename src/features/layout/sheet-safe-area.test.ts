@@ -57,7 +57,16 @@ test('bottom CTAs sit 8px above the home indicator', async () => {
   expect(getSheetActionsBottomPadding(0)).toBe(20);
   // The editor's publish sheet is a stacked native sheet; its route pads the bottom.
   const stacked = await Bun.file('app/native-sheet-stacked.tsx').text();
-  expect(stacked).toContain('paddingBottom: getSheetActionsBottomPadding(insets.bottom)');
+  expect(stacked).toContain('paddingBottom: getNativeSheetBottomPadding(insets.bottom, Platform.OS)');
+});
+
+test('native sheets leave the home indicator to iOS and pad it themselves on Android', async () => {
+  const { getNativeSheetBottomPadding } = await import('./sheet-safe-area');
+  // iOS keeps sheet content clear of the home indicator; a floating iOS 26 sheet never reaches it.
+  expect(getNativeSheetBottomPadding(34, 'ios')).toBe(8);
+  expect(getNativeSheetBottomPadding(34, 'android')).toBe(42);
+  const sheet = await Bun.file('app/native-sheet.tsx').text();
+  expect(sheet).toContain('paddingBottom: getNativeSheetBottomPadding(insets.bottom, Platform.OS)');
 });
 
 test('every sheet places its bottom CTA with the shared helper', async () => {
@@ -78,7 +87,7 @@ test('sheets with bottom buttons pin them with SheetActions on a filling root', 
   const sheets = [
     'BeneficiaryActionsSheet', 'EditAboutMeSheet', 'GuardianLensSheet',
     'ExportArchiveSheet', 'DailyRitualSheet', 'CapsuleSealedSheet', 'UpgradePromptSheet', 'CelebrationSheet',
-    'DigitalMindSheet', 'ObservationNoteSheet', 'FeedbackSheet', 'ShareMemorySheet',
+    'ObservationNoteSheet', 'FeedbackSheet', 'ShareMemorySheet',
   ];
   for (const sheet of sheets) {
     const source = await Bun.file(`src/components/sheets/${sheet}.tsx`).text();
@@ -90,7 +99,7 @@ test('sheets with bottom buttons pin them with SheetActions on a filling root', 
 });
 
 test('sheets that confirm in place show the iOS Done checkmark in the header', async () => {
-  for (const sheet of ['AppearanceSheet', 'CalendarSheets', 'StoryDetailsSheet']) {
+  for (const sheet of ['AppearanceSheet', 'CalendarSheets', 'StoryDetailsSheet', 'DigitalMindSheet']) {
     const source = await Bun.file(`src/components/sheets/${sheet}.tsx`).text();
     expect(source, sheet).toContain('onDone={');
     expect(source, sheet).not.toContain('>Done</Button>');

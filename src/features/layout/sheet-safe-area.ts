@@ -8,6 +8,15 @@ export function getSheetActionsBottomPadding(bottomInset: number) {
   return Math.max(bottomInset, 12) + SHEET_CTA_BOTTOM_SPACING;
 }
 
+/**
+ * Space below the CTA in a native (formSheet) sheet. iOS already keeps the sheet's
+ * content clear of the home indicator (and a floating iOS 26 sheet doesn't reach
+ * it), so only the 8px gap is ours; Android's sheet doesn't, so it gets the full padding.
+ */
+export function getNativeSheetBottomPadding(bottomInset: number, os: string) {
+  return os === 'ios' ? SHEET_CTA_BOTTOM_SPACING : getSheetActionsBottomPadding(bottomInset);
+}
+
 export function getSheetTopInset(topInset: number) {
   return Math.max(0, topInset);
 }

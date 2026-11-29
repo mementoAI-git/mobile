@@ -1,11 +1,11 @@
 import React, { useEffect } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, Platform } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { NativeSheetContext } from '@/components/sheets/native-sheet-context';
 import { releaseStackedLevel, useStackedSheetStore } from '@/components/sheets/StackedNativeSheet';
-import { getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
+import { getNativeSheetBottomPadding } from '@/features/layout/sheet-safe-area';
 
 /** A native sheet stacked over the screen or another sheet; shows what StackedNativeSheet mirrors into its level. */
 export default function StackedNativeSheetScreen() {
@@ -28,7 +28,7 @@ export default function StackedNativeSheetScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         style={{ backgroundColor: colors.sheet }}
-        contentContainerStyle={{ flexGrow: 1, paddingTop: 12, paddingBottom: getSheetActionsBottomPadding(insets.bottom) }}
+        contentContainerStyle={{ flexGrow: 1, paddingTop: 12, paddingBottom: getNativeSheetBottomPadding(insets.bottom, Platform.OS) }}
       >
         {content}
       </ScrollView>

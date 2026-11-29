@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, Platform } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUiStore } from '@/store';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { SELF_MANAGED, SHEET_CONFIGS } from '@/components/sheets/SheetManager';
 import { NativeSheetContext, nativeSheetPresence, nextNativeSheetRouteId } from '@/components/sheets/native-sheet-context';
-import { getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
+import { getNativeSheetBottomPadding } from '@/features/layout/sheet-safe-area';
 import { nativeSheetDetents } from '@/features/layout/native-sheet-detents';
 
 /**
@@ -84,7 +84,7 @@ export default function NativeSheetScreen() {
           flexGrow: 1,
           paddingTop: 12,
           paddingHorizontal: selfManaged ? 0 : config.horizontalPadding ?? 20,
-          paddingBottom: getSheetActionsBottomPadding(insets.bottom),
+          paddingBottom: getNativeSheetBottomPadding(insets.bottom, Platform.OS),
         }}
       >
         <Content {...shown.props} onClose={close} expandSheet={noop} collapseSheet={noop} />
