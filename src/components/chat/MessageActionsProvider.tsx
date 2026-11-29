@@ -6,12 +6,12 @@ import Reply from 'lucide-react-native/icons/corner-up-left';
 import Plus from 'lucide-react-native/icons/plus';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
-import { Button } from '@/components/ui/Button';
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Pressable } from '@/components/ui/Touchable';
 import { useUiStore } from '@/store/ui.store';
-import { useThemeColors } from '@/hooks/use-theme-colors';
+import { useResolvedAppearance, useThemeColors } from '@/hooks/use-theme-colors';
 import { TYPE } from '@/constants/typography';
-import { getMessageMenuPosition, QUICK_MESSAGE_REACTIONS } from '@/features/chat/message-actions';
+import { getMessageMenuLayout, MESSAGE_TAPBACK_GAP, MESSAGE_TAPBACK_HEIGHT, QUICK_MESSAGE_REACTIONS } from '@/features/chat/message-actions';
 import { useMessageReactionsStore } from '@/store/message-reactions.store';
 import { toast } from '@/components/ui/Toast';
 
@@ -21,6 +21,14 @@ interface MessageActionTarget {
   reactionKey: string;
   onReply?: () => void;
 }
+
+// iOS 26: the tapback and the actions card are Liquid Glass, like Messages. Elsewhere they
+// are the popover surface with a hairline border and the soft card shadow.
+const USE_LIQUID_GLASS = Platform.OS === 'ios' && (() => {
+  try { return isLiquidGlassAvailable(); } catch { return false; }
+})();
+const CARD_RADIUS = 22;
+const ROW_HEIGHT = 44;
 
 const MessageActionsContext = createContext<((target: MessageActionTarget) => void) | null>(null);
 export const useMessageActions = () => useContext(MessageActionsContext);
@@ -33,7 +41,8 @@ export function MessageActionsProvider({ children }: PropsWithChildren) {
   const emojiTargetRef = useRef<MessageActionTarget | null>(null);
   const mountedRef = useRef(true);
   const [menu, setMenu] = useState<(MessageActionTarget & { x: number; y: number; width: number; height: number; viewport: { width: number; height: number } }) | null>(null);
-  const [menuHeight, setMenuHeight] = useState(172);
+  // The actions card alone (Reply, Copy); the tapback has a fixed height.
+  const [menuHeight, setMenuHeight] = useState(ROW_HEIGHT * 2 + 1);
   const react = useMessageReactionsStore((state) => state.react);
   const selectedReaction = useMessageReactionsStore((state) => menu ? state.reactions[menu.reactionKey] : undefined);
 
@@ -103,7 +112,7 @@ export function MessageActionsProvider({ children }: PropsWithChildren) {
     closeMenu();
     useUiStore.getState().openSheet('emoji-picker', { managed: true, onSelectEmoji: handleSelectEmoji });
   }, [closeMenu, menu, handleSelectEmoji]);
-  const position = useMemo(() => menu ? getMessageMenuPosition(menu, menu.viewport, menuHeight) : null, [menu, menuHeight]);
+  const layout = useMemo(() => menu ? getMessageMenuLayout(menu, menu.viewport, menuHeight) : null, [menu, menuHeight]);
 
   return (
     <MessageActionsContext.Provider value={openMenu}>
@@ -111,30 +120,35 @@ export function MessageActionsProvider({ children }: PropsWithChildren) {
         <View className="flex-1" accessibilityElementsHidden={Boolean(menu)} importantForAccessibility={menu ? 'no-hide-descendants' : 'auto'}>
           {children}
         </View>
-        {menu && position && (
+        {menu && layout && (
           <View style={[StyleSheet.absoluteFill, { zIndex: 100 }]}>
             <Pressable accessibilityLabel="Dismiss message actions" accessibilityRole="button" onPress={dismiss} style={StyleSheet.absoluteFill} />
             <Animated.View
               key={menu.reactionKey}
-              onLayout={(event) => setMenuHeight(event.nativeEvent.layout.height)}
               entering={FadeIn.duration(150).reduceMotion(ReduceMotion.System)}
               exiting={FadeOut.duration(150).reduceMotion(ReduceMotion.System)}
-              style={[{ position: 'absolute', ...position, backgroundColor: colors.popover, borderColor: colors.strokeWeak, borderWidth: 1, borderRadius: 14, padding: 8, shadowColor: colors.shadow, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.07, shadowRadius: 16, elevation: 3 }]}
+              style={StyleSheet.absoluteFill}
+              pointerEvents="box-none"
             >
-              <View ref={menuRef} accessibilityLabel="Message actions" accessibilityViewIsModal onAccessibilityEscape={dismiss}>
-                <Button variant="ghost" size="menu" fullWidth className="justify-start" onPress={handleReply} disabled={!menu.onReply} leftIcon={<Reply size={18} color={colors.textWeak} />}>
-                  Reply
-                </Button>
-                <Button variant="ghost" size="menu" fullWidth className="justify-start" onPress={handleCopy} disabled={!menu.text.trim()} leftIcon={<Copy size={18} color={colors.textWeak} />}>
-                  Copy
-                </Button>
-                <View className="flex-row items-center justify-between border-t border-stroke-weak pt-2 mt-1">
-                  {QUICK_MESSAGE_REACTIONS.map((emoji) => (
-                    <QuickReaction key={emoji} emoji={emoji} selected={selectedReaction === emoji} onReact={handleReaction} />
-                  ))}
-                  <Button variant="ghost" size="sm" iconOnly accessibilityLabel="More reactions" onPress={handleMoreEmoji} style={{ width: 44, minHeight: 44 }}>
-                    <Plus size={22 * 0.8} color={colors.textWeak} />
-                  </Button>
+              <View ref={menuRef} accessibilityLabel="Message actions" accessibilityViewIsModal onAccessibilityEscape={dismiss} style={StyleSheet.absoluteFill} pointerEvents="box-none">
+                {layout.tapback ? (
+                  <View style={{ position: 'absolute', ...layout.tapback }}>
+                    <Tapback selectedReaction={selectedReaction} onReact={handleReaction} onMore={handleMoreEmoji} />
+                  </View>
+                ) : null}
+                <View style={{ position: 'absolute', ...layout.card, gap: MESSAGE_TAPBACK_GAP }}>
+                  {layout.split ? null : (
+                    <View style={{ alignSelf: 'flex-end' }}>
+                      <Tapback selectedReaction={selectedReaction} onReact={handleReaction} onMore={handleMoreEmoji} />
+                    </View>
+                  )}
+                  <MenuSurface radius={CARD_RADIUS}>
+                    <View onLayout={(event) => setMenuHeight(event.nativeEvent.layout.height)}>
+                      <MenuRow label="Reply" icon={<Reply size={19} color={colors.textStrong} strokeWidth={1.8} />} onPress={handleReply} disabled={!menu.onReply} />
+                      <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.strokeWeak }} />
+                      <MenuRow label="Copy" icon={<Copy size={19} color={colors.textStrong} strokeWidth={1.8} />} onPress={handleCopy} disabled={!menu.text.trim()} />
+                    </View>
+                  </MenuSurface>
                 </View>
               </View>
             </Animated.View>
@@ -145,12 +159,91 @@ export function MessageActionsProvider({ children }: PropsWithChildren) {
   );
 }
 
-function QuickReaction({ emoji, selected, onReact }: { emoji: string; selected: boolean; onReact: (emoji: string) => void }) {
+/** Liquid Glass on iOS 26; the popover surface with a hairline border elsewhere. */
+function MenuSurface({ radius, children }: PropsWithChildren<{ radius: number }>) {
   const colors = useThemeColors();
-  const handlePress = useCallback(() => onReact(emoji), [emoji, onReact]);
+  const scheme = useResolvedAppearance() === 'light' ? 'light' : 'dark';
+  if (USE_LIQUID_GLASS) {
+    return (
+      <View style={{ borderRadius: radius, overflow: 'hidden' }}>
+        <GlassView pointerEvents="none" glassEffectStyle="regular" colorScheme={scheme} style={[StyleSheet.absoluteFill, { borderRadius: radius }]} />
+        {children}
+      </View>
+    );
+  }
   return (
-    <Button variant="ghost" size="sm" iconOnly accessibilityLabel={`${selected ? 'Remove' : 'React with'} ${emoji}`} onPress={handlePress} style={{ width: 44, minHeight: 44, backgroundColor: selected ? colors.fillWeak : 'transparent' }}>
-      <Text style={[TYPE.uiTitle, { transform: [{ scale: 0.8 }] }]}>{emoji}</Text>
-    </Button>
+    <View style={{ borderRadius: radius, overflow: 'hidden', backgroundColor: colors.popover, borderColor: colors.strokeWeak, borderWidth: 1, shadowColor: colors.shadow, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.07, shadowRadius: 16, elevation: 3 }}>
+      {children}
+    </View>
   );
 }
+
+/** The Messages tapback: a glass capsule of quick reactions and + for the full picker. */
+function Tapback({ selectedReaction, onReact, onMore }: { selectedReaction?: string; onReact: (emoji: string) => void; onMore: () => void }) {
+  const colors = useThemeColors();
+  return (
+    <MenuSurface radius={MESSAGE_TAPBACK_HEIGHT / 2}>
+      <View accessibilityRole="toolbar" accessibilityLabel="Reactions" style={{ height: MESSAGE_TAPBACK_HEIGHT, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 4 }}>
+        {QUICK_MESSAGE_REACTIONS.map((emoji) => (
+          <QuickReaction key={emoji} emoji={emoji} selected={selectedReaction === emoji} onReact={onReact} />
+        ))}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="More reactions"
+          onPress={() => { void Haptics.selectionAsync(); onMore(); }}
+          style={({ pressed }) => [tapbackStyles.reaction, pressed && { backgroundColor: colors.fillWeak }]}
+        >
+          <Plus size={20} color={colors.textBase} strokeWidth={2} />
+        </Pressable>
+      </View>
+    </MenuSurface>
+  );
+}
+
+/** An iOS context-menu row: 44pt, 17pt label on the left, the symbol on the right. */
+function MenuRow({ label, icon, onPress, disabled }: { label: string; icon: React.ReactNode; onPress: () => void; disabled?: boolean }) {
+  const colors = useThemeColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={() => { void Haptics.selectionAsync(); onPress(); }}
+      style={({ pressed }) => [
+        { minHeight: ROW_HEIGHT, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16 },
+        pressed && { backgroundColor: colors.fillWeak },
+        disabled && { opacity: 0.35 },
+      ]}
+    >
+      <Text style={[TYPE.toolbarButton, { color: colors.textStrong }]}>{label}</Text>
+      {icon}
+    </Pressable>
+  );
+}
+
+function QuickReaction({ emoji, selected, onReact }: { emoji: string; selected: boolean; onReact: (emoji: string) => void }) {
+  const colors = useThemeColors();
+  const handlePress = useCallback(() => { void Haptics.selectionAsync(); onReact(emoji); }, [emoji, onReact]);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${selected ? 'Remove' : 'React with'} ${emoji}`}
+      accessibilityState={{ selected }}
+      onPress={handlePress}
+      style={({ pressed }) => [tapbackStyles.reaction, (selected || pressed) && { backgroundColor: colors.fillWeak }]}
+    >
+      <Text style={[TYPE.uiTitle, { transform: [{ scale: 0.9 }] }]}>{emoji}</Text>
+    </Pressable>
+  );
+}
+
+const tapbackStyles = StyleSheet.create({
+  reaction: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
