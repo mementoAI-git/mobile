@@ -70,7 +70,9 @@ describe('cinematic startup splash', () => {
     }
     expect(layout).toContain('<AnimatedSplash');
     expect(layout).toContain('onReady={hideNativeSplash}');
-    expect(layout).toContain('replaySpeed={hasSeenSplash === true ? 6 : 1}');
+    // First launch only: returning users open straight from the native splash.
+    expect(layout).toContain('const playSplash = showAnimatedSplash && hasSeenSplash === false;');
+    expect(layout).toContain('{playSplash && (');
     expect(layout.match(/SplashScreen\.hideAsync\(\)/g)).toHaveLength(1);
     expect(layout).toContain('setShowAnimatedSplash(false)');
 

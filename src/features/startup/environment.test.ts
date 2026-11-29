@@ -73,7 +73,7 @@ describe('production environment bundling', () => {
     expect(layout).toContain('const { markInteractive } = useObserve();');
     // Interactive means ready to use, not just the native splash hidden:
     // the animated splash must be gone too.
-    expect(layout).toContain('if (!appReady || showAnimatedSplash || markedInteractiveRef.current) return;');
+    expect(layout).toContain('if (!appReady || playSplash || markedInteractiveRef.current) return;');
     expect(layout).toMatch(/export default ObserveRoot\.wrap\(/);
     const hooks = layout.indexOf('useObserve()');
     const earlyReturn = layout.indexOf('if (!hydrated || !fontsLoaded || hasSeenSplash === null)');

@@ -344,6 +344,10 @@ function RootLayout() {
   const [hasSeenSplash, setHasSeenSplash] =
     useState<boolean | null>(null);
 
+  // The animated splash plays on first launch only; afterwards the app opens straight
+  // from the native splash as soon as it's ready.
+  const playSplash = showAnimatedSplash && hasSeenSplash === false;
+
   const hideNativeSplash = useCallback(async () => {
     await SplashScreen.hideAsync().catch(() => { });
   }, []);
@@ -455,10 +459,10 @@ function RootLayout() {
   const { markInteractive } = useObserve();
   const markedInteractiveRef = React.useRef(false);
   useEffect(() => {
-    if (!appReady || showAnimatedSplash || markedInteractiveRef.current) return;
+    if (!appReady || playSplash || markedInteractiveRef.current) return;
     markedInteractiveRef.current = true;
     markInteractive({ params: { firstLaunch: hasSeenSplash === false } });
-  }, [appReady, hasSeenSplash, markInteractive, showAnimatedSplash]);
+  }, [appReady, hasSeenSplash, markInteractive, playSplash]);
 
   // ---------------------------------------------------------------------------
   // Auth-driven navigation
@@ -760,11 +764,8 @@ function RootLayout() {
       </GestureHandlerRootView>
       </AppearanceProvider>
 
-      {showAnimatedSplash && (
+      {playSplash && (
         <AnimatedSplash
-          // Returning users get a ~1.3s brand hold instead of the full 8s
-          // cinematic — the full replay bought nothing after first launch.
-          replaySpeed={hasSeenSplash === true ? 6 : 1}
           onReady={hideNativeSplash}
           onDone={() => {
             void AsyncStorage.setItem(
