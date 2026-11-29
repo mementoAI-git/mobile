@@ -11,9 +11,11 @@ export function NativeMediaMenu({
   const COLORS = useThemeColors();
   const plain = tone === 'plain';
   return (
-    <Host matchContents style={{ width: size, height: size, opacity: disabled ? 0.45 : 1 }}>
+    // A fixed-size host with the menu framed to it: sizing the host to its content let the
+    // menu's own padding push the + off centre in the chat composer.
+    <Host style={{ width: size, height: size, opacity: disabled ? 0.45 : 1 }}>
       <Menu
-        modifiers={[disabledModifier(disabled)]}
+        modifiers={[frame({ width: size, height: size }), disabledModifier(disabled)]}
         label={(
           <Image
             systemName="plus"
