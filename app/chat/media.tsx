@@ -2,12 +2,11 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Text, View, useWindowDimensions } from 'react-native';
 import { Pressable } from '@/components/ui/Touchable';
-import { GlassIconButton } from '@/components/ui/GlassIconButton';
+import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
+import { StoryFilterTabs } from '@/components/memory/StoryFilterTabs';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import FileText from 'lucide-react-native/icons/file-text';
-import ImageIcon from 'lucide-react-native/icons/image';
 import Link2 from 'lucide-react-native/icons/link-2';
 import Music2 from 'lucide-react-native/icons/music-2';
 import Play from 'lucide-react-native/icons/play';
@@ -56,6 +55,18 @@ export default function ChatMediaScreen() {
   const activeAttachments = tab === 'docs' ? docs : media;
   const gap = 3;
   const tileSize = Math.floor((width - gap * 3) / 4);
+
+  const filterTabs = useMemo(() => [
+    { key: 'media', label: 'Media', count: media.length },
+    { key: 'docs', label: 'Docs', count: docs.length },
+    { key: 'links', label: 'Links', count: links.length },
+  ], [media.length, docs.length, links.length]);
+  const selectTab = useCallback((key: string) => {
+    const id = key as GalleryTab;
+    setPreviewIndex(null);
+    setTab(id);
+    if (id !== 'media') setAssetType('all');
+  }, []);
 
   const goBack = useCallback(() => {
     if (router.canGoBack()) router.back();
@@ -119,17 +130,11 @@ export default function ChatMediaScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
-      <View className="flex-row items-center gap-3 px-4 py-3">
-        <GlassIconButton symbol="arrow.left" fallbackIcon={<ArrowLeft size={22} color={COLORS.textStrong} />} onPress={goBack} accessibilityLabel="Go back" />
-        {([['media', 'Media', ImageIcon], ['docs', 'Docs', FileText], ['links', 'Links', Link2]] as const).map(([id, label, Icon]) => {
-          const active = tab === id;
-          return (
-            <Pressable key={id} onPress={() => { Haptics.selectionAsync(); setPreviewIndex(null); setTab(id); if (id !== 'media') setAssetType('all'); }} className="h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl" style={{ backgroundColor: active ? COLORS.activeFill : COLORS.fillWeak }}>
-              <Icon size={18} color={active ? COLORS.activeText : COLORS.textBase} />
-              <Text style={[TYPE.buttonSmall, {color: active ? COLORS.activeText : COLORS.textStrong}]}>{label}</Text>
-            </Pressable>
-          );
-        })}
+      {/* The shared page header (back button and title, as on Topics), then the Stories
+          filter pills a step below it. */}
+      <SettingsSubpageHeader title="Shared media" onBack={goBack} />
+      <View style={{ flexDirection: 'row', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 16 }}>
+        <StoryFilterTabs tabs={filterTabs} active={tab} onSelect={selectTab} />
       </View>
 
       {attachmentsQuery.isLoading ? (

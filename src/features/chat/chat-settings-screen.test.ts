@@ -61,10 +61,9 @@ describe('chat settings details', () => {
     expect(hook).toContain('VOICE_PREVIEW_CLIPS');
   });
 
-  test('shared media tabs use the paired active fill and text', async () => {
+  test('shared media has the page title and the Stories filter pills', async () => {
     const media = await Bun.file(new URL('../../../app/chat/media.tsx', import.meta.url)).text();
-    expect(media).toContain('backgroundColor: active ? COLORS.activeFill : COLORS.fillWeak');
-    expect(media).toContain('color: active ? COLORS.activeText : COLORS.textStrong');
-    expect(media).not.toContain('COLORS.textInverse : COLORS.textStrong');
+    expect(media).toContain('<SettingsSubpageHeader title="Shared media" onBack={goBack} />');
+    expect(media).toContain('<StoryFilterTabs tabs={filterTabs} active={tab} onSelect={selectTab} />');
   });
 });
