@@ -110,12 +110,17 @@ describe('chat composer layout', () => {
     })).toBe(264);
   });
 
-  test('lets overlay composer grow over content while preserving collapsed list padding', () => {
+  test('lets overlay composer grow to half the chat while preserving collapsed list padding', () => {
     expect(getComposerOverlayMaxHeight({
       visibleHeight: 720,
       headerHeight: 72,
       minHeight: 180,
-    })).toBe(648);
+    })).toBe(324);
+    expect(getComposerOverlayMaxHeight({
+      visibleHeight: 400,
+      headerHeight: 72,
+      minHeight: 180,
+    })).toBe(180);
 
     expect(getComposerOverlayBottomPadding({
       collapsedComposerHeight: 86,

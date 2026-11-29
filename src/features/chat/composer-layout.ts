@@ -82,12 +82,17 @@ export function getExpandedComposerTextMaxHeight({
   return Math.max(minHeight, composerMaxHeight - assetStripHeight - actionRowHeight - composerChromeHeight);
 }
 
+/** The share of the chat (below the header) a growing composer may take. */
+export const COMPOSER_OVERLAY_MAX_SHARE = 0.5;
+
 export function getComposerOverlayMaxHeight({
   visibleHeight,
   headerHeight,
   minHeight,
 }: OverlayMaxHeightInput) {
-  return Math.max(minHeight, visibleHeight - headerHeight);
+  // The composer grows to half the chat below the header, then scrolls inside, so the
+  // conversation stays in view while writing a long message.
+  return Math.max(minHeight, Math.round((visibleHeight - headerHeight) * COMPOSER_OVERLAY_MAX_SHARE));
 }
 
 export function getComposerOverlayBottomPadding({
