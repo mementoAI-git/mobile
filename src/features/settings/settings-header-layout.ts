@@ -1,13 +1,10 @@
-export function getSettingsHeaderLayout() {
-  const height = 62;
-  const actionSize = 44;
+import { SCREEN_HEADER_ACTION_SIZE } from '@/components/ui/screen-header-layout';
 
+/** Settings subpages use the shared screen header row; these size its back button. */
+export function getSettingsHeaderLayout() {
   return {
-    height,
     horizontalPadding: 16,
-    actionSize,
+    actionSize: SCREEN_HEADER_ACTION_SIZE,
     iconSize: 22,
-    actionTop: (height - actionSize) / 2,
-    titleCenterY: height / 2,
   } as const;
 }

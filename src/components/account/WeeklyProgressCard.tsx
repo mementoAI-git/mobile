@@ -154,13 +154,14 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Active days are a plain white disc with the brand tick: no brand ring around them.
   ringActive: {
-    backgroundColor: COLORS.brand,
+    backgroundColor: COLORS.textInverse,
   },
   ringToday: {
     backgroundColor: COLORS.fillWeak,
     borderWidth: 1,
-    borderColor: COLORS.brand,
+    borderColor: COLORS.strokeStrong,
   },
   ringIdle: {
     backgroundColor: COLORS.fillWeak,

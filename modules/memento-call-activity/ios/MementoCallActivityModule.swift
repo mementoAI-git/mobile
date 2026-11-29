@@ -92,7 +92,7 @@ public class MementoCallActivityModule: Module {
       let state = MementoRecordingAttributes.ContentState(isPaused: isPaused, elapsed: elapsed, updatedAt: Date())
       _ = try Activity.request(
         attributes: MementoRecordingAttributes(),
-        content: ActivityContent(state: state, staleDate: nil),
+        content: ActivityContent(state: state, staleDate: MementoRecordingActivities.staleDate()),
         pushType: nil
       )
     }
@@ -101,7 +101,7 @@ public class MementoCallActivityModule: Module {
       guard #available(iOS 17.0, *) else { return }
       let state = MementoRecordingAttributes.ContentState(isPaused: isPaused, elapsed: elapsed, updatedAt: Date())
       for activity in Activity<MementoRecordingAttributes>.activities {
-        await activity.update(ActivityContent(state: state, staleDate: nil))
+        await activity.update(ActivityContent(state: state, staleDate: MementoRecordingActivities.staleDate()))
       }
     }
 
@@ -136,6 +136,15 @@ public class MementoCallActivityModule: Module {
 }
 
 enum MementoRecordingActivities {
+  /// The app refreshes the card every 15 s while it records (a heartbeat). If the app is
+  /// killed the refreshes stop, and after this long the card shows "Recording stopped"
+  /// instead of a timer that keeps counting.
+  static let heartbeatGrace: TimeInterval = 45
+
+  static func staleDate() -> Date {
+    Date().addingTimeInterval(heartbeatGrace)
+  }
+
   @available(iOS 17.0, *)
   static func endAll() async {
     for activity in Activity<MementoRecordingAttributes>.activities {

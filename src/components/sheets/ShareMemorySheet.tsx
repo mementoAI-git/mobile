@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Share } from 'react-native';
 import { SheetActions, SHEET_FILL } from './SheetActions';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { SheetScrollView } from './SheetScrollView';
 import CheckCircle2 from 'lucide-react-native/icons/circle-check';
 import Copy from 'lucide-react-native/icons/copy';
 import ShareIcon from 'lucide-react-native/icons/share';
@@ -90,7 +90,7 @@ export function ShareMemorySheet({ onClose }: { onClose?: (afterDismiss?: () => 
         style={{ marginBottom: SHEET_GROUP_GAP }}
       />
 
-      <BottomSheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ ...SHEET_FILL, gap: SHEET_GROUP_GAP }}>
+      <SheetScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ ...SHEET_FILL, gap: SHEET_GROUP_GAP }}>
         <View className="bg-fill-weaker border border-stroke-weaker rounded-2xl p-5 gap-6">
           {/* Link Copy Box */}
           <View className="gap-2">
@@ -122,7 +122,7 @@ export function ShareMemorySheet({ onClose }: { onClose?: (afterDismiss?: () => 
               <Text className="text-text-weak" style={TYPE.metadata}>Or share natively</Text>
               <View className="h-px flex-1 bg-stroke-weaker" />
             </View>
-            <Button variant="outline" onPress={handleShare} className="h-12 rounded-xl bg-card border-stroke-weak">
+            <Button variant="outline" onPress={handleShare} className="h-12 rounded-xl">
               <ShareIcon size={18} color={COLORS.textBase} className="mr-2" />
               <Text className="text-text-strong" style={TYPE.button}>Share Options...</Text>
             </Button>
@@ -144,7 +144,7 @@ export function ShareMemorySheet({ onClose }: { onClose?: (afterDismiss?: () => 
             Add Story
           </Button>
         </SheetActions>
-      </BottomSheetScrollView>
+      </SheetScrollView>
     </View>
   );
 }

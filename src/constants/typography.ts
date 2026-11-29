@@ -40,6 +40,10 @@ export const TYPE = StyleSheet.create({
   displayStat: {fontFamily: FONTS.serif, ...TYPE_METRICS.displayStat},
   displayTitle: {fontFamily: FONTS.serif, ...TYPE_METRICS.displayTitle},
   sheetTitle: {fontFamily: Platform.select({ios: FONTS.sans, default: FONTS.sansSemi}), fontWeight: '600', fontSize: 20, lineHeight: 32},
+  /** Text toolbar buttons (editor Drafts): iOS toolbar text is 17pt regular. */
+  toolbarButton: {fontFamily: FONTS.sans, fontSize: 17, lineHeight: 22},
+  /** The prominent toolbar action (editor Next / Save): 17pt semibold, like iOS Done. */
+  toolbarButtonStrong: {fontFamily: Platform.select({ios: FONTS.sans, default: FONTS.sansSemi}), fontWeight: '600', fontSize: 17, lineHeight: 22},
   editorTitle: {fontFamily: FONTS.serif, fontSize: 24, lineHeight: 32},
   screenTitle: {fontFamily: FONTS.serif, ...TYPE_METRICS.screenTitle},
   /** The italic word in a screen title ("My *insights*"): the loaded serif italic face. */
@@ -109,12 +113,3 @@ export const TYPE = StyleSheet.create({
 
 export type TypographyRole = keyof typeof TYPE;
 
-/** Draft artwork uses its bundled face once loaded, with the system face as fallback. */
-export function getDraftTypography(fontFamily: string) {
-  return {
-    action: {...TYPE.buttonSmall, fontFamily, fontWeight: '700' as const},
-    emptyTitle: {...TYPE.button, fontFamily},
-    emptyDescription: {...TYPE.label, fontFamily},
-    date: {...TYPE.metadata, fontFamily, fontSize: 12, lineHeight: 16},
-  };
-}

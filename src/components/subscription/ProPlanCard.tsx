@@ -1,8 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
-import { TouchableOpacity } from '@/components/ui/Touchable';
+import { Button } from '@/components/ui/Button';
 import type { ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import type { SubscriptionSummary } from '@/features/settings/billing-adapters';
@@ -41,19 +40,17 @@ export const ProPlanCard = React.memo(function ProPlanCard({
         <Text style={styles.body}>{body}</Text>
         {periodLabel ? <Text style={styles.period}>{periodLabel}</Text> : null}
       </View>
-      <TouchableOpacity
-        accessibilityRole="button"
+      <Button
+        variant="secondary"
+        rounded="full"
+        iconOnly
         accessibilityLabel="Manage plan"
-        activeOpacity={0.8}
         hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
-        onPress={() => {
-          Haptics.selectionAsync();
-          onManage();
-        }}
+        onPress={onManage}
         style={styles.action}
       >
         <Text style={styles.actionText}>Manage plan</Text>
-      </TouchableOpacity>
+      </Button>
     </Animated.View>
   );
 });
@@ -78,6 +75,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 8,
+    minHeight: 0,
     backgroundColor: colors.strokeWeak,
   },
   actionText: { ...TYPE.buttonSmall, color: colors.textStrong },

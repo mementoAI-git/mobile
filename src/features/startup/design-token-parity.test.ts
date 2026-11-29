@@ -32,3 +32,9 @@ describe('design token parity', () => {
     }
   });
 });
+
+test('Talk has its own call-green design token, the same in every appearance', async () => {
+  const { COLORS } = await import('@/constants/tokens');
+  const { DARK_COLORS, DEEP_SKY_COLORS, LIGHT_SKY_COLORS } = await import('@/constants/appearance');
+  for (const palette of [COLORS, DARK_COLORS, DEEP_SKY_COLORS, LIGHT_SKY_COLORS]) expect(palette.talk).toBe('#20C660');
+});

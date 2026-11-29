@@ -17,8 +17,9 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import { FlashList } from '@shopify/flash-list';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import ArrowUpRight from 'lucide-react-native/icons/arrow-up-right';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
-import PhoneCall from 'lucide-react-native/icons/phone-call';
+import { GlassIconButton } from '@/components/ui/GlassIconButton';
 import { useSpokenReplies } from '@/hooks/use-spoken-replies';
 import X from 'lucide-react-native/icons/x';
 import {
@@ -28,7 +29,7 @@ import {
 import { VoiceSessionDivider } from '@/components/chat/VoiceSessionDivider';
 import { DigitalMindHeader } from '@/components/chat/DigitalMindHeader';
 import { VoiceScreenBeam, useHostVoiceBeam } from '@/components/effects/VoiceGlow';
-import { FrostedHeaderBackdrop, HeaderButtonBlur } from '@/components/ui/FrostedHeaderBackdrop';
+import { FrostedHeaderBackdrop } from '@/components/ui/FrostedHeaderBackdrop';
 import { MessageActionsProvider } from '@/components/chat/MessageActionsProvider';
 import { TypingIndicator } from '@/components/chat/TypingIndicator';
 import { ThinkingOrb } from '@/components/effects/thinking-orb/ThinkingOrb';
@@ -53,7 +54,7 @@ import { queryKeys } from '@/constants/query-keys';
 import * as Haptics from 'expo-haptics';
 import { savedCallVoice } from '@/features/chat/voice-call-voice';
 import { useVoiceCall } from '@/hooks/use-voice-call';
-import { useAuthStore, useUserStore } from '@/store';
+import { useAuthStore, useUiStore, useUserStore } from '@/store';
 import type { ChatReplyQuote } from '@/lib/utils';
 import {
   vs,
@@ -78,12 +79,15 @@ import {
   shouldShowChatDaySeparator,
 } from '@/features/chat/chat-timeline';
 
-const COLLAPSED_COMPOSER_HEIGHT = minTouchTarget(58);
+// The 52pt composer pill plus its top padding.
+const COLLAPSED_COMPOSER_HEIGHT = minTouchTarget(62);
 const COMPOSER_OVERLAY_GAP = responsiveSpace(8);
 const COMPOSER_OVERLAY_MIN_HEIGHT = vs(180);
 const DEFAULT_HEADER_HEIGHT = 70;
 /** How far the header's frosted backdrop fades out below the header row. */
-const HEADER_FADE_HEIGHT = 56;
+const HEADER_FADE_HEIGHT = 36;
+/** How far the composer's frosted backdrop fades in above the composer. */
+const COMPOSER_FADE_RISE = 44;
 const CHAT_VISIBLE_CONTENT_POSITION = Object.freeze({
   autoscrollToBottomThreshold: 0.2,
   startRenderingFromBottom: true,
@@ -103,7 +107,7 @@ function ChatEmptyOrb() {
   const appearance = useResolvedAppearance();
   return (
     <ThinkingOrb
-      state="breathing"
+      state="listening"
       size={64}
       paused={!focused}
       theme={appearance === 'light' ? 'light' : 'dark'}
@@ -112,10 +116,13 @@ function ChatEmptyOrb() {
   );
 }
 
+// What a fresh chat can actually do (the API's chat tools): interview the person and save
+// what they tell it as a story, suggest topics from what Memento knows least, and recall
+// what it has learned about them. Each one works with no earlier conversation.
 const STARTER_PROMPTS = [
-  "Ask me about a memory I never want to forget.",
-  "Ask me about the happiest chapter of my life.",
-  "Ask me about someone who shaped who I am.",
+  'Help me write down a memory as a story.',
+  'What should I write about today?',
+  'What have you learned about me so far?',
 ] as const;
 
 function ChatDateSeparator({ label }: { label: string }) {
@@ -593,60 +600,49 @@ export default function ChatScreen() {
     send(prompt);
   }, [send]);
 
+  // The empty chat fills the space between the header and the composer: a quiet greeting
+  // in the middle and the suggestions in one tray just above the composer, where the thumb is.
+  const emptyMinHeight = Math.max(0, chatSurfaceHeight - listUnderHeader - messageBottomPadding - 8);
   const listEmptyComponent = React.useMemo(() => {
     if (isPromptType) return null;
 
     return (
-      <View className="items-center justify-center px-6 py-12 gap-6">
-        {/* Memento's thinking orb, breathing while the chat is empty */}
-        <Animated.View entering={FadeInUp.duration(600)}>
-          <ChatEmptyOrb />
-        </Animated.View>
-
-        {/* Heading & Subtitle */}
-        <View className="items-center gap-2 px-4">
+      <View style={[styles.emptyChat, { minHeight: emptyMinHeight }]}>
+        <View style={styles.emptyGreeting}>
+          {/* Memento's thinking orb, breathing while the chat is empty */}
+          <Animated.View entering={FadeInUp.duration(600)}>
+            <ChatEmptyOrb />
+          </Animated.View>
           <Animated.Text
             entering={FadeInDown.delay(200)}
-            className="text-text-strong text-center"
-            style={TYPE.screenTitle}
+            style={[TYPE.screenTitle, styles.emptyTitle]}
           >
-            Your story begins here
-          </Animated.Text>
-          <Animated.Text
-            entering={FadeInDown.delay(300)}
-            className="text-text-weak text-center leading-relaxed"
-            style={TYPE.body}
-          >
-            Say hello or tap a thought below to start reflecting with your companion.
+            What shall we talk about?
           </Animated.Text>
         </View>
 
-        {/* Actionable Conversation Starter Chips */}
-        <Animated.View
-          entering={FadeInDown.delay(400)}
-          className="w-full gap-2.5 mt-2"
-        >
-          {STARTER_PROMPTS.map((prompt) => (
+        <Animated.View entering={FadeInDown.delay(300)} style={styles.starterTray}>
+          {STARTER_PROMPTS.map((prompt, index) => (
             <TouchableOpacity
               key={prompt}
               onPress={() => handleSelectStarter(prompt)}
               activeOpacity={0.7}
-              className="flex-row items-center gap-3 bg-fill-weaker border border-stroke-weaker rounded-2xl px-4 py-3.5"
+              accessibilityRole="button"
+              accessibilityHint="Sends this to your companion"
+              style={styles.starterRow}
             >
-              <View className="size-1.5 rounded-full bg-brand" />
-              <Text
-                className="flex-1 text-text-strong"
-                style={TYPE.label}
-                numberOfLines={2}
-              >
-                {prompt}
-              </Text>
+              <View style={[styles.starterRowInner, index > 0 && styles.starterRowDivider]}>
+                <Text style={[TYPE.body, styles.starterText]} numberOfLines={2}>
+                  {prompt}
+                </Text>
+                <ArrowUpRight size={18} color={COLORS.textWeak} strokeWidth={1.8} />
+              </View>
             </TouchableOpacity>
           ))}
         </Animated.View>
       </View>
     );
-  }, [handleSelectStarter, isPromptType]);
+  }, [handleSelectStarter, isPromptType, emptyMinHeight, styles, COLORS.textWeak]);
 
   const content = (
     <View
@@ -657,42 +653,26 @@ export default function ChatScreen() {
       {/* ── Header ───────────────────────────────────────────────────── */}
       <View style={styles.header} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
         <FrostedHeaderBackdrop fade={HEADER_FADE_HEIGHT} />
-        <TouchableOpacity
-          accessibilityLabel="Go back"
-          accessibilityRole="button"
+        {/* Messages layout: back on the left, the digital mind centred, settings on the right.
+            The call button lives in the composer. */}
+        <GlassIconButton
+          symbol="chevron.left"
+          fallbackIcon={<ArrowLeft size={21} color={COLORS.textStrong} strokeWidth={2.2} />}
           onPress={handleBack}
-          activeOpacity={0.7}
-          style={styles.headerButton}
-        >
-          <HeaderButtonBlur dark={dark} />
-          <ArrowLeft size={21} color={COLORS.textStrong} strokeWidth={2.2} />
-        </TouchableOpacity>
+          accessibilityLabel="Go back"
+        />
 
-        {isPromptType ? <Text numberOfLines={1} style={styles.headerTitle}>Reflection</Text> : <DigitalMindHeader />}
-
-        <View style={styles.headerActions}>
-          <TouchableOpacity
-            accessibilityLabel="Start voice call"
-            accessibilityRole="button"
-            activeOpacity={0.7}
-            onPress={handleVoiceCall}
-            style={styles.headerButton}
-          >
-            <HeaderButtonBlur dark={dark} />
-            <PhoneCall size={20} color={COLORS.textStrong} strokeWidth={2.2} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            accessibilityLabel={isPromptType ? 'Open prompt settings' : 'Open chat settings'}
-            accessibilityRole="button"
-            activeOpacity={0.7}
-            onPress={handleActions}
-            style={styles.headerButton}
-          >
-            <HeaderButtonBlur dark={dark} />
-            {/* Web host chat header: SlidersHorizontal for Chat settings. */}
-            <SlidersHorizontal size={20} color={COLORS.textStrong} strokeWidth={1.75} />
-          </TouchableOpacity>
+        <View style={styles.headerCenter}>
+          {isPromptType ? <Text numberOfLines={1} style={styles.headerTitle}>Reflection</Text> : <DigitalMindHeader />}
         </View>
+
+        {/* Web host chat header: SlidersHorizontal for Chat settings. */}
+        <GlassIconButton
+          symbol="slider.horizontal.3"
+          fallbackIcon={<SlidersHorizontal size={20} color={COLORS.textStrong} strokeWidth={1.75} />}
+          onPress={handleActions}
+          accessibilityLabel={isPromptType ? 'Open prompt settings' : 'Open chat settings'}
+        />
       </View>
 
       {/* ── Contextual chat surfaces ───────────────────────────── */}
@@ -767,18 +747,19 @@ export default function ChatScreen() {
             <View style={{ flex: 1 }}>
               <LinearGradient
                 colors={['transparent', COLORS.textInverse]}
-                style={{ height: 64 }}
+                style={{ height: COMPOSER_FADE_RISE }}
               />
               <View style={{ flex: 1, backgroundColor: COLORS.textInverse }} />
             </View>
           }
         >
-          {Platform.OS === 'ios' && (
+          {/* The page colour, so the fade blends into the screen. Sky themes blur the sky under
+              it; in voice mode iOS keeps only the blur, so the beam glows through behind the input. */}
+          {Platform.OS === 'ios' && (COLORS.background === 'transparent' || showInlineVoice) && (
             <BlurView tint={dark ? 'dark' : 'light'} intensity={90} style={StyleSheet.absoluteFill} />
           )}
-          {/* In voice mode iOS keeps only the blur, so the beam glows through behind the input. */}
           {!(showInlineVoice && Platform.OS === 'ios') && (
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: Platform.OS === 'ios' ? COLORS.glass : COLORS.popover }]} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: COLORS.pageFade }]} />
           )}
         </MaskedView>
         {/* ── Reply Quote Preview Panel ────────────────────────────── */}
@@ -813,6 +794,7 @@ export default function ChatScreen() {
         <View>
           <ChatInput
             maxComposerHeight={composerOverlayMaxHeight}
+            onVoiceCall={handleVoiceCall}
             parentOwnsBottomSafeArea
             voiceMode={showInlineVoice}
             initialAudioUri={initialAudioUri}
@@ -842,12 +824,12 @@ export default function ChatScreen() {
       {Platform.OS === 'ios' ? (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
           <View style={styles.screenSurface}>
-            <MessageActionsProvider>{content}</MessageActionsProvider>
+            <MessageActionsProvider bottomInset={messageBottomPadding}>{content}</MessageActionsProvider>
           </View>
         </KeyboardAvoidingView>
       ) : (
         <View style={styles.screenSurface}>
-          <MessageActionsProvider>{content}</MessageActionsProvider>
+          <MessageActionsProvider bottomInset={messageBottomPadding}>{content}</MessageActionsProvider>
         </View>
       )}
     </SafeAreaView>
@@ -867,25 +849,16 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     height: 70,
     paddingHorizontal: 16,
   },
-  headerButton: {
+  headerCenter: {
+    flex: 1,
     alignItems: 'center',
-    backgroundColor: COLORS.fillWeak,
-    borderRadius: radius(20),
-    height: minTouchTarget(40),
     justifyContent: 'center',
-    overflow: 'hidden',
-    width: minTouchTarget(40),
+    marginHorizontal: 8,
   },
   headerTitle: {
     color: COLORS.textStrong,
-    flex: 1,
     ...TYPE.uiTitle,
     lineHeight: 22,
-    marginLeft: 8,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    gap: 4,
   },
   messageList: {
     flex: 1,
@@ -894,6 +867,47 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   messagesContent: {
     paddingHorizontal: 16,
     paddingTop: 8,
+  },
+  emptyChat: {
+    justifyContent: 'space-between',
+    gap: 32,
+  },
+  emptyGreeting: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 16,
+    paddingHorizontal: 24,
+  },
+  emptyTitle: {
+    color: COLORS.textStrong,
+    textAlign: 'center',
+  },
+  // One grouped tray like Settings: hairline dividers inset to the text.
+  starterTray: {
+    borderRadius: 20,
+    backgroundColor: COLORS.fillWeak,
+    overflow: 'hidden',
+  },
+  starterRow: {
+    minHeight: 52,
+    paddingLeft: 16,
+  },
+  starterRowInner: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 14,
+    paddingRight: 16,
+  },
+  starterRowDivider: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: COLORS.strokeWeak,
+  },
+  starterText: {
+    flex: 1,
+    color: COLORS.textStrong,
   },
   dateSeparator: {
     alignItems: 'center',
@@ -935,7 +949,7 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   },
   composerBackdrop: {
     ...StyleSheet.absoluteFill,
-    top: -64,
+    top: -COMPOSER_FADE_RISE,
     overflow: 'hidden',
   },
 });

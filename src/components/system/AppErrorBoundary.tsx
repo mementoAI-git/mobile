@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Sentry from '@sentry/react-native';
 import { Button } from '@/components/ui';
@@ -53,7 +54,7 @@ function AppErrorFallback({ onReset }: { onReset: () => void }) {
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.canvas }]} edges={['top', 'bottom']}>
       <View style={styles.content}>
-        <Image source={APP_ICON} style={styles.logo} resizeMode="contain" accessibilityLabel="Memento" />
+        <Image source={APP_ICON} style={styles.logo} contentFit="contain" accessibilityLabel="Memento" />
         <Text style={[TYPE.screenTitle, styles.centered, { color: colors.textStrong }]}>
           Something went off track
         </Text>

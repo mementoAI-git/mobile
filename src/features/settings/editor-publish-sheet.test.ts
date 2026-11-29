@@ -7,10 +7,11 @@ const storyRichEditor = readFileSync('src/components/ui/StoryRichEditor.tsx', 'u
 const publishPrivacySheet = readFileSync('src/components/sheets/PublishPrivacySheet.tsx', 'utf8');
 
 describe('editor publish sheet', () => {
-  test('uses a local bottom sheet for the publish flow instead of a full-screen modal', () => {
-    expect(editor).toContain('const publishSheetRef = useRef<BottomSheetModal>(null);');
+  test('uses a native sheet stacked over the editor for the publish flow', () => {
+    expect(editor).toContain('const publishSheetRef = useRef<SheetModalHandle>(null);');
     expect(editor).toContain('publishSheetRef.current?.present()');
-    expect(editor).toContain("snapPoints={sheetChrome.snapPoints(['92%'])}");
+    expect(editor).toContain('<StackedNativeSheet\n          ref={publishSheetRef}');
+    expect(editor).toContain('<NativeSheetHeader title="Publish post"');
     expect(editor).toContain('<PublishModalInner');
     expect(editor).not.toContain('function PublishModal(');
   });
@@ -45,8 +46,7 @@ describe('editor publish sheet', () => {
   });
 
   test('uses a sheet-aware input for publish tags', () => {
-    expect(editor).toContain('BottomSheetTextInput');
-    expect(editor).toContain('<BottomSheetTextInput value={tags} onChangeText={setTags}');
+    expect(editor).toContain('<SheetTextInput value={tags} onChangeText={setTags}');
   });
 
   test('uses a nested privacy sheet with beneficiaries, groups, and global visibility modes', () => {

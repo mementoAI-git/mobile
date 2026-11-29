@@ -1,10 +1,8 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Keyboard, Text, View } from 'react-native';
-import { SheetActions, SHEET_FILL } from './SheetActions';
-import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { SheetTextInput } from '@/components/sheets/SheetScrollView';
 import Check from 'lucide-react-native/icons/check';
 import * as Haptics from 'expo-haptics';
-import { Button } from '@/components/ui/Button';
 import { TextInput } from '@/components/ui/TextInput';
 import { Pressable } from '@/components/ui/Touchable';
 import { DigitalMindAvatar } from '@/components/chat/DigitalMindAvatar';
@@ -36,18 +34,20 @@ export function DigitalMindSheet({ userId, onClose }: { userId: string; onClose:
     if (!userId) return;
     Keyboard.dismiss(); saveProfile(userId, preview); onClose();
   }, [userId, saveProfile, preview, onClose]);
-  return <View style={{ ...SHEET_FILL, gap: SHEET_GROUP_GAP }}>
-    <SheetHeader title="Your digital mind" onClose={onClose} closeLabel="Close digital mind customization" />
+  // Like Edit profile: the ✓ in the header saves, the ✕ discards.
+  return <View style={{ gap: SHEET_GROUP_GAP }}>
+    <SheetHeader title="Your digital mind" onClose={onClose} closeLabel="Close digital mind customization"
+      onDone={save} doneLabel="Save digital mind" doneDisabled={!userId} />
     <View style={{ gap: SHEET_SECTION_GAP }}>
     <View className="items-center py-2">
-      <DigitalMindAvatar profile={preview} size={128} userImage={account?.picture_url || account?.picture} userName={account?.fullname || account?.first_name} userId={userId} userSeed={account?.email} />
+      <DigitalMindAvatar profile={preview} size={128} badge={false} userImage={account?.picture_url || account?.picture} userName={account?.fullname || account?.first_name} userId={userId} userSeed={account?.email} />
     </View>
     <TextInput label="Name" accessibilityLabel="Digital mind name" value={draft.name} onChangeText={changeName} placeholder={DEFAULT_DIGITAL_MIND.name}
-      maxLength={DIGITAL_MIND_NAME_LIMIT} returnKeyType="done" variant="rounded" InputComponent={BottomSheetTextInput} />
+      maxLength={DIGITAL_MIND_NAME_LIMIT} returnKeyType="done" variant="rounded" InputComponent={SheetTextInput} />
     <View className="gap-3">
       <Text style={TYPE.label} className="text-text-strong">Avatar style</Text>
       <View className="flex-row gap-3">
-        {(['identicon', ...DIGITAL_MIND_SHAPES] as const).map(shape => <Pressable key={shape} onPress={() => chooseStyle(shape)} accessibilityRole="radio" accessibilityLabel={shape === 'identicon' ? 'Original identicon avatar' : `${shape} avatar`} accessibilityState={{ checked: draft.style === shape }}
+        {(['identicon', ...DIGITAL_MIND_SHAPES] as const).map(shape => <Pressable key={shape} onPress={() => chooseStyle(shape)} accessibilityRole="radio" accessibilityLabel={shape === 'identicon' ? 'Your profile photo' : `${shape} avatar`} accessibilityState={{ checked: draft.style === shape }}
           className="flex-1 items-center justify-center rounded-[14px] border py-3" style={{ borderColor: draft.style === shape ? colors.brand : colors.strokeWeak, backgroundColor: draft.style === shape ? colors.brandSubtle : colors.fillWeaker }}>
           <DigitalMindAvatar profile={{ ...preview, style: shape }} size={44} badge={false} userImage={account?.picture_url || account?.picture} userId={userId} userSeed={account?.email} userName={account?.fullname || account?.first_name} />
         </Pressable>)}
@@ -65,8 +65,5 @@ export function DigitalMindSheet({ userId, onClose }: { userId: string; onClose:
       </View>
     </View>
     </View>
-    <SheetActions><Button onPress={save} disabled={!userId} fullWidth variant="ghost" accessibilityLabel="Save" style={{ height: 48, minHeight: 48, borderRadius: 100, paddingVertical: 0, backgroundColor: colors.activeFill }}>
-      <Text style={[TYPE.button, { color: colors.activeText }]}>Save</Text>
-    </Button></SheetActions>
   </View>;
 }

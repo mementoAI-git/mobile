@@ -21,9 +21,9 @@ import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
-  Image,
   ScrollView,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -60,7 +60,7 @@ function FilePreview({ uri, mimeType, name }: { uri: string; mimeType?: string; 
       <Image
         source={{ uri }}
         style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 20 }}
-        resizeMode="cover"
+        contentFit="cover"
       />
     );
   }

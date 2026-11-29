@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 
 describe('chat composer backdrop', () => {
-  test('matches the Overview dock blur with a theme-adaptive tint and fading edge', async () => {
+  test('matches the Overview dock fade: the page colour with a fading edge', async () => {
     const source = await Bun.file(new URL('../../screens/ChatScreen.tsx', import.meta.url)).text();
     const overviewDock = await Bun.file(new URL('../../components/TabBar.tsx', import.meta.url)).text();
 
@@ -14,8 +14,10 @@ describe('chat composer backdrop', () => {
     expect(overviewDock).toContain(blur);
     expect(source).toContain("const dark = useResolvedAppearance() === 'dark'");
     expect(source).toContain("colors={['transparent', COLORS.textInverse]}");
-    expect(source).toContain('top: -64');
-    expect(source).toContain("Platform.OS === 'ios' ? COLORS.glass : COLORS.popover");
+    expect(source).toContain('top: -COMPOSER_FADE_RISE');
+    // The fade is the page colour (dark like the background), not the grey popover glass.
+    expect(source).toContain('backgroundColor: COLORS.pageFade');
+    expect(overviewDock).toContain('backgroundColor: COLORS.pageFade');
     expect(source).toContain('style={[styles.composerBackdrop, { bottom: -insets.bottom }]}');
     expect(source).toContain('pointerEvents="none"');
   });

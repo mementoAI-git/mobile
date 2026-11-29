@@ -8,6 +8,7 @@ import Square from 'lucide-react-native/icons/square';
 import SkipBack from 'lucide-react-native/icons/skip-back';
 import SkipForward from 'lucide-react-native/icons/skip-forward';
 import { Button } from '@/components/ui/Button';
+import { GlassIconButton } from '@/components/ui/GlassIconButton';
 import { VolumeSlider } from '@/components/ui/VolumeSlider';
 import { TYPE } from '@/constants/typography';
 import { useAccountMusic } from '@/hooks/use-account-music';
@@ -38,17 +39,44 @@ export const MusicControllerCard = React.memo(function MusicControllerCard({ com
           <Text accessibilityLiveRegion="polite" className="text-text-strong" numberOfLines={1} style={compact ? TYPE.musicTrack : TYPE.buttonSmall}>
             {selectedTrack.name}
           </Text>
-          <View className="flex-row items-center gap-1">
-            <Button iconOnly variant="ghost" size={compact ? "sm" : "md"} hitSlop={compact ? 8 : undefined} style={controlStyle} className={compact ? "w-7 px-0" : "w-11 px-0"} disabled={isBusy} onPress={previous} accessibilityLabel="Previous track">
-              <SkipBack size={compact ? 16 : 18} color={COLORS.textStrong} />
-            </Button>
-            <Button iconOnly variant="outline" size={compact ? "sm" : "md"} hitSlop={compact ? 8 : undefined} style={controlStyle} className={compact ? "w-7 px-0" : "w-11 px-0"} disabled={isBusy} loading={isBusy} onPress={toggle} accessibilityLabel={isBusy ? 'Loading music' : isPlaying ? 'Stop music' : 'Play music'}>
-              {isPlaying ? <Square size={16} color={COLORS.textStrong} /> : <Play size={compact ? 16 : 18} color={COLORS.textStrong} />}
-            </Button>
-            <Button iconOnly variant="ghost" size={compact ? "sm" : "md"} hitSlop={compact ? 8 : undefined} style={controlStyle} className={compact ? "w-7 px-0" : "w-11 px-0"} disabled={isBusy} onPress={next} accessibilityLabel="Next track">
-              <SkipForward size={compact ? 16 : 18} color={COLORS.textStrong} />
-            </Button>
-          </View>
+          {compact ? (
+            <View className="flex-row items-center gap-1">
+              <Button iconOnly variant="ghost" size={compact ? "sm" : "md"} hitSlop={compact ? 8 : undefined} style={controlStyle} className={compact ? "w-7 px-0" : "w-11 px-0"} disabled={isBusy} onPress={previous} accessibilityLabel="Previous track">
+                <SkipBack size={compact ? 16 : 18} color={COLORS.textStrong} />
+              </Button>
+              <Button iconOnly variant="outline" size={compact ? "sm" : "md"} hitSlop={compact ? 8 : undefined} style={controlStyle} className={compact ? "w-7 px-0" : "w-11 px-0"} disabled={isBusy} loading={isBusy} onPress={toggle} accessibilityLabel={isBusy ? 'Loading music' : isPlaying ? 'Stop music' : 'Play music'}>
+                {isPlaying ? <Square size={16} color={COLORS.textStrong} /> : <Play size={compact ? 16 : 18} color={COLORS.textStrong} />}
+              </Button>
+              <Button iconOnly variant="ghost" size={compact ? "sm" : "md"} hitSlop={compact ? 8 : undefined} style={controlStyle} className={compact ? "w-7 px-0" : "w-11 px-0"} disabled={isBusy} onPress={next} accessibilityLabel="Next track">
+                <SkipForward size={compact ? 16 : 18} color={COLORS.textStrong} />
+              </Button>
+            </View>
+          ) : (
+            // iOS 26: Liquid Glass media controls; the app's round buttons elsewhere.
+            <View className="flex-row items-center" style={{ gap: 8, marginTop: 4 }}>
+              <GlassIconButton
+                symbol="backward.fill"
+                fallbackIcon={<SkipBack size={18} color={COLORS.textStrong} />}
+                onPress={previous}
+                disabled={isBusy}
+                accessibilityLabel="Previous track"
+              />
+              <GlassIconButton
+                symbol={isPlaying ? 'stop.fill' : 'play.fill'}
+                fallbackIcon={isPlaying ? <Square size={16} color={COLORS.textStrong} /> : <Play size={18} color={COLORS.textStrong} />}
+                onPress={toggle}
+                disabled={isBusy}
+                accessibilityLabel={isBusy ? 'Loading music' : isPlaying ? 'Stop music' : 'Play music'}
+              />
+              <GlassIconButton
+                symbol="forward.fill"
+                fallbackIcon={<SkipForward size={18} color={COLORS.textStrong} />}
+                onPress={next}
+                disabled={isBusy}
+                accessibilityLabel="Next track"
+              />
+            </View>
+          )}
         </View>
       </View>
       <View style={compact ? { flexDirection: 'row', alignItems: 'center', gap: 8 } : undefined}>

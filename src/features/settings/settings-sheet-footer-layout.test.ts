@@ -3,7 +3,6 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 
 const fixedFooterSheets = [
-  '../../components/sheets/EditProfileSheet.tsx',
   '../../components/sheets/SetupTwoFactorSheet.tsx',
 ].map((path) => ({
   path,
@@ -20,7 +19,7 @@ describe('Settings sheet footer layout', () => {
         /return\s*\(\s*<View\s+style=\{\{\s*flex:\s*1\s*\}\}/,
       );
       expect(sheet.source).toMatch(
-        /<BottomSheetScrollView[\s\S]*?style=\{\{[\s\S]*?flex:\s*1(?:,|\s*\})/,
+        /<SheetScrollView[\s\S]*?style=\{\{[\s\S]*?flex:\s*1(?:,|\s*\})/,
       );
     }
   });
@@ -31,62 +30,11 @@ describe('Settings sheet footer layout', () => {
       'utf8',
     );
 
-    for (const sheetName of ['edit-profile', 'setup-two-factor']) {
+    for (const sheetName of ['setup-two-factor']) {
       expect(manager).toMatch(
         new RegExp(`'${sheetName}': \\{[^\\n]+dynamic: false`),
       );
     }
-  });
-
-  test('renders Edit Profile actions as a flex sibling below the scroll view', () => {
-    const editProfile = fixedFooterSheets.find(
-      (sheet) => sheet.path.includes('EditProfileSheet'),
-    )?.source;
-    const manager = readFileSync(
-      new URL('../../components/sheets/SheetManager.tsx', import.meta.url),
-      'utf8',
-    );
-
-    expect(editProfile).not.toContain('setSheetFooter');
-    expect(editProfile).toMatch(
-      /<\/BottomSheetScrollView>\s*\{footer\}/,
-    );
-    expect(manager).not.toContain('BottomSheetFooter');
-    expect(manager).not.toContain('footerComponent={renderFooter}');
-  });
-
-  test('lets flex layout measure the Edit Profile footer outside the scroll viewport', () => {
-    const editProfile = fixedFooterSheets.find(
-      (sheet) => sheet.path.includes('EditProfileSheet'),
-    )?.source;
-    const manager = readFileSync(
-      new URL('../../components/sheets/SheetManager.tsx', import.meta.url),
-      'utf8',
-    );
-
-    expect(editProfile).not.toContain('sheetFooterBottomInset');
-    expect(editProfile).not.toContain('EDIT_PROFILE_FOOTER_HEIGHT');
-    expect(editProfile).toContain('paddingTop: SHEET_GROUP_GAP');
-    expect(editProfile).not.toContain('enableFooterMarginAdjustment');
-    expect(manager).not.toContain('sheetFooterBottomInset={insets.bottom}');
-  });
-
-  test('expands Edit Profile to full height when form scrolling begins', () => {
-    const editProfile = fixedFooterSheets.find(
-      (sheet) => sheet.path.includes('EditProfileSheet'),
-    )?.source;
-    const manager = readFileSync(
-      new URL('../../components/sheets/SheetManager.tsx', import.meta.url),
-      'utf8',
-    );
-
-    expect(manager).toMatch(
-      /'edit-profile':\s*\{[^}]*snapPoints:\s*(?:\['92%',\s*'100%'\]|\['100%'\])/,
-    );
-    expect(manager).toContain('modalRef.current?.expand()');
-    expect(manager).toContain('expandSheet={expandSheet}');
-    expect(editProfile).toContain('expandSheet: () => void');
-    expect(editProfile).toContain('onScrollBeginDrag={expandSheet}');
   });
 
   test('uses raw safe-area insets and never passes snap points or insets through verticalScale', () => {
@@ -109,5 +57,17 @@ describe('Settings sheet footer layout', () => {
     );
     expect(manager).not.toContain('screenGutter');
     expect(manager).toContain('paddingHorizontal: config?.horizontalPadding ?? 20');
+  });
+
+  test('Edit profile is a native sheet with its actions in a sticky top bar', () => {
+    const layout = readFileSync(new URL('../../../app/settings/_layout.tsx', import.meta.url), 'utf8');
+    const form = readFileSync(new URL('../../components/settings/EditProfileForm.tsx', import.meta.url), 'utf8');
+    const manager = readFileSync(new URL('../../components/sheets/SheetManager.tsx', import.meta.url), 'utf8');
+    expect(layout).toMatch(/name="edit-profile"[\s\S]*?presentation: 'formSheet'/);
+    expect(form).toContain('<NativeSheetHeader');
+    expect(form).toContain('<View collapsable={false}');
+    expect(form).toContain("toast('Your profile has been updated.', 'success')");
+    expect(form).not.toContain('SheetScrollView');
+    expect(manager).not.toContain("'edit-profile'");
   });
 });

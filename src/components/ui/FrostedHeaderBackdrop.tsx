@@ -11,7 +11,7 @@ import { useResolvedAppearance, useThemeColors } from '@/hooks/use-theme-colors'
  * Solid under the status bar, then fading progressively across the header to nothing
  * `fade` points below it. Place it as the first child of the header.
  */
-export function FrostedHeaderBackdrop({ fade = 56, opacity = 0.98 }: { fade?: number; opacity?: number }) {
+export function FrostedHeaderBackdrop({ fade = 36, opacity = 0.98 }: { fade?: number; opacity?: number }) {
   const colors = useThemeColors();
   const dark = useResolvedAppearance() === 'dark';
   const insets = useSafeAreaInsets();
@@ -34,8 +34,10 @@ export function FrostedHeaderBackdrop({ fade = 56, opacity = 0.98 }: { fade?: nu
         />
       )}
     >
-      {Platform.OS === 'ios' && <BlurView tint={dark ? 'dark' : 'light'} intensity={90} style={StyleSheet.absoluteFill} />}
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: Platform.OS === 'ios' ? colors.glass : colors.popover }]} />
+      {/* The page colour, so the fade blends into the screen. Sky themes have a transparent
+          page, so they frost the sky with a blur under their translucent fade instead. */}
+      {Platform.OS === 'ios' && colors.background === 'transparent' && <BlurView tint={dark ? 'dark' : 'light'} intensity={90} style={StyleSheet.absoluteFill} />}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.pageFade }]} />
     </MaskedView>
   );
 }

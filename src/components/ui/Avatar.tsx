@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Image } from 'react-native';
+import { View, Text } from 'react-native';
+import { Image } from 'expo-image';
 import { cn, getInitials } from '@/lib/utils';
 import { TYPE } from '@/constants/typography';
 import { resolveFileUrl } from '@/features/account/profile-form';
@@ -51,7 +52,7 @@ export function Avatar({ uri, name, seed, userId, size = 'md', className }: Avat
         <Image
           source={{ uri: effectiveUri }}
           className="w-full h-full"
-          resizeMode="cover"
+          contentFit="cover"
           key={effectiveUri}
           onError={handleImageError}
         />

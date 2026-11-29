@@ -57,7 +57,8 @@ export function toProfileUpdatePayload(values: ProfileFormValues): ProfileUpdate
     nickname: values.nickname.trim(),
     first_name: values.firstName.trim(),
     last_name: values.lastName.trim(),
-    dob: birthday.isValid() ? birthday.format('YYYY-MM-DD') : values.birthday.trim(),
+    // The API takes a missing birthday but rejects an empty or malformed one.
+    ...(birthday.isValid() ? { dob: birthday.format('YYYY-MM-DD') } : {}),
     phone_number: values.phone.trim(),
     country: values.country.trim(),
     location: values.location.trim(),

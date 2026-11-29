@@ -2,10 +2,10 @@ import type { ThemeColors } from '@/constants/tokens';
 import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { TouchableOpacity } from '@/components/ui/Touchable';
+import { Button } from '@/components/ui/Button';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { hs, radius, responsiveSpace, vs } from '@/constants/responsive';
+import { hs, responsiveSpace, vs } from '@/constants/responsive';
 
 import { COLORS, PLAN_FREE_GRADIENT } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
@@ -13,6 +13,7 @@ import {
   getBillingTierPresentation,
 } from '@/features/settings/billing-presentation';
 import type { SubscriptionSummary } from '@/features/settings/billing-adapters';
+import { COMPACT_CARD, COMPACT_CARD_BORDER } from '@/components/settings/compact-card-layout';
 
 interface PlanSummaryBannerProps {
   isProOrAbove: boolean;
@@ -64,33 +65,43 @@ export const PlanSummaryBanner = React.memo(function PlanSummaryBanner({
     const isPaid = presentation.variant === 'paid';
     return (
       <Animated.View entering={FadeInDown.delay(80).duration(500)}>
+        {/* The plan gradient is only the border; inside, the card is the same weak fill as the cards around it. */}
         <LinearGradient
           colors={PLAN_FREE_GRADIENT.colors}
           locations={PLAN_FREE_GRADIENT.locations}
           start={PLAN_FREE_GRADIENT.start}
           end={PLAN_FREE_GRADIENT.end}
-          style={styles.compactCard}
+          style={styles.compactBorder}
         >
-          <View style={styles.compactCopy}>
-            <Text numberOfLines={1} style={styles.compactTitle}>{presentation.title}</Text>
-            {isPaid && badge ? (
-              <View style={styles.compactStatus}>
-                <View style={styles.compactDot} />
-                <Text numberOfLines={1} style={styles.compactStatusText}>{badge}</Text>
+          <View style={styles.compactSurface}>
+            <View style={styles.compactFill} />
+            <View style={COMPACT_CARD.row}>
+              <View style={styles.compactCopy}>
+                <Text numberOfLines={1} style={styles.compactTitle}>{presentation.title}</Text>
+                {isPaid && badge ? (
+                  <View style={styles.compactStatus}>
+                    <View style={styles.compactDot} />
+                    <Text numberOfLines={1} style={styles.compactStatusText}>{badge}</Text>
+                  </View>
+                ) : null}
               </View>
-            ) : null}
+              {/* Glass on iOS 26 with web's 16% ink wash on top; the flat wash elsewhere. */}
+              <Button
+                variant="secondary"
+                rounded="full"
+                iconOnly
+                accessibilityLabel={presentation.actionLabel}
+                onPress={onPress}
+                disabled={loading}
+                hitSlop={{ top: 6, bottom: 6 }}
+                className="bg-transparent"
+                style={[COMPACT_CARD.action, { minHeight: 0 }]}
+              >
+                <View style={styles.compactActionFill} />
+                <Text style={styles.compactActionText}>{presentation.actionLabel}</Text>
+              </Button>
+            </View>
           </View>
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel={presentation.actionLabel}
-            onPress={onPress}
-            disabled={loading}
-            activeOpacity={0.8}
-            hitSlop={{ top: 6, bottom: 6 }}
-            style={styles.compactAction}
-          >
-            <Text style={styles.compactActionText}>{presentation.actionLabel}</Text>
-          </TouchableOpacity>
         </LinearGradient>
       </Animated.View>
     );
@@ -145,15 +156,16 @@ export const PlanSummaryBanner = React.memo(function PlanSummaryBanner({
 
           {/* Bottom row: Manage plan button, then the renewal date */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginTop: 14 }}>
-          <TouchableOpacity
-            accessibilityRole="button"
+          <Button
+            variant="secondary"
+            rounded="full"
+            iconOnly
             accessibilityLabel={presentation.actionLabel}
             onPress={onPress}
             disabled={loading}
-            activeOpacity={0.8}
             style={{
               backgroundColor: 'rgba(255, 255, 255, 0.28)',
-              borderRadius: 999,
+              minHeight: 0,
               paddingHorizontal: 16,
               paddingVertical: 8,
               alignSelf: 'flex-start',
@@ -162,7 +174,7 @@ export const PlanSummaryBanner = React.memo(function PlanSummaryBanner({
             <Text style={{ ...TYPE.buttonSmall, color: COLORS.textInverse }}>
               {presentation.actionLabel}
             </Text>
-          </TouchableOpacity>
+          </Button>
           {periodLabel ? (
             <Text style={{ ...TYPE.metadata, color: COLORS.textInverse }}>{periodLabel}</Text>
           ) : null}
@@ -194,18 +206,19 @@ export const PlanSummaryBanner = React.memo(function PlanSummaryBanner({
           >
             {presentation.title}
           </Text>
-          <TouchableOpacity
-            accessibilityRole="button"
+          <Button
+            variant="secondary"
+            rounded="full"
+            iconOnly
             accessibilityLabel="Upgrade"
             onPress={onPress}
             disabled={loading}
-            activeOpacity={0.8}
             style={[styles.badge, styles.upgradeBadge]}
           >
             <Text style={[styles.badgeText, { color: COLORS.textInverse }]}>
               {presentation.actionLabel}
             </Text>
-          </TouchableOpacity>
+          </Button>
         </View>
 
         {/* Subtitle */}
@@ -258,14 +271,19 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     ...TYPE.eyebrow,
     flexShrink: 1,
   },
-  compactCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: hs(12),
-    borderRadius: radius(16),
-    paddingHorizontal: hs(16),
-    paddingVertical: vs(12),
+  compactBorder: {
+    borderRadius: COMPACT_CARD.radius,
+    padding: COMPACT_CARD_BORDER,
+  },
+  // Opaque page colour under the weak fill, so the gradient doesn't show through the middle.
+  compactSurface: {
+    borderRadius: COMPACT_CARD.radius - COMPACT_CARD_BORDER,
     overflow: 'hidden',
+    backgroundColor: COLORS.canvas,
+  },
+  compactFill: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: COLORS.fillWeak,
   },
   compactCopy: {
     flex: 1,
@@ -274,7 +292,7 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   },
   compactTitle: {
     ...TYPE.button,
-    color: COLORS.textInverse,
+    color: COLORS.textStrong,
   },
   compactStatus: {
     flexDirection: 'row',
@@ -285,21 +303,20 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: COLORS.textInverse,
+    backgroundColor: COLORS.brand,
   },
   compactStatusText: {
     ...TYPE.metadata,
-    color: COLORS.textInverse,
+    color: COLORS.textBase,
   },
-  compactAction: {
-    flexShrink: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.28)',
-    borderRadius: 999,
-    paddingHorizontal: hs(14),
-    paddingVertical: vs(8),
+  // Same pill as the onboarding card's Start: ink at 16%.
+  compactActionFill: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: COLORS.textStrong,
+    opacity: 0.16,
   },
   compactActionText: {
     ...TYPE.buttonSmall,
-    color: COLORS.textInverse,
+    color: COLORS.textStrong,
   },
 });

@@ -21,8 +21,8 @@ describe('create group sheet runtime safety', () => {
   });
 
   test('uses the 78 percent reference sheet with a fixed footer', () => {
-    expect(manager).toContain("'create-group': { component: CreateGroupSheet, snapPoints: ['78%']");
-    expect(createGroupSheet).toContain('BottomSheetScrollView');
+    expect(manager).toContain("'create-group': { component: CreateGroupSheet, native: true, snapPoints: ['78%']");
+    expect(createGroupSheet).toContain('SheetScrollView');
     expect(createGroupSheet).toContain('{footer}');
   });
 

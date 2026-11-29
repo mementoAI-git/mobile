@@ -1,10 +1,10 @@
 import React, { useCallback } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
-import { TouchableOpacity } from '@/components/ui/Touchable';
+import { Button } from '@/components/ui/Button';
 import type { ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
+import { COMPACT_CARD, COMPACT_CARD_BORDER } from '@/components/settings/compact-card-layout';
 import { isOnboardingComplete, openOnboarding } from '@/features/onboarding/onboarding-resume';
 import { useThemeStyles } from '@/hooks/use-theme-colors';
 import { useUserStore } from '@/store';
@@ -20,7 +20,6 @@ export function OnboardingReminderCard() {
   const router = useRouter();
   const styles = useThemeStyles(createStyles);
   const open = useCallback(() => {
-    void Haptics.selectionAsync();
     openOnboarding(router);
   }, [router]);
   if (!user || isOnboardingComplete(user)) return null;
@@ -28,47 +27,40 @@ export function OnboardingReminderCard() {
     <View style={styles.card} accessibilityLabel="Finish onboarding">
       <View style={styles.copy}>
         <Text style={styles.title}>Finish setting up Memento</Text>
-        <Text style={styles.body}>A few quick questions so Memento fits you.</Text>
+        {/* One line, like the Pro card's status line, so both cards stay the same height. */}
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={styles.body}>A few quick questions so Memento fits you.</Text>
       </View>
-      <TouchableOpacity
-        accessibilityRole="button"
+      {/* Glass on iOS 26 with web's ink wash on top: color-mix(text-neutral-strong 16%). */}
+      <Button
+        variant="secondary"
+        rounded="full"
+        iconOnly
         accessibilityLabel="Complete onboarding"
         onPress={open}
-        activeOpacity={0.8}
         hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-        style={styles.action}
+        className="bg-transparent"
+        style={[COMPACT_CARD.action, { minHeight: 0 }]}
       >
-        {/* Web: color-mix(text-neutral-strong 16%). */}
         <View style={styles.actionFill} />
         <Text style={styles.actionText}>Start</Text>
-      </TouchableOpacity>
+      </Button>
     </View>
   );
 }
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
+  // Same size as the Settings Pro card, including a clear border where its gradient one is.
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderRadius: 12,
-    paddingVertical: 12,
-    paddingLeft: 16,
-    paddingRight: 12,
+    ...COMPACT_CARD.row,
+    borderRadius: COMPACT_CARD.radius,
+    borderWidth: COMPACT_CARD_BORDER,
+    borderColor: 'transparent',
     backgroundColor: colors.fillWeak,
   },
-  copy: { flex: 1, minWidth: 0, gap: 2 },
+  // No gap: two 20px lines match the Pro card's title and status line height.
+  copy: { flex: 1, minWidth: 0 },
   title: { ...TYPE.rowTitle, color: colors.textStrong },
   body: { ...TYPE.bodySmall, color: colors.textBase },
-  action: {
-    flexShrink: 0,
-    height: 32,
-    paddingHorizontal: 12,
-    borderRadius: 999,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   actionFill: {
     position: 'absolute', top: 0, right: 0, bottom: 0, left: 0,
     backgroundColor: colors.textStrong,

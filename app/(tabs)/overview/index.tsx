@@ -9,16 +9,15 @@ import {
   RefreshControl,
   StyleSheet,
   ImageBackground,
-  Image,
   type LayoutChangeEvent,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 /** Header height before its first layout, so the content starts below it. */
 const OVERVIEW_HEADER_HEIGHT = 60;
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import Plus from 'lucide-react-native/icons/plus';
 import { CaptureFab } from '@/components/memory/CaptureFab';
 import Zap from 'lucide-react-native/icons/zap';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
@@ -97,7 +96,7 @@ const OverviewJourneyCard = React.memo(function OverviewJourneyCard({
           <Image
             source={icon}
             style={{ width: 60, height: 60 }}
-            resizeMode="contain"
+            contentFit="contain"
           />
         ) : typeof icon === 'string' ? (
           <Text className="" style={TYPE.screenTitle}>{icon}</Text>
@@ -342,7 +341,6 @@ export default function OverviewScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }} edges={['top']}>
       {/* Floats over the content, which scrolls up beneath its frosted fade. */}
       <DashboardHeader
-        compactTitle
         floating
         title="Overview"
         onStreakPress={openStreakSheet}
@@ -474,7 +472,7 @@ export default function OverviewScreen() {
           </Animated.ScrollView>
 
           {/* Floating + capture button, revealed on scroll; opens Talk / Write / Record like Stories. */}
-          <CaptureFab icon={Plus} revealStyle={fabStyle} onTalk={handleTalk} onWrite={handleAddStory} onRecord={handleRecord} />
+          <CaptureFab revealStyle={fabStyle} onTalk={handleTalk} onWrite={handleAddStory} onRecord={handleRecord} />
         </>
       )}
 

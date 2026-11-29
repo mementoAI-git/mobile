@@ -57,10 +57,42 @@ private func statusColor(_ state: MementoRecordingAttributes.ContentState) -> Co
   state.isPaused ? .white.opacity(0.6) : live
 }
 
+/// The app stopped refreshing the card (it was closed or crashed mid-recording). The
+/// recording is recovered when Memento next opens, so the card says so instead of counting.
+private struct StoppedRecordingView: View {
+  var body: some View {
+    HStack(spacing: 12) {
+      Image(systemName: "exclamationmark.circle.fill")
+        .font(.system(size: 20, weight: .semibold))
+        .foregroundStyle(brand)
+        .frame(width: 40, height: 40)
+        .background(Circle().fill(brand.opacity(0.18)))
+      VStack(alignment: .leading, spacing: 2) {
+        Text("Recording stopped")
+          .font(.headline)
+          .foregroundStyle(.white)
+        Text("Open Memento to save what was recorded")
+          .font(.subheadline)
+          .foregroundStyle(.white.opacity(0.7))
+      }
+      Spacer(minLength: 0)
+    }
+    .padding(16)
+  }
+}
+
 private struct LockScreenRecordingView: View {
   let context: ActivityViewContext<MementoRecordingAttributes>
 
   var body: some View {
+    if context.isStale {
+      StoppedRecordingView()
+    } else {
+      liveBody
+    }
+  }
+
+  private var liveBody: some View {
     HStack(spacing: 12) {
       Image(systemName: context.state.isPaused ? "pause.circle.fill" : "waveform")
         .font(.system(size: 20, weight: .semibold))
@@ -100,7 +132,7 @@ struct RecordingLiveActivity: Widget {
       DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
           Label {
-            Text(context.state.isPaused ? "Paused" : "Recording")
+            Text(context.isStale ? "Stopped" : context.state.isPaused ? "Paused" : "Recording")
           } icon: {
             Image(systemName: context.state.isPaused ? "pause.fill" : "waveform")
           }
@@ -109,20 +141,24 @@ struct RecordingLiveActivity: Widget {
           .padding(.leading, 4)
         }
         DynamicIslandExpandedRegion(.trailing) {
-          RecordingTimer(state: context.state)
+          if !context.isStale {
+            RecordingTimer(state: context.state)
             .font(.headline)
             .foregroundStyle(.white)
             .multilineTextAlignment(.trailing)
             .padding(.trailing, 4)
+          }
         }
         DynamicIslandExpandedRegion(.bottom) {
           HStack(spacing: 12) {
-            Text("Memento")
+            Text(context.isStale ? "Open Memento to save what was recorded" : "Memento")
               .font(.subheadline)
               .foregroundStyle(.white.opacity(0.75))
             Spacer(minLength: 8)
-            PauseButton(isPaused: context.state.isPaused)
-            StopButton()
+            if !context.isStale {
+              PauseButton(isPaused: context.state.isPaused)
+              StopButton()
+            }
           }
           .padding(.horizontal, 4)
         }
@@ -130,10 +166,15 @@ struct RecordingLiveActivity: Widget {
         Image(systemName: context.state.isPaused ? "pause.fill" : "waveform")
           .foregroundStyle(context.state.isPaused ? .white.opacity(0.7) : brand)
       } compactTrailing: {
-        RecordingTimer(state: context.state)
-          .foregroundStyle(brand)
-          .frame(maxWidth: 48)
-          .multilineTextAlignment(.trailing)
+        if context.isStale {
+          Image(systemName: "exclamationmark")
+            .foregroundStyle(brand)
+        } else {
+          RecordingTimer(state: context.state)
+            .foregroundStyle(brand)
+            .frame(maxWidth: 48)
+            .multilineTextAlignment(.trailing)
+        }
       } minimal: {
         Image(systemName: context.state.isPaused ? "pause.fill" : "waveform")
           .foregroundStyle(brand)

@@ -28,11 +28,11 @@ import {
   Text,
   Modal,
   StyleSheet,
-  Image,
   ActivityIndicator,
   AppState,
   Linking,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { useSafeAreaInsets, SafeAreaProvider } from 'react-native-safe-area-context';
 import { CameraView, Camera as ExpoCamera } from 'expo-camera';

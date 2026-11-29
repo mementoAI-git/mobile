@@ -1,8 +1,7 @@
 import { useThemeColors, useThemedStyles } from '@/hooks/use-theme-colors';
-import React, { useCallback } from 'react';
+import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { TouchableOpacity } from '@/components/ui/Touchable';
-import * as Haptics from 'expo-haptics';
+import { Button } from '@/components/ui/Button';
 import type { LucideIcon } from 'lucide-react-native';
 import { COLORS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
@@ -35,15 +34,6 @@ export function PermissionRecoveryState({
   const styles = useThemedStyles(stylesBase);
   const isDark = tone === 'dark';
 
-  const handleAction = useCallback(() => {
-    Haptics.selectionAsync();
-    onAction();
-  }, [onAction]);
-
-  const handleSecondary = useCallback(() => {
-    Haptics.selectionAsync();
-    onSecondary?.();
-  }, [onSecondary]);
 
   return (
     <View style={styles.container}>
@@ -63,20 +53,16 @@ export function PermissionRecoveryState({
       </Text>
 
       <View style={styles.actions}>
-        <TouchableOpacity onPress={handleAction} activeOpacity={0.86} style={styles.primaryButton}>
-          <Text style={styles.primaryText}>{actionLabel}</Text>
-        </TouchableOpacity>
+        <Button onPress={onAction} size="lg" rounded="full" fullWidth style={styles.primaryButton}>
+          {actionLabel}
+        </Button>
 
         {secondaryLabel && onSecondary ? (
-          <TouchableOpacity
-            onPress={handleSecondary}
-            activeOpacity={0.82}
-            style={[styles.secondaryButton, isDark ? styles.darkSecondaryButton : styles.lightSecondaryButton]}
-          >
+          <Button onPress={onSecondary} variant="secondary" rounded="full" fullWidth style={styles.secondaryButton}>
             <Text style={[styles.secondaryText, { color: isDark ? COLORS.textInverse : COLORS.textBase }]}>
               {secondaryLabel}
             </Text>
-          </TouchableOpacity>
+          </Button>
         ) : null}
       </View>
     </View>
@@ -129,12 +115,7 @@ const stylesBase = StyleSheet.create({
     borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.brand,
     paddingHorizontal: responsiveSpace(24),
-  },
-  primaryText: {
-    ...TYPE.button,
-    color: COLORS.textInverse,
   },
   secondaryButton: {
     minHeight: minTouchTarget(48),
@@ -142,16 +123,6 @@ const stylesBase = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: responsiveSpace(20),
-  },
-  lightSecondaryButton: {
-    backgroundColor: COLORS.fillWeaker,
-    borderWidth: 1,
-    borderColor: COLORS.strokeWeaker,
-  },
-  darkSecondaryButton: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
   },
   secondaryText: {
     ...TYPE.buttonSmall,

@@ -16,7 +16,20 @@ export default function SettingsLayout() {
         headerShown: false,
         contentStyle: { backgroundColor: COLORS.background },
       }}
-    />
+    >
+      {/* The system sheet: iOS sheet (Liquid Glass on iOS 26), Material bottom sheet on Android. */}
+      <Stack.Screen
+        name="edit-profile"
+        options={{
+          presentation: 'formSheet',
+          sheetAllowedDetents: [1],
+          sheetGrabberVisible: true,
+          sheetExpandsWhenScrolledToEdge: false,
+          // The app's sheet colour, so the sheet follows the app's appearance rather than the system's.
+          contentStyle: { backgroundColor: COLORS.sheet },
+        }}
+      />
+    </Stack>
     </View>
   );
 }

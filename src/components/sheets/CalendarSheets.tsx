@@ -7,7 +7,7 @@ import { calendarStoryThumbnail, storiesOnDay } from '@/features/overview/story-
 import React, { useCallback, useMemo, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { SheetScrollView } from './SheetScrollView';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Button, EmptyState, Spinner } from '@/components/ui';
@@ -15,7 +15,7 @@ import { TYPE } from '@/constants/typography';
 import { useThemeColors, useResolvedAppearance } from '@/hooks/use-theme-colors';
 import { useCalendarStories } from '@/hooks/queries/use-calendar-stories';
 import type { IMemory } from '@/types';
-import { SheetActions, SHEET_FILL } from './SheetActions';
+import { SHEET_FILL } from './SheetActions';
 import { SheetHeader } from './SheetHeader';
 import { SHEET_GROUP_GAP } from '@/features/layout/sheet-safe-area';
 
@@ -32,17 +32,22 @@ export function CalendarDateSheet({ date, onSelect, onClose }: { date: Date; onS
     }
   }, [onClose, onSelect]);
   const apply = useCallback(() => {
-    Haptics.selectionAsync();
     if (choosingMonth) { setChoosingMonth(false); return; }
     onSelect(selected); onClose?.();
   }, [choosingMonth, selected, onSelect, onClose]);
   return <View style={{ ...SHEET_FILL, gap: SHEET_GROUP_GAP }}>
-    <SheetHeader title="Choose a date" onClose={onClose} closeLabel="Close date picker" />
+    {/* Android's date dialog confirms itself, so Done only shows for the month step there. */}
+    <SheetHeader
+      title="Choose a date"
+      onClose={onClose}
+      closeLabel="Close date picker"
+      onDone={choosingMonth || Platform.OS !== 'android' ? apply : undefined}
+      doneLabel={choosingMonth ? 'Choose this month' : 'Done'}
+    />
     {choosingMonth ? <View style={{ gap: 16 }}>
       <Text style={[TYPE.button, { color: colors.brand }]}>{selected.toLocaleString('en-US', { month: 'long', year: 'numeric' })}</Text>
       <MonthYearPicker value={selected} onChange={setSelected} />
     </View> : <DateTimePicker value={selected} mode="date" display={Platform.OS === 'ios' ? 'inline' : 'default'} onChange={change} themeVariant={appearance === 'light' ? 'light' : 'dark'} accentColor={colors.brand} />}
-    {(choosingMonth || Platform.OS !== 'android') && <SheetActions><Button size="lg" rounded="full" className="h-14" onPress={apply}>Done</Button></SheetActions>}
   </View>;
 }
 
@@ -83,8 +88,8 @@ export function CalendarStoriesSheet({ date, onClose }: { date: Date; onClose?: 
       closeLabel="Close stories"
       style={{ marginBottom: SHEET_GROUP_GAP }}
     />
-    <BottomSheetScrollView contentContainerStyle={{ gap: 8, paddingBottom: 24 }}>
+    <SheetScrollView contentContainerStyle={{ gap: 8, paddingBottom: 24 }}>
       {isPending ? <Spinner /> : isError ? <EmptyState title="Your stories couldn’t load" description="Please try again." actionLabel="Try again" onAction={retry} /> : stories.length ? stories.map(story => <DayStoryRow key={story._id} story={story} onSelect={select} />) : <EmptyState title="A quiet day" description="No stories were added on this date." />}
-    </BottomSheetScrollView>
+    </SheetScrollView>
   </View>;
 }

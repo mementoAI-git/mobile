@@ -1,6 +1,8 @@
 import React, { useCallback, useMemo } from 'react';
 import { Text, View } from 'react-native';
-import { Button } from '@/components/ui';
+import * as Haptics from 'expo-haptics';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import { TouchableOpacity } from '@/components/ui/Touchable';
 import type { EnrichmentCategory } from '@/constants/enrichment';
 import { TYPE } from '@/constants/typography';
 import {
@@ -15,6 +17,14 @@ import { INSIGHTS_RADIUS } from './InsightsPrimitives';
 
 type CategoryScore = { key: EnrichmentCategory; score?: number; unlocked?: boolean };
 
+const ICON_SIZE = 36;
+const ICON_GAP = 12;
+const ROW_PADDING = 14;
+
+/**
+ * One field: icon, name, description and its score meter, with a chevron.
+ * The whole row opens the field (web's Explore button).
+ */
 const FieldRow = React.memo(function FieldRow({
   field,
   score,
@@ -28,20 +38,32 @@ const FieldRow = React.memo(function FieldRow({
 }) {
   const colors = useThemeColors();
   const dark = useFieldColorsDark();
+  const locked = score?.unlocked === false;
   const value = Math.round(Math.min(100, Math.max(0, Number(score?.score) || 0)));
-  const explore = useCallback(() => onExplore(field.key), [field.key, onExplore]);
+  const explore = useCallback(() => {
+    void Haptics.selectionAsync();
+    onExplore(field.key);
+  }, [field.key, onExplore]);
   return (
-    <View
+    <TouchableOpacity
+      onPress={explore}
+      activeOpacity={0.6}
+      accessibilityRole="button"
+      accessibilityLabel={`Explore ${field.label}, ${locked ? 'unlocks soon' : `${value}%`}`}
       style={{
-        padding: 14,
-        gap: 12,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: ICON_GAP,
+        padding: ROW_PADDING,
         borderTopWidth: first ? 0 : 1,
         borderTopColor: colors.strokeWeak,
       }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <EnrichmentFieldIcon field={field.key} size={36} />
-        <View style={{ flex: 1, minWidth: 0 }}>
+      <View style={{ alignSelf: 'flex-start' }}>
+        <EnrichmentFieldIcon field={field.key} size={ICON_SIZE} />
+      </View>
+      <View style={{ flex: 1, minWidth: 0, gap: 10 }}>
+        <View>
           <Text style={[TYPE.label, { color: colors.textStrong }]} numberOfLines={1}>
             {field.label}
           </Text>
@@ -49,20 +71,15 @@ const FieldRow = React.memo(function FieldRow({
             {field.description}
           </Text>
         </View>
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        {score?.unlocked === false ? (
-          <Text style={[TYPE.metadata, { color: colors.textWeak, flex: 1 }]}>Unlocks soon</Text>
+        {locked ? (
+          <Text style={[TYPE.metadata, { color: colors.textWeak }]}>Unlocks soon</Text>
         ) : (
-          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Text style={[TYPE.label, { color: colors.textStrong, minWidth: 40, fontVariant: ['tabular-nums'] }]}>
-              {value}%
-            </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View
               accessibilityRole="progressbar"
               accessibilityLabel={`${field.label} score`}
               accessibilityValue={{ min: 0, max: 100, now: value }}
-              style={{ flex: 1, height: 3, borderRadius: 999, overflow: 'hidden', backgroundColor: colors.strokeWeak }}
+              style={{ flex: 1, height: 4, borderRadius: 999, overflow: 'hidden', backgroundColor: colors.strokeWeak }}
             >
               <View
                 style={{
@@ -73,18 +90,14 @@ const FieldRow = React.memo(function FieldRow({
                 }}
               />
             </View>
+            <Text style={[TYPE.metadata, { color: colors.textBase, minWidth: 32, textAlign: 'right', fontVariant: ['tabular-nums'] }]}>
+              {value}%
+            </Text>
           </View>
         )}
-        <Button
-          variant="outline"
-          size="sm"
-          onPress={explore}
-          accessibilityLabel={`Explore ${field.label}`}
-        >
-          Explore
-        </Button>
       </View>
-    </View>
+      <ChevronRight size={20} color={colors.textWeak} strokeWidth={1.75} />
+    </TouchableOpacity>
   );
 });
 

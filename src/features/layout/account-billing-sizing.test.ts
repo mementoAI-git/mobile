@@ -21,7 +21,10 @@ describe('account, overview, and billing sizing', () => {
     const captureSource = readFileSync('src/components/overview/OverviewCaptureCard.tsx', 'utf8');
 
     expect(captureSource).not.toContain('allowFontScaling={false}');
-    expect(captureSource).toContain('minTouchTarget');
+    // Every control is a 44pt glass button (GlassIconButton / ToolbarTextButton).
+    expect(captureSource).toContain('<GlassIconButton');
+    expect(captureSource).toContain('<ToolbarTextButton');
+    expect(captureSource).not.toContain('<TouchableOpacity');
   });
 
   test('WeeklyProgressCard divides days using flex: 1 across available width', () => {

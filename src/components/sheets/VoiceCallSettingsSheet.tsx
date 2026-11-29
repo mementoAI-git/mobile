@@ -14,7 +14,7 @@ import { useUiStore, useVoicePreferenceStore } from '@/store';
 import { useUpdateProfile } from '@/hooks/mutations/use-profile-mutation';
 import { saveCallVoice } from '@/features/chat/voice-call-voice';
 import { SheetHeader } from './SheetHeader';
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { SheetScrollView } from '@/components/sheets/SheetScrollView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SHEET_GROUP_GAP, SHEET_SECTION_GAP, getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
 
@@ -65,7 +65,7 @@ export function VoiceCallSettingsSheet({ selectedVoiceId, onSaved, onClose }: Vo
     // Header and actions stay put; the settings between them scroll.
     <View style={{ flex: 1, paddingHorizontal: 20, paddingBottom: getSheetActionsBottomPadding(insets.bottom), gap: SHEET_GROUP_GAP }}>
       <SheetHeader title="Settings" onClose={onClose} closeLabel="Close voice settings" />
-      <BottomSheetScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: SHEET_SECTION_GAP, paddingBottom: 8 }} showsVerticalScrollIndicator={false}>
+      <SheetScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: SHEET_SECTION_GAP, paddingBottom: 8 }} showsVerticalScrollIndicator={false}>
       <VoiceLanguageSelect value={language} onChange={setLanguage} disabled={saving} />
       {/* Applies from the next conversation; the current one keeps recording (or not). */}
       <View className="min-h-16 flex-row items-center gap-4 rounded-2xl border bg-card px-4 py-3" style={{ borderColor: COLORS.strokeWeak }}>
@@ -102,7 +102,7 @@ export function VoiceCallSettingsSheet({ selectedVoiceId, onSaved, onClose }: Vo
         })}
       </View>
       </View>
-      </BottomSheetScrollView>
+      </SheetScrollView>
       <View style={{ gap: 12 }}>
         <View className="flex-row gap-3">
           <Button variant="secondary" size="lg" rounded="full" className="h-14 flex-1" onPress={onClose}>Dismiss</Button>

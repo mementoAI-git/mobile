@@ -1,3 +1,4 @@
+import '@/components/ui/expo-image-interop';
 import { RecordingSessionProvider } from '@/features/overview/recording-session';
 import { AppTabBar } from '@/components/TabBar';
 import { FloatingActionHost } from '@/components/memory/FloatingActionLayer';
@@ -8,6 +9,7 @@ import '../global.css';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   StyleSheet,
+  View,
   Platform,
   LogBox,
   StatusBar as RNStatusBar,
@@ -334,6 +336,25 @@ function RootLayout() {
     string | null
   >(null);
 
+  // True once the first screen is the one the session wants. `/` opens on onboarding
+  // until the session routes a signed-in person to Overview; the native splash stays up
+  // until then, so that first screen never flashes.
+  const [routeSettled, setRouteSettled] = useState(false);
+  const launchRedirectedRef = React.useRef(false);
+  const settleOnTransitionEndRef = React.useRef(false);
+  /** The top-level route a launch redirect goes to, e.g. "(tabs)" for /(tabs)/overview. */
+  const redirectTargetRef = React.useRef<string | null>(null);
+  // Lift the cover when the redirected-to screen has finished coming in (not when the
+  // first screen finished appearing, which also ends a transition).
+  const stackListeners = React.useCallback(({ route }: { route: { name: string } }) => ({
+    transitionEnd: (event: { data?: { closing?: boolean } }) => {
+      if (!settleOnTransitionEndRef.current || event.data?.closing) return;
+      if (route.name !== redirectTargetRef.current) return;
+      settleOnTransitionEndRef.current = false;
+      setRouteSettled(true);
+    },
+  }), []);
+
   const [showAnimatedSplash, setShowAnimatedSplash] =
     useState(true);
 
@@ -342,6 +363,10 @@ function RootLayout() {
 
   const [hasSeenSplash, setHasSeenSplash] =
     useState<boolean | null>(null);
+
+  // The animated splash plays on first launch only; afterwards the app opens straight
+  // from the native splash as soon as it's ready.
+  const playSplash = showAnimatedSplash && hasSeenSplash === false;
 
   const hideNativeSplash = useCallback(async () => {
     await SplashScreen.hideAsync().catch(() => { });
@@ -437,6 +462,14 @@ function RootLayout() {
     sessionStable &&
     Boolean(fontsLoaded);
 
+  // Never hold the native splash for long: if routing hasn't settled shortly after the
+  // app is ready (an unexpected route loop), show the app anyway.
+  useEffect(() => {
+    if (!appReady || routeSettled) return;
+    const timer = setTimeout(() => setRouteSettled(true), ROUTE_SETTLE_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [appReady, routeSettled]);
+
   useEffect(() => {
     useUiStore.getState().setAppReady(appReady);
   }, [appReady]);
@@ -444,8 +477,8 @@ function RootLayout() {
   // A restored appearance can settle before the animated splash lays out.
   // Once content is ready, never leave the native launch cover over the app.
   useEffect(() => {
-    if (appReady) void hideNativeSplash();
-  }, [appReady, hideNativeSplash]);
+    if (appReady && routeSettled) void hideNativeSplash();
+  }, [appReady, hideNativeSplash, routeSettled]);
 
   // Expo Observe time-to-interactive: the app is ready AND the animated splash
   // is gone, i.e. the user can actually use it. Reported once per launch.
@@ -454,10 +487,10 @@ function RootLayout() {
   const { markInteractive } = useObserve();
   const markedInteractiveRef = React.useRef(false);
   useEffect(() => {
-    if (!appReady || showAnimatedSplash || markedInteractiveRef.current) return;
+    if (!appReady || playSplash || markedInteractiveRef.current) return;
     markedInteractiveRef.current = true;
     markInteractive({ params: { firstLaunch: hasSeenSplash === false } });
-  }, [appReady, hasSeenSplash, markInteractive, showAnimatedSplash]);
+  }, [appReady, hasSeenSplash, markInteractive, playSplash]);
 
   // ---------------------------------------------------------------------------
   // Auth-driven navigation
@@ -492,6 +525,20 @@ function RootLayout() {
     const action = getSessionRouteAction(snapshot);
 
     if (action.type === 'none') {
+      // On the right screen: the splash can go. A signed-in person whose profile (and so
+      // onboarding status) hasn't loaded yet isn't routed yet, so that doesn't count.
+      // The first screen isn't known for a moment during launch (no route group yet).
+      const routed = Boolean(snapshot.group) && (phase === 'anonymous' || (phase === 'authenticated' && snapshot.onboardingStatus));
+      if (routed) {
+        // After a launch redirect, wait out the screen transition so the screen being
+        // replaced doesn't show as it animates away.
+        if (launchRedirectedRef.current) {
+          settleOnTransitionEndRef.current = true;
+          setTimeout(() => setRouteSettled(true), ROUTE_TRANSITION_FALLBACK_MS);
+        } else {
+          setRouteSettled(true);
+        }
+      }
       return;
     }
 
@@ -517,6 +564,8 @@ function RootLayout() {
       ui.takePendingDeepLink();
     }
 
+    launchRedirectedRef.current = true;
+    redirectTargetRef.current = String(action.href).split('/').filter(Boolean)[0] ?? null;
     router.replace(action.href);
   }, [
     navigationReady,
@@ -587,6 +636,7 @@ function RootLayout() {
                           screenOptions={{
                             headerShown: false,
                           }}
+                          screenListeners={stackListeners}
                         >
                           <Stack.Screen name="(auth)" />
 
@@ -713,6 +763,28 @@ function RootLayout() {
                             }}
                           />
 
+                          {/* Native sheets (formSheet) for app sheets marked `native` in SheetManager. */}
+                          <Stack.Screen
+                            name="native-sheet"
+                            options={{
+                              presentation: 'formSheet',
+                              sheetGrabberVisible: true,
+                              sheetAllowedDetents: 'fitToContents',
+                              contentStyle: { backgroundColor: COLORS.sheet },
+                            }}
+                          />
+
+                          {/* A picker opened from inside a native sheet stacks over it. */}
+                          <Stack.Screen
+                            name="native-sheet-stacked"
+                            options={{
+                              presentation: 'formSheet',
+                              sheetGrabberVisible: true,
+                              sheetAllowedDetents: [0.92],
+                              contentStyle: { backgroundColor: COLORS.sheet },
+                            }}
+                          />
+
                           <Stack.Screen name="accept-invite/[id]" />
 
                           <Stack.Screen name="+not-found" />
@@ -723,6 +795,11 @@ function RootLayout() {
                       </AppMenuLayout>
 
                       <SheetManager />
+                      {/* Until the first screen is the session's (e.g. Overview, not the onboarding
+                          screen the root URL opens on), cover it, so a wrong screen never flashes. */}
+                      {!routeSettled && (
+                        <View pointerEvents="auto" style={[StyleSheet.absoluteFill, { backgroundColor: COLORS.canvas }]} />
+                      )}
                       <AppSwitcherPrivacyBlur />
                       <VaultLockoutScreen />
                     </VoiceCallProvider>
@@ -737,11 +814,8 @@ function RootLayout() {
       </GestureHandlerRootView>
       </AppearanceProvider>
 
-      {showAnimatedSplash && (
+      {playSplash && (
         <AnimatedSplash
-          // Returning users get a ~1.3s brand hold instead of the full 8s
-          // cinematic — the full replay bought nothing after first launch.
-          replaySpeed={hasSeenSplash === true ? 6 : 1}
           onReady={hideNativeSplash}
           onDone={() => {
             void AsyncStorage.setItem(
@@ -759,6 +833,11 @@ function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+/** Longest the native splash waits for the first screen to settle once the app is ready. */
+const ROUTE_SETTLE_TIMEOUT_MS = 3000;
+/** After a launch redirect the cover lifts when the replace transition ends; this is the backstop. */
+const ROUTE_TRANSITION_FALLBACK_MS = 1500;
 
 // Only wrap with Sentry when it has been initialized.
 // Calling Sentry.wrap() before Sentry.init() causes tracing issues.

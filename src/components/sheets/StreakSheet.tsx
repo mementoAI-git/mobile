@@ -1,12 +1,11 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
-import { TouchableOpacity } from '@/components/ui/Touchable';
-import { BottomSheetView } from '@gorhom/bottom-sheet';
+import { View, Text, StyleSheet } from 'react-native';
+import { Image } from 'expo-image';
+import { SheetCloseButton } from '@/components/ui/SheetBarButton';
+import { SheetView } from './SheetScrollView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import X from 'lucide-react-native/icons/x';
-import * as Haptics from 'expo-haptics';
 import Animated, {
   useSharedValue,
   useAnimatedProps,
@@ -103,28 +102,10 @@ export function StreakSheet() {
   const CIRCLE_SIZE = 120;
 
   return (
-    <BottomSheetView style={{ paddingTop: 8, paddingBottom: getSheetActionsBottomPadding(insets.bottom) }}>
+    <SheetView style={{ paddingTop: 8, paddingBottom: getSheetActionsBottomPadding(insets.bottom) }}>
       {/* ── Top close button ── */}
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 20, marginBottom: 8 }}>
-        <TouchableOpacity
-          onPress={() => {
-            Haptics.selectionAsync();
-            closeSheet();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel="Close streak"
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: 22,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: COLORS.fillWeak,
-          }}
-          activeOpacity={0.7}
-        >
-          <X size={20} color={COLORS.textStrong} />
-        </TouchableOpacity>
+        <SheetCloseButton accessibilityLabel="Close streak" onPress={closeSheet} />
       </View>
 
       {/* ── Animated arc + flame + overlapping day count ─────────── */}
@@ -133,7 +114,7 @@ export function StreakSheet() {
           {/* Outer container — arc SVG is absolutely positioned inside */}
           <View style={{ width: CIRCLE_SIZE, height: CIRCLE_SIZE, alignItems: 'center', justifyContent: 'center' }}>
             <StreakArc size={CIRCLE_SIZE} />
-            <Image source={STREAK_FLAME} style={{ width: 72, height: 72 }} resizeMode="contain" />
+            <Image source={STREAK_FLAME} style={{ width: 72, height: 72 }} contentFit="contain" />
           </View>
           {/* Number overlaps the bottom of the arc ring */}
           <Text style={{
@@ -274,6 +255,6 @@ export function StreakSheet() {
           Reflect daily to keep your memory archive alive and unlock deeper life insights.
         </Text>
       </View>
-    </BottomSheetView>
+    </SheetView>
   );
 }

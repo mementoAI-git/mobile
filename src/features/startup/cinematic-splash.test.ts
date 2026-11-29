@@ -70,7 +70,9 @@ describe('cinematic startup splash', () => {
     }
     expect(layout).toContain('<AnimatedSplash');
     expect(layout).toContain('onReady={hideNativeSplash}');
-    expect(layout).toContain('replaySpeed={hasSeenSplash === true ? 6 : 1}');
+    // First launch only: returning users open straight from the native splash.
+    expect(layout).toContain('const playSplash = showAnimatedSplash && hasSeenSplash === false;');
+    expect(layout).toContain('{playSplash && (');
     expect(layout.match(/SplashScreen\.hideAsync\(\)/g)).toHaveLength(1);
     expect(layout).toContain('setShowAnimatedSplash(false)');
 
@@ -107,4 +109,16 @@ describe('cinematic startup splash', () => {
       }
     }
   });
+});
+test('returning launches open on the right screen: covered until the first route settles', async () => {
+  const layout = await Bun.file(new URL('../../../app/_layout.tsx', import.meta.url)).text();
+  // The native splash and an in-app cover stay until the session's screen is showing.
+  expect(layout).toContain('if (appReady && routeSettled) void hideNativeSplash();');
+  expect(layout).toContain('{!routeSettled && (');
+  // Not settled while the route group or the signed-in person's onboarding status is unknown.
+  expect(layout).toContain("Boolean(snapshot.group) && (phase === 'anonymous' || (phase === 'authenticated' && snapshot.onboardingStatus))");
+  // After a launch redirect, lifted when the redirected-to screen finishes coming in, with backstops.
+  expect(layout).toContain('screenListeners={stackListeners}');
+  expect(layout).toContain('ROUTE_TRANSITION_FALLBACK_MS');
+  expect(layout).toContain('ROUTE_SETTLE_TIMEOUT_MS');
 });

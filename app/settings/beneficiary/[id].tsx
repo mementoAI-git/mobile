@@ -3,10 +3,11 @@ import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 import React, { useCallback, useMemo } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
+import { GlassIconButton } from '@/components/ui/GlassIconButton';
+import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
-import UserRoundPen from 'lucide-react-native/icons/user-round-pen';
 import Trash2 from 'lucide-react-native/icons/trash';
 import MailWarning from 'lucide-react-native/icons/mail-warning';
 import MailPlus from 'lucide-react-native/icons/mail-plus';
@@ -23,6 +24,7 @@ import { GROUP_COLOR_PALETTE } from '@/features/beneficiaries/sheet-forms';
 import { TYPE } from '@/constants/typography';
 import { minTouchTarget, radius } from '@/constants/responsive';
 import { getSettingsHeaderLayout } from '@/features/settings/settings-header-layout';
+import { SCREEN_HEADER_ROW } from '@/components/ui/screen-header-layout';
 
 const layout = getSettingsHeaderLayout();
 
@@ -140,14 +142,12 @@ export default function BeneficiaryDetailScreen() {
     return (
       <SafeAreaView className="flex-1 bg-background" edges={['top']}>
         <View style={styles.header}>
-          <TouchableOpacity
+          <GlassIconButton
+            symbol="arrow.left"
+            fallbackIcon={<ArrowLeft size={layout.iconSize} color={COLORS.textStrong} />}
             onPress={handleBack}
-            activeOpacity={0.78}
-            style={styles.backButton}
             accessibilityLabel="Go back"
-          >
-            <ArrowLeft size={23} color={COLORS.textBase} />
-          </TouchableOpacity>
+          />
         </View>
         <EmptyState
           icon={UserRound}
@@ -170,32 +170,22 @@ export default function BeneficiaryDetailScreen() {
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       {/* ── Header ── */}
       <View style={styles.header}>
-        <TouchableOpacity
+        <GlassIconButton
+          symbol="arrow.left"
+          fallbackIcon={<ArrowLeft size={layout.iconSize} color={COLORS.textStrong} />}
           onPress={handleBack}
-          activeOpacity={0.78}
-          style={styles.backButton}
           accessibilityLabel="Go back"
-        >
-          <ArrowLeft size={layout.iconSize} color={COLORS.textBase} />
-        </TouchableOpacity>
+        />
         
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TouchableOpacity
-            onPress={handleEditUser}
-            activeOpacity={0.78}
-            style={styles.actionPill}
-          >
-            <UserRoundPen size={16} color={COLORS.textStrong} style={{ marginRight: 6 }} />
-            <Text style={{ ...TYPE.label, color: COLORS.textStrong }}>Edit User</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity
+          <ToolbarTextButton label="Edit" onPress={handleEditUser} accessibilityLabel={`Edit ${name}`} />
+          <GlassIconButton
+            symbol="trash"
+            color={COLORS.error}
+            fallbackIcon={<Trash2 size={20} color={COLORS.error} />}
             onPress={handleRemoveUser}
-            activeOpacity={0.78}
-            style={styles.iconButton}
-          >
-            <Trash2 size={20} color={COLORS.error} />
-          </TouchableOpacity>
+            accessibilityLabel={`Remove ${name}`}
+          />
         </View>
       </View>
 
@@ -336,30 +326,9 @@ export default function BeneficiaryDetailScreen() {
 }
 
 const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
-  header: {
-    height: layout.height,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: layout.horizontalPadding,
-  },
+  // Same row as every page header, so the back button sits where it does on other Settings pages.
+  header: SCREEN_HEADER_ROW,
   backButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.fillWeak,
-  },
-  actionPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    height: 44,
-    paddingHorizontal: 16,
-    borderRadius: 22,
-    backgroundColor: COLORS.fillWeak,
-  },
-  iconButton: {
     width: 44,
     height: 44,
     borderRadius: 22,

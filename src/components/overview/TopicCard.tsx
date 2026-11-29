@@ -1,5 +1,6 @@
 import React, { useCallback } from 'react';
-import { View, Image, Text, type ImageSourcePropType } from 'react-native';
+import { View, Text, type ImageSourcePropType } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import * as Haptics from 'expo-haptics';
 import { TYPE } from '@/constants/typography';
@@ -48,7 +49,7 @@ export const TopicCard = React.memo(function TopicCard({ title, image, category,
         style={{ width: fullWidth ? '100%' : 240 }}
       >
         <View className="w-full overflow-hidden rounded-xl bg-fill-weak" style={{ height: imageHeight }}>
-          {image && <Image source={image} className="w-full h-full" resizeMode="cover" accessibilityElementsHidden />}
+          {image && <Image source={image} className="w-full h-full" contentFit="cover" accessibilityElementsHidden />}
           {category ? (
             <View className="absolute top-2.5 left-2.5 right-2.5 items-start">
               {/* Fixed media overlay: reads on any photo, in every theme. */}

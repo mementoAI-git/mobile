@@ -1,21 +1,23 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, useReducedMotion, withTiming } from 'react-native-reanimated';
+import { MOTION } from '@/constants/motion';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useQueryClient } from '@tanstack/react-query';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Settings from 'lucide-react-native/icons/settings';
 import Archive from 'lucide-react-native/icons/archive';
-import { TouchableOpacity } from '@/components/ui/Touchable';
+import { GlassIconButton } from '@/components/ui/GlassIconButton';
+import { GlassTabs } from '@/components/ui/GlassTabs';
 import { EnrichmentFieldsList } from '@/components/insights/EnrichmentFieldsList';
 import {
   EnrichmentFieldDetail,
   InsightDetail,
   ObservationDetail,
 } from '@/components/insights/InsightDetailViews';
-import { InsightsMessage } from '@/components/insights/InsightsPrimitives';
+import { EMPTY_ICON_SIZE, InsightsMessage } from '@/components/insights/InsightsPrimitives';
 import { InsightsPanel } from '@/components/insights/InsightsPanel';
 import { MemoryStatistics } from '@/components/insights/MemoryStatistics';
 import { MilestonesPanel } from '@/components/insights/MilestonesPanel';
@@ -42,6 +44,25 @@ type DetailView =
   | { kind: 'insight'; insight: Insight }
   | { kind: 'observation'; item: ObservationItem }
   | { kind: 'field'; field: EnrichmentCategory };
+
+function sectionIndex(key: InsightsSection) {
+  return INSIGHTS_SECTIONS.findIndex((entry) => entry.key === key);
+}
+
+/**
+ * transitions.dev "Page side-by-side": the new section fades in while sliding 8px from
+ * the side of the tab that was picked (250ms, ease-smooth-out).
+ */
+function pageSlideIn(from: 1 | -1) {
+  return () => {
+    'worklet';
+    const timing = { duration: MOTION.durationFast, easing: MOTION.easeSmoothOut };
+    return {
+      initialValues: { opacity: 0, transform: [{ translateX: from * MOTION.distanceBase }] },
+      animations: { opacity: withTiming(1, timing), transform: [{ translateX: withTiming(0, timing) }] },
+    };
+  };
+}
 
 function toSection(value: unknown): InsightsSection | undefined {
   return INSIGHTS_SECTIONS.find((entry) => entry.key === value)?.key;
@@ -124,21 +145,31 @@ export default function InsightsScreen() {
     }, [history.length]),
   );
 
+  // In a details page the back arrow returns to the list, like Android back.
   const handleBack = useCallback(() => {
+    if (history.length) {
+      goBack();
+      return;
+    }
     Haptics.selectionAsync();
     if (router.canGoBack()) router.back();
     else router.replace('/account');
-  }, [router]);
+  }, [goBack, history.length, router]);
 
   const handleSettings = useCallback(() => {
     Haptics.selectionAsync();
     router.push('/settings');
   }, [router]);
 
+  // The tabs fire the haptic. Remember which side the new section is on, so it slides in from there.
+  const slideFrom = useRef<1 | -1>(1);
   const selectSection = useCallback((next: InsightsSection) => {
-    Haptics.selectionAsync();
-    setSection(next);
+    setSection((current) => {
+      slideFrom.current = sectionIndex(next) >= sectionIndex(current) ? 1 : -1;
+      return next;
+    });
   }, []);
+  const reducedMotion = useReducedMotion();
 
   const openObservation = useCallback((item: ObservationItem) => openView({ kind: 'observation', item }), [openView]);
   const openInsight = useCallback((insight: Insight) => openView({ kind: 'insight', insight }), [openView]);
@@ -184,7 +215,7 @@ export default function InsightsScreen() {
       return <InsightsMessage loading body={generating ? 'Going through what you’ve shared…' : 'Loading your insights…'} />;
     }
     if (!items.length) {
-      return <InsightsMessage icon={<Archive size={32} color={colors.textWeak} />} title={emptyTitle} body={emptyBody} />;
+      return <InsightsMessage icon={<Archive size={EMPTY_ICON_SIZE} color={colors.textWeak} strokeWidth={1.75} />} title={emptyTitle} body={emptyBody} />;
     }
     return <ObservationList items={items} onOpen={openObservation} />;
   };
@@ -195,7 +226,7 @@ export default function InsightsScreen() {
         return renderNotes(
           observations,
           'Your observations are taking shape',
-          'Keep saving memories and reflecting. What Memento notices about you will appear here.',
+          'What Memento notices about you will appear here.',
         );
       case 'insights':
         return <InsightsPanel onOpen={openInsight} />;
@@ -203,7 +234,7 @@ export default function InsightsScreen() {
         return renderNotes(
           preferences,
           'No preferences yet',
-          'As you share what you like and dislike, your preferences will appear here.',
+          'Your likes and dislikes will appear here.',
         );
       case 'enrichment':
         return <EnrichmentFieldsList onExplore={openField} />;
@@ -215,24 +246,18 @@ export default function InsightsScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <View style={styles.header}>
-        <TouchableOpacity
+        <GlassIconButton
+          symbol="arrow.left"
+          fallbackIcon={<ArrowLeft size={22} color={colors.textBase} strokeWidth={2.2} />}
           onPress={handleBack}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          activeOpacity={0.78}
-          style={styles.headerButton}
-        >
-          <ArrowLeft size={22} color={colors.textBase} strokeWidth={2.2} />
-        </TouchableOpacity>
-        <TouchableOpacity
+          accessibilityLabel={history.length ? 'Back to insights' : 'Go back'}
+        />
+        <GlassIconButton
+          symbol="gearshape"
+          fallbackIcon={<Settings size={22} color={colors.textBase} strokeWidth={2.2} />}
           onPress={handleSettings}
-          accessibilityRole="button"
           accessibilityLabel="Open settings"
-          activeOpacity={0.78}
-          style={styles.headerButton}
-        >
-          <Settings size={22} color={colors.textBase} strokeWidth={2.2} />
-        </TouchableOpacity>
+        />
       </View>
 
       <ScrollView
@@ -244,53 +269,39 @@ export default function InsightsScreen() {
         {view ? (
           <View key={history.length}>
             {view.kind === 'insight' ? (
-              <InsightDetail insight={view.insight} onBack={goBack} onView={viewSource} />
+              <InsightDetail insight={view.insight} onView={viewSource} />
             ) : view.kind === 'observation' ? (
-              <ObservationDetail item={view.item} onBack={goBack} onView={viewSource} />
+              <ObservationDetail item={view.item} onView={viewSource} />
             ) : (
-              <EnrichmentFieldDetail field={view.field} onBack={goBack} onView={viewSource} onReflect={reflectOn} />
+              <EnrichmentFieldDetail field={view.field} onView={viewSource} onReflect={reflectOn} />
             )}
           </View>
         ) : (
           <>
-            <Animated.Text
-              entering={FadeInDown.duration(600)}
-              accessibilityRole="header"
-              style={[TYPE.screenTitle, { color: colors.textStrong }]}
-            >
-              My <Text style={TYPE.screenTitleAccent}>insights</Text>
-            </Animated.Text>
-
-            <Animated.View entering={FadeInDown.duration(600).delay(100)}>
-              <MemoryStatistics />
-            </Animated.View>
-
-            <Animated.View entering={FadeInDown.duration(600).delay(200)} style={{ gap: 24 }}>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.tabsScroller}
-                contentContainerStyle={styles.tabs}
-                accessibilityRole="tablist"
+            {/* The title and its statistics read as one block (24px); the sections sit 40px below. */}
+            <View style={{ gap: 24 }}>
+              <Animated.Text
+                entering={FadeInDown.duration(600)}
+                accessibilityRole="header"
+                style={[TYPE.screenTitle, { color: colors.textStrong }]}
               >
-                {INSIGHTS_SECTIONS.map((tab) => {
-                  const selected = section === tab.key;
-                  return (
-                    <TouchableOpacity
-                      key={tab.key}
-                      onPress={() => selectSection(tab.key)}
-                      activeOpacity={0.8}
-                      accessibilityRole="tab"
-                      accessibilityState={{ selected }}
-                      style={[styles.tab, selected && styles.activeTab]}
-                    >
-                      <Text style={[styles.tabText, selected && styles.activeTabText]}>{tab.label}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
+                My <Text style={TYPE.screenTitleAccent}>insights</Text>
+              </Animated.Text>
 
-              <Animated.View key={section} entering={FadeIn.duration(300)}>
+              <Animated.View entering={FadeInDown.duration(600).delay(100)}>
+                <MemoryStatistics />
+              </Animated.View>
+            </View>
+
+            <Animated.View entering={FadeInDown.duration(600).delay(200)} style={{ gap: 20 }}>
+              <GlassTabs
+                tabs={INSIGHTS_SECTIONS}
+                selected={section}
+                onSelect={selectSection}
+                accessibilityLabel="Insights sections"
+              />
+
+              <Animated.View key={section} entering={reducedMotion ? undefined : pageSlideIn(slideFrom.current)}>
                 {renderSection()}
               </Animated.View>
             </Animated.View>
@@ -309,49 +320,12 @@ const createStyles = (colors: ThemeColors) => ({
     alignItems: 'center' as const,
     justifyContent: 'space-between' as const,
   },
-  headerButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.strokeWeaker,
-  },
   content: {
     paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 64,
-    // Title, statistics and the sections tabs sit 40px apart (main-screen sections).
+    // The title block and the sections sit 40px apart (main-screen sections).
     gap: 40,
   },
   // The tabs scroll edge to edge while lining up with the 16px gutter.
-  tabsScroller: {
-    marginHorizontal: -16,
-  },
-  tabs: {
-    paddingHorizontal: 16,
-    gap: 8,
-  },
-  tab: {
-    height: 40,
-    paddingHorizontal: 18,
-    borderRadius: 999,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-    borderWidth: 1,
-    borderColor: colors.strokeWeak,
-  },
-  activeTab: {
-    backgroundColor: colors.activeFill,
-    borderColor: 'transparent',
-  },
-  tabText: {
-    color: colors.textBase,
-    ...TYPE.label,
-  },
-  activeTabText: {
-    color: colors.activeText,
-  },
 });

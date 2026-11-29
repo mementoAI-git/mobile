@@ -73,6 +73,6 @@ describe('sheet typography roles', () => {
     expect(memoryActions).not.toContain('...TYPE.bodyLarge, color: COLORS.textStrong');
     expect(memoryActions).not.toContain('...TYPE.bodyLarge, color: COLORS.textInverse');
     expect(memoryActions).not.toContain('...TYPE.bodyLarge, color: COLORS.error');
-    expect(memoryActions).toContain('...TYPE.button, color: COLORS.textStrong');
+    expect(memoryActions).toContain('[TYPE.button, { color: colors.error }]');
   });
 });

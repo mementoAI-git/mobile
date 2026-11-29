@@ -40,7 +40,7 @@ test('keeps the sheet close control exactly square', async () => {
   const sheet = await Bun.file('src/components/sheets/QuickCaptureSheet.tsx').text();
   const header = await Bun.file('src/components/sheets/SheetHeader.tsx').text();
   expect(sheet).toContain('<SheetHeader');
-  expect(header).toContain('style={SHEET_CLOSE_BUTTON_STYLE}');
+  expect(header).toContain('<SheetCloseButton');
 });
 
 test('centers standard sheet titles with their close controls', async () => {
@@ -55,9 +55,18 @@ test('bottom CTAs sit 8px above the home indicator', async () => {
   const { getSheetActionsBottomPadding } = await import('./sheet-safe-area');
   expect(getSheetActionsBottomPadding(34)).toBe(42);
   expect(getSheetActionsBottomPadding(0)).toBe(20);
-  const editor = await Bun.file('app/editor.tsx').text();
-  expect(editor).toContain('paddingBottom: getSheetActionsBottomPadding(insets.bottom)');
-  expect(editor).not.toContain('insets.bottom + 24');
+  // The editor's publish sheet is a stacked native sheet; its route pads the bottom.
+  const stacked = await Bun.file('app/native-sheet-stacked.tsx').text();
+  expect(stacked).toContain('paddingBottom: getNativeSheetBottomPadding(insets.bottom, Platform.OS)');
+});
+
+test('native sheets leave the home indicator to iOS and pad it themselves on Android', async () => {
+  const { getNativeSheetBottomPadding } = await import('./sheet-safe-area');
+  // iOS keeps sheet content clear of the home indicator; a floating iOS 26 sheet never reaches it.
+  expect(getNativeSheetBottomPadding(34, 'ios')).toBe(8);
+  expect(getNativeSheetBottomPadding(34, 'android')).toBe(42);
+  const sheet = await Bun.file('app/native-sheet.tsx').text();
+  expect(sheet).toContain('paddingBottom: getNativeSheetBottomPadding(insets.bottom, Platform.OS)');
 });
 
 test('every sheet places its bottom CTA with the shared helper', async () => {
@@ -66,7 +75,6 @@ test('every sheet places its bottom CTA with the shared helper', async () => {
     'src/components/sheets/MemoryInsightsSheet.tsx', 'src/components/sheets/StreakSheet.tsx', 'src/components/sheets/VoiceCallSettingsSheet.tsx',
     'src/components/sheets/PreviewCapsuleModal.tsx', 'src/components/sheets/SelectFromMemoryModal.tsx', 'src/components/sheets/SelectFromMediaModal.tsx',
     'src/components/sheets/PublishPrivacySheet.tsx', 'src/components/capsule/StylePicker.tsx', 'src/components/ui/ConfirmDialog.tsx',
-    'src/components/chat/ChatAttachmentPickerSheet.tsx',
   ];
   for (const file of files) {
     const source = await Bun.file(file).text();
@@ -77,9 +85,9 @@ test('every sheet places its bottom CTA with the shared helper', async () => {
 
 test('sheets with bottom buttons pin them with SheetActions on a filling root', async () => {
   const sheets = [
-    'AppearanceSheet', 'CalendarSheets', 'BeneficiaryActionsSheet', 'EditAboutMeSheet', 'GuardianLensSheet',
+    'BeneficiaryActionsSheet', 'EditAboutMeSheet', 'GuardianLensSheet',
     'ExportArchiveSheet', 'DailyRitualSheet', 'CapsuleSealedSheet', 'UpgradePromptSheet', 'CelebrationSheet',
-    'DigitalMindSheet', 'ObservationNoteSheet', 'FeedbackSheet', 'ShareMemorySheet',
+    'ObservationNoteSheet', 'FeedbackSheet', 'ShareMemorySheet',
   ];
   for (const sheet of sheets) {
     const source = await Bun.file(`src/components/sheets/${sheet}.tsx`).text();
@@ -88,4 +96,12 @@ test('sheets with bottom buttons pin them with SheetActions on a filling root', 
   }
   const actions = await Bun.file('src/components/sheets/SheetActions.tsx').text();
   expect(actions).toContain("marginTop: 'auto'");
+});
+
+test('sheets that confirm in place show the iOS Done checkmark in the header', async () => {
+  for (const sheet of ['AppearanceSheet', 'CalendarSheets', 'StoryDetailsSheet', 'DigitalMindSheet']) {
+    const source = await Bun.file(`src/components/sheets/${sheet}.tsx`).text();
+    expect(source, sheet).toContain('onDone={');
+    expect(source, sheet).not.toContain('>Done</Button>');
+  }
 });

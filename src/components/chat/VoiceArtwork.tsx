@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, type ImageSourcePropType, StyleSheet, View } from 'react-native';
+import { type ImageSourcePropType, StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { VoiceDefinition, VoiceId } from '@/features/chat/voice-catalog';
 
@@ -21,7 +22,7 @@ export function VoiceArtwork({ voice, size }: VoiceArtworkProps) {
   return (
     <View accessibilityLabel={`${voice.name} voice artwork`} style={{ borderRadius: size / 2, height: size, overflow: 'hidden', width: size }}>
       {source ? (
-        <Image source={source} resizeMode="cover" style={styles.fill} />
+        <Image source={source} contentFit="cover" style={styles.fill} />
       ) : (
         <LinearGradient
           colors={voice.placeholderColors}

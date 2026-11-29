@@ -1,28 +1,24 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
-import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
-import { View, Text, ActivityIndicator, Keyboard, TextInput as RNTextInput, Platform } from 'react-native';
-import { TouchableOpacity } from '@/components/ui/Touchable';
-import Mic from 'lucide-react-native/icons/mic';
-import Send from 'lucide-react-native/icons/send';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { View, Text } from 'react-native';
+import { GlassIconButton } from '@/components/ui/GlassIconButton';
+import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
 import ImageIcon from 'lucide-react-native/icons/image';
 import { SheetHeader } from './SheetHeader';
 import { SHEET_GROUP_GAP } from '@/features/layout/sheet-safe-area';
 import { useQuickCapture } from '@/hooks/mutations/use-quick-capture';
-import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { SheetTextInput } from './SheetScrollView';
 import { useUiStore } from '@/store';
 import { useFileUpload } from '@/hooks/mutations/use-file-upload';
-import { useAudioRecorder } from '@/hooks/use-audio-recorder';
 import * as ImagePicker from 'expo-image-picker';
 import { requestLibraryPickerAccess } from '@/features/media/library-picker-access';
 
 import { COLORS, FONTS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
-import { RecordingIconButton } from '@/components/ui/RecordingIconButton';
-import { RecordingStatus } from '@/components/ui/RecordingStatus';
 import { LinkPreviews } from '@/components/ui/LinkPreview';
 import type { IDailyPromptCapture } from '@/types';
 import { toast } from '@/components/ui/Toast';
-import { isPermissionGranted, type PermissionLike } from '@/lib/permission-recovery';
+import { isPermissionGranted } from '@/lib/permission-recovery';
 import { showPermissionRecoveryAlert } from '@/lib/show-permission-recovery-alert';
 import { getMediaUploadInput } from '@/features/media/attachments';
 import {
@@ -37,26 +33,13 @@ export function QuickCaptureSheet({ onClose }: { onClose?: () => void }) {
   const [text, setText] = useState<string>('');
   const [isPickingImage, setIsPickingImage] = useState<boolean>(false);
 
-  // Cast to any: BottomSheetTextInput ref type doesn't perfectly overlap RNTextInput
+  // Cast to any: SheetTextInput ref type doesn't perfectly overlap RNTextInput
   const inputRef = useRef<any>(null);
   // Guard state updates after the sheet has been closed/unmounted
   const isMountedRef = useRef(true);
   useEffect(() => {
     return () => { isMountedRef.current = false; };
   }, []);
-  const handleMicrophonePermissionDenied = useCallback((permission: PermissionLike) => {
-    showPermissionRecoveryAlert({
-      permission,
-      title: 'Microphone is off',
-      description: 'Allow microphone access to add a voice note to this quick capture.',
-      settingsDescription: 'Microphone access is turned off in Settings. Turn it back on to add a voice note to this quick capture.',
-    });
-  }, []);
-
-  const { isRecording, duration, start, stop } = useAudioRecorder({
-    onPermissionDenied: handleMicrophonePermissionDenied,
-  });
-
   const closeSheet = useUiStore((s) => s.closeSheet);
   const sheetProps = useUiStore((s) => s.sheetProps);
   const dailyPrompt = sheetProps?.daily_prompt as IDailyPromptCapture | undefined;
@@ -83,30 +66,9 @@ export function QuickCaptureSheet({ onClose }: { onClose?: () => void }) {
     [attachments],
   );
 
-  useEffect(() => {
-    const eventName = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const sub = Keyboard.addListener(eventName, () => {
-      if (!isRecording && !isPickingImage && text.trim() === '' && attachments.length === 0) {
-        if (onClose) onClose();
-      }
-    });
-    return () => sub.remove();
-  }, [isRecording, isPickingImage, text, attachments, onClose]);
-
-  const handleRecord = async () => {
-    if (isRecording) {
-      const uri = await stop();
-      if (!isMountedRef.current) return;
-      if (uri) {
-        await uploadAndAdd(uri, 'audio/m4a', 'voice_note.m4a', {
-          isVoice: true,
-          duration,
-        });
-      }
-    } else {
-      await start();
-    }
-  };
+  // The sheet never closes itself when the keyboard hides: the note field focuses as the
+  // native sheet presents, and iOS can drop that focus mid-presentation, which closed an
+  // empty sheet the moment it opened. Closing is the person's choice (✕ or swipe down).
 
   const handlePickImage = async () => {
     if (!isMountedRef.current) return;
@@ -213,11 +175,11 @@ export function QuickCaptureSheet({ onClose }: { onClose?: () => void }) {
       ) : null}
 
       <View className="bg-fill-weaker border border-stroke-weaker rounded-2xl p-4 min-h-[160px]">
-        <BottomSheetTextInput
+        <SheetTextInput
           ref={inputRef}
           value={text}
           onChangeText={setText}
-          placeholder={dailyPrompt ? 'Your reflection' : "What's on your mind? Type or speak"}
+          placeholder={dailyPrompt ? 'Your reflection' : "What's on your mind?"}
           placeholderTextColor={COLORS.textWeak}
           multiline
           autoFocus
@@ -229,43 +191,25 @@ export function QuickCaptureSheet({ onClose }: { onClose?: () => void }) {
 
         <View className="flex-row items-center justify-between mt-4">
           <View className="flex-row items-center gap-4">
-            <RecordingIconButton
-              onPress={handleRecord}
-              active={isRecording}
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 20,
-                backgroundColor: COLORS.card,
-                borderWidth: 1,
-                borderColor: COLORS.strokeWeak,
-              }}
-            >
-              <Mic size={20} color={isRecording ? COLORS.textInverse : COLORS.brand} />
-            </RecordingIconButton>
-            {isRecording && <RecordingStatus seconds={duration} />}
-            <TouchableOpacity
-              onPress={handlePickImage}
-              disabled={isUploadingAttachment || isPickingImage || isRecording}
-              className={`p-2 rounded-full border shadow-sm flex-row items-center gap-1 ${attachments.length > 0 ? 'bg-brand-tint border-brand-weak' : 'bg-card border-stroke-weaker'} ${isRecording ? 'opacity-50' : ''}`}
-            >
-              <ImageIcon size={20} color={attachments.length > 0 ? COLORS.brand : COLORS.textBase} />
-              {attachments.length > 0 && <Text className="text-brand ml-1" style={TYPE.metadata}>{attachments.length}</Text>}
-            </TouchableOpacity>
+            <GlassIconButton
+              symbol={attachments.length > 0 ? 'photo.fill' : 'photo'}
+              fallbackIcon={<ImageIcon size={20} color={attachments.length > 0 ? COLORS.brand : COLORS.textBase} />}
+              color={attachments.length > 0 ? COLORS.brand : undefined}
+              onPress={() => { void handlePickImage(); }}
+              disabled={isUploadingAttachment || isPickingImage}
+              accessibilityLabel={attachments.length > 0 ? `Add photos, ${attachments.length} added` : 'Add photos'}
+            />
+            {attachments.length > 0 && <Text className="text-brand" style={TYPE.metadata}>{attachments.length}</Text>}
           </View>
 
-          <TouchableOpacity
+          <ToolbarTextButton
+            label="Save"
+            variant="prominent"
             onPress={handleSave}
-            disabled={isCreating || isUploadingAttachment || (!text.trim() && uploadedAttachmentIds.length === 0)}
-            className={`p-3 rounded-full flex-row items-center justify-center ${(text.trim() || uploadedAttachmentIds.length > 0) && !isCreating && !isUploadingAttachment ? 'bg-brand' : 'bg-fill-weak'
-              }`}
-          >
-            {isCreating || isUploadingAttachment ? (
-              <ActivityIndicator size="small" color={COLORS.textInverse} />
-            ) : (
-              <Send size={18} color={(text.trim() || uploadedAttachmentIds.length > 0) ? COLORS.textInverse : COLORS.textMuted} />
-            )}
-          </TouchableOpacity>
+            loading={isCreating || isUploadingAttachment}
+            disabled={!text.trim() && uploadedAttachmentIds.length === 0}
+            accessibilityLabel="Save note"
+          />
         </View>
       </View>
     </View>
