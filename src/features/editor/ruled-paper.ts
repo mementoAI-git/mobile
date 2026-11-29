@@ -10,7 +10,7 @@ import { TYPE_METRICS } from '@/constants/typography';
 /** The margin line, at the page gutter. */
 export const RULED_MARGIN_X = 16;
 /** Where title and body text start: just right of the margin line. */
-export const RULED_TEXT_INSET = 36;
+export const RULED_TEXT_INSET = RULED_MARGIN_X + 12;
 export const RULED_RIGHT_INSET = 20;
 /**
  * One ruled line: roomy enough that a line of body text sits in the middle of the band
