@@ -1,7 +1,7 @@
 import { NativeSheetHeader } from '@/components/ui/NativeSheetHeader';
 import { SheetCloseButton } from '@/components/ui/SheetBarButton';
 import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
-import { RULED_MARGIN_X, RULED_RIGHT_INSET, RULED_TEXT_INSET, RULED_TITLE_RULE_LIFT, ruledLineColor, ruledMarginColor } from '@/features/editor/ruled-paper';
+import { RULED_MARGIN_X, RULED_PITCH, RULED_RIGHT_INSET, RULED_TEXT_INSET, RULED_TITLE_RULE_LIFT, ruledLineColor, ruledMarginColor } from '@/features/editor/ruled-paper';
 import { StackedNativeSheet, type SheetModalHandle } from '@/components/sheets/StackedNativeSheet';
 import { SheetScrollView, SheetTextInput } from '@/components/sheets/SheetScrollView';
 import { PublishSuccessView } from '@/components/editor/PublishSuccessView';
@@ -29,9 +29,12 @@ import {
   ActivityIndicator,
   Keyboard,
   DeviceEventEmitter,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from 'react-native';
 import { Image } from 'expo-image';
-import { TouchableOpacity } from '@/components/ui/Touchable';
+import { Pressable, TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeModalSafeAreaBoundary } from '@/components/system/NativeModalSafeAreaBoundary';
@@ -388,6 +391,60 @@ export default function EditorScreen() {
   const titleRef = useRef<TextInput>(null);
   const bodyRef = useRef<TextInput>(null);
   const richEditorRef = useRef<StoryRichEditorRef>(null);
+
+  // ── Ruled page: the title and body scroll together in one ScrollView ──
+  const storyScrollRef = useRef<ScrollView>(null);
+  const storyScrollY = useRef(0);
+  const storyViewportHeight = useRef(0);
+  const storyCaret = useRef<{ top: number; bottom: number } | null>(null);
+  const [storyBodyY, setStoryBodyY] = useState(0);
+  const [storyPageHeight, setStoryPageHeight] = useState(0);
+  // A rule at the bottom of every body line, from the top of the body to the end of the page.
+  const storyRuleOffsets = useMemo(() => {
+    const count = Math.max(0, Math.ceil((storyPageHeight - storyBodyY) / RULED_PITCH) + 1);
+    return Array.from({ length: count }, (_, index) => (index + 1) * RULED_PITCH - 1);
+  }, [storyBodyY, storyPageHeight]);
+  /** Keep the caret between the top of the page and the keyboard while typing. */
+  const keepStoryCaretInView = useCallback(() => {
+    const caret = storyCaret.current;
+    const viewport = storyViewportHeight.current;
+    if (!caret || !viewport) return;
+    const top = storyBodyYRef.current + caret.top;
+    const bottom = storyBodyYRef.current + caret.bottom;
+    const margin = RULED_PITCH;
+    if (bottom > storyScrollY.current + viewport - margin) {
+      storyScrollRef.current?.scrollTo({ y: bottom - viewport + margin * 2, animated: true });
+    } else if (top < storyScrollY.current + margin) {
+      storyScrollRef.current?.scrollTo({ y: Math.max(0, top - margin), animated: true });
+    }
+  }, []);
+  const storyBodyYRef = useRef(0);
+  const handleStoryBodyLayout = useCallback((event: LayoutChangeEvent) => {
+    const { y } = event.nativeEvent.layout;
+    storyBodyYRef.current = y;
+    setStoryBodyY(y);
+  }, []);
+  const handleStoryCaret = useCallback((caret: { top: number; bottom: number }) => {
+    storyCaret.current = caret;
+    keepStoryCaretInView();
+  }, [keepStoryCaretInView]);
+  const handleStoryScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
+    storyScrollY.current = contentOffset.y;
+    const page = Math.max(contentSize.height, layoutMeasurement.height);
+    setStoryPageHeight((current) => (Math.abs(current - page) < 1 ? current : page));
+  }, []);
+  const handleStoryContentSize = useCallback((_width: number, height: number) => {
+    const page = Math.max(height, storyViewportHeight.current);
+    setStoryPageHeight((current) => (Math.abs(current - page) < 1 ? current : page));
+  }, []);
+  // The keyboard (KeyboardAvoidingView) shrinks the page: keep the caret above it.
+  const handleStoryViewport = useCallback((event: LayoutChangeEvent) => {
+    const { height } = event.nativeEvent.layout;
+    storyViewportHeight.current = height;
+    setStoryPageHeight((current) => Math.max(current, height));
+    requestAnimationFrame(keepStoryCaretInView);
+  }, [keepStoryCaretInView]);
   const isMountedRef = useRef(true);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const exitingRef = useRef(false);
@@ -1029,12 +1086,27 @@ export default function EditorScreen() {
 
           {/* ── Story mode: media uploads, then the title, then the body ── */}
           {isStory && (
-            <View
+            // One sheet of ruled paper: attachments, title and body scroll together, and the
+            // margin and rules are drawn here behind them, so every line moves with the text.
+            <ScrollView
+              ref={storyScrollRef}
               style={{ flex: 1 }}
+              contentContainerStyle={{ flexGrow: 1 }}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="interactive"
+              showsVerticalScrollIndicator={false}
+              scrollEventThrottle={16}
+              onScroll={handleStoryScroll}
+              onLayout={handleStoryViewport}
+              onContentSizeChange={handleStoryContentSize}
             >
-              {/* Ruled paper: the notebook margin line runs the full page, behind the title and a
-                  see-through body (an opaque body draws its own in CSS). */}
               <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: RULED_MARGIN_X, width: 1, backgroundColor: ruledMarginColor(COLORS) }} />
+              {/* Body rules, one body line apart from the top of the body to the end of the page. */}
+              <View pointerEvents="none" style={{ position: 'absolute', top: storyBodyY, left: 0, right: 0, bottom: 0, overflow: 'hidden' }}>
+                {storyRuleOffsets.map((top) => (
+                  <View key={top} style={{ position: 'absolute', top, left: 0, right: 0, height: 1, backgroundColor: ruledLineColor(COLORS) }} />
+                ))}
+              </View>
               {/* ── Attachment strip ── */}
               {mediaAttachments.length + documentAttachments.length > 0 && (
                 <ScrollView
@@ -1123,16 +1195,19 @@ export default function EditorScreen() {
                   "Add another story" is tapped after publishing. */}
               {isDraftLoaded ? (
                 <>
-                  <StoryRichEditor
-                    key={editorInstanceKey}
-                    ref={richEditorRef}
-                    initialContent={storyBody}
-                    onChange={handleStoryBodyChange}
-                    onBridgeReady={handleBridgeReady}
-                    scrollEnabled={true}
-                    transparent={showComposerPaper}
-                    ruled
-                  />
+                  <View onLayout={handleStoryBodyLayout}>
+                    <StoryRichEditor
+                      key={editorInstanceKey}
+                      ref={richEditorRef}
+                      initialContent={storyBody}
+                      onChange={handleStoryBodyChange}
+                      onBridgeReady={handleBridgeReady}
+                      transparent={showComposerPaper}
+                      ruled
+                      autoHeight
+                      onCaret={handleStoryCaret}
+                    />
+                  </View>
                   {/* OpenGraph link preview cards */}
                   <LinkPreviews variant="composer" text={storyLinkText.split('\n').filter(url => !dismissedLinks.includes(url)).join('\n')} onRemove={url => setDismissedLinks(previous => [...previous, url])} style={{ marginHorizontal: 20, marginBottom: 8 }} />
                 </>
@@ -1141,7 +1216,13 @@ export default function EditorScreen() {
                   <ActivityIndicator color={COLORS.brand} />
                 </View>
               )}
-            </View>
+              {/* The rest of the page: tapping the empty lines writes at the end of the story. */}
+              <Pressable
+                accessible={false}
+                onPress={() => richEditorRef.current?.focus()}
+                style={{ flexGrow: 1, minHeight: RULED_PITCH * 4 }}
+              />
+            </ScrollView>
           )}
 
           {/* ── Quick-capture content: ScrollView ── */}

@@ -57,7 +57,48 @@ interface Props {
   transparent?: boolean;
   /** Ruled notebook paper (margin line and rules); the story editor turns it on. */
   ruled?: boolean;
+  /**
+   * Size the WebView to its text instead of scrolling inside it, so an outer native
+   * ScrollView scrolls the whole page (title, body and the native rules) together.
+   * The page is transparent and `onCaret` reports where the caret is, so the outer
+   * ScrollView can keep it in view while typing.
+   */
+  autoHeight?: boolean;
+  /** autoHeight: the caret's top and bottom, in points from the top of the WebView. */
+  onCaret?: (caret: { top: number; bottom: number }) => void;
 }
+
+const CARET_MESSAGE = 'memento-caret';
+/** Reports the caret's position while the body is being edited (one message per frame at most). */
+const CARET_SCRIPT = `
+(function () {
+  if (window.__mementoCaret) return;
+  window.__mementoCaret = true;
+  var frame = 0;
+  function send() {
+    frame = 0;
+    var active = document.activeElement;
+    if (!active || !active.isContentEditable) return;
+    var selection = window.getSelection();
+    if (!selection || !selection.rangeCount) return;
+    var range = selection.getRangeAt(0).cloneRange();
+    range.collapse(false);
+    var rect = range.getClientRects()[0];
+    if (!rect || (rect.top === 0 && rect.bottom === 0)) {
+      var node = selection.focusNode;
+      var element = node && (node.nodeType === 1 ? node : node.parentElement);
+      if (!element) return;
+      rect = element.getBoundingClientRect();
+    }
+    window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'memento-caret', top: rect.top + window.scrollY, bottom: rect.bottom + window.scrollY }));
+  }
+  function queue() { if (!frame) frame = requestAnimationFrame(send); }
+  document.addEventListener('selectionchange', queue);
+  document.addEventListener('input', queue);
+  document.addEventListener('focusin', queue);
+})();
+true;
+`;
 
 // ─── Toolbar button ────────────────────────────────────────────────────────────
 
@@ -146,13 +187,21 @@ export function FormattingToolbar({ editor }: { editor: EditorBridge }) {
 // ─── Main component ────────────────────────────────────────────────────────────
 
 export const StoryRichEditor = forwardRef<StoryRichEditorRef, Props>(
-  function StoryRichEditor({ initialContent = '', onChange, onBridgeReady, scrollEnabled = true, transparent = false, ruled = false }, ref) {
+  function StoryRichEditor({ initialContent = '', onChange, onBridgeReady, scrollEnabled = true, transparent = false, ruled = false, autoHeight = false, onCaret }, ref) {
     const styles = useThemeStyles(createStyles);
+    const onCaretRef = useRef(onCaret);
+    onCaretRef.current = onCaret;
+    // Auto-height draws no page of its own: the native page behind it does.
+    const seeThrough = transparent || autoHeight;
     const insertionSequence = useRef(0);
     const pendingInsertions = useRef(new Map<string, { resolve: (html: string) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }>());
     const handleEditorMessage = React.useCallback((event: WebViewMessageEvent) => {
-      let message: { type?: string; requestId?: string; html?: string; error?: string };
+      let message: { type?: string; requestId?: string; html?: string; error?: string; top?: number; bottom?: number };
       try { message = JSON.parse(event.nativeEvent.data); } catch { return; }
+      if (message.type === CARET_MESSAGE) {
+        if (typeof message.top === 'number' && typeof message.bottom === 'number') onCaretRef.current?.({ top: message.top, bottom: message.bottom });
+        return;
+      }
       // Swipe down in the body: also close the title's native keyboard.
       if (message.type === SWIPE_DISMISS_MESSAGE) { Keyboard.dismiss(); return; }
       if (message.type !== 'memento-dictation-result' || !message.requestId) return;
@@ -174,10 +223,10 @@ export const StoryRichEditor = forwardRef<StoryRichEditorRef, Props>(
     onChangeRef.current = onChange;
 
     const colors = useThemeColors();
-    const themeCSS = React.useMemo(() => buildEditorThemeCSS(colors, { transparent, ruled }), [colors, transparent, ruled]);
+    const themeCSS = React.useMemo(() => buildEditorThemeCSS(colors, { transparent: seeThrough, ruled, autoHeight }), [colors, seeThrough, ruled, autoHeight]);
     const [mementoTheme] = React.useState(() => new BridgeExtension({ extendCSS: themeCSS }));
 
-    const pageColor = transparent ? 'transparent' : colors.background;
+    const pageColor = seeThrough ? 'transparent' : colors.background;
     const editorTheme = React.useMemo(() => ({
       webview: { backgroundColor: pageColor },
       webviewContainer: { backgroundColor: pageColor },
@@ -185,6 +234,7 @@ export const StoryRichEditor = forwardRef<StoryRichEditorRef, Props>(
     const editor = useEditorBridge({
       theme: editorTheme,
       autofocus: false,
+      dynamicHeight: autoHeight,
       initialContent,
       bridgeExtensions: [...TenTapStartKit, mementoTheme],
       onChange: () => {
@@ -204,6 +254,9 @@ export const StoryRichEditor = forwardRef<StoryRichEditorRef, Props>(
     React.useEffect(() => {
       if (isReady) editorRef.current.injectJS(SWIPE_DISMISS_SCRIPT);
     }, [isReady]);
+    React.useEffect(() => {
+      if (isReady && autoHeight) editorRef.current.injectJS(CARET_SCRIPT);
+    }, [autoHeight, isReady]);
 
     // Expose the bridge to the parent so it can render FormattingToolbar
     React.useEffect(() => {
@@ -230,13 +283,14 @@ export const StoryRichEditor = forwardRef<StoryRichEditorRef, Props>(
     }));
 
     return (
-      <View style={scrollEnabled ? styles.container : styles.containerExpand}>
+      <View style={autoHeight ? styles.containerAuto : scrollEnabled ? styles.container : styles.containerExpand}>
         <RichText
           editor={editor}
           onMessage={handleEditorMessage}
           exclusivelyUseCustomOnMessage={false}
-          style={[scrollEnabled ? styles.richText : styles.richTextExpand, transparent && styles.transparent]}
-          scrollEnabled={scrollEnabled}
+          style={[autoHeight ? styles.richTextAuto : scrollEnabled ? styles.richText : styles.richTextExpand, seeThrough && styles.transparent]}
+          scrollEnabled={autoHeight ? false : scrollEnabled}
+          bounces={!autoHeight}
         />
       </View>
     );
@@ -252,6 +306,10 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
+
+  // autoHeight — the WebView is exactly as tall as its text (tentap's dynamicHeight).
+  containerAuto: { flexShrink: 0 },
+  richTextAuto: { backgroundColor: 'transparent' },
 
   // scrollEnabled=false — WebView grows with content for outer ScrollView
   containerExpand: {

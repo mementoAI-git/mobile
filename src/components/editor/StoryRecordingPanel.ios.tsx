@@ -27,6 +27,8 @@ const BUTTON = 44;
 const BAR_WIDTH = 3;
 const BAR_MIN = 4;
 const BAR_RANGE = 20;
+/** SwiftUI's .infinity for frame(maxWidth:) (the bridge can't send Infinity). */
+const FILL = 10000;
 
 type Props = { seconds: number; levels: number[]; starting?: boolean; onCancel: () => void; onStop: () => void };
 
@@ -67,7 +69,8 @@ export function StoryRecordingPanel(props: Props) {
             <Image systemName="xmark" size={17} color={colors.textStrong} />
           </Button>
 
-          <VStack alignment="leading" spacing={6}>
+          {/* Fills the space between Cancel and Stop, so the waveform runs the full width. */}
+          <VStack alignment="leading" spacing={6} modifiers={[frame({ maxWidth: FILL, alignment: 'leading' })]}>
             <HStack spacing={6}>
               {starting ? (
                 <ProgressView />
@@ -82,12 +85,14 @@ export function StoryRecordingPanel(props: Props) {
               <Text modifiers={[font({ size: 15, weight: 'semibold', design: 'rounded' }), foregroundStyle(colors.textStrong)]}>
                 {starting ? 'Starting…' : 'Recording'}
               </Text>
-              <Spacer />
+              {/* The time sits right beside the label. */}
               <Text modifiers={[font({ size: 15, weight: 'medium', design: 'rounded' }), monospacedDigit(), foregroundStyle(colors.textBase)]}>
                 {formatRecordingTime(seconds)}
               </Text>
+              <Spacer />
             </HStack>
-            <HStack spacing={2} modifiers={[frame({ height: BAR_MIN + BAR_RANGE })]}>
+            {/* Each bar is centred in an equal share of the width, so the bars spread edge to edge. */}
+            <HStack spacing={0} modifiers={[frame({ maxWidth: FILL, height: BAR_MIN + BAR_RANGE })]}>
               {levels.map((level, index) => (
                 <Capsule
                   // Bars shift left as new levels arrive; position is the identity.
@@ -96,6 +101,7 @@ export function StoryRecordingPanel(props: Props) {
                   modifiers={[
                     frame({ width: BAR_WIDTH, height: BAR_MIN + Math.min(1, Math.max(0, level)) * BAR_RANGE }),
                     foregroundStyle(colors.textWeak),
+                    frame({ maxWidth: FILL }),
                   ]}
                 />
               ))}

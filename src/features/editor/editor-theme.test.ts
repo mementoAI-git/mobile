@@ -20,7 +20,7 @@ for (const [name, colors] of Object.entries({ light: COLORS, dark: DARK_COLORS, 
 describe('theme changes preserve an open draft', () => {
   test('updates CSS after the WebView is ready without replacing story content', () => {
     const source = readFileSync('src/components/ui/StoryRichEditor.tsx', 'utf8');
-    expect(source).toContain('buildEditorThemeCSS(colors, { transparent, ruled })');
+    expect(source).toContain('buildEditorThemeCSS(colors, { transparent: seeThrough, ruled, autoHeight })');
     expect(source).toContain("injectCSS(themeCSS, 'memento-theme')");
     expect(source).toContain('[isReady, themeCSS]');
     expect(source).not.toContain('background: #ffffff');
@@ -87,5 +87,26 @@ describe('ruled notebook paper (mobile story editor)', () => {
     expect(editor).toContain('ruled\n');
     expect(editor).toContain('paddingLeft: RULED_TEXT_INSET');
     expect(editor).toContain('left: RULED_MARGIN_X');
+  });
+});
+
+describe('the ruled story page scrolls as one sheet', () => {
+  test('auto-height paints no rules or min-heights in the WebView, so the native page owns them', async () => {
+    const { buildRuledPaperCSS } = await import('./ruled-paper');
+    const { COLORS } = await import('@/constants/tokens');
+    const css = buildRuledPaperCSS(COLORS, { withMargin: false, paintRules: false });
+    expect(css).not.toContain('background-image');
+    expect(css).not.toContain('100vh');
+    expect(css).not.toContain('min-height: 100%');
+  });
+
+  test('the editor scrolls title and body together with native rules and follows the caret', () => {
+    const editor = readFileSync('app/editor.tsx', 'utf8');
+    expect(editor).toContain('autoHeight');
+    expect(editor).toContain('onCaret={handleStoryCaret}');
+    expect(editor).toContain('storyRuleOffsets.map');
+    const rich = readFileSync('src/components/ui/StoryRichEditor.tsx', 'utf8');
+    expect(rich).toContain('dynamicHeight: autoHeight');
+    expect(rich).toContain('bounces={!autoHeight}');
   });
 });

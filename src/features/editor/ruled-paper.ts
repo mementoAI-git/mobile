@@ -37,7 +37,10 @@ export const ruledMarginColor = (colors: ThemeColors) => `${colors.brand}33`;
  * draws the margin line in the page too, for when the WebView is opaque and would
  * hide the native one behind it.
  */
-export function buildRuledPaperCSS(colors: ThemeColors, { withMargin }: { withMargin: boolean }): string {
+export function buildRuledPaperCSS(
+  colors: ThemeColors,
+  { withMargin, paintRules = true }: { withMargin: boolean; paintRules?: boolean },
+): string {
   const pitch = RULED_PITCH;
   const rule = ruledLineColor(colors);
   const margin = ruledMarginColor(colors);
@@ -47,19 +50,25 @@ export function buildRuledPaperCSS(colors: ThemeColors, { withMargin }: { withMa
       ? [`linear-gradient(to right, transparent ${RULED_MARGIN_X}px, ${margin} ${RULED_MARGIN_X}px, ${margin} ${RULED_MARGIN_X + 1}px, transparent ${RULED_MARGIN_X + 1}px)`]
       : []),
   ];
-  return `
+  // paintRules: false is the auto-height editor: the native page draws the rules (so the
+  // title, body and empty page share them), and the body only keeps its text on the
+  // pitch. No min-heights there: the WebView sizes itself to the text.
+  const paper = paintRules
+    ? `
         html, body { min-height: 100%; }
         body {
           background-image: ${layers.join(', ')};
           background-size: ${withMargin ? `100% ${pitch}px, 100% ${pitch}px` : `100% ${pitch}px`};
           background-repeat: repeat-y;
           background-position: 0 0;
-        }
+        }`
+    : '';
+  return `${paper}
         .tiptap, .ProseMirror {
           padding: 0 ${RULED_RIGHT_INSET}px ${pitch}px ${RULED_TEXT_INSET}px !important;
           margin-top: ${RULED_FIRST_LINE_OFFSET}px;
           line-height: ${pitch}px;
-          min-height: calc(100vh - ${RULED_FIRST_LINE_OFFSET}px);
+          ${paintRules ? `min-height: calc(100vh - ${RULED_FIRST_LINE_OFFSET}px);` : ''}
         }
         .tiptap p, .ProseMirror p,
         .tiptap ul, .ProseMirror ul, .tiptap ol, .ProseMirror ol,

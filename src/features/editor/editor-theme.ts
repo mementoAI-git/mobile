@@ -5,10 +5,15 @@ import { buildRuledPaperCSS } from './ruled-paper';
 /**
  * `transparent` lets a page backdrop (the add-story album paper) show through the WebView.
  * `ruled` draws notebook rules (mobile story editor); see ruled-paper.ts.
+ * `autoHeight` sizes the WebView to its text; the native page then draws the rules.
  */
 export function buildEditorThemeCSS(
   colors: ThemeColors,
-  { transparent = false, ruled = false }: { transparent?: boolean; ruled?: boolean } = {},
+  {
+    transparent = false,
+    ruled = false,
+    autoHeight = false,
+  }: { transparent?: boolean; ruled?: boolean; autoHeight?: boolean } = {},
 ): string {
   return `
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -49,7 +54,7 @@ export function buildEditorThemeCSS(
         .tiptap p.is-editor-empty:first-child::before, .ProseMirror p.is-editor-empty:first-child::before { content: none !important; display: none !important; }
         /* The editable area fills the page, so a tap anywhere below the title starts typing. */
         .tiptap, .ProseMirror { min-height: 100vh; }
-${ruled ? buildRuledPaperCSS(colors, { withMargin: !transparent }) : ''}
+${ruled ? buildRuledPaperCSS(colors, { withMargin: !transparent && !autoHeight, paintRules: !autoHeight }) : ''}
 
   `;
 }
