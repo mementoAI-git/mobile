@@ -3,6 +3,7 @@ import { ensureAiConsent, hasAiConsentNow } from '@/features/chat/ai-consent-gat
 import { BlurView } from 'expo-blur';
 import MaskedView from '@react-native-masked-view/masked-view';
 import { LinearGradient } from 'expo-linear-gradient';
+import { dockFade } from '@/features/layout/page-fade';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useVoiceContent } from '@/features/voice-control/hooks';
 import {
@@ -189,6 +190,7 @@ export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   const styles = useThemeStyles(createStyles);
   const dark = useResolvedAppearance() === 'dark';
+  const fade = dockFade({ dark, background: COLORS.background });
   React.useEffect(() => {
     runtimeDiagnostics.record('screen', 'mount', { screen: 'chat' });
     return () => runtimeDiagnostics.record('screen', 'unmount', { screen: 'chat' });
@@ -742,7 +744,7 @@ export default function ChatScreen() {
           accessible={false}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={[styles.composerBackdrop, { bottom: -insets.bottom }]}
+          style={[styles.composerBackdrop, { bottom: -insets.bottom, opacity: fade.opacity }]}
           maskElement={
             <View style={{ flex: 1 }}>
               <LinearGradient
@@ -756,7 +758,7 @@ export default function ChatScreen() {
           {/* The page colour, so the fade blends into the screen. Sky themes blur the sky under
               it; in voice mode iOS keeps only the blur, so the beam glows through behind the input. */}
           {Platform.OS === 'ios' && (COLORS.background === 'transparent' || showInlineVoice) && (
-            <BlurView tint={dark ? 'dark' : 'light'} intensity={90} style={StyleSheet.absoluteFill} />
+            <BlurView tint={dark ? 'dark' : 'light'} intensity={fade.blurIntensity} style={StyleSheet.absoluteFill} />
           )}
           {!(showInlineVoice && Platform.OS === 'ios') && (
             <View style={[StyleSheet.absoluteFill, { backgroundColor: COLORS.pageFade }]} />

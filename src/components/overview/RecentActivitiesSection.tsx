@@ -45,7 +45,7 @@ export function RecentActivitiesSection() {
           Recent <Animated.Text className="text-text-weak" style={TYPE.sectionTitleWeak}>Activities</Animated.Text>
         </Animated.Text>
         <TouchableOpacity onPress={handleSeeAll} activeOpacity={0.7}>
-          <Animated.Text style={TYPE.buttonSmall}>See all</Animated.Text>
+          <Animated.Text className="text-text-strong" style={TYPE.buttonSmall}>See all</Animated.Text>
         </TouchableOpacity>
       </View>
 

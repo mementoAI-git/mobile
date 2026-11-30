@@ -9,16 +9,19 @@ describe('chat composer backdrop', () => {
     expect(source).toContain('useThemeStyles(createStyles)');
     expect(source).toContain('(COLORS: ThemeColors)');
     expect(source).toContain('style={[styles.messageList, { marginTop: -listUnderHeader }]}');
-    const blur = '<BlurView tint={dark ? \'dark\' : \'light\'} intensity={90}';
+    const blur = '<BlurView tint={dark ? \'dark\' : \'light\'} intensity={fade.blurIntensity}';
     expect(source).toContain(blur);
     expect(overviewDock).toContain(blur);
+    // Both docks soften the same way on Light Sky.
+    expect(source).toContain('const fade = dockFade({ dark, background: COLORS.background });');
+    expect(overviewDock).toContain('const fade = dockFade({ dark, background: COLORS.background });');
     expect(source).toContain("const dark = useResolvedAppearance() === 'dark'");
     expect(source).toContain("colors={['transparent', COLORS.textInverse]}");
     expect(source).toContain('top: -COMPOSER_FADE_RISE');
     // The fade is the page colour (dark like the background), not the grey popover glass.
     expect(source).toContain('backgroundColor: COLORS.pageFade');
     expect(overviewDock).toContain('backgroundColor: COLORS.pageFade');
-    expect(source).toContain('style={[styles.composerBackdrop, { bottom: -insets.bottom }]}');
+    expect(source).toContain('style={[styles.composerBackdrop, { bottom: -insets.bottom, opacity: fade.opacity }]}');
     expect(source).toContain('pointerEvents="none"');
   });
 
