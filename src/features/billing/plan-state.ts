@@ -12,14 +12,18 @@ export type BillingInterval = 'monthly' | 'annual';
 export type ProAction = 'checkout' | 'manage' | null;
 /** "hidden" is for accounts with no billing period, where a selection would misstate it. */
 export type IntervalControl = 'enabled' | 'disabled' | 'hidden';
-/** cancel/resume run here for web billing; store billing opens the store's settings. */
-export type CancelRowAction = 'cancel' | 'resume' | 'store';
+/** Auto-renew is off: resume runs here for web billing; store billing opens the store's settings. */
+export type CancelRowAction = 'resume' | 'store';
 
 export interface PlanState {
   interval: BillingInterval;
   intervalControl: IntervalControl;
   pro: { label: string; action: ProAction };
-  free: { label: string; canDowngrade: boolean };
+  /**
+   * The Free card's button. On any Pro plan it can be tapped: it cancels Pro, or, when there
+   * is nothing to cancel here (`blockedReason`), says why.
+   */
+  free: { label: string; canDowngrade: boolean; blockedReason?: string };
   cancelRow: { title: string; body: string; action: CancelRowAction; buttonLabel: string } | null;
   note: string | null;
 }
@@ -90,7 +94,11 @@ function resolvePlanState({
   now = new Date(),
 }: PlanStateInput): PlanState {
   const subscribed = summary?.interval ?? null;
-  const downgrade = (canDowngrade: boolean) => ({ label: 'Downgrade to free', canDowngrade });
+  const downgrade = (blockedReason?: string) => ({
+    label: 'Downgrade to free',
+    canDowngrade: true,
+    ...(blockedReason ? { blockedReason } : {}),
+  });
 
   if (!summary || summary.tier === 'free' || (summary.tier === 'pro' && hasEndedSubscription(summary, now))) {
     return {
@@ -110,7 +118,7 @@ function resolvePlanState({
       interval: subscribed ?? 'monthly',
       intervalControl: 'hidden',
       pro: { label: 'Included in Legacy', action: null },
-      free: downgrade(false),
+      free: downgrade('Your Legacy plan includes Pro. Contact support to change your plan.'),
       cancelRow: null,
       note: null,
     };
@@ -124,7 +132,11 @@ function resolvePlanState({
       interval: subscribed ?? 'monthly',
       intervalControl: subscribed ? 'disabled' : 'hidden',
       pro: { label: 'Current plan', action: null },
-      free: downgrade(false),
+      free: downgrade(
+        summary.status === 'cancelled'
+          ? 'Your subscription is already cancelled. You’ll move to Free when it ends.'
+          : 'Your Pro access has no subscription to cancel. Contact support to change your plan.',
+      ),
       cancelRow: null,
       note:
         summary.status === 'cancelled'
@@ -140,36 +152,30 @@ function resolvePlanState({
   const store = isStoreBilled(summary);
   const storeName = billingProviderName(summary.provider);
   const scheduled = summary.cancel_at_period_end === true;
-  const trialing = summary.status === 'trialing';
   const pastDue = summary.status === 'past_due';
-  const billedVia = store ? `Billed through ${storeName}.` : null;
 
+  // Only shown once auto-renew is off: downgrading is otherwise the Free card's button.
+  const until = summary.current_period_end ? dayjs(summary.current_period_end).format('MMM D, YYYY') : null;
+  const ends = until ? `Pro ends on ${until}.` : 'Pro ends at the end of this billing period.';
   const cancelRow: PlanState['cancelRow'] = scheduled
     ? {
-        title: 'Cancellation scheduled',
+        title: 'Auto-renew is off',
         body: store
-          ? `You’ll keep Pro features until the end of your billing period. Turn auto-renew back on in ${storeName} to keep your plan.`
-          : 'You’ll keep Pro features until the end of your billing period.',
+          ? `${ends} To keep it, turn auto-renew back on in ${storeName}.`
+          : `${ends} To keep it, turn auto-renew back on.`,
         action: store ? 'store' : 'resume',
-        buttonLabel: store ? `Open ${storeName}` : 'Keep plan',
+        buttonLabel: store ? `Open ${storeName}` : 'Turn on auto-renew',
       }
-    : {
-        title: 'Cancel plan',
-        body: trialing
-          ? 'You’ll keep Pro features until your trial ends.'
-          : 'You’ll keep Pro features until the end of your billing period.',
-        action: store ? 'store' : 'cancel',
-        buttonLabel: 'Cancel plan',
-      };
+    : null;
 
   if (scheduled) {
     return {
       interval: subscribed ?? 'monthly',
       intervalControl: subscribed ? 'disabled' : 'hidden',
       pro: { label: 'Current plan', action: null },
-      free: downgrade(false),
+      free: downgrade('Auto-renew is already off. You’ll move to Free when your plan ends.'),
       cancelRow,
-      note: billedVia,
+      note: null,
     };
   }
 
@@ -178,7 +184,7 @@ function resolvePlanState({
       interval: subscribed ?? 'monthly',
       intervalControl: subscribed ? 'disabled' : 'hidden',
       pro: { label: 'Update payment', action: 'manage' },
-      free: downgrade(true),
+      free: downgrade(),
       cancelRow,
       note: 'Your last payment didn’t go through. Update your payment method to keep Pro.',
     };
@@ -189,9 +195,9 @@ function resolvePlanState({
       interval: 'monthly',
       intervalControl: 'hidden',
       pro: { label: 'Manage plan', action: 'manage' },
-      free: downgrade(true),
+      free: downgrade(),
       cancelRow,
-      note: billedVia,
+      note: null,
     };
   }
 
@@ -202,9 +208,9 @@ function resolvePlanState({
     pro: interval === subscribed
       ? { label: 'Current plan', action: null }
       : { label: interval === 'annual' ? 'Upgrade' : 'Switch to monthly', action: 'manage' },
-    free: downgrade(true),
+    free: downgrade(),
     cancelRow,
-    note: billedVia,
+    note: null,
   };
 }
 

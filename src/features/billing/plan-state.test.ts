@@ -46,14 +46,22 @@ describe('recurring web subscriptions', () => {
     expect(state(recurring, { selectedInterval: 'annual' }).pro).toEqual({ label: 'Upgrade', action: 'manage' });
     expect(state({ ...recurring, interval: 'annual' }, { selectedInterval: 'monthly' }).pro.label).toBe('Switch to monthly');
     expect(state(recurring).free).toEqual({ label: 'Downgrade to free', canDowngrade: true });
-    expect(state(recurring).cancelRow?.action).toBe('cancel');
+    expect(state({ tier: 'legacy' }).free.blockedReason).toContain('Legacy plan includes Pro');
+    // No card until auto-renew is off; downgrading is the Free card's button.
+    expect(state(recurring).cancelRow).toBeNull();
   });
 
   test('a scheduled cancellation can be kept', () => {
     const plan = state({ ...recurring, cancel_at_period_end: true, current_period_end: FUTURE });
-    expect(plan.cancelRow).toMatchObject({ title: 'Cancellation scheduled', action: 'resume', buttonLabel: 'Keep plan' });
+    expect(plan.cancelRow).toEqual({
+      title: 'Auto-renew is off',
+      body: 'Pro ends on Jan 15, 2099. To keep it, turn auto-renew back on.',
+      action: 'resume',
+      buttonLabel: 'Turn on auto-renew',
+    });
     expect(plan.intervalControl).toBe('disabled');
-    expect(plan.free.canDowngrade).toBe(false);
+    // Still tappable: it explains that auto-renew is already off.
+    expect(plan.free).toMatchObject({ canDowngrade: true, blockedReason: 'Auto-renew is already off. You’ll move to Free when your plan ends.' });
   });
 
   test('a failed payment asks for a new payment method', () => {
@@ -67,6 +75,8 @@ describe('recurring web subscriptions', () => {
     expect(plan.pro).toEqual({ label: 'Current plan', action: null });
     expect(plan.intervalControl).toBe('hidden');
     expect(plan.cancelRow).toBeNull();
+    expect(plan.free.canDowngrade).toBe(true);
+    expect(plan.free.blockedReason).toContain('no subscription to cancel');
   });
 
   test('legacy and loading states', () => {
@@ -83,13 +93,19 @@ describe('App Store and Google Play subscriptions', () => {
   test('are managed and cancelled in the store', () => {
     const plan = state({ provider: 'apple', interval: 'monthly' }, { selectedInterval: 'annual' });
     expect(plan.pro).toEqual({ label: 'Upgrade', action: 'manage' });
-    expect(plan.cancelRow).toMatchObject({ action: 'store', buttonLabel: 'Cancel plan' });
-    expect(plan.note).toBe('Billed through App Store.');
+    expect(plan.cancelRow).toBeNull();
+    expect(plan.free).toEqual({ label: 'Downgrade to free', canDowngrade: true });
+    expect(plan.note).toBeNull();
   });
 
   test('a scheduled store cancellation points back to the store', () => {
     const plan = state({ provider: 'google', interval: 'annual', cancel_at_period_end: true, current_period_end: FUTURE });
-    expect(plan.cancelRow).toMatchObject({ action: 'store', buttonLabel: 'Open Google Play' });
+    expect(plan.cancelRow).toEqual({
+      title: 'Auto-renew is off',
+      body: 'Pro ends on Jan 15, 2099. To keep it, turn auto-renew back on in Google Play.',
+      action: 'store',
+      buttonLabel: 'Open Google Play',
+    });
   });
 });
 
@@ -101,7 +117,8 @@ describe('plans screen', () => {
     expect(screen.indexOf('>Free<')).toBeLessThan(screen.indexOf('>Pro<'));
     expect(screen).toContain('{plan.pro.label}');
     expect(screen).toContain('{plan.free.label}');
-    expect(screen).toContain('Plans that grow with your memories');
+    expect(screen).toContain("{'Plans that grow\\nwith your memories'}");
+    expect(screen).toContain('<SettingsSubpageHeader title="My plan" onBack={back} />');
     expect(screen).toContain('accessibilityLabel="Billing period"');
   });
 
