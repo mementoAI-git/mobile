@@ -38,7 +38,7 @@ export default function BillingSettingsScreen() {
   const router = useRouter();
   const {
     summary, subLoading, isProOrAbove, invoices, invoicesLoading, usage,
-    handleRefresh, refreshing, activeTab, setActiveTab, handleUpgrade,
+    handleRefresh, refreshing, activeTab, setActiveTab, handleUpgrade, handleManagePlan,
     periodLabel, openStoreManagement, storeBilled,
     promo, setPromo, promoBusy, handlePromo,
   } = useBillingSettingsLogic();
@@ -73,7 +73,7 @@ export default function BillingSettingsScreen() {
                 tier={summary?.tier}
                 status={summary?.status}
                 periodLabel={periodLabel}
-                onManage={handleUpgrade}
+                onManage={handleManagePlan}
               />
             ) : (
               <PlanSummaryBanner

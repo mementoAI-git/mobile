@@ -75,6 +75,12 @@ export function useBillingSettingsLogic() {
 
   const handleUpgrade = () => {
     Haptics.selectionAsync();
+    openSheet('upgrade-prompt', { returnPath: '/settings/billing' });
+  };
+
+  /** Pro members manage their plan on My plan; the upgrade sheet is only for free accounts. */
+  const handleManagePlan = () => {
+    Haptics.selectionAsync();
     router.push('/pricing');
   };
 
@@ -176,6 +182,7 @@ export function useBillingSettingsLogic() {
     activeTab,
     setActiveTab,
     handleUpgrade,
+    handleManagePlan,
     handleRestore,
     restoreBusy,
   };

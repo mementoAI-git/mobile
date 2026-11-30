@@ -1,4 +1,5 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
+import { useUiStore } from '@/store';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -9,7 +10,6 @@ import { NativeModalSafeAreaBoundary } from '@/components/system/NativeModalSafe
 import { Button } from '@/components/ui/Button';
 import { VoiceIntro } from '@/components/chat/VoiceIntro';
 import { VoicePicker } from '@/components/chat/VoicePicker';
-import { VoiceUpgradeScreen } from '@/components/chat/VoiceUpgradeScreen';
 import { TYPE } from '@/constants/typography';
 import { VOICE_CATALOG, getVoiceById, type VoiceId } from '@/features/chat/voice-catalog';
 import { useVoiceCall } from '@/hooks/use-voice-call';
@@ -139,15 +139,20 @@ export default function VoiceCallRoute() {
     close();
   }, [close]);
 
+  // A plan without voice: close this page and offer the upgrade sheet over the app.
+  const upgradeRequired = voice.connectionFailure?.kind === 'upgrade-required';
+  useEffect(() => {
+    if (!upgradeRequired) return;
+    void voice.disconnect();
+    close();
+    const timer = setTimeout(() => useUiStore.getState().openSheet('upgrade-prompt', { returnPath: '/(tabs)/chat' }), 350);
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [upgradeRequired]);
+
   const selectedVoice = useMemo(() => getVoiceById(draftVoiceId) ?? VOICE_CATALOG[0], [draftVoiceId]);
 
-  if (voice.connectionFailure?.kind === 'upgrade-required') {
-    return (
-      <NativeModalSafeAreaBoundary>
-        <VoiceUpgradeScreen onClose={() => { void voice.disconnect(); close(); }} />
-      </NativeModalSafeAreaBoundary>
-    );
-  }
+  if (upgradeRequired) return null;
 
   if (stage === 'intro') {
     return (

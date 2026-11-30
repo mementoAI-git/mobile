@@ -20,10 +20,6 @@ describe('chat responsive sizing and geometry', () => {
     resolve(process.cwd(), 'src/components/chat/ChatInput.tsx'),
     'utf-8',
   );
-  const voiceUpgradeSource = readFileSync(
-    resolve(process.cwd(), 'src/components/chat/VoiceUpgradeScreen.tsx'),
-    'utf-8',
-  );
   const voiceCallSource = readFileSync(
     resolve(process.cwd(), 'app/voice-call.tsx'),
     'utf-8',

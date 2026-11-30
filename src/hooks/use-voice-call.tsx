@@ -6,7 +6,7 @@ import { CallActivityController, createCallActivityAdapter } from '@/features/ch
 import { isCallLive } from '@/features/chat/call-indicator';
 import { useBackgroundMusic } from '@/hooks/use-background-music';
 import { useVoiceMode, type VoiceCallActionEffects } from '@/hooks/use-voice-mode';
-import { useAuthStore } from '@/store';
+import { useAuthStore, useUiStore } from '@/store';
 import { toast } from '@/components/ui/Toast';
 import { voiceControl } from '@/features/voice-control/registry';
 import { isCurrentScreen, voiceScreenName } from '@/features/voice-control/screen-names';
@@ -151,13 +151,14 @@ export function VoiceCallProvider({ children }: { children: React.ReactNode }) {
     void connect();
   }, [connect, pendingStart]);
 
-  // The call starts from the main app, so a plan that doesn't include voice
-  // reopens the voice page, which explains the upgrade.
+  // The call starts from the main app, so a plan that doesn't include voice opens the
+  // upgrade sheet there. On the voice page, the page closes itself and opens it.
   const failureKind = voice.connectionFailure?.kind;
   useEffect(() => {
-    if (failureKind === 'upgrade-required' && pathnameRef.current !== VOICE_CALL_PATH) {
-      router.push(VOICE_CALL_PATH as never);
-    }
+    if (failureKind !== 'upgrade-required' || pathnameRef.current === VOICE_CALL_PATH) return;
+    void disconnect();
+    useUiStore.getState().openSheet('upgrade-prompt', { returnPath: '/(tabs)/chat' });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [failureKind]);
 
   const value = useMemo(
