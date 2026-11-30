@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, Platform } from 'react-native';
+import { ScrollView, Platform, useWindowDimensions } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUiStore } from '@/store';
@@ -7,7 +7,7 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import { SELF_MANAGED, SHEET_CONFIGS } from '@/components/sheets/SheetManager';
 import { NativeSheetContext, nativeSheetPresence, nextNativeSheetRouteId } from '@/components/sheets/native-sheet-context';
 import { getNativeSheetBottomPadding } from '@/features/layout/sheet-safe-area';
-import { nativeSheetDetents } from '@/features/layout/native-sheet-detents';
+import { nativeSheetDetents, nativeSheetMinHeight } from '@/features/layout/native-sheet-detents';
 
 /**
  * The native sheet (formSheet): the iOS sheet with Liquid Glass on iOS 26, Material's bottom
@@ -18,6 +18,7 @@ import { nativeSheetDetents } from '@/features/layout/native-sheet-detents';
 export default function NativeSheetScreen() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const router = useRouter();
   const activeSheet = useUiStore((s) => s.activeSheet);
   const sheetProps = useUiStore((s) => s.sheetProps);
@@ -42,6 +43,7 @@ export default function NativeSheetScreen() {
 
   const config = shown.name ? SHEET_CONFIGS[shown.name] : undefined;
   const detents = useMemo(() => nativeSheetDetents(config), [config]);
+  const minHeight = nativeSheetMinHeight(config, windowHeight);
 
   // Swiped down (or popped some other way): if this route still owns the sheet, clear it.
   useEffect(() => () => {
@@ -82,6 +84,8 @@ export default function NativeSheetScreen() {
         contentContainerStyle={{
           // Fixed-height sheets fill it, so SheetActions still sits at the bottom.
           flexGrow: 1,
+          // Content-fitted sheets are at least min(524pt, 92%) tall, like the app sheets.
+          minHeight,
           paddingTop: 12,
           paddingHorizontal: selfManaged ? 0 : config.horizontalPadding ?? 20,
           paddingBottom: getNativeSheetBottomPadding(insets.bottom, Platform.OS),
