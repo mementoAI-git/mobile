@@ -30,11 +30,11 @@ describe('story editor title field', () => {
 });
 
 describe('story editor cancel', () => {
-  test('connects Cancel to local save and safe back navigation without confirmation', async () => {
+  test('connects close to saving the story and safe back navigation without confirmation', async () => {
     const editor = await Bun.file(new URL('../../../app/editor.tsx', import.meta.url)).text();
     expect(editor).toContain('onPress={handleCancel}');
-    expect(editor).toContain('await saveLocalDraft(user?.email, draft)');
-    expect(editor).toContain("router.replace('/(tabs)/overview')");
+    expect(editor).toContain("void finishStory('close')");
+    expect(editor).toContain("else router.replace(how === 'done' ? '/(tabs)/stories' : '/(tabs)/overview');");
     expect(editor).not.toContain('setCancelConfirmVisible');
     expect(editor).not.toContain('<ConfirmDialog');
   });

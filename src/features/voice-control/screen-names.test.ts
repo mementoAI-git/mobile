@@ -11,9 +11,9 @@ describe('voiceScreenName', () => {
     expect(voiceScreenName('/settings/profile/')).toBe('Profile');
   });
 
-  test('tells the story editor from the quick note editor', () => {
+  test('names the story editor', () => {
     expect(voiceScreenName('/editor', 'mode=story')).toBe('Story editor');
-    expect(voiceScreenName('/editor', 'mode=quick-capture')).toBe('Quick note editor');
+    expect(voiceScreenName('/editor')).toBe('Story editor');
   });
 
   test('falls back to the last path part', () => {

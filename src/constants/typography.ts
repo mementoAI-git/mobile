@@ -50,12 +50,10 @@ export const TYPE = StyleSheet.create({
   screenTitleAccent: {fontFamily: FONTS.serifItalic, ...TYPE_METRICS.screenTitle},
   dashboardTitle: {fontFamily: Platform.select({ios: FONTS.sans, default: FONTS.sansSemi}), fontWeight: '600', fontSize: 24, lineHeight: 30},
   dashboardTitleSmall: {fontFamily: FONTS.bodyBold, fontWeight: '700', fontSize: 16, lineHeight: 22},
-  publishSuccessTitle: {fontFamily: FONTS.sans, fontWeight: '600', fontSize: ms(24, 0.25), lineHeight: ms(32, 0.25)},
   musicCaption: {fontFamily: FONTS.sansMedium, fontSize: 12, lineHeight: 16},
   musicTrack: {fontFamily: FONTS.sansMedium, fontSize: 14, lineHeight: 20},
   musicVolume: {fontFamily: FONTS.sans, fontSize: 14, lineHeight: 20},
   calendarWheel: {fontSize: 23, fontWeight: '400'},
-  publishSuccessAction: {fontFamily: FONTS.sans, fontWeight: '600', ...TYPE_METRICS.bodyLarge},
   voicePickerTitle: {fontFamily: FONTS.bodyBold, fontWeight: '700', fontSize: 20, lineHeight: 26},
   /** Settings profile card name; web settings-profile-header text-xl bold. */
   profileName: {fontFamily: FONTS.bodyBold, fontWeight: '700', ...TYPE_METRICS.uiTitle},

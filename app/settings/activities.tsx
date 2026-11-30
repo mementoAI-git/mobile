@@ -186,7 +186,7 @@ export default function ActivitiesScreen() {
               title="No activity yet"
               description="Creating memories, editing stories, and sending capsules will all show up here."
               actionLabel="Create a story"
-              onAction={() => router.push('/editor?mode=quick-capture')}
+              onAction={() => router.push('/editor?lockMode=true')}
             />
           ) : (
             <ScrollView

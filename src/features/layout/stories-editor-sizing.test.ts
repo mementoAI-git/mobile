@@ -33,7 +33,9 @@ describe('stories and editor responsive sizing', () => {
 
   test('editor formatting buttons maintain minimum 44dp hit targets', () => {
     expect(minTouchTarget(36)).toBeGreaterThanOrEqual(44);
-    expect(editorActionBarSource).toContain('minTouchTarget');
+    // 36pt toolbar buttons with 6–4pt hitSlop keep a 44pt+ tap area.
+    expect(editorActionBarSource).toContain('const BAR_BUTTON = 36;');
+    expect(editorActionBarSource).toContain('hitSlop={6}');
     expect(storyRichEditorSource).toContain('minTouchTarget');
   });
 

@@ -113,14 +113,13 @@ export function OverviewCaptureCard({ userId, onAddStory, placeholder = 'Add som
     setText(next);
   }, []);
 
-  // Let go of a draft once the editor has published it or kept it as a story draft.
+  // Let go of the draft once the editor has saved it as a story.
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener(CAPTURE_HANDED_OFF_EVENT, (event: CaptureHandedOffEvent) => {
       if (!event || event.handoffId !== handoffIdRef.current) return;
       handoffIdRef.current = null;
       updateText('');
       setVoiceNotes([]);
-      if (event.outcome === 'draft') toast('Moved to your story drafts.', 'success');
     });
     return () => sub.remove();
   }, [updateText]);

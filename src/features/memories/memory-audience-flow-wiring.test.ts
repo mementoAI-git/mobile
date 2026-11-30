@@ -21,17 +21,6 @@ describe('publish privacy sheet production safety', () => {
   });
 });
 
-describe('article audience wiring', () => {
-  test('uses the shared payload and privacy sheet instead of a beneficiary-only menu', () => {
-    const source = readFileSync('app/article.tsx', 'utf8');
-    expect(source).toContain('buildArticlePublishPayload({');
-    expect(source).toContain('<PublishPrivacySheet');
-    expect(source).toContain('deriveMemoryAudience({})');
-    expect(source).not.toContain('selectedBeneficiaryIds.length ? selectedBeneficiaryIds : undefined');
-    expect(source).not.toContain('beneficiaryMenuOpen');
-  });
-});
-
 describe('remaining memory audience flows', () => {
   test('create and edit sheets use the shared audience contract and privacy sheet', () => {
     const createSheet = readFileSync('src/components/sheets/CreateMemorySheet.tsx', 'utf8');
@@ -50,15 +39,4 @@ describe('remaining memory audience flows', () => {
     expect(actionsSheet).not.toContain('if (!selectedBeneficiaryIds.length) return \'Everyone\'');
   });
 
-  test('quick capture is explicitly private and exposes no audience picker', () => {
-    const editor = readFileSync('app/editor.tsx', 'utf8');
-    const create = readFileSync('app/create.tsx', 'utf8');
-    const sheet = readFileSync('src/components/sheets/QuickCaptureSheet.tsx', 'utf8');
-
-    expect(editor).toContain("quickCapture({ body: qcBody.trim(), visibility: 'private'");
-    expect(create).toContain("visibility: 'private'");
-    expect(sheet).toContain("visibility: 'private'");
-    expect(editor).not.toContain('privacyOpen');
-    expect(create).not.toContain('privacyOpen');
-  });
 });

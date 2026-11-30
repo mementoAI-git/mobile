@@ -40,6 +40,7 @@ import * as WebBrowser from 'expo-web-browser';
 import * as Haptics from 'expo-haptics';
 import { MemTag, Skeleton, EmptyState } from '@/components/ui';
 import { StoryHtmlBody } from '@/components/memory/StoryHtmlBody';
+import { storyBodyRepeatsTitle } from '@/features/editor/story-content';
 import { AudioAttachmentCard } from '@/components/media/AudioAttachmentCard';
 import { MediaPreviewModal } from '@/components/ui/MediaPreviewModal';
 import { VideoThumbnail } from '@/components/ui/VideoThumbnail';
@@ -508,7 +509,8 @@ export default function StoryDetailScreen() {
 
         {/* ── Body, on the rules ── */}
         <View onLayout={handleBodyLayout}>
-          {memory.body ? <StoryHtmlBody html={memory.body} ruled /> : null}
+          {/* A one-line note whose title is its own sentence shows it once, as the title. */}
+          {memory.body && !storyBodyRepeatsTitle(memory.title, memory.body) ? <StoryHtmlBody html={memory.body} ruled /> : null}
         </View>
 
         {/* ── Prompt reply thread (for conversation/prompt memories) ── */}

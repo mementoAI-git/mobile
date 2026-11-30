@@ -68,12 +68,16 @@ export function useCreateMemory() {
   });
 }
 
-export function useUpdateMemory(id: string) {
+/** `id` may be a getter, for a story whose id is only known once an earlier save returns. */
+export function useUpdateMemory(memoryId: string | (() => string)) {
   const queryClient = useQueryClient();
   const enqueueMutation = useOfflineQueueStore((s) => s.enqueueMutation);
 
+  const resolveId = () => (typeof memoryId === 'function' ? memoryId() : memoryId);
+
   return useMutation({
     mutationFn: async (payload: Partial<MemoryMutationPayload>) => {
+      const id = resolveId();
       const serializedPayload = serializeMemoryMutationPayload(payload);
       const netState = await NetInfo.fetch();
       if (!netState.isConnected) {
@@ -91,6 +95,7 @@ export function useUpdateMemory(id: string) {
     // Shown on tap: title, body, tags and status patch every cached copy at once;
     // a refused save puts them back.
     onMutate: async (variables) => {
+      const id = resolveId();
       const snapshot = await snapshotStoryCaches(queryClient, id);
       const safeFields: Partial<IMemory> = {};
       if (variables.title  !== undefined) safeFields.title  = variables.title;
@@ -105,6 +110,7 @@ export function useUpdateMemory(id: string) {
       restoreStoryCaches(queryClient, context?.snapshot);
     },
     onSuccess: (_response, variables) => {
+      const id = resolveId();
       // Server PUT returns the PRE-update document (MongoDB { new: false } default),
       // so the optimistic patch stays; the detail refetches quietly below.
       // Silently invalidate the individual memory for the detail screen.

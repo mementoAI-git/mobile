@@ -4,9 +4,12 @@ import { View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { COLORS } from '@/constants/tokens';
 import { shouldPopTabToTopOnBlur } from '@/features/navigation/tab-reset-policy';
+import { useConvertDraftsToStories } from '@/features/drafts/use-convert-drafts';
 
 export default function TabsLayout() {
   const COLORS = useThemeColors();
+  // Drafts are gone: any left on this account become private stories, once.
+  useConvertDraftsToStories();
   return (
     <View style={{ flex: 1 }}>
       <Tabs

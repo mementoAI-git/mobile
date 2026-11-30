@@ -5,8 +5,6 @@ const ROUTE_FILES = {
   'coming-soon': '../../../app/coming-soon.tsx',
   share: '../../../app/share.tsx',
   editor: '../../../app/editor.tsx',
-  create: '../../../app/create.tsx',
-  article: '../../../app/article.tsx',
   'voice-call': '../../../app/voice-call.tsx',
 } as const;
 
@@ -17,7 +15,7 @@ describe('native full-screen modal safe-area ownership', () => {
       /<Stack\.Screen\s*name="([^"]+)"\s*options=\{\{\s*presentation:\s*'fullScreenModal'/g,
     )].map((match) => match[1]);
 
-    expect(registeredRoutes).toEqual(['coming-soon', 'voice-call', 'share', 'editor', 'create', 'article']);
+    expect(registeredRoutes).toEqual(['coming-soon', 'voice-call', 'share', 'editor']);
 
     for (const route of registeredRoutes) {
       const source = await Bun.file(new URL(ROUTE_FILES[route], import.meta.url)).text();

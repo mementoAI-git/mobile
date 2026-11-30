@@ -21,7 +21,8 @@ export const VOICE_DESTINATIONS = {
   stories: { href: '/(tabs)/stories', label: 'your stories' },
   bookmarks: { href: '/(tabs)/stories?filter=bookmarked', label: 'your bookmarked stories' },
   new_story: { href: '/editor?mode=story&lockMode=true', label: 'a new story' },
-  quick_note: { href: '/editor?mode=quick-capture', label: 'a quick note' },
+  // The API still offers quick notes; they are written as stories now.
+  quick_note: { href: '/editor?lockMode=true', label: 'a new story' },
   explore_prompts: { href: '/(tabs)/explore', label: 'topics' },
   insights: { href: '/insights', label: 'insights' },
   account: { href: '/account', label: 'your account' },

@@ -35,28 +35,6 @@ describe('theme changes preserve an open draft', () => {
 });
 
 
-describe('publish success screen appearance', () => {
-  test('both publishing flows reuse one success screen', () => {
-    for (const file of ['app/editor.tsx', 'app/article.tsx']) {
-      const source = readFileSync(file, 'utf8');
-      expect(source).toContain("import { PublishSuccessView } from '@/components/editor/PublishSuccessView'");
-      expect(source).not.toContain('function PublishSuccessView(');
-    }
-  });
-  test('shared screen provides the reference artwork, optical icon sizes and preferred action on the right', () => {
-    const source = readFileSync('src/components/editor/PublishSuccessView.tsx', 'utf8');
-    expect(source).toContain('<SuccessRays width={width} />');
-    expect(source).toContain('dark ? PUBLISH_SUCCESS_ASSETS.glowDark : PUBLISH_SUCCESS_ASSETS.glow');
-    expect(source).toContain('TYPE.publishSuccessTitle');
-    expect(source).toContain('width: 24, height: 24');
-    expect(source).toContain('PUBLISH_SUCCESS_ASSETS[id].replaceAll');
-    expect(source).toContain('flex: 0.45');
-    expect(source).toContain('flex: 0.55');
-    expect(source.indexOf('onPress={onDismiss}')).toBeLessThan(source.indexOf('onPress={onAddAnother}'));
-  });
-});
-
-
 for (const [name, colors] of Object.entries({ light: COLORS, dark: DARK_COLORS, deepSky: DEEP_SKY_COLORS })) {
   test(`selected story text has an explicit contrasting pair in ${name}`, () => {
     const css = buildEditorThemeCSS(colors);

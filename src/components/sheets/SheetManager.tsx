@@ -19,7 +19,6 @@ import { StoryDetailsSheet } from './StoryDetailsSheet';
 import { CapsuleActionsSheet } from './CapsuleActionsSheet';
 import { CreateGroupSheet } from './CreateGroupSheet';
 import { ShareMemorySheet } from './ShareMemorySheet';
-import { QuickCaptureSheet } from './QuickCaptureSheet';
 import { RecorderSheet } from './RecorderSheet';
 import { MemoryInsightsSheet } from './MemoryInsightsSheet';
 import { SearchMemorySheet } from './SearchMemorySheet';
@@ -29,7 +28,6 @@ import { UpgradePromptSheet } from './UpgradePromptSheet';
 import { SelectSheet } from './SelectSheet';
 import { DeleteAccountReasonSheet } from './DeleteAccountReasonSheet';
 import { StreakSheet } from './StreakSheet';
-import { DraftsSheet } from './DraftsSheet';
 import { EditAboutMeSheet } from './EditAboutMeSheet';
 import { ChangePasswordSheet } from './ChangePasswordSheet';
 import { SetupTwoFactorSheet } from './SetupTwoFactorSheet';
@@ -81,21 +79,19 @@ export const SHEET_CONFIGS: Record<string, {
   'share-memory': { component: ShareMemorySheet, native: true, dynamic: true },
   'add-member-to-group': { component: AddMemberToGroupSheet, native: true, snapPoints: ['88%'], dynamic: false, keyboardBehavior: 'fillParent', androidKeyboardInputMode: 'adjustResize' },
   'create-group': { component: CreateGroupSheet, native: true, snapPoints: ['78%'], dynamic: false, keyboardBehavior: 'fillParent', androidKeyboardInputMode: 'adjustResize' },
-  'quick-capture': { component: QuickCaptureSheet, native: true, dynamic: true, keyboardBlurBehavior: 'none' },
   // Overview record button: a short recorder that saves straight to Stories.
   'recorder': { component: RecorderSheet, native: true, dynamic: true, compact: true },
   'memory-insights': { component: MemoryInsightsSheet, native: true, snapPoints: ['88%'] },
   'search-memory': { component: SearchMemorySheet, native: true, nativeDetents: [0.8], horizontalPadding: 0, screenHeightRatio: 0.8, dynamic: false, keyboardBehavior: 'extend', keyboardBlurBehavior: 'none' },
   'feedback': { component: FeedbackSheet, snapPoints: ['90%'], dynamic: true, keyboardBehavior: 'fillParent' },
   'capsule-detail': { component: CapsuleDetailSheet, snapPoints: ['92%'] },
-  'upgrade-prompt': { component: UpgradePromptSheet, dynamic: true },
+  'upgrade-prompt': { component: UpgradePromptSheet, native: true, dynamic: true },
   'upgrade-success': { component: UpgradeSuccessSheet, native: true, dynamic: true },
   'capsule-sealed': { component: CapsuleSealedSheet, dynamic: true },
   'first-story-milestone': { component: FirstStoryMilestoneSheet, native: true, dynamic: true },
   'select': { component: SelectSheet, native: true, dynamic: true },
   'delete-account-reason': { component: DeleteAccountReasonSheet, native: true, snapPoints: ['92%'], dynamic: false, keyboardBehavior: 'fillParent', androidKeyboardInputMode: 'adjustResize' },
   'streak': { component: StreakSheet, native: true, dynamic: true },
-  'story-drafts': { component: DraftsSheet, native: true, dynamic: false, snapPoints: ['75%'], keyboardBehavior: 'interactive' },
   'edit-about-me': { component: EditAboutMeSheet, native: true, dynamic: true, keyboardBehavior: 'interactive', androidKeyboardInputMode: 'adjustResize' },
   'cancel-subscription-confirmation': { component: CancelSubscriptionConfirmationSheet, native: true, horizontalPadding: 0, dynamic: true, compact: true },
   'change-password': { component: ChangePasswordSheet, native: true, snapPoints: ['100%'], dynamic: true, keyboardBehavior: 'interactive', keyboardBlurBehavior: 'restore', androidKeyboardInputMode: 'adjustResize' },
@@ -122,7 +118,7 @@ export const SELF_MANAGED = new Set([
   'create-memory', 'create-group', 'add-beneficiary', 'streak',
   'add-member-to-group',
   'change-password', 'setup-two-factor',
-  'emoji-picker', 'story-drafts', 'delete-account-reason',
+  'emoji-picker', 'delete-account-reason',
   'voice-call-settings',
 ]);
 

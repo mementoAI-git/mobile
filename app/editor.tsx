@@ -1,21 +1,12 @@
-import { NativeSheetHeader } from '@/components/ui/NativeSheetHeader';
-import { SheetCloseButton } from '@/components/ui/SheetBarButton';
+import { SheetCloseButton, SheetDoneButton } from '@/components/ui/SheetBarButton';
 import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
 import { RULED_PITCH, RULED_RIGHT_INSET, RULED_TEXT_INSET, RULED_TITLE_GAP, RULED_TITLE_RULE_LIFT } from '@/features/editor/ruled-paper';
-import { StackedNativeSheet, type SheetModalHandle } from '@/components/sheets/StackedNativeSheet';
-import { SheetScrollView, SheetTextInput } from '@/components/sheets/SheetScrollView';
-import { PublishSuccessView } from '@/components/editor/PublishSuccessView';
-import { hasMeaningfulStoryBodyContent } from '@/features/editor/story-content';
+import { hasMeaningfulStoryBodyContent, storyBodyRepeatsTitle } from '@/features/editor/story-content';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 /**
- * app/editor.tsx — Unified compose screen
- *
- * mode=story         → long-form article editor (title + body, publish flow)
- * mode=quick-capture → quick note + attachments (body only, quick-capture API)
- *
- * Mode is a URL param — switching uses router.setParams() which mutates the
- * current route in-place with NO animation. Only the first open from outside
- * slides up (fullScreenModal presentation).
+ * app/editor.tsx — the story editor (title + body + media). Done and close save
+ * the story; a story without a title is saved as a quick note and named later.
+ * Opens as a fullScreenModal.
  */
 import React, { useRef, useState, useCallback, useEffect, useMemo } from 'react';
 import {
@@ -24,6 +15,8 @@ import {
   TextInput,
   ScrollView,
   KeyboardAvoidingView,
+  AppState,
+  BackHandler,
   Platform,
   StyleSheet,
   ActivityIndicator,
@@ -36,13 +29,8 @@ import {
 import { Image } from 'expo-image';
 import { Pressable, TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { NativeModalSafeAreaBoundary } from '@/components/system/NativeModalSafeAreaBoundary';
 import X from 'lucide-react-native/icons/x';
-import Users from 'lucide-react-native/icons/users';
-import ChevronDown from 'lucide-react-native/icons/chevron-down';
-import Sparkles from 'lucide-react-native/icons/sparkles';
-import Lock from 'lucide-react-native/icons/lock';
 import FileText from 'lucide-react-native/icons/file-text';
 import Play from 'lucide-react-native/icons/play';
 import Camera from 'lucide-react-native/icons/camera';
@@ -59,16 +47,10 @@ import { COLORS, FONTS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { CAPTURE_HANDED_OFF_EVENT, parseStoryHandoff, type CaptureHandedOffEvent } from '@/features/overview/capture-draft';
 import { minTouchTarget } from '@/constants/responsive';
-import {
-  getDraftButtonDotColor,
-  isMeaningfulDraftContent,
-  type AutosaveStatus,
-} from '@/features/editor/autosave';
 import { useUserStore } from '@/store';
+import NetInfo from '@react-native-community/netinfo';
 import { useCreateMemory, useUpdateMemory } from '@/hooks/mutations/use-memory-mutations';
-import { useQuickCapture } from '@/hooks/mutations/use-quick-capture';
 import { useFileUpload } from '@/hooks/mutations/use-file-upload';
-import { useGroups } from '@/hooks/queries/use-groups';
 import { useMemoriesStats } from '@/hooks/queries/use-memories';
 import { celebrateFirstStory, isFirstStory } from '@/features/ceremony/first-story';
 import { useStoryRecording } from '@/hooks/use-story-recording';
@@ -76,12 +58,8 @@ import { Button } from '@/components/ui/Button';
 import { StoryRecordingPanel } from '@/components/editor/StoryRecordingPanel';
 import { extractUrls } from '@/hooks/use-link-preview';
 import { useToast, ToastViewport } from '@/components/ui/Toast';
-import type { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { upsertDraft, saveLocalDraft, loadDrafts, readLocalDrafts, deleteDraft, DraftsSheet, type StoryDraft, type StoryDraftAttachment } from '@/components/sheets/DraftsSheet';
-import { File, Paths, Directory } from 'expo-file-system';
-import { saveDraftAndExit, snapshotEditorBody } from '@/features/editor/exit-editor';
-import { toStoryDraftAttachments } from '@/features/editor/draft-attachments';
-import { useUiStore } from '@/store';
+import { snapshotEditorBody } from '@/features/editor/exit-editor';
+import { hasStoryContent, isSavedStory, storySaveSignature, type StorySaveResult } from '@/features/editor/story-save';
 import { EditorActionBar } from '@/components/ui/EditorActionBar';
 import { MediaPreviewModal } from '@/components/ui/MediaPreviewModal';
 import { CameraCaptureModal } from '@/components/ui/CameraCaptureModal';
@@ -94,14 +72,10 @@ import { RuledPaper } from '@/components/editor/RuledPaper';
 import { LinkPreviews } from '@/components/ui/LinkPreview';
 import { AudioAttachmentCard } from '@/components/media/AudioAttachmentCard';
 import type { EditorBridge } from '@10play/tentap-editor';
-import client from '@/api/client';
-import endpoint from '@/api/endpoint';
 import type { IFile } from '@/types';
-import { PublishPrivacySheet, type PrivacyMode } from '@/components/sheets/PublishPrivacySheet';
-import { deriveMemoryAudience, formatMemoryAudienceLabel, normalizeAudienceIds, type MemoryAudienceSelection, type MemoryVisibility } from '@/features/memories/memory-audience';
+import { deriveMemoryAudience, normalizeAudienceIds } from '@/features/memories/memory-audience';
 import { buildEditorPublishPayload } from '@/features/editor/editor-publish-payload';
 import { singleLineTitle } from '@/features/editor/title-input';
-import { publishedPostUrl } from '@/lib/env';
 import { isPermissionGranted, type PermissionLike } from '@/lib/permission-recovery';
 import { showPermissionRecoveryAlert } from '@/lib/show-permission-recovery-alert';
 import {
@@ -120,9 +94,6 @@ import { useAttachmentUploads } from '@/features/media/use-attachment-uploads';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const STORY_DRAFT_KEY = (email?: string | null) => `article_draft_${email ?? 'anon'}`;
-const QC_DRAFT_KEY = (email?: string | null) => `qc_draft_${email ?? 'anon'}`;
-const NOTE_CHAR_MAX = 8000;
 const FILE_INPUT_MIME = DOCUMENT_PICKER_MIME_TYPES;
 
 
@@ -130,187 +101,21 @@ const FILE_INPUT_MIME = DOCUMENT_PICKER_MIME_TYPES;
 
 type AttachmentItem = UploadAttachment<IFile>;
 
-// ─── Publish modal (story mode) ───────────────────────────────────────────────
-
-function PublishModalInner({
-  title,
-  body,
-  attachmentIds,
-  onClose,
-  onComplete,
-  onPublished,
-  memoryId,
-  draftId,
-  userEmail,
-  initialTags,
-  initialBeneficiaryIds,
-  initialGroupIds,
-  initialVisibility,
-}: {
-  title: string;
-  body: string;
-  attachmentIds: string[];
-  onClose: () => void;
-  onComplete: () => void;
-  onPublished: (url: string, memoryId: string) => void;
-  memoryId?: string;
-  draftId?: string;
-  userEmail?: string | null;
-  initialTags?: string;
-  initialBeneficiaryIds?: string[];
-  initialGroupIds?: string[];
-  initialVisibility?: MemoryVisibility;
-}) {
-  const COLORS = useThemeColors();
-  const [tags, setTags] = useState(initialTags ?? '');
-  const [audience, setAudience] = useState<MemoryAudienceSelection>(() => deriveMemoryAudience({ visibility: initialVisibility, beneficiaries: initialBeneficiaryIds, groups: initialGroupIds }));
-  const privacySheetRef = useRef<BottomSheetModal>(null);
-  const [isAutotagging, setIsAutotagging] = useState(false);
-
-  const isCloudDraft = !!draftId && !draftId.startsWith('draft_');
-  const targetMemoryId = memoryId || (isCloudDraft ? draftId : undefined);
-  const isExistingStory = !!memoryId;
-  const isEditMode = !!targetMemoryId;
-
-  const { mutate: createMemory, isPending: createPending } = useCreateMemory();
-  const { mutate: updateMemory, isPending: updatePending } = useUpdateMemory(targetMemoryId ?? '');
-  const isPending = isEditMode ? updatePending : createPending;
-  const { toast } = useToast();
-
-  const privacyLabel = useMemo(() => formatMemoryAudienceLabel(audience), [audience]);
-
-  const handleAutotag = useCallback(async () => {
-    const bodyText = [title, body].filter(Boolean).join(' ').trim();
-    if (!bodyText) return;
-    setIsAutotagging(true);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    try {
-      const res = await client.post(endpoint.generateTags, { body: bodyText });
-      const generated: string[] = res.data?.data?.tags ?? res.data?.tags ?? [];
-      if (generated.length) {
-        setTags(prev => {
-          const existing = prev.split(',').map(t => t.trim()).filter(Boolean);
-          return [...new Set([...existing, ...generated])].join(', ');
-        });
-      }
-    } catch { toast('Could not generate tags', 'error'); }
-    finally { setIsAutotagging(false); }
-  }, [title, body, toast]);
-
-  const handlePrivacyModeChange = useCallback((mode: PrivacyMode) => {
-    setAudience((current) => ({ ...current, mode: mode === 'all' ? 'everyone' : mode }));
-  }, []);
-
-  const handleOpenPrivacySheet = useCallback(() => {
-    Haptics.selectionAsync();
-    Keyboard.dismiss();
-    requestAnimationFrame(() => privacySheetRef.current?.present());
-  }, []);
-
-  const handleToggleBeneficiary = useCallback((id: string) => {
-    setAudience((current) => ({ ...current, beneficiaryIds: current.beneficiaryIds.includes(id) ? current.beneficiaryIds.filter(value => value !== id) : [...current.beneficiaryIds, id] }));
-  }, []);
-
-  const handleToggleGroup = useCallback((id: string) => {
-    setAudience((current) => ({ ...current, groupIds: current.groupIds.includes(id) ? current.groupIds.filter(value => value !== id) : [...current.groupIds, id] }));
-  }, []);
-
-  // A title is optional: anything written or attached can be saved, and the server
-  // names untitled stories from what was added.
-  const canPost = isMeaningfulDraftContent(title, body) || attachmentIds.length > 0;
-  const handlePost = useCallback(() => {
-    if (!canPost) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    const tagList = tags.split(/[,\s]+/).map(t => t.trim()).filter(Boolean);
-    const payload = buildEditorPublishPayload({ title, body, tags: tagList, attachmentIds, audience });
-    const onSuccess = (res: any) => {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      if (isExistingStory) {
-        // Editing an already-published story: show success toast and close
-        toast('Story updated.', 'success');
-        onComplete();
-      } else {
-        // Brand new story or promoted cloud draft
-        if (draftId) {
-          // Remove local draft slot without issuing a remote delete for the promoted memory
-          void deleteDraft(userEmail, draftId, { skipRemote: true })
-            .then((drafts) => useUiStore.getState().setStoryDrafts(drafts))
-            .catch(() => undefined);
-        }
-        const id = res?.data?._id ?? res?.data?.data?._id ?? targetMemoryId ?? '';
-        onPublished(publishedPostUrl(id), id);
-      }
-    };
-    const onError = (err: any) => toast(err?.message ?? 'Could not publish. Try again.', 'error');
-
-    if (isEditMode) {
-      updateMemory(payload, { onSuccess, onError });
-    } else {
-      createMemory(payload, { onSuccess, onError });
-    }
-  // attachmentIds must be in deps — without it the closure captures the initial
-  // empty array and voice notes / images added before publishing are silently dropped.
-  }, [canPost, title, body, tags, attachmentIds, audience, isExistingStory, isEditMode, targetMemoryId, createMemory, updateMemory, toast, onComplete, onPublished, draftId, userEmail]);
-
-    return (
-      <>
-        <SheetScrollView
-          style={{ backgroundColor: COLORS.sheet }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, gap: 32 }}
-        >
-              {/* Body: visibility and tags share one 24px section rhythm. */}
-              <View style={{ gap: 24 }}>
-              <View style={{ backgroundColor: COLORS.fillWeak, borderRadius: 16, padding: 16 }}>
-                <Text style={{ ...TYPE.body, color: COLORS.textStrong, marginBottom: 4 }}>Who can see this story?</Text>
-                <Text style={{ ...TYPE.bodySmall, color: COLORS.textBase, marginBottom: 14 }}>New stories are private unless you choose otherwise.</Text>
-                <TouchableOpacity
-                  onPress={handleOpenPrivacySheet}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: COLORS.card, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 13, borderWidth: 1, borderColor: COLORS.strokeWeaker }}
-                  activeOpacity={0.8}
-                >
-                  <Users size={18} color={COLORS.textBase} strokeWidth={1.8} />
-                  <Text style={{ flex: 1, ...TYPE.label, color: COLORS.textStrong }}>{privacyLabel}</Text>
-                  <ChevronDown size={16} color={COLORS.textMuted} strokeWidth={2} />
-                </TouchableOpacity>
-              </View>
-              <View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                  <Text style={{ ...TYPE.body, color: COLORS.textStrong }}>Tags (optional)</Text>
-                  <TouchableOpacity onPress={handleAutotag} disabled={isAutotagging} activeOpacity={0.8}
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: `${COLORS.info}40`, backgroundColor: `${COLORS.info}08` }}>
-                    {isAutotagging ? <ActivityIndicator size="small" color={COLORS.info} /> : <Sparkles size={13} color={COLORS.info} strokeWidth={2} />}
-                    <Text style={{ ...TYPE.metadata, color: COLORS.info }}>Autotag</Text>
-                  </TouchableOpacity>
-                </View>
-                <SheetTextInput value={tags} onChangeText={setTags} placeholder="Add tags if you like" placeholderTextColor={COLORS.textMuted} returnKeyType="done"
-                  style={{ backgroundColor: COLORS.card, borderRadius: 12, borderWidth: 1, borderColor: COLORS.strokeWeaker, paddingHorizontal: 14, paddingVertical: 14, ...TYPE.label, color: COLORS.textStrong, minHeight: 50 }} />
-                <Text style={{ ...TYPE.metadata, color: COLORS.textWeak, marginTop: 8 }}>Relevant tags will be added in the background if you leave this blank.</Text>
-              </View>
-              </View>
-              {/* Actions are separated from the body by the 32px container gap. */}
-              <View>
-              <Button onPress={handlePost} disabled={!canPost} loading={isPending} size="lg" rounded="full" fullWidth style={{ height: 56 }}>
-                Post now
-              </Button>
-              </View>
-        </SheetScrollView>
-      <PublishPrivacySheet
-        ref={privacySheetRef}
-        mode={audience.mode === 'everyone' ? 'all' : audience.mode}
-        selectedBeneficiaryIds={audience.beneficiaryIds}
-        selectedGroupIds={audience.groupIds}
-        onModeChange={handlePrivacyModeChange}
-        onToggleBeneficiary={handleToggleBeneficiary}
-        onToggleGroup={handleToggleGroup}
-        onApply={(nextMode, nextBeneficiaryIds, nextGroupIds) => {
-          setAudience({ mode: nextMode === 'all' ? 'everyone' : nextMode, beneficiaryIds: nextBeneficiaryIds, groupIds: nextGroupIds });
-        }}
-        onClose={() => privacySheetRef.current?.dismiss()}
-      />
-      </>
-  );
+/** What the share sheet starts a new story with: `{ body: text, attachments: [{ url, name, type }] }`. */
+function parseSharedStart(raw?: string): { body: string; files: { uri: string; name: string; mimeType: string }[] } {
+  if (!raw) return { body: '', files: [] };
+  try {
+    const data = JSON.parse(decodeURIComponent(raw));
+    const text = typeof data?.body === 'string' ? data.body.trim() : '';
+    const files = Array.isArray(data?.attachments)
+      ? data.attachments
+        .filter((a: any) => typeof a?.url === 'string' && a.url)
+        .map((a: any) => ({ uri: a.url, name: a.name || 'shared_file', mimeType: a.type || 'application/octet-stream' }))
+      : [];
+    return { body: text ? plainTextToStoryHtml(text) : '', files };
+  } catch {
+    return { body: '', files: [] };
+  }
 }
 
 // ─── Main Editor Screen ───────────────────────────────────────────────────────
@@ -341,22 +146,21 @@ function VoiceRecordingCards({ attachments, title, onRemove }: {
 export default function EditorScreen() {
   const COLORS = useThemeColors();
   const router = useRouter();
-  const { mode: rawMode, memoryId, initialData, lockMode, initialDraft, autoRecord } = useLocalSearchParams<{
-    mode?: string; memoryId?: string; initialData?: string; lockMode?: string;
+  const { memoryId, initialData, lockMode, initialDraft, autoRecord } = useLocalSearchParams<{
+    memoryId?: string;
+    /** Editing: the story's JSON. New story from the share sheet: `{ body, attachments }` to start from. */
+    initialData?: string;
+    lockMode?: string;
     /** Overview capture card "Use as story" handoff (new stories only). */
     initialDraft?: string;
     /** Overview capture card mic: start recording as soon as the page is ready. */
     autoRecord?: string;
   }>();
-  const mode = (rawMode === 'quick-capture' ? 'quick-capture' : 'story') as 'story' | 'quick-capture';
-  const isStory = mode === 'story';
   const isEditing = !!memoryId;
-  const showComposerPaper = isStory && !isEditing;
+  const showComposerPaper = !isEditing;
 
   const user = useUserStore(s => s.user);
   const { data: memoriesStats } = useMemoriesStats();
-  // The person's first story, celebrated once the success page closes.
-  const firstStoryRef = useRef<{ memoryId: string; title: string } | null>(null);
 
   const initialParsedData = useMemo(() => {
     if (isEditing && initialData) {
@@ -367,11 +171,12 @@ export default function EditorScreen() {
     return null;
   }, [isEditing, initialData]);
 
-  const initialTags = useMemo(() => {
+  // An edited story keeps its tags; new stories get theirs in the background.
+  const initialTags = useMemo<string[]>(() => {
     if (initialParsedData?.tags && Array.isArray(initialParsedData.tags)) {
-      return initialParsedData.tags.join(', ');
+      return initialParsedData.tags.filter((tag: unknown): tag is string => typeof tag === 'string');
     }
-    return '';
+    return [];
   }, [initialParsedData]);
 
   const initialBeneficiaryIds = useMemo(() => {
@@ -389,7 +194,6 @@ export default function EditorScreen() {
   }, [initialParsedData]);
 
   const titleRef = useRef<TextInput>(null);
-  const bodyRef = useRef<TextInput>(null);
   const richEditorRef = useRef<StoryRichEditorRef>(null);
 
   // ── Ruled page: the title and body scroll together in one ScrollView ──
@@ -441,7 +245,6 @@ export default function EditorScreen() {
     requestAnimationFrame(keepStoryCaretInView);
   }, [keepStoryCaretInView]);
   const isMountedRef = useRef(true);
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const exitingRef = useRef(false);
   // Set when this story came from the Overview capture card, so the card can let go of it.
   const handoffIdRef = useRef<string | null>(null);
@@ -452,16 +255,9 @@ export default function EditorScreen() {
     DeviceEventEmitter.emit(CAPTURE_HANDED_OFF_EVENT, { handoffId, outcome } satisfies CaptureHandedOffEvent);
   }, []);
 
-  // Multi-draft: each new story session gets its own id so up to 10 drafts can coexist
-  const draftIdRef = useRef<string>(isEditing ? '' : `draft_${Date.now()}_${Math.random().toString(36).slice(2)}`);
-  // Refs to track latest title/body synchronously — avoids stale closure in Cancel handler
+  // Refs to track latest title/body synchronously — avoids stale closures when saving
   const latestTitleRef = useRef('');
   const latestBodyRef = useRef('');
-  // currentDraftId mirrors draftIdRef as state so PublishModal always receives the live value
-  const [currentDraftId, setCurrentDraftId] = useState(draftIdRef.current);
-  const setStoryDrafts = useUiStore((s) => s.setStoryDrafts);
-  // Incrementing this key forces StoryRichEditor to fully remount (blank WebView)
-  const [editorInstanceKey, setEditorInstanceKey] = useState(0);
 
   // Story state
   const [title, setTitle] = useState('');
@@ -471,32 +267,24 @@ export default function EditorScreen() {
   const [dismissedLinks, setDismissedLinks] = useState<string[]>([]);
   const [storyHasContent, setStoryHasContent] = useState(false);
   const storyHasContentRef = useRef(false);
-  const [savedStatus, setSavedStatus] = useState<'saved'|'saving'|'unsaved'>('saved');
-  const [showPublish, setShowPublish] = useState(false);
-  const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const [isDraftLoaded, setIsDraftLoaded] = useState(false);
   const [editorBridge, setEditorBridge] = useState<EditorBridge | null>(null);
   const handleBridgeReady = useCallback((bridge: EditorBridge) => setEditorBridge(bridge), []);
 
-  // Quick-capture state
-  const [qcBody, setQcBody] = useState('');
-  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Shared
   const [previewIndex, setPreviewIndex] = useState(0);
   const [previewVisible, setPreviewVisible] = useState(false);
   const [cameraVisible, setCameraVisible] = useState(false);
 
-  // Local DraftsSheet — bypasses global SheetManager so it renders inside this
-  // fullScreenModal native window on iOS (not behind it in the tabs window).
-  // Props are injected into the global sheetProps store so DraftsSheet can read them,
-  // but we present via a local BottomSheetModal ref rather than the global SheetManager.
-  const draftsSheetRef = useRef<SheetModalHandle>(null);
-  const publishSheetRef = useRef<SheetModalHandle>(null);
-  const pendingPublishedUrlRef = useRef<string | null>(null);
-
-  const { mutate: createMemory } = useCreateMemory();
-  const { mutateAsync: quickCapture, isPending: qcPending } = useQuickCapture();
+  // The story's id once saved: the edited story's, or the one the first save created.
+  const savedMemoryIdRef = useRef<string>(memoryId ?? '');
+  // What the last save wrote (an edited story starts as saved), so unchanged stories aren't resent.
+  const lastSavedSignatureRef = useRef<string | null>(null);
+  const saveChainRef = useRef<Promise<unknown>>(Promise.resolve());
+  const { mutateAsync: createMemoryAsync } = useCreateMemory();
+  const { mutateAsync: updateMemoryAsync } = useUpdateMemory(() => savedMemoryIdRef.current);
   const { mutateAsync: uploadFileMutation } = useFileUpload();
   const { toast } = useToast();
   const {
@@ -546,15 +334,17 @@ export default function EditorScreen() {
     void stopRecording();
   }, [stopRecording]);
 
-  useEffect(() => { isMountedRef.current = true; return () => { isMountedRef.current = false; if (saveTimerRef.current) clearTimeout(saveTimerRef.current); }; }, []);
+  useEffect(() => { isMountedRef.current = true; return () => { isMountedRef.current = false; }; }, []);
 
-  // Load drafts / pre-populate from edit params; also refresh draft count badge
+  // Pre-populate from edit params or the Overview capture card handoff
   useEffect(() => {
     if (isEditing && initialData) {
       // Edit mode — decode full memory JSON seeded by handleEdit
       try {
         const d = JSON.parse(decodeURIComponent(initialData));
-        if (d.title) setTitle(d.title);
+        // A one-line note named with its own sentence opens as that one line, not twice.
+        if (storyBodyRepeatsTitle(d.title, d.body)) d.body = '';
+        if (d.title) { setTitle(d.title); latestTitleRef.current = d.title; }
         if (d.body) {
           setStoryBody(d.body);
           latestBodyRef.current = d.body;
@@ -562,6 +352,11 @@ export default function EditorScreen() {
           storyHasContentRef.current = hasContent;
           setStoryHasContent(hasContent);
         }
+        lastSavedSignatureRef.current = storySaveSignature({
+          title: d.title ?? '',
+          body: d.body ?? '',
+          attachmentIds: Array.isArray(d.attachments) ? d.attachments.map((a: any) => a.id).filter(Boolean) : [],
+        });
         // Seed existing attachments — already on server, no re-upload needed
         if (Array.isArray(d.attachments) && d.attachments.length) {
           setAttachments(d.attachments.map((a: any) => ({
@@ -576,6 +371,15 @@ export default function EditorScreen() {
       } catch { /* ignore malformed JSON */ }
       setIsDraftLoaded(true);
     } else if (!isEditing) {
+      // Seed a new story shared from another app: its text, and its file uploaded here.
+      const shared = parseSharedStart(initialData);
+      if (shared.body) {
+        setStoryBody(shared.body);
+        latestBodyRef.current = shared.body;
+        storyHasContentRef.current = true;
+        setStoryHasContent(true);
+      }
+      for (const file of shared.files) void uploadAndAdd(file.uri, file.mimeType, file.name);
       // Seed a new story handed over from the Overview capture card.
       const handoff = parseStoryHandoff(initialDraft);
       if (handoff) {
@@ -600,63 +404,12 @@ export default function EditorScreen() {
           })));
         }
       }
-      // Load QC draft and refresh the draft count badge in parallel
-      Promise.all([
-        loadDrafts(user?.email).then(d => {
-          if (isMountedRef.current) setStoryDrafts(d);
-        }),
-        Promise.resolve()
-      ]).finally(() => {
-        if (isMountedRef.current) setIsDraftLoaded(true);
-      });
+      setIsDraftLoaded(true);
     }
-    const t = setTimeout(() => { (isStory ? titleRef : bodyRef).current?.focus(); }, 200);
+    const t = setTimeout(() => { titleRef.current?.focus(); }, 200);
     return () => clearTimeout(t);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Autosave story draft — upserts into the multi-draft array (max 10)
-  const scheduleSave = useCallback((t: string, b: string) => {
-    if (isEditing) return; // Never autosave when editing an existing published story
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    setSavedStatus('saving');
-    saveTimerRef.current = setTimeout(async () => {
-      if (!isMeaningfulDraftContent(t, b) && attachments.length === 0) {
-        // Empty — remove this draft slot silently
-        if (draftIdRef.current) {
-          const drafts = await deleteDraft(user?.email, draftIdRef.current).catch(() => null);
-          if (drafts && isMountedRef.current) setStoryDrafts(drafts);
-        }
-        if (isMountedRef.current) setSavedStatus('saved');
-        return;
-      }
-      try {
-        // Snapshot already-uploaded attachments so they can be restored on load
-        const savedAttachments = toStoryDraftAttachments(attachments);
-
-        const savedId = await upsertDraft(user?.email, {
-          id: draftIdRef.current,
-          title: t,
-          body: b,
-          updatedAt: Date.now(),
-          attachments: savedAttachments.length ? savedAttachments : undefined,
-        });
-        if (isMountedRef.current) {
-          if (savedId) {
-            draftIdRef.current = savedId;
-            setCurrentDraftId(savedId);
-          }
-          setSavedStatus('saved');
-          // Refresh the badge from the device copy; no need to download the list.
-          readLocalDrafts(user?.email).then(d => {
-            if (isMountedRef.current) setStoryDrafts(d);
-          });
-        }
-      } catch {
-        if (isMountedRef.current) setSavedStatus('unsaved');
-      }
-    }, 1200);
-  }, [user?.email, isEditing, attachments]);
 
   const handleImagePicker = useCallback(async () => {
     Haptics.selectionAsync();
@@ -707,20 +460,20 @@ export default function EditorScreen() {
     if (isRecording) { await stopRecording(); return; }
     if (isTranscribing) return;
     if (canRetry) { await retryRecording(); return; }
-    if (isStory) richEditorRef.current?.beginDictation();
+    richEditorRef.current?.beginDictation();
     editorBridge?.blur();
     Keyboard.dismiss();
     await startRecording();
-  }, [isRecording, stopRecording, isTranscribing, canRetry, retryRecording, editorBridge, isStory, startRecording]);
+  }, [isRecording, stopRecording, isTranscribing, canRetry, retryRecording, editorBridge, startRecording]);
 
   // The Overview mic opens this page and records here, exactly as the toolbar mic does.
   const autoRecordStartedRef = useRef(false);
   useEffect(() => {
     if (autoRecord !== 'true' || autoRecordStartedRef.current) return;
-    if (!isStory || isEditing || !isDraftLoaded || !editorBridge) return;
+    if (isEditing || !isDraftLoaded || !editorBridge) return;
     autoRecordStartedRef.current = true;
     void handleVoice();
-  }, [autoRecord, isStory, isEditing, isDraftLoaded, editorBridge, handleVoice]);
+  }, [autoRecord, isEditing, isDraftLoaded, editorBridge, handleVoice]);
 
   const attachmentGroups = useMemo(() => {
     const mediaAttachments: AttachmentItem[] = [];
@@ -758,32 +511,12 @@ export default function EditorScreen() {
     setPreviewVisible(true);
   }, []);
 
-  const handleSave = useCallback(async () => {
-    setSaveError(null);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    try {
-      await quickCapture({ body: qcBody.trim(), visibility: 'private', attachments: uploadedIds.length ? uploadedIds : undefined });
-      AsyncStorage.removeItem(QC_DRAFT_KEY(user?.email)).catch(() => {});
-      toast('Got it. Processing in the background…', 'success');
-      if (router.canGoBack()) {
-        router.back();
-      } else {
-        router.replace('/(tabs)/overview');
-      }
-    } catch (err: any) { setSaveError(err?.message ?? 'Could not save. Try again.'); }
-  }, [quickCapture, qcBody, router, uploadedIds, user?.email, toast]);
-
-  useEffect(() => {
-    if (isDraftLoaded && !isEditing && !exitingRef.current) scheduleSave(latestTitleRef.current, latestBodyRef.current);
-  }, [attachments, scheduleSave, isDraftLoaded, isEditing]);
-
   // Stable onChange for StoryRichEditor — avoids recreating the bridge on every render
   // Keep autosave and URL previews current without rerendering for every body edit.
   const handleStoryBodyChange = useCallback((v: string) => {
     latestBodyRef.current = v;
     const links = extractUrls(v).join('\n');
     setStoryLinkText(previous => previous === links ? previous : links);
-    scheduleSave(latestTitleRef.current, v);
 
     // Only update content state when transitioning (has content vs no content)
     const hasContent = hasMeaningfulStoryBodyContent(v);
@@ -791,7 +524,7 @@ export default function EditorScreen() {
       storyHasContentRef.current = hasContent;
       setStoryHasContent(hasContent);
     }
-  }, [scheduleSave]);
+  }, []);
   const storyCanContinue = Boolean(title.trim()) || storyHasContent || uploadedIds.length > 0;
   // Voice can read and type the title, the story and a quick note, so the
   // host sees the words appear here instead of on another screen.
@@ -799,179 +532,119 @@ export default function EditorScreen() {
     const v = singleLineTitle(raw);
     setTitle(v);
     latestTitleRef.current = v;
-    scheduleSave(v, latestBodyRef.current);
-  }, [scheduleSave]);
+  }, []);
   const writeStoryByVoice = useCallback((text: string) => {
     const html = plainTextToStoryHtml(text);
     richEditorRef.current?.setContent(html);
     handleStoryBodyChange(html);
   }, [handleStoryBodyChange]);
   const readStoryForVoice = useCallback(() => storyHtmlToPlainText(latestBodyRef.current), []);
-  useVoiceTextField(isStory ? 'title' : undefined, title, handleTitleChange);
-  useVoiceTextField(isStory ? 'story' : undefined, readStoryForVoice, writeStoryByVoice);
-  useVoiceTextField(
-    isStory ? undefined : 'note',
-    qcBody,
-    (v) => setQcBody(v.slice(0, NOTE_CHAR_MAX)),
-  );
+  useVoiceTextField('title', title, handleTitleChange);
+  useVoiceTextField('story', readStoryForVoice, writeStoryByVoice);
+  // ── Saving: Done, the close X and leaving the app save the story. No drafts. ──
+  const uploadedIdsRef = useRef(uploadedIds);
+  uploadedIdsRef.current = uploadedIds;
+  const anyUploadingRef = useRef(anyUploading);
+  anyUploadingRef.current = anyUploading;
+  // New stories are private; an edited story keeps its audience.
+  const storyAudience = useMemo(() => deriveMemoryAudience({
+    visibility: initialParsedData?.visibility,
+    beneficiaries: initialBeneficiaryIds,
+    groups: initialGroupIds,
+  }), [initialParsedData, initialBeneficiaryIds, initialGroupIds]);
 
-  // Static test assertion: const storyHasContent = hasMeaningfulStoryBodyContent(storyBody);
-  const qcHasContent = qcBody.trim().length > 0 || uploadedIds.length > 0;
-  const canSave = qcHasContent && !anyUploading && !qcPending && !isRecording;
+  /** Saves the story as it is now: created the first time, updated after. Saves run one at a time. */
+  const saveStory = useCallback(({ force = false }: { force?: boolean } = {}): Promise<StorySaveResult> => {
+    const run = async (): Promise<StorySaveResult> => {
+      const body = await snapshotEditorBody(richEditorRef.current ? () => richEditorRef.current!.getHTML() : undefined, () => latestBodyRef.current);
+      latestBodyRef.current = body;
+      const snapshot = { title: latestTitleRef.current, body, attachmentIds: uploadedIdsRef.current };
+      if (!hasStoryContent(snapshot)) return { status: 'empty' };
+      const signature = storySaveSignature(snapshot);
+      if (savedMemoryIdRef.current && signature === lastSavedSignatureRef.current && !force) {
+        return { status: 'unchanged', id: savedMemoryIdRef.current };
+      }
+      const payload = buildEditorPublishPayload({ ...snapshot, tags: initialTags, audience: storyAudience });
+      if (savedMemoryIdRef.current) {
+        await updateMemoryAsync(payload);
+        lastSavedSignatureRef.current = signature;
+        return { status: 'updated', id: savedMemoryIdRef.current };
+      }
+      const res: any = await createMemoryAsync(payload);
+      const id: string = res?.data?._id ?? res?.data?.data?._id ?? '';
+      savedMemoryIdRef.current = id;
+      lastSavedSignatureRef.current = signature;
+      return { status: 'created', id };
+    };
+    const next = saveChainRef.current.then(run, run);
+    saveChainRef.current = next.catch(() => undefined);
+    return next;
+  }, [initialTags, storyAudience, createMemoryAsync, updateMemoryAsync]);
 
-  // Track saved QC draft for restore button
-  const [savedQcBody, setSavedQcBody] = useState('');
-  useEffect(() => {
-    AsyncStorage.getItem(QC_DRAFT_KEY(user?.email)).then(raw => {
-      if (!raw) return;
-      try { const d = JSON.parse(raw); if (d.body) setSavedQcBody(d.body); } catch {}
-    });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const hasQcDraft = savedQcBody.trim().length > 0 && savedQcBody !== qcBody;
-  const draftDotColor = getDraftButtonDotColor(savedStatus, isMeaningfulDraftContent(title, storyBody), COLORS);
-
-  const handleOpenPublishSheet = useCallback(() => {
-    setStoryBody(latestBodyRef.current);
+  /** Done and close: save, then leave. A failed save keeps the editor open with the story in it. */
+  const finishStory = useCallback(async (how: 'done' | 'close') => {
+    if (exitingRef.current) return;
+    if (isRecording || isTranscribing) {
+      toast('Finish your recording first.', 'info');
+      return;
+    }
+    if (anyUploadingRef.current) {
+      toast('Still adding your media. One moment.', 'info');
+      return;
+    }
+    exitingRef.current = true;
     editorBridge?.blur();
     Keyboard.dismiss();
-    setShowPublish(true);
-    publishSheetRef.current?.present();
-  }, [editorBridge]);
-
-  const handleClosePublishSheet = useCallback(() => {
-    pendingPublishedUrlRef.current = null;
-    setShowPublish(false);
-    publishSheetRef.current?.dismiss();
-  }, []);
-
-
-  const handlePublishFlowComplete = useCallback(() => {
-    pendingPublishedUrlRef.current = null;
-    setShowPublish(false);
-    publishSheetRef.current?.dismiss();
-    if (isEditing) {
-      if (router.canGoBack()) {
-        router.back();
-      } else {
-        router.replace('/(tabs)/stories');
-      }
-    } else {
-      setTitle('');
-      setStoryBody('');
-      latestTitleRef.current = '';
-      latestBodyRef.current = '';
-      storyHasContentRef.current = false;
-      setStoryHasContent(false);
-      setAttachments([]);
-      setSavedStatus('saved');
-      const newId = `draft_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-      draftIdRef.current = newId;
-      setCurrentDraftId(newId);
-      setEditorInstanceKey(k => k + 1);
-      if (lockMode === 'true' || !router.canGoBack()) {
-        router.replace('/(tabs)/stories');
-      } else {
-        router.back();
-      }
+    setIsSaving(true);
+    let result: StorySaveResult;
+    try {
+      // Done always writes; close skips a story that hasn't changed.
+      result = await saveStory({ force: how === 'done' });
+    } catch {
+      exitingRef.current = false;
+      if (isMountedRef.current) setIsSaving(false);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      toast("We couldn't save your story. Please try again.", 'error');
+      return;
     }
-  }, [isEditing, lockMode, router, setAttachments]);
+    const saved = isSavedStory(result);
+    if (saved && !isEditing) emitHandedOff('published');
+    if (result.status === 'created' || result.status === 'updated') {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      toast(isEditing ? 'Story updated.' : 'Story saved.', 'success');
+    }
+    const toStories = how === 'done' && (lockMode === 'true' || isEditing);
+    if (toStories && !router.canGoBack()) router.replace('/(tabs)/stories');
+    else if (router.canGoBack()) router.back();
+    else router.replace(how === 'done' ? '/(tabs)/stories' : '/(tabs)/overview');
+    // The person's first story: the celebration sheet follows once the editor has closed.
+    if (result.status === 'created' && !isEditing && isFirstStory(memoriesStats?.stories_count)) {
+      void celebrateFirstStory({ memoryId: result.id, title: latestTitleRef.current, email: user?.email });
+    }
+  }, [isRecording, isTranscribing, toast, editorBridge, saveStory, isEditing, emitHandedOff, lockMode, router, memoriesStats?.stories_count, user?.email]);
 
-  const handleCancel = useCallback(async () => {
-    if (exitingRef.current) return;
-    exitingRef.current = true;
-    Haptics.selectionAsync();
-    editorBridge?.blur(); Keyboard.dismiss();
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    const body = isStory
-      ? await snapshotEditorBody(richEditorRef.current ? () => richEditorRef.current!.getHTML() : undefined, () => latestBodyRef.current)
-      : qcBody;
-    const draftTitle = latestTitleRef.current || title;
-    const hasContent = Boolean(draftTitle.trim()) || hasMeaningfulStoryBodyContent(body) || attachments.length > 0;
-    const leave = () => { if (router.canGoBack()) router.back(); else router.replace('/(tabs)/overview'); };
-    const saved = await saveDraftAndExit({
-      saveLocal: hasContent ? async () => {
-        const savedAttachments = toStoryDraftAttachments(attachments);
-        for (const attachment of savedAttachments) {
-          if (attachment.fileId || !attachment.uri.startsWith('file:') || attachment.uri.startsWith(Paths.document.uri)) continue;
-          const directory = new Directory(Paths.document, 'draft-media');
-          directory.create({ idempotent: true, intermediates: true });
-          const extension = attachment.uri.split('.').pop()?.split('?')[0] || 'bin';
-          const savedFile = new File(directory, `${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`);
-          await new File(attachment.uri).copy(savedFile);
-          attachment.uri = savedFile.uri;
-        }
-        const draft: StoryDraft = { id: draftIdRef.current || `draft_${Date.now()}`, title: draftTitle, body, updatedAt: Date.now(), attachments: savedAttachments.length ? savedAttachments : undefined };
-        if (isStory || attachments.length) {
-          await saveLocalDraft(user?.email, draft);
-          setStoryDrafts(await readLocalDrafts(user?.email));
-          void upsertDraft(user?.email, draft).then(() => readLocalDrafts(user?.email)).then(drafts => useUiStore.getState().setStoryDrafts(drafts)).catch(() => {});
-        } else await AsyncStorage.setItem(QC_DRAFT_KEY(user?.email), JSON.stringify({ body }));
-      } : undefined,
-      leave,
-      notify: () => toast('Draft saved', 'success'),
-      onFailure: () => toast('Could not save your draft. Please try again.', 'error'),
+  // Leaving the app saves too, so a story survives the app being closed in the background.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'background' || exitingRef.current || anyUploadingRef.current) return;
+      // Offline, the close or Done save queues the story instead.
+      void NetInfo.fetch()
+        .then((net) => (net.isConnected ? saveStory() : undefined))
+        .catch(() => undefined);
     });
-    if (!saved) exitingRef.current = false;
-    else if (hasContent && isStory) emitHandedOff('draft');
-  }, [editorBridge, isStory, qcBody, attachments, router, user?.email, setStoryDrafts, toast, title, emitHandedOff]);
+    return () => sub.remove();
+  }, [saveStory]);
 
+  const handleCancel = useCallback(() => { void finishStory('close'); }, [finishStory]);
 
-  const handlePublishCreated = useCallback((url: string, publishedId: string) => {
-    emitHandedOff('published');
-    if (!isEditing && publishedId && !firstStoryRef.current && isFirstStory(memoriesStats?.stories_count)) {
-      firstStoryRef.current = { memoryId: publishedId, title: latestTitleRef.current };
-    }
-    pendingPublishedUrlRef.current = url;
-    setShowPublish(false);
-    publishSheetRef.current?.dismiss();
-  }, [emitHandedOff, isEditing, memoriesStats?.stories_count]);
-
-  const successExitingRef = useRef(false);
-  const handleDismissPublishedSuccess = useCallback(() => {
-    if (successExitingRef.current) return;
-    successExitingRef.current = true;
-    if ((!isEditing && lockMode === 'true') || !router.canGoBack()) {
-      router.replace('/(tabs)/stories');
-    } else {
-      router.back();
-    }
-    // First story: the celebration sheet follows the success page.
-    const firstStory = firstStoryRef.current;
-    firstStoryRef.current = null;
-    if (firstStory) void celebrateFirstStory({ ...firstStory, email: user?.email });
-  }, [isEditing, lockMode, router, user?.email]);
-
-  const handlePublishAddAnother = useCallback(() => {
-    setPublishedUrl(null);
-    setTitle('');
-    setStoryBody('');
-    latestTitleRef.current = '';
-    latestBodyRef.current = '';
-    storyHasContentRef.current = false;
-    setStoryHasContent(false);
-    setAttachments([]);
-    setSavedStatus('saved');
-    draftIdRef.current = `draft_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-    setCurrentDraftId(draftIdRef.current);
-    setEditorInstanceKey(k => k + 1);
-    setTimeout(() => titleRef.current?.focus(), 200);
-  }, [setAttachments]);
-
-  // Success owns the existing editor route: dismissing it needs only one native
-  // screen transition, with no composer exposed between stacked modal closures.
-  if (publishedUrl) {
-    return (
-      <NativeModalSafeAreaBoundary>
-        <PublishSuccessView
-          publishedUrl={publishedUrl}
-          onAddAnother={lockMode === 'true' ? handlePublishAddAnother : handleDismissPublishedSuccess}
-          onDismiss={handleDismissPublishedSuccess}
-        />
-        <ToastViewport />
-      </NativeModalSafeAreaBoundary>
-    );
-  }
+  // Android back saves and leaves, as the close X does.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      void handleCancel();
+      return true;
+    });
+    return () => sub.remove();
+  }, [handleCancel]);
 
   return (
     <NativeModalSafeAreaBoundary>
@@ -983,106 +656,23 @@ export default function EditorScreen() {
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0}>
 
           {/* ── Header ── */}
-          {/* iOS compose bar (Mail on iOS 26): close X left; Drafts and the prominent Next right, all 44pt glass. */}
+          {/* iOS compose bar: close X left, the round orange Done tick right, both 44pt glass. Both save the story. */}
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 }}>
-            {/* Saves a draft and leaves (with the "Draft saved" toast), as Mail's close does. */}
-            <SheetCloseButton onPress={handleCancel} accessibilityLabel="Close editor and save draft" />
+            <SheetCloseButton onPress={handleCancel} accessibilityLabel="Close and save story" />
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              {isStory && (
-                <>
-                  {/* Drafts with the current autosave status */}
-                  <ToolbarTextButton
-                    label="Drafts"
-                    dotColor={draftDotColor}
-                    accessibilityLabel="Story drafts"
-                    disabled={isRecording || isTranscribing}
-                    onPress={() => {
-                    editorBridge?.blur(); // dismiss WKWebView keyboard (Tiptap body)
-                    Keyboard.dismiss();   // dismiss native keyboard (title TextInput)
-                    // Inject props into store so DraftsSheet can read them (it reads from useUiStore)
-                    // Use setState directly to update sheetProps without activating the global SheetManager
-                    useUiStore.setState({ sheetProps: {
-                      email: user?.email,
-                      onLoadDraft: (draft: StoryDraft) => {
-                        draftsSheetRef.current?.dismiss();
-                        draftIdRef.current = draft.id;
-                        setCurrentDraftId(draft.id);
-                        setTitle(draft.title ?? '');
-                        const body = draft.body ?? '';
-                        setStoryBody(body);
-                        latestTitleRef.current = draft.title ?? '';
-                        latestBodyRef.current = body;
-                        const hasContent = hasMeaningfulStoryBodyContent(body);
-                        storyHasContentRef.current = hasContent;
-                        setStoryHasContent(hasContent);
-                        richEditorRef.current?.setContent(body);
-                        if (Array.isArray(draft.attachments) && draft.attachments.length) {
-                          setAttachments(draft.attachments.filter(a => a.fileId).map(a => ({
-                            clientId: `restored_${a.fileId}_${Math.random().toString(36).slice(2)}`,
-                            fileId: a.fileId,
-                            uri: a.uri,
-                            name: a.name,
-                            mimeType: a.mimeType,
-                            isVoice: a.isVoice,
-                            duration: a.duration,
-                            isUploading: false,
-                          })));
-                        } else {
-                          setAttachments([]);
-                        }
-                        for (const attachment of draft.attachments || []) {
-                          if (!attachment.fileId) void uploadAndAdd(attachment.uri, attachment.mimeType, attachment.name, { isVoice: attachment.isVoice, duration: attachment.duration });
-                        }
-                        setSavedStatus('saved');
-                      },
-                    }});
-                    draftsSheetRef.current?.present();
-                  }}
-                  />
-                  <ToolbarTextButton
-                    label="Next"
-                    variant="prominent"
-                    accessibilityLabel="Next step"
-                    loading={anyUploading}
-                    disabled={!storyCanContinue || isRecording || isTranscribing}
-                    onPress={() => {
-                      if (!storyCanContinue) return;
-                      if (anyUploading || isRecording || isTranscribing) return;
-                      handleOpenPublishSheet();
-                    }}
-                  />
-                </>
-              )}
-              {!isStory && (
-                // Always show the Draft button; grayed out when no saved draft exists
-                <ToolbarTextButton
-                  label="Draft"
-                  accessibilityLabel="Quick capture draft"
-                  disabled={!hasQcDraft}
-                  onPress={() => {
-                    if (!hasQcDraft) return;
-                    setQcBody(savedQcBody);
-                  }}
-                />
-              )}
-              {!isStory && qcHasContent && (
-                <ToolbarTextButton
-                  label="Save"
-                  variant="prominent"
-                  accessibilityLabel="Save note"
-                  loading={qcPending}
-                  disabled={!canSave}
-                  onPress={() => { void handleSave(); }}
-                />
-              )}
+              <SheetDoneButton
+                accessibilityLabel="Save story"
+                loading={isSaving || anyUploading}
+                disabled={!storyCanContinue || isRecording || isTranscribing}
+                onPress={() => { void finishStory('done'); }}
+              />
             </View>
           </View>
 
-          {/* ── Story mode: media uploads, then the title, then the body ── */}
-          {isStory && (
-            // One sheet of ruled paper: attachments, title and body scroll together, and the
-            // margin and rules are drawn here behind them, so every line moves with the text.
+          {/* ── Media uploads, then the title, then the body ──
+              One sheet of ruled paper: attachments, title and body scroll together, and the
+              margin and rules are drawn here behind them, so every line moves with the text. */}
             <ScrollView
               ref={storyScrollRef}
               style={{ flex: 1 }}
@@ -1180,16 +770,13 @@ export default function EditorScreen() {
               />
               </View>
 
-              {/* WYSIWYG body — takes all remaining vertical space.
-                  editorInstanceKey forces a full remount (blank WebView) when
-                  "Add another story" is tapped after publishing. */}
+              {/* WYSIWYG body — takes all remaining vertical space. */}
               {isDraftLoaded ? (
                 <>
                   {/* One empty ruled line between the title and the story. */}
                   <Pressable accessible={false} onPress={() => richEditorRef.current?.focus()} style={{ height: RULED_TITLE_GAP }} />
                   <View onLayout={handleStoryBodyLayout}>
                     <StoryRichEditor
-                      key={editorInstanceKey}
                       ref={richEditorRef}
                       initialContent={storyBody}
                       onChange={handleStoryBodyChange}
@@ -1215,90 +802,8 @@ export default function EditorScreen() {
                 style={{ flexGrow: 1, minHeight: RULED_PITCH * 4 }}
               />
             </ScrollView>
-          )}
 
-          {/* ── Quick-capture content: ScrollView ── */}
-          {!isStory && (
-            <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-              <>
-                <TextInput selectionColor={COLORS.brand} cursorColor={COLORS.brand} ref={bodyRef} value={qcBody} onChangeText={v => setQcBody(v.slice(0, NOTE_CHAR_MAX))}
-                  placeholder="What's on your mind?" placeholderTextColor={isRecording ? COLORS.brand : COLORS.textMuted}
-                  style={{ ...TYPE.input, lineHeight: 24, color: COLORS.textStrong, padding: 0, margin: 0, textAlignVertical: 'top', minHeight: 56 }}
-                  multiline autoFocus autoCorrect autoCapitalize="sentences" blurOnSubmit={false} scrollEnabled={false} maxLength={NOTE_CHAR_MAX} />
-                {isRecording && (
-                  <RecordingStatus seconds={recDuration} style={{ marginTop: 8 }} />
-                )}
-                {/* OpenGraph link preview cards */}
-                <LinkPreviews text={qcBody} style={{ marginTop: 8 }} />
-                {/* Attachment previews — images AND videos shown as tappable thumbnails */}
-                {mediaAttachments.length > 0 && (
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
-                      {mediaAttachments.slice(0, 6).map((a, idx) => {
-                        const isLast = idx === 5 && mediaAttachments.length > 6;
-                        const isVideo = a.mimeType.startsWith('video/');
-                        const globalIdx = attachments.findIndex(x => x.clientId === a.clientId);
-                        const targetIdx = globalIdx >= 0 ? globalIdx : idx;
-                        return (
-                          <TouchableOpacity key={a.clientId} activeOpacity={0.85}
-                            onPress={() => handleOpenAttachmentPreview(targetIdx)}
-                            style={{ width: '31.5%', aspectRatio: 1, borderRadius: 12, overflow: 'hidden', position: 'relative', backgroundColor: COLORS.mediaSurface }}>
-                            <Image source={{ uri: a.uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
-                            {/* Play overlay for videos */}
-                            {isVideo && !a.isUploading && (
-                              <View style={{ ...StyleSheet.absoluteFill, backgroundColor: COLORS.mediaScrim, alignItems: 'center', justifyContent: 'center' }}>
-                                <Play size={22} color={COLORS.textInverse} fill={COLORS.textInverse} strokeWidth={0} />
-                              </View>
-                            )}
-                            {isLast && (
-                              <View style={{ ...StyleSheet.absoluteFill, backgroundColor: COLORS.mediaScrim, alignItems: 'center', justifyContent: 'center' }}>
-                                <Text style={{ ...TYPE.label, color: COLORS.mediaText }}>+{mediaAttachments.length - 6}</Text>
-                              </View>
-                            )}
-                            {a.isUploading && (
-                              <View style={{ ...StyleSheet.absoluteFill, backgroundColor: COLORS.mediaScrim, alignItems: 'center', justifyContent: 'center', borderRadius: 12 }}>
-                                <ActivityIndicator color={COLORS.textInverse} />
-                              </View>
-                            )}
-                            <TouchableOpacity onPress={(e) => { e.stopPropagation(); handleRemoveAttachment(a.clientId); }}
-                              style={{ position: 'absolute', top: 4, right: 4, width: 20, height: 20, borderRadius: 10, backgroundColor: COLORS.mediaScrim, alignItems: 'center', justifyContent: 'center' }}>
-                              <X size={10} color={COLORS.textInverse} strokeWidth={2.5} />
-                            </TouchableOpacity>
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </View>
-                )}
-                {voiceAttachments.length > 0 && (
-                  <View style={{ marginTop: 8, marginHorizontal: -16 }}>
-                    <VoiceRecordingCards attachments={voiceAttachments} title="" onRemove={handleRemoveAttachment} />
-                  </View>
-                )}
-                {/* Document chips */}
-                {documentAttachments.map(a => (
-                  <View key={a.clientId} style={{ marginTop: 6, backgroundColor: COLORS.fillWeak, borderRadius: 12, borderWidth: 1, borderColor: COLORS.strokeWeaker, paddingHorizontal: 12, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <FileText size={14} color={COLORS.brand} strokeWidth={1.8} />
-                    <Text style={{ flex: 1, ...TYPE.bodySmall, color: COLORS.textStrong }} numberOfLines={1}>{a.name}</Text>
-                    {a.isUploading && <ActivityIndicator size="small" color={COLORS.brand} />}
-                    <TouchableOpacity onPress={() => handleRemoveAttachment(a.clientId)} hitSlop={8}>
-                      <X size={12} color={COLORS.textWeak} strokeWidth={2} />
-                    </TouchableOpacity>
-                  </View>
-                ))}
-                {saveError && <Text style={{ ...TYPE.bodySmall, color: COLORS.error, marginTop: 8 }}>{saveError}</Text>}
-              </>
-            </ScrollView>
-          )}
-
-          {/* Quick Capture is intentionally private. */}
-          {!isStory && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: 1, borderTopColor: COLORS.strokeWeaker }}>
-              <Lock size={14} color={COLORS.textMuted} strokeWidth={1.8} />
-              <Text style={{ ...TYPE.metadata, color: COLORS.textMuted }}>Private · Only me</Text>
-            </View>
-          )}
-
-          {/* ── Action bar — story mode: ⊕ upload + inline formatting tools
-                          quick-capture: mode pill + media buttons ── */}
+          {/* ── Action bar: ⊕ upload + inline formatting tools ── */}
           {(dictationError || isTranscribing) && (
             <View style={{ paddingHorizontal: 16, paddingVertical: 12, gap: 8 }}>
               {isTranscribing ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><ActivityIndicator color={COLORS.textBase} /><Text accessibilityLiveRegion="polite" style={{ ...TYPE.bodySmall, color: COLORS.textBase }}>Adding recording…</Text></View> : <Text accessibilityRole="alert" style={{ ...TYPE.bodySmall, color: COLORS.error }}>{dictationError}</Text>}
@@ -1311,16 +816,13 @@ export default function EditorScreen() {
           {isRecording && <StoryRecordingPanel starting={isStarting} levels={recordingLevels} seconds={recDuration} onCancel={handleCancelDictation} onStop={handleStopDictation} />}
           <EditorActionBar
             placesOwnBottom
-            mode={mode}
-            disableModeSwitch
-            onSwitchMode={() => {}}
             onPhoto={handleImagePicker}
             onCamera={handleOpenCamera}
             onAudio={handleVoice}
             audioDisabled={isTranscribing || canRetry}
             onFile={handleAudioFile}
             isRecording={isRecording}
-            editor={isStory ? editorBridge : null}
+            editor={editorBridge}
           />
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -1346,43 +848,6 @@ export default function EditorScreen() {
         onCapture={handleCameraCapture}
       />
 
-      {/* The editor's own sheets: native sheets stacked over the editor. */}
-          <>
-        {/* Native sheet stacked over the editor (iOS sheet / Material bottom sheet). */}
-        <StackedNativeSheet
-          ref={publishSheetRef}
-          onDismiss={() => {
-            setShowPublish(false);
-            if (pendingPublishedUrlRef.current) {
-              const url = pendingPublishedUrlRef.current;
-              pendingPublishedUrlRef.current = null;
-              setPublishedUrl(url);
-            }
-          }}
-        >
-          <View style={{ paddingHorizontal: 20 }}>
-            <NativeSheetHeader title="Publish post" onClose={handleClosePublishSheet} closeLabel="Close publish post" bare />
-          </View>
-            <PublishModalInner
-              title={title}
-              body={storyBody}
-              attachmentIds={uploadedIds}
-              memoryId={memoryId}
-              draftId={currentDraftId}
-              userEmail={user?.email}
-              initialTags={initialTags}
-              initialBeneficiaryIds={initialBeneficiaryIds}
-              initialGroupIds={initialGroupIds}
-              initialVisibility={initialParsedData?.visibility}
-              onClose={handleClosePublishSheet}
-              onComplete={handlePublishFlowComplete}
-              onPublished={handlePublishCreated}
-            />
-        </StackedNativeSheet>
-        <StackedNativeSheet ref={draftsSheetRef}>
-          <DraftsSheet onClose={() => draftsSheetRef.current?.dismiss()} />
-        </StackedNativeSheet>
-          </>
     </NativeModalSafeAreaBoundary>
   );
 }

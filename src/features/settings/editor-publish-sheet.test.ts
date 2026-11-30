@@ -6,54 +6,42 @@ const editor = readFileSync('app/editor.tsx', 'utf8');
 const storyRichEditor = readFileSync('src/components/ui/StoryRichEditor.tsx', 'utf8');
 const publishPrivacySheet = readFileSync('src/components/sheets/PublishPrivacySheet.tsx', 'utf8');
 
-describe('editor publish sheet', () => {
-  test('uses a native sheet stacked over the editor for the publish flow', () => {
-    expect(editor).toContain('const publishSheetRef = useRef<SheetModalHandle>(null);');
-    expect(editor).toContain('publishSheetRef.current?.present()');
-    expect(editor).toContain('<StackedNativeSheet\n          ref={publishSheetRef}');
-    expect(editor).toContain('<NativeSheetHeader title="Publish post"');
-    expect(editor).toContain('<PublishModalInner');
-    expect(editor).not.toContain('function PublishModal(');
+describe('editor saving (no publish sheet, no drafts)', () => {
+  test('has no publish sheet, drafts sheet or success screen', () => {
+    expect(editor).not.toContain('PublishModalInner');
+    expect(editor).not.toContain('publishSheetRef');
+    expect(editor).not.toContain('DraftsSheet');
+    expect(editor).not.toContain('PublishSuccessView');
+    expect(editor).not.toContain('label="Next"');
+    expect(editor).not.toContain('label="Drafts"');
   });
 
-  test('presents the publish sheet directly from the Next action after dismissing the editor keyboard', () => {
-    expect(editor).toContain('const handleOpenPublishSheet = useCallback(() => {');
-    expect(editor).toContain('editorBridge?.blur();');
-    expect(editor).toContain('Keyboard.dismiss();');
-    expect(editor).toContain('setShowPublish(true);');
-    expect(editor).toContain('publishSheetRef.current?.present();');
+  test('Done is the round orange tick, and it and close both save the story', () => {
+    expect(editor).toContain('<SheetDoneButton');
+    expect(editor).toContain("onPress={() => { void finishStory('done'); }}");
+    expect(editor).toContain("const handleCancel = useCallback(() => { void finishStory('close'); }, [finishStory]);");
+    expect(editor).toContain("result = await saveStory({ force: how === 'done' });");
+  });
+
+  test('saves are queued, created once and updated after', () => {
+    expect(editor).toContain('saveChainRef.current.then(run, run)');
+    expect(editor).toContain('useUpdateMemory(() => savedMemoryIdRef.current)');
+    expect(editor).toContain('buildEditorPublishPayload({ ...snapshot, tags: initialTags, audience: storyAudience })');
+  });
+
+  test('leaving the app and Android back save too', () => {
+    expect(editor).toContain("AppState.addEventListener('change'");
+    expect(editor).toContain("BackHandler.addEventListener('hardwareBackPress'");
   });
 
   test('allows title, meaningful body, or uploaded attachments before continuing', () => {
-    expect(editor).toContain("import { hasMeaningfulStoryBodyContent } from '@/features/editor/story-content'");
+    expect(editor).toContain("import { hasMeaningfulStoryBodyContent, storyBodyRepeatsTitle } from '@/features/editor/story-content'");
     expect(editor).toContain('const hasContent = hasMeaningfulStoryBodyContent(v);');
     expect(editor).toContain('const storyCanContinue = Boolean(title.trim()) || storyHasContent || uploadedIds.length > 0;');
     expect(editor).toContain('disabled={!storyCanContinue');
   });
 
-  test('replaces the editor content with publish success while using the sheet for the form', () => {
-    expect(editor).toContain('const [publishedUrl, setPublishedUrl] = useState<string | null>(null);');
-    expect(editor).toContain('if (publishedUrl) {');
-    expect(editor).not.toContain('<Modal visible={!!publishedUrl}');
-    expect(editor).toContain('<PublishSuccessView');
-    expect(editor).toContain('onPublished={handlePublishCreated}');
-  });
-
-  test('dismisses the actual publish sheet when the close path runs', () => {
-    expect(editor).toContain('const handleClosePublishSheet = useCallback(() => {');
-    expect(editor).toContain('publishSheetRef.current?.dismiss();');
-    expect(editor).toContain('onClose={handleClosePublishSheet}');
-  });
-
-  test('uses a sheet-aware input for publish tags', () => {
-    expect(editor).toContain('<SheetTextInput value={tags} onChangeText={setTags}');
-  });
-
-  test('uses a nested privacy sheet with beneficiaries, groups, and global visibility modes', () => {
-    expect(editor).toContain('const privacySheetRef = useRef<BottomSheetModal>(null);');
-    expect(editor).toContain('<PublishPrivacySheet');
-    expect(editor).toContain('buildEditorPublishPayload({');
-    expect(editor).toContain('setAudience({ mode: nextMode');
+  test('the audience sheet keeps beneficiaries, groups, and global visibility modes', () => {
     expect(publishPrivacySheet).toContain('useGroups');
     expect(publishPrivacySheet).toContain('Specific people & groups');
     expect(publishPrivacySheet).toContain("setDraftMode('specific')");

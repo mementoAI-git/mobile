@@ -12,7 +12,6 @@ test('every recording attachment uses the one recording card', () => {
   const users = {
     'app/(tabs)/stories/[id].tsx': 'onPress={openPreview}',
     'app/editor.tsx': 'onRemove={() => onRemove(a.clientId)}',
-    'app/create.tsx': '<AudioAttachmentCard',
     'src/components/chat/ChatInput.tsx': '<AudioAttachmentCard',
     'src/components/overview/OverviewCaptureCard.tsx': '<AudioAttachmentCard',
   };
@@ -21,7 +20,6 @@ test('every recording attachment uses the one recording card', () => {
     expect(source).toContain('<AudioAttachmentCard');
     expect(source).toContain(usage);
   }
-  expect(readFileSync('app/create.tsx', 'utf8')).not.toContain('function VoiceCard');
   expect(readFileSync('src/components/overview/OverviewCaptureCard.tsx', 'utf8')).not.toContain('voiceChip');
 });
 

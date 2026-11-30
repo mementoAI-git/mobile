@@ -730,24 +730,6 @@ function RootLayout() {
                           />
 
                           <Stack.Screen
-                            name="create"
-                            options={{
-                              presentation:
-                                'fullScreenModal',
-                              animation: 'none',
-                            }}
-                          />
-
-                          <Stack.Screen
-                            name="article"
-                            options={{
-                              presentation:
-                                'fullScreenModal',
-                              animation: 'none',
-                            }}
-                          />
-
-                          <Stack.Screen
                             name="settings"
                             options={{
                               gestureEnabled: false,

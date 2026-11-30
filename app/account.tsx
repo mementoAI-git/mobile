@@ -94,7 +94,9 @@ export default function AccountOverviewScreen() {
     router.push('/insights');
   }, [router]);
 
-  const openQuickNote = useCallback(() => openSheet('quick-capture'), [openSheet]);
+  const openNewStory = useCallback(() => {
+    router.push({ pathname: '/editor', params: { lockMode: 'true' } });
+  }, [router]);
   const openAddPeople = useCallback(() => openSheet('add-beneficiary'), [openSheet]);
 
   // The enrichment card opens Insights on its Enrichment fields tab.
@@ -232,7 +234,7 @@ export default function AccountOverviewScreen() {
               </Animated.View>
 
               <Animated.View entering={FadeInDown.delay(40).duration(500)}>
-                <QuickActions onQuickNote={openQuickNote} onAddPeople={openAddPeople} onInsights={openInsights} />
+                <QuickActions onNewStory={openNewStory} onAddPeople={openAddPeople} onInsights={openInsights} />
               </Animated.View>
 
               {hasError && (

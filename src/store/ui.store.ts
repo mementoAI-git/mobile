@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import type { Href } from 'expo-router';
-import type { StoryDraft } from '@/components/sheets/DraftsSheet';
 
 export type SheetName =
   | 'calendar-date'
@@ -19,7 +18,6 @@ export type SheetName =
   | 'memory-details'
   | 'capsule-actions'
   | 'capsule-detail'
-  | 'quick-capture'
   | 'recorder'
   | 'memory-insights'
   | 'feedback'
@@ -27,7 +25,6 @@ export type SheetName =
   | 'select'
   | 'delete-account-reason'
   | 'streak'
-  | 'story-drafts'
   | 'edit-about-me'
   | 'cancel-subscription-confirmation'
   | 'change-password'
@@ -59,9 +56,6 @@ interface UiState {
   takePendingDeepLink: () => Href | null;
   openSheet: (name: SheetName, props?: Record<string, any>) => void;
   closeSheet: () => void;
-  /** Story drafts — single source of truth shared between editor + DraftsSheet */
-  storyDrafts: StoryDraft[];
-  setStoryDrafts: (drafts: StoryDraft[]) => void;
 }
 
 export const useUiStore = create<UiState>((set, get) => ({
@@ -84,6 +78,4 @@ export const useUiStore = create<UiState>((set, get) => ({
     set({ activeSheet: name, sheetProps: props, menuOpen: false });
   },
   closeSheet: () => set({ activeSheet: null, sheetProps: {} }),
-  storyDrafts: [],
-  setStoryDrafts: (drafts) => set({ storyDrafts: drafts }),
 }));

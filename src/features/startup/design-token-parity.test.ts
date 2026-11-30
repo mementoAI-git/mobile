@@ -21,8 +21,6 @@ describe('design token parity', () => {
       new URL('../../../docs/modal-policy.md', import.meta.url),
     ).text();
     for (const file of [
-      'app/create.tsx',
-      'app/article.tsx',
       'app/editor.tsx',
       'src/components/ui/MediaPreviewModal.tsx',
       'src/components/ui/CameraCaptureModal.tsx',

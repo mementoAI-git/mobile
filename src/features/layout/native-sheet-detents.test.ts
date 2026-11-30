@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { nativeSheetDetents } from './native-sheet-detents';
+import { nativeSheetDetents, nativeSheetMinHeight } from './native-sheet-detents';
 
 describe('native sheet detents', () => {
   test('fits content unless a sheet asks for fixed heights', () => {
@@ -22,9 +22,9 @@ describe('native sheet rollout', () => {
       'change-password', 'create-group', 'delete-account-reason', 'edit-about-me', 'export-archive',
       'security-confirmation', 'setup-two-factor',
       // Overview
-      'calendar-date', 'calendar-stories', 'first-story-milestone', 'quick-capture', 'recorder', 'streak', 'upgrade-success',
+      'calendar-date', 'calendar-stories', 'first-story-milestone', 'recorder', 'streak', 'upgrade-success',
       // Stories
-      'create-memory', 'memory-actions', 'memory-details', 'search-memory', 'share-memory', 'story-drafts',
+      'create-memory', 'memory-actions', 'memory-details', 'search-memory', 'share-memory',
       // Chat
       'ai-data-consent', 'digital-mind', 'emoji-picker', 'end-voice-session', 'voice-call-settings',
       // Insights
@@ -32,7 +32,7 @@ describe('native sheet rollout', () => {
       // Topics and shared
       'select',
       // Global
-      'appearance', 'daily-ritual', 'guardian-lens',
+      'appearance', 'daily-ritual', 'guardian-lens', 'upgrade-prompt',
     ].sort());
   });
 
@@ -44,7 +44,6 @@ describe('native sheet rollout', () => {
       'src/components/sheets/SelectFromMediaModal.tsx',
       'src/components/chat/EmojiPickerSheet.tsx',
       'src/components/chat/ChatAttachmentPickerSheet.tsx',
-      'app/editor.tsx',
     ]) {
       const source = readFileSync(file, 'utf8');
       expect(source).toContain('<StackedNativeSheet');
@@ -67,5 +66,22 @@ describe('native sheet rollout', () => {
     expect(route).toContain('<Content {...shown.props}');
     // A late cleanup from an old route can't close or un-present a newer sheet.
     expect(route).toContain('if (nativeSheetPresence.owner !== routeId) return;');
+  });
+});
+
+describe('native sheet minimum height', () => {
+  test('content-fitted sheets are at least min(524pt, 92%) tall, like the app sheets', () => {
+    expect(nativeSheetMinHeight({}, 844)).toBe(524);
+    expect(nativeSheetMinHeight({}, 500)).toBe(460);
+  });
+  test('short confirmations and fixed-height sheets keep their own height', () => {
+    expect(nativeSheetMinHeight({ compact: true }, 844)).toBeUndefined();
+    expect(nativeSheetMinHeight({ nativeDetents: [0.5] }, 844)).toBeUndefined();
+    expect(nativeSheetMinHeight(undefined, 844)).toBeUndefined();
+  });
+  test('the native sheet route applies it', () => {
+    const route = readFileSync('app/native-sheet.tsx', 'utf8');
+    expect(route).toContain('const minHeight = nativeSheetMinHeight(config, windowHeight);');
+    expect(route).toContain('          minHeight,');
   });
 });

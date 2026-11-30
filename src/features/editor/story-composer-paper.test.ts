@@ -21,7 +21,7 @@ describe('add story album paper', () => {
 
   test('the add story editor lets the paper show through', () => {
     const editor = readFileSync('app/editor.tsx', 'utf8');
-    expect(editor).toContain('const showComposerPaper = isStory && !isEditing;');
+    expect(editor).toContain('const showComposerPaper = !isEditing;');
     expect(editor).toContain('transparent={showComposerPaper}');
     expect(buildEditorThemeCSS(COLORS as any, { transparent: true })).toContain('background: transparent');
   });
