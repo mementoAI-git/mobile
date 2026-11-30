@@ -30,26 +30,21 @@ export type CalendarCardProps = {
     selectedDate?: number | null;
     eventDates?: number[];
 
-    time?: string;
-
     onPreviousMonth?: () => void;
     onNextMonth?: () => void;
     onMonthPress?: () => void;
     onDatePress?: (day: number) => void;
-    onTimePress?: () => void;
 };
 
 export function CalendarCard({
     month,
     selectedDate,
     eventDates = [],
-    time = "9:41 AM",
 
     onPreviousMonth,
     onNextMonth,
     onMonthPress,
     onDatePress,
-    onTimePress,
 }: CalendarCardProps) {
   const COLORS = useThemeColors();
   const styles = useThemeStyles(createStyles);
@@ -122,11 +117,6 @@ export function CalendarCard({
     const handleMonthPress = () => {
         Haptics.selectionAsync();
         onMonthPress?.();
-    };
-
-    const handleTimePress = () => {
-        Haptics.selectionAsync();
-        onTimePress?.();
     };
 
     return (
@@ -252,22 +242,6 @@ export function CalendarCard({
                         })}
                     </View>
                 ))}
-            </View>
-
-            {/* Footer */}
-            <View style={styles.footer}>
-                <Text style={styles.timeLabel}>
-                    Time
-                </Text>
-
-                <Pressable
-                    onPress={handleTimePress}
-                    style={styles.timeButton}
-                >
-                    <Text style={styles.timeText}>
-                        {time}
-                    </Text>
-                </Pressable>
             </View>
         </View>
     );
@@ -432,45 +406,5 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
 
     eventDotUnderCircle: {
         top: 41,
-    },
-
-    // ─────────────────────────────
-    // Time
-    // ─────────────────────────────
-
-    footer: {
-        height: 34,
-
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-
-        marginTop: 14,
-    },
-
-    timeLabel: {
-        ...TYPE.button,
-        color: COLORS.textStrong,
-        letterSpacing: -0.25,
-        includeFontPadding: false,
-    },
-
-    timeButton: {
-        height: 34,
-        paddingHorizontal: 14,
-
-        borderRadius: 10,
-
-        backgroundColor: COLORS.fillWeak,
-
-        alignItems: "center",
-        justifyContent: "center",
-    },
-
-    timeText: {
-        ...TYPE.body,
-        color: COLORS.textStrong,
-        letterSpacing: -0.35,
-        includeFontPadding: false,
     },
 });

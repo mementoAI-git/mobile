@@ -160,10 +160,6 @@ export default function OverviewScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     openRecorder();
   }, [openRecorder]);
-  const handleQuickCapture = useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    router.push({ pathname: '/editor', params: { mode: 'quick-capture' } });
-  }, [router]);
   const handleViewInsights = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     router.push('/insights');
@@ -304,31 +300,6 @@ export default function OverviewScreen() {
     openSheet('calendar-stories', { date: new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day) });
   }, [openSheet, calendarMonth]);
 
-  // Live formatted time for calendar card
-  const [currentTime, setCurrentTime] = useState(() => {
-    const now = new Date();
-    return now.toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    });
-  });
-
-  useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      setCurrentTime(
-        now.toLocaleTimeString('en-US', {
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: true,
-        })
-      );
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 30_000);
-    return () => clearInterval(interval);
-  }, []);
 
   const [headerHeight, setHeaderHeight] = useState(OVERVIEW_HEADER_HEIGHT);
   const handleHeaderLayout = useCallback((event: LayoutChangeEvent) => {
@@ -458,12 +429,10 @@ export default function OverviewScreen() {
               month={calendarMonth}
               selectedDate={selectedCalendarDay}
               eventDates={calendarStreakDays}
-              time={currentTime}
               onPreviousMonth={handlePrevMonth}
               onNextMonth={handleNextMonth}
               onMonthPress={handleResetMonth}
               onDatePress={handleCalendarDayPress}
-              onTimePress={openStreakSheet}
             />
 
             {/* ── Browse Topics (Horizontal Scroll) ─────────────────── */}
