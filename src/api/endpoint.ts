@@ -100,6 +100,8 @@ export default {
   chatUndo: '/ai/chat/undo',
   voiceCallEnd: '/ai/voice/calls/:sessionId/end',
   voiceCallSummary: '/ai/voice/calls/:sessionId/summary',
+  voiceOpenAiSessions: '/ai/voice/openai/sessions',
+  voiceCall: (sessionId: string) => `/ai/voice/calls/${encodeURIComponent(sessionId)}`,
   generateTags: '/ai/generate-tags',
 
   // capsule

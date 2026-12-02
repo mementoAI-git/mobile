@@ -29,8 +29,18 @@ import {
 import {
   buildGeminiLiveConfig,
   parseGeminiVoiceLiveToken,
+  parseVoiceLiveToken,
   type GeminiVoiceLiveToken as VoiceLiveToken,
+  type OpenAIVoiceLiveToken,
 } from '@/features/chat/voice-live-config';
+import {
+  OPENAI_RECORDING_TOAST,
+  OPENAI_VOICE_FAILURE_MESSAGE,
+  pollVoiceCallEnded,
+  startOpenAiVoiceCall,
+  type OpenAiVoiceCall,
+} from '@/features/chat/openai-voice-call';
+import type { VoiceProviderCloseReason } from '@/features/chat/voice-provider-session';
 import {
   summarizeVoiceServerMessage,
   VoiceMessageHandler,
@@ -80,6 +90,7 @@ import { router as expoRouter } from 'expo-router';
 import {
   VOICE_SERVER_TOOL_TIMEOUT_MS,
   createServerToolHandlers,
+  type VoiceToolEffect,
 } from '@/features/chat/voice-server-tools';
 import { VoiceTokenPrefetch } from '@/features/chat/voice-token-prefetch';
 import {
@@ -257,12 +268,23 @@ function voiceTokenKey(memoryId: string | undefined, voiceName: string | undefin
   return [useUserStore.getState().user?._id ?? '', memoryId ?? '', voiceName ?? '', useVoicePreferenceStore.getState().languageCode, currentDigitalMindName() ?? ''].join('|');
 }
 
-function fetchVoiceToken(memoryId: string | undefined) {
+/** The app's id for a call: its turns, recording and end are filed under it. */
+function newVoiceCallId(): string {
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+/**
+ * With `callId` the API may answer with an OpenAI call for it (staging);
+ * without one it always answers with Gemini.
+ */
+function fetchVoiceToken(memoryId: string | undefined, callId?: string) {
   return get<unknown>(
     buildEphemeralTokenUrl(endpoint.ephemeralToken, {
       memoryId,
       deviceModel: Device.modelName,
       capabilities: CLIENT_CAPABILITIES,
+      callId,
+      record: callId ? useVoicePreferenceStore.getState().recordConversations : undefined,
     }),
     { timeout: VOICE_TOKEN_TIMEOUT_MS, headers: currentDigitalMindHeaders() },
   );
@@ -285,6 +307,33 @@ function syncCompletedTurnsInto(
 ): void {
   const completed = transcript.drainCompleted();
   if (completed.length) sync.addTurns(completed);
+}
+
+/** Applies what a server tool changed: refresh cached screens, open a screen or story. */
+function applyVoiceToolEffects(effects: VoiceToolEffect[], navigate: (href: string) => void): void {
+  for (const effect of effects) {
+    if (effect.type === 'refresh') {
+      if (effect.what === 'profile') {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.profile });
+      } else if (effect.what === 'memories') {
+        invalidateMemoryQueries(queryClient, { includeUserStats: true, includeAllStories: true });
+      } else if (effect.what === 'capsules') {
+        void queryClient.invalidateQueries({ queryKey: ['capsules'] });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.capsuleStats });
+      } else if (effect.what === 'beneficiaries') {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.beneficiaries });
+      } else if (effect.what === 'observations') {
+        // What Memento keeps about the host: the persona (and its summary) and their context.
+        void queryClient.invalidateQueries({ queryKey: queryKeys.persona });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.userContext });
+      }
+    } else if (effect.type === 'open') {
+      const destination = resolveVoiceDestination(effect.destination);
+      if (destination) navigate(destination.href);
+    } else if (effect.type === 'open_story') {
+      navigate(`/(tabs)/stories/${effect.id}`);
+    }
+  }
 }
 
 /** App-level effects of call actions, supplied by the call provider. */
@@ -447,6 +496,27 @@ export function useVoiceMode({
     left: VOICE_WARM_START_REFRESHES,
   });
   const warmStartedRef = useRef(false);
+  // The call id the prefetched token was asked for (an OpenAI answer is tied to it).
+  const prefetchCallIdRef = useRef<{ key: string; callId: string } | null>(null);
+  // A prefetched token the API answered with OpenAI: no call is prepared for
+  // it (warm start is Gemini only); connect() uses the token as it is.
+  const openAiPrefetchRef = useRef<{
+    key: string;
+    callId: string;
+    response: unknown;
+    fetchedAt: number;
+  } | null>(null);
+  // The OpenAI call in progress (see openai-voice-call.ts). `call` is null
+  // until the session starts.
+  const openAiCallRef = useRef<{
+    call: OpenAiVoiceCall | null;
+    callId: string;
+    record: boolean;
+    connected: boolean;
+  } | null>(null);
+  const openAiCaptionRoleRef = useRef<'user' | 'ai' | null>(null);
+  // The Gemini engine an OpenAI call stopped: its late errors are not the call's.
+  const releasedEngineRef = useRef<VoiceAudioEngine | null>(null);
   // Set while connect() waits on the AI consent sheet, so a second tap doesn't start a second call.
   const consentPromptRef = useRef(false);
   // Bumped by each connect(), so an older connect that is still awaiting can
@@ -822,6 +892,56 @@ export function useVoiceMode({
     }
     const finalDuration = recordingTimeRef.current;
     recordingTimeRef.current = 0;
+
+    const openAiCall = openAiCallRef.current;
+    if (openAiCall) {
+      // OpenAI: the server saves the turns and the recording and ends the
+      // call when the session closes. There is no engine or transcript to settle.
+      openAiCallRef.current = null;
+      openAiCaptionRoleRef.current = null;
+      failureRef.current = null;
+      connectStepRef.current = null;
+      openAiCall.call?.hangUp();
+      if (transcriptRef.current.hasActiveTranscript()) transcriptRef.current.completeTurn();
+      transcriptRef.current.drainCompleted();
+      if (isMountedRef.current) setIsRecordingCall(false);
+      if (openAiCall.call) {
+        const callId = openAiCall.callId;
+        const endMemoryId = validMemoryId(memoryIdRef.current);
+        // The backup end: session.close may never leave the phone, and a
+        // session still starting at hang-up has no channel to close.
+        void post(voiceCallEndPath(callId), buildVoiceCallEndBody(finalDuration, endMemoryId)).catch(
+          (error) => logger.handledError('Voice call end could not be recorded', error),
+        );
+        if (openAiCall.record && openAiCall.connected) toast(OPENAI_RECORDING_TOAST, 'success');
+        pollVoiceCallEnded({
+          fetchStatus: () => get<unknown>(endpoint.voiceCall(callId)),
+          onEnded: (status) => {
+            invalidateMemoryQueries(queryClient, { includeAllStories: true });
+            void queryClient.invalidateQueries({ queryKey: queryKeys.stories() });
+            if (endMemoryId) {
+              void queryClient.invalidateQueries({ queryKey: queryKeys.promptMessages(endMemoryId) });
+              void queryClient.invalidateQueries({ queryKey: queryKeys.memory(endMemoryId) });
+            }
+            if (status.storyMemoryId) {
+              void queryClient.invalidateQueries({ queryKey: queryKeys.memory(status.storyMemoryId) });
+            }
+          },
+        });
+      }
+      userTextSetterRef.current?.flush();
+      aiTextSetterRef.current?.flush();
+      publishTimelineRef.current();
+      if (isMountedRef.current) {
+        setIsConnected(false);
+        setIsConnecting(false);
+        setIsEnding(false);
+        isAiSpeakingRef.current = false;
+        setIsAiSpeaking(false);
+      }
+      isDisconnectingRef.current = false;
+      return;
+    }
 
     const engine = engineRef.current;
     engineRef.current = null;
@@ -1229,6 +1349,8 @@ export function useVoiceMode({
     const wasMuted = isMutedRef.current;
     isMutedRef.current = muted;
     setIsMuted(muted);
+    // An OpenAI call mutes its WebRTC track and tells the session.
+    openAiCallRef.current?.call?.setMuted(muted);
     // Tell Gemini the mic is paused, so speech cut off by the mute is
     // finalized rather than left waiting. Sending audio again on unmute
     // reopens the stream.
@@ -1292,6 +1414,189 @@ export function useVoiceMode({
   const scheduleCallLimitRef = useRef(scheduleCallLimit);
   scheduleCallLimitRef.current = scheduleCallLimit;
 
+  /**
+   * Runs the call on OpenAI GPT-Live (staging) once the token says so. The
+   * server records the turns and the recording, runs the server tools and
+   * enforces the call limit, so none of the Gemini machinery runs: no audio
+   * engine, echo gate, self-interruption guard, recorder or turn sync.
+   */
+  const startOpenAiCall = useCallback(
+    async (
+      token: OpenAIVoiceLiveToken,
+      callId: string,
+      engine: VoiceAudioEngine,
+      audioReady: Promise<unknown>,
+      callEnded: () => boolean,
+    ): Promise<void> => {
+      // The Gemini engine started while the token was on its way; WebRTC
+      // takes the microphone and speaker instead.
+      engineRef.current = null;
+      releasedEngineRef.current = engine;
+      selfInterruptRef.current = null;
+      latencyRef.current = null;
+      uplinkRecorderRef.current = null;
+      gateCaptureRef.current = null;
+      isGreetingActiveRef.current = false;
+      await audioReady.catch(() => undefined);
+      await engine.stop().catch((error) => logger.handledError('Voice audio cleanup failed', error));
+      if (callEnded()) return;
+
+      const record = useVoicePreferenceStore.getState().recordConversations;
+      sessionIdRef.current = callId;
+      if (timelineRef.current) timelineRef.current.id = callId;
+      liveModelRef.current = token.model;
+      if (token.memoryId) memoryIdRef.current = token.memoryId;
+      if (token.callTicket) callTicketRef.current = token.callTicket;
+      const entry: NonNullable<typeof openAiCallRef.current> = {
+        call: null,
+        callId,
+        record,
+        connected: false,
+      };
+      openAiCallRef.current = entry;
+      openAiCaptionRoleRef.current = null;
+      const isThisCall = () => openAiCallRef.current === entry;
+
+      const sessionTools = token.tools ?? [];
+      const serverToolHandlers = createServerToolHandlers(token.serverTools, {
+        run: (name, args, invocation) =>
+          post(
+            endpoint.voiceTool(name),
+            { args, call_id: invocation.callId, session_id: callId },
+            { timeout: VOICE_SERVER_TOOL_TIMEOUT_MS },
+          ),
+        applyEffects: (effects) =>
+          applyVoiceToolEffects(effects, (href) => callActionsRef.current?.navigate(href)),
+      });
+      const deviceTools = {
+        ...(SCREEN_CONTROL_TOOLS.some((tool) => sessionTools.includes(tool))
+          ? createScreenControlHandlers({
+              registry: voiceControl,
+              canGoBack: () => expoRouter.canGoBack(),
+              goBack: () => expoRouter.back(),
+            })
+          : {}),
+        ...(CALL_ACTION_TOOLS.some((tool) => sessionTools.includes(tool))
+          ? createCallActionHandlers({
+              endAfterGoodbye: endCallAfterGoodbye,
+              setMuted,
+              navigate: (href) => callActionsRef.current?.navigate(href),
+            })
+          : {}),
+      };
+
+      const onCaption = (role: 'user' | 'ai', delta: string) => {
+        if (!isThisCall()) return;
+        quietClockRef.current?.activity();
+        const previous = openAiCaptionRoleRef.current;
+        openAiCaptionRoleRef.current = role;
+        if (role === 'user') {
+          // The host speaking after Memento starts the next turn.
+          if (previous === 'ai') {
+            transcriptRef.current.completeTurn();
+            publishTimelineRef.current();
+          }
+          const text = transcriptRef.current.appendUser(delta);
+          userSpeechTextRef.current = text;
+          userTextSetterRef.current?.set(text);
+          isAiSpeakingRef.current = false;
+          if (isMountedRef.current) setIsAiSpeaking(false);
+        } else {
+          goodbyeRef.current?.tracker.onModelAudio();
+          const text = transcriptRef.current.appendModel(delta);
+          aiSpeechTextRef.current = text;
+          aiTextSetterRef.current?.set(text);
+          isAiSpeakingRef.current = true;
+          if (isMountedRef.current) setIsAiSpeaking(true);
+        }
+      };
+
+      const onConnected = () => {
+        if (!isThisCall() || entry.connected) return;
+        entry.connected = true;
+        connectStepRef.current = null;
+        // Voice minutes count from now.
+        quietClockRef.current = new VoiceQuietClock();
+        if (callTicketRef.current) void sendVoiceUsageCheckIn(callTicketRef.current, 0);
+        timerRef.current = setInterval(() => {
+          recordingTimeRef.current += 1;
+          setRecordingTime((time) => time + 1);
+        }, 1_000);
+        void callNotificationRef.current?.start(() => {
+          void disconnectRef.current();
+        });
+        if (isMountedRef.current) {
+          setIsConnected(true);
+          setIsRecordingCall(record);
+          timelineConnectedRef.current = true;
+          publishTimelineRef.current();
+          setIsConnecting(false);
+        }
+      };
+
+      const onEnded = (reason: VoiceProviderCloseReason) => {
+        if (!isThisCall() || !isSessionActiveRef.current) return;
+        logger.runtime('[VoiceMode] OpenAI call ended', { reason, connected: entry.connected });
+        if (reason === 'failed') {
+          failureRef.current ??= { step: connectStepRef.current ?? 'openai', message: 'OpenAI call failed' };
+          toast(OPENAI_VOICE_FAILURE_MESSAGE, 'error');
+          void disconnectRef.current().then(() => callActionsRef.current?.onModelEndedCall());
+          return;
+        }
+        if (reason === 'connection_lost') {
+          failureRef.current ??= { step: 'connection-lost', message: 'OpenAI connection lost' };
+          if (isMountedRef.current) {
+            setConnectionFailure({
+              kind: 'connection-error',
+              message: 'Voice session was disconnected. Tap to reconnect.',
+            });
+          }
+          void disconnectRef.current();
+          return;
+        }
+        // Memento (or the call limit) ended the call: leave the call screen.
+        void disconnectRef.current().then(() => callActionsRef.current?.onModelEndedCall());
+      };
+
+      connectStepRef.current = 'session';
+      entry.call = startOpenAiVoiceCall({
+        token,
+        callId,
+        post: (url, body) => post(url, body),
+        refreshToken: async (call) => {
+          const response = await get<unknown>(
+            buildEphemeralTokenUrl(endpoint.ephemeralToken, {
+              callTicket: call.callTicket,
+              callId: call.callId,
+              record,
+              memoryId: memoryIdRef.current,
+              deviceModel: Device.modelName,
+              capabilities: CLIENT_CAPABILITIES,
+            }),
+            { timeout: VOICE_TOKEN_TIMEOUT_MS, headers: currentDigitalMindHeaders() },
+          );
+          const next = parseVoiceLiveToken(response.data, voiceName ?? 'Fenrir');
+          if (next.provider !== 'openai') throw new Error('Voice provider changed during the call');
+          if (next.callTicket && isThisCall()) callTicketRef.current = next.callTicket;
+          return next;
+        },
+        deviceTools,
+        applyServerToolEffects: async (name, toolCallId, args) => {
+          const handler = serverToolHandlers[name];
+          if (!handler) return;
+          await handler(args, { callId: toolCallId, isLive: isThisCall });
+        },
+        onCaption,
+        onConnected,
+        onEnded,
+      });
+      if (isMutedRef.current) entry.call.setMuted(true);
+    },
+    [endCallAfterGoodbye, setMuted, voiceName],
+  );
+  const startOpenAiCallRef = useRef(startOpenAiCall);
+  startOpenAiCallRef.current = startOpenAiCall;
+
   // While connected, check in once a minute so voice minutes add up even if the call
   // ends without a goodbye (app closed, crash, lost connection).
   useEffect(() => {
@@ -1303,6 +1608,15 @@ export function useVoiceMode({
     return () => clearInterval(id);
   }, [isConnected]);
 
+  /** Prefetches the token for `key`, asked for with a new call id. */
+  const prefetchToken = useCallback((key: string, id: string | undefined) => {
+    tokenPrefetchRef.current?.prefetch(key, () => {
+      const callId = newVoiceCallId();
+      prefetchCallIdRef.current = { key, callId };
+      return fetchVoiceToken(id, callId);
+    });
+  }, []);
+
   /**
    * Prepares a call before the tap: opens the Gemini session with the
    * prefetched token and asks for the greeting, holding everything Gemini
@@ -1312,6 +1626,8 @@ export function useVoiceMode({
     (key: string, id: string | undefined, name: string | undefined) => {
       const token = tokenPrefetchRef.current?.take(key);
       if (!token) return;
+      const tokenCallId =
+        prefetchCallIdRef.current?.key === key ? prefetchCallIdRef.current.callId : undefined;
       let session: Session | undefined;
       // Identifies this warm-up: a newer one, or leaving the screen, replaces it.
       const entry = { key, ready: Promise.resolve(), claimed: false };
@@ -1319,12 +1635,27 @@ export function useVoiceMode({
       const began = Date.now();
       logger.runtime('[VoiceMode] preparing the call');
       // Cancelled when replaced, or when a call starts without waiting for it.
-      const cancelled = () => !entry.claimed && (warmingRef.current !== entry || engineRef.current !== null);
+      const cancelled = () =>
+        !entry.claimed &&
+        (warmingRef.current !== entry || engineRef.current !== null || openAiCallRef.current !== null);
       entry.ready = (async () => {
         try {
           const response = (await token) as Awaited<ReturnType<typeof fetchVoiceToken>>;
           if (cancelled()) return;
-          const liveToken = parseGeminiVoiceLiveToken(response.data, name ?? 'Fenrir');
+          const parsed = parseVoiceLiveToken(response.data, name ?? 'Fenrir');
+          if (parsed.provider === 'openai') {
+            // Nothing to prepare: connect() starts the OpenAI call with this token.
+            if (tokenCallId) {
+              openAiPrefetchRef.current = {
+                key,
+                callId: tokenCallId,
+                response,
+                fetchedAt: Date.now(),
+              };
+            }
+            return;
+          }
+          const liveToken = parsed;
           const buffer = new VoiceMessageBuffer<LiveServerMessage>();
           const opened = await openLiveSession(liveToken, {
             activateNow: false,
@@ -1361,7 +1692,7 @@ export function useVoiceMode({
             if (refresh.left <= 0 || engineRef.current) return;
             if (!warmStartRef.current?.isHeldFor(key)) return;
             refresh.left -= 1;
-            tokenPrefetchRef.current?.prefetch(key, () => fetchVoiceToken(id));
+            prefetchToken(key, id);
             warmUpRef.current(key, id, name);
           }, VOICE_WARM_START_MAX_AGE_MS - 15_000);
         } catch (error) {
@@ -1374,7 +1705,7 @@ export function useVoiceMode({
         }
       })();
     },
-    [openLiveSession],
+    [openLiveSession, prefetchToken],
   );
   const warmUpRef = useRef(warmUp);
   warmUpRef.current = warmUp;
@@ -1386,19 +1717,19 @@ export function useVoiceMode({
    */
   const prefetch = useCallback(
     (target: { memoryId?: string | null; voiceName?: string } = {}) => {
-      if (engineRef.current) return;
+      if (engineRef.current || openAiCallRef.current) return;
       // The token and warm-up already send context to Gemini: only after AI consent.
       if (!hasAiConsentNow()) return;
       const id = validMemoryId(target.memoryId ?? memoryId);
       const name = target.voiceName ?? voiceName;
       const key = voiceTokenKey(id, name);
-      tokenPrefetchRef.current?.prefetch(key, () => fetchVoiceToken(id));
+      prefetchToken(key, id);
       import('@google/genai/web').catch(() => {});
       if (!VOICE_WARM_START) return;
       if (warmStartRef.current?.isHeldFor(key) || warmingRef.current?.key === key) return;
       warmUp(key, id, name);
     },
-    [memoryId, voiceName, warmUp],
+    [memoryId, prefetchToken, voiceName, warmUp],
   );
 
   /** Leaving the call screen: close any prepared call. */
@@ -1406,6 +1737,7 @@ export function useVoiceMode({
     if (warmingRef.current?.claimed) return;
     warmingRef.current = null;
     warmStartRef.current?.discard();
+    openAiPrefetchRef.current = null;
     const refresh = warmRefreshRef.current;
     if (refresh.timer) clearTimeout(refresh.timer);
     refresh.timer = null;
@@ -1550,6 +1882,7 @@ export function useVoiceMode({
         callRecordingRef.current?.pushMic(samples, isMutedRef.current, flags.audibleOnSpeaker);
       },
       onFatalError: (error) => {
+        if (releasedEngineRef.current === engine) return;
         logger.handledError('Native voice audio failed', error);
         failureRef.current ??= { step: 'audio', message: error.message };
         if (isMountedRef.current) {
@@ -1599,15 +1932,33 @@ export function useVoiceMode({
 
       // Token, Gemini connection and audio start run in parallel.
       const tokenMemoryId = memoryIdRef.current;
+      // The call id the token was asked for. The API files an OpenAI call
+      // under it; a Gemini answer ignores it.
+      let tokenCallId = sessionIdRef.current;
       const requestToken = () => {
-        const prefetched = tokenPrefetchRef.current?.take(voiceTokenKey(tokenMemoryId, voiceName));
+        const tokenKey = voiceTokenKey(tokenMemoryId, voiceName);
+        const openAiPrefetched = openAiPrefetchRef.current;
+        openAiPrefetchRef.current = null;
+        if (
+          openAiPrefetched?.key === tokenKey &&
+          Date.now() - openAiPrefetched.fetchedAt <= VOICE_WARM_START_MAX_AGE_MS
+        ) {
+          tokenPrefetchedRef.current = true;
+          tokenCallId = openAiPrefetched.callId;
+          return Promise.resolve(openAiPrefetched.response as Awaited<ReturnType<typeof fetchVoiceToken>>);
+        }
+        const prefetchedCallId =
+          prefetchCallIdRef.current?.key === tokenKey ? prefetchCallIdRef.current.callId : undefined;
+        const prefetched = tokenPrefetchRef.current?.take(tokenKey);
         tokenPrefetchedRef.current = Boolean(prefetched);
+        if (prefetched && prefetchedCallId) tokenCallId = prefetchedCallId;
         return prefetched
           ? prefetched.catch(() => {
               tokenPrefetchedRef.current = false;
-              return fetchVoiceToken(tokenMemoryId);
+              tokenCallId = sessionIdRef.current;
+              return fetchVoiceToken(tokenMemoryId, tokenCallId);
             })
-          : fetchVoiceToken(tokenMemoryId);
+          : fetchVoiceToken(tokenMemoryId, tokenCallId);
       };
       // Without a prepared call, the token request starts now as before.
       const tokenRequest = warmReady ? undefined : requestToken();
@@ -1675,7 +2026,13 @@ export function useVoiceMode({
           ReturnType<typeof fetchVoiceToken>
         >;
         if (callEnded()) return;
-        liveToken = parseGeminiVoiceLiveToken(tokenResponse.data, voiceName ?? 'Fenrir');
+        const parsed = parseVoiceLiveToken(tokenResponse.data, voiceName ?? 'Fenrir');
+        if (parsed.provider === 'openai') {
+          // OpenAI carries the audio over WebRTC: hand over from the Gemini audio engine.
+          await startOpenAiCallRef.current(parsed, tokenCallId, engine, audioReady, callEnded);
+          return;
+        }
+        liveToken = parsed;
       }
       latencyRef.current?.mark('token');
       liveModelRef.current = liveToken.model;
@@ -1701,31 +2058,8 @@ export function useVoiceMode({
             { args, call_id: invocation.callId, session_id: sessionIdRef.current },
             { timeout: VOICE_SERVER_TOOL_TIMEOUT_MS },
           ),
-        applyEffects: (effects) => {
-          for (const effect of effects) {
-            if (effect.type === 'refresh') {
-              if (effect.what === 'profile') {
-                void queryClient.invalidateQueries({ queryKey: queryKeys.profile });
-              } else if (effect.what === 'memories') {
-                invalidateMemoryQueries(queryClient, { includeUserStats: true, includeAllStories: true });
-              } else if (effect.what === 'capsules') {
-                void queryClient.invalidateQueries({ queryKey: ['capsules'] });
-                void queryClient.invalidateQueries({ queryKey: queryKeys.capsuleStats });
-              } else if (effect.what === 'beneficiaries') {
-                void queryClient.invalidateQueries({ queryKey: queryKeys.beneficiaries });
-              } else if (effect.what === 'observations') {
-                // What Memento keeps about the host: the persona (and its summary) and their context.
-                void queryClient.invalidateQueries({ queryKey: queryKeys.persona });
-                void queryClient.invalidateQueries({ queryKey: queryKeys.userContext });
-              }
-            } else if (effect.type === 'open') {
-              const destination = resolveVoiceDestination(effect.destination);
-              if (destination) callActionsRef.current?.navigate(destination.href);
-            } else if (effect.type === 'open_story') {
-              callActionsRef.current?.navigate(`/(tabs)/stories/${effect.id}`);
-            }
-          }
-        },
+        applyEffects: (effects) =>
+          applyVoiceToolEffects(effects, (href) => callActionsRef.current?.navigate(href)),
       });
       const screenControlEnabled = SCREEN_CONTROL_TOOLS.some((tool) => sessionTools.includes(tool));
       toolRelayRef.current =
@@ -1963,6 +2297,7 @@ export function useVoiceMode({
     void Haptics.selectionAsync();
     isMutedRef.current = !isMutedRef.current;
     setIsMuted(isMutedRef.current);
+    openAiCallRef.current?.call?.setMuted(isMutedRef.current);
   }, []);
 
   const interrupt = useCallback(() => {

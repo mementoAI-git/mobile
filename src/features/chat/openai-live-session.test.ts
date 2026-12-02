@@ -90,6 +90,10 @@ function fakeWebRtc() {
     message(payload: unknown) {
       channelEvents.emit('message', { data: JSON.stringify(payload) });
     },
+    closeChannel() {
+      channel.readyState = 'closed';
+      channelEvents.emit('close');
+    },
     ice(state: string) {
       peer.iceConnectionState = state;
       peerEvents.emit('iceconnectionstatechange');
@@ -285,5 +289,28 @@ describe('createOpenAiLiveSession', () => {
     expect(rtc.channel.sent).toEqual([{ type: 'session.close' }]);
     expect(effects).toEqual([{ type: 'connected' }, { type: 'closed', reason: 'close_requested' }]);
     expect(rtc.peer.closed).toBe(true);
+  });
+
+  test('an unexpected data-channel close ends the session as remote_hangup', async () => {
+    const { rtc, session, effects } = setup();
+    await session.connect();
+    rtc.openChannel();
+
+    rtc.closeChannel();
+
+    expect(effects).toEqual([{ type: 'connected' }, { type: 'closed', reason: 'remote_hangup' }]);
+    expect(rtc.peer.closed).toBe(true);
+    expect(rtc.track.stopped).toBe(true);
+  });
+
+  test('the channel closing after close() reports nothing more', async () => {
+    const { rtc, session, effects } = setup();
+    await session.connect();
+    rtc.openChannel();
+
+    session.close();
+    rtc.closeChannel();
+
+    expect(effects).toEqual([{ type: 'connected' }, { type: 'closed', reason: 'close_requested' }]);
   });
 });

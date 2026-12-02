@@ -231,6 +231,9 @@ export function createOpenAiLiveSession(
           }
         });
         events.addEventListener('message', (event) => onMessage(event.data));
+        // The channel closing without a session.closed first means the other
+        // side went away; end the call instead of leaving it hanging.
+        events.addEventListener('close', () => finish('remote_hangup'));
 
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
