@@ -16,6 +16,14 @@ import type {
   VoiceProviderSession,
 } from './voice-provider-session';
 import type { VoiceToolHandler } from './voice-tool-relay';
+import { CALL_ACTION_TOOLS } from './voice-call-actions';
+import { SCREEN_CONTROL_TOOLS } from '../voice-control/tools';
+
+/**
+ * Tools that run on the phone. The server never answers these, so the app
+ * must always send an output for them, even without a handler.
+ */
+export const OPENAI_DEVICE_TOOLS: readonly string[] = [...CALL_ACTION_TOOLS, ...SCREEN_CONTROL_TOOLS];
 
 /** Shown when an OpenAI call cannot start or fails outright. */
 export const OPENAI_VOICE_FAILURE_MESSAGE =
@@ -114,6 +122,11 @@ export function startOpenAiVoiceCall(o: OpenAiVoiceCallOptions): OpenAiVoiceCall
         output = DEVICE_TOOL_FAILED;
       }
       if (isLive(session)()) session.sendToolOutput(call.id, output);
+      return;
+    }
+    if (OPENAI_DEVICE_TOOLS.includes(call.name)) {
+      // A device tool this call has no handler for: answer, so the model never waits.
+      if (isLive(session)()) session.sendToolOutput(call.id, DEVICE_TOOL_FAILED);
       return;
     }
     try {

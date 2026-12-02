@@ -1457,7 +1457,6 @@ export function useVoiceMode({
       openAiCaptionRoleRef.current = null;
       const isThisCall = () => openAiCallRef.current === entry;
 
-      const sessionTools = token.tools ?? [];
       const serverToolHandlers = createServerToolHandlers(token.serverTools, {
         run: (name, args, invocation) =>
           post(
@@ -1468,21 +1467,19 @@ export function useVoiceMode({
         applyEffects: (effects) =>
           applyVoiceToolEffects(effects, (href) => callActionsRef.current?.navigate(href)),
       });
+      // Every device tool has a handler, whatever the token lists: the model
+      // waits on the output of any device tool it calls.
       const deviceTools = {
-        ...(SCREEN_CONTROL_TOOLS.some((tool) => sessionTools.includes(tool))
-          ? createScreenControlHandlers({
-              registry: voiceControl,
-              canGoBack: () => expoRouter.canGoBack(),
-              goBack: () => expoRouter.back(),
-            })
-          : {}),
-        ...(CALL_ACTION_TOOLS.some((tool) => sessionTools.includes(tool))
-          ? createCallActionHandlers({
-              endAfterGoodbye: endCallAfterGoodbye,
-              setMuted,
-              navigate: (href) => callActionsRef.current?.navigate(href),
-            })
-          : {}),
+        ...createScreenControlHandlers({
+          registry: voiceControl,
+          canGoBack: () => expoRouter.canGoBack(),
+          goBack: () => expoRouter.back(),
+        }),
+        ...createCallActionHandlers({
+          endAfterGoodbye: endCallAfterGoodbye,
+          setMuted,
+          navigate: (href) => callActionsRef.current?.navigate(href),
+        }),
       };
 
       const onCaption = (role: 'user' | 'ai', delta: string) => {

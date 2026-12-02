@@ -2,6 +2,8 @@ import { afterEach, describe, expect, jest, test } from 'bun:test';
 
 import type { OpenAiLiveSessionOptions } from './openai-live-session';
 import {
+  DEVICE_TOOL_FAILED,
+  OPENAI_DEVICE_TOOLS,
   OPENAI_CALL_POLL_INTERVAL_MS,
   OPENAI_CALL_POLL_MAX_MS,
   OPENAI_RECORDING_TOAST,
@@ -164,6 +166,22 @@ describe('startOpenAiVoiceCall', () => {
 
     expect(sessions[0].outputs).toHaveLength(1);
     expect(sessions[0].outputs[0].callId).toBe('fc_2');
+  });
+
+  test('a device tool with no handler sends an error output, not a server call', async () => {
+    const { sessions, serverTools } = setup({ deviceTools: {} });
+
+    sessions[0].emit({ type: 'tool-call', id: 'fc_4', name: 'scroll', args: { direction: 'down' } });
+    await flush();
+
+    expect(sessions[0].outputs).toEqual([{ callId: 'fc_4', output: DEVICE_TOOL_FAILED }]);
+    expect(serverTools).toEqual([]);
+  });
+
+  test('the device tool set is the eight phone tools', () => {
+    expect([...OPENAI_DEVICE_TOOLS].sort()).toEqual(
+      ['end_call', 'go_back', 'look_at_screen', 'open_screen', 'press_button', 'scroll', 'set_microphone', 'type_text'],
+    );
   });
 
   test('applies server tool effects without sending output', async () => {
