@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parseAppearance, resolveAppearance } from './appearance';
+import { nativeColorScheme, parseAppearance, resolveAppearance } from './appearance';
 
 describe('appearance preference', () => {
   test('falls back to dark for missing or invalid saved values', () => {
@@ -89,4 +89,18 @@ test('every theme has an opaque canvas behind its page', () => {
   }
   expect(DEEP_SKY_COLORS.canvas).toBe('#0d1226');
   expect(LIGHT_SKY_COLORS.canvas).toBe('#b3c4dc');
+});
+
+describe('nativeColorScheme', () => {
+  // iOS draws menus, alerts and share sheets itself; they follow this, not the app's colours.
+  test('pins the system style to the picked appearance, so native menus match the app', () => {
+    expect(nativeColorScheme('dark')).toBe('dark');
+    expect(nativeColorScheme('deep-sky')).toBe('dark');
+    expect(nativeColorScheme('light')).toBe('light');
+    expect(nativeColorScheme('light-sky')).toBe('light');
+  });
+
+  test('leaves System to the phone', () => {
+    expect(nativeColorScheme('system')).toBe('unspecified');
+  });
 });
