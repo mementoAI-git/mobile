@@ -77,18 +77,24 @@ export function RecorderSheet({ onClose }: { onClose: () => void }) {
         </View>
       </View>
 
-      <View style={styles.wave} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {levels.map((level, index) => (
-          <View
-            // Levels shift left as new samples arrive; position is the identity.
-            // eslint-disable-next-line react/no-array-index-key
-            key={index}
-            style={[styles.bar, { height: Math.max(BAR_WIDTH, Math.round(level * WAVE_HEIGHT)) }]}
-          />
-        ))}
-      </View>
-
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {/* An error takes the waveform's place (nothing is recording then), so the sheet keeps
+          its height: Android's native sheet doesn't grow after opening, which cut off Done. */}
+      {error ? (
+        <View style={styles.wave}>
+          <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text>
+        </View>
+      ) : (
+        <View style={styles.wave} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {levels.map((level, index) => (
+            <View
+              // Levels shift left as new samples arrive; position is the identity.
+              // eslint-disable-next-line react/no-array-index-key
+              key={index}
+              style={[styles.bar, { height: Math.max(BAR_WIDTH, Math.round(level * WAVE_HEIGHT)) }]}
+            />
+          ))}
+        </View>
+      )}
 
       <View style={styles.actions} onLayout={handleActionsLayout}>
         <Button
@@ -179,6 +185,7 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   error: {
     ...TYPE.bodySmall,
+    flex: 1,
     color: c.textWeak,
     textAlign: 'center',
   },
