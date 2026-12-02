@@ -201,6 +201,13 @@
           ]
         }
       ],
+      [
+        "@config-plugins/react-native-webrtc",
+        {
+          "cameraPermission": "Allow Memento to access your camera to capture photos and videos for your memories.",
+          "microphonePermission": "Memento uses the microphone for voice calls with your AI companion and for recording stories."
+        }
+      ],
       "expo-image",
       "./plugins/with-blank-splash-logo",
       [
