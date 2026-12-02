@@ -45,7 +45,8 @@ const FEATURE_ICONS: Record<string, typeof Check> = {
   'Core chat and memories': MessageCircle,
   'Memory insights': Lightbulb,
   'Standard uploads and storage (200 MB)': HardDrive,
-  'Voice mode conversations': AudioLines,
+  'Voice mode (60 minutes a month)': AudioLines,
+  'More voice mode time': AudioLines,
   'Bigger storage (10 GB)': HardDrive,
 };
 

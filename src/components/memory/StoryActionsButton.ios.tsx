@@ -6,6 +6,7 @@ import { accessibilityLabel as a11yLabel, background as backgroundModifier, font
 import { useResolvedAppearance } from '@/hooks/use-theme-colors';
 import { useStoryActions } from '@/hooks/use-story-actions';
 import { toSwiftColor } from '@/lib/swift-color';
+import { DELETE_PERMANENTLY_MESSAGE, MOVE_TO_DELETED_MESSAGE } from '@/features/memories/story-recovery';
 import { STORY_ACTIONS_TAP_SIZE, type StoryActionsButtonProps } from './StoryActionsButton.types';
 
 const HAS_LIQUID_GLASS = parseFloat(String(Platform.Version)) >= 26;
@@ -15,7 +16,8 @@ const GLASS_BLEED = 8;
 /**
  * iOS: the story's ••• is the system menu, as in Photos and Notes. Share, Copy Link and
  * Bookmark act in one tap; Edit Details… opens the Story details sheet; Delete Story
- * asks first in the system confirmation dialog, anchored to the button.
+ * asks first in the system confirmation dialog, anchored to the button. A story in
+ * Deleted offers Restore Story and Delete Permanently instead.
  */
 export function StoryActionsButton({
   memory, accessibilityLabel, size = 32, iconColor, background, glass = false, style, className, onDeleted,
@@ -29,13 +31,20 @@ export function StoryActionsButton({
   const glyph = background ? Math.max(13, Math.min(17, Math.round(size * 0.47))) : 17;
   const bleed = onGlass ? GLASS_BLEED : (tap - size) / 2;
   const title = memory.title?.trim();
+  const permanently = actions.inDeleted;
+  const askToDelete = () => {
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    setConfirmingDelete(true);
+  };
 
   return (
     // The tap area is 44pt; the margin keeps the visible circle where the old button sat.
     <View style={style} className={className} pointerEvents="box-none">
       <Host matchContents colorScheme={scheme} style={{ margin: -bleed }}>
         <ConfirmationDialog
-          title={title ? `Delete “${title}”?` : 'Delete this story?'}
+          title={permanently
+            ? (title ? `Delete “${title}” for good?` : 'Delete this story for good?')
+            : (title ? `Delete “${title}”?` : 'Delete this story?')}
           titleVisibility="visible"
           isPresented={confirmingDelete}
           onIsPresentedChange={setConfirmingDelete}
@@ -65,37 +74,46 @@ export function StoryActionsButton({
                 />
               )}
             >
-              <Section>
-                <Button label="Share" systemImage="square.and.arrow.up" onPress={() => { void actions.share(); }} />
-                <Button label="Copy Link" systemImage="link" onPress={() => { void actions.copyLink(); }} />
-                <Button
-                  label={actions.bookmarked ? 'Remove Bookmark' : 'Add Bookmark'}
-                  systemImage={actions.bookmarked ? 'bookmark.slash' : 'bookmark'}
-                  onPress={actions.bookmark}
-                />
-              </Section>
-              <Section>
-                <Button label="Edit Details…" systemImage="slider.horizontal.3" onPress={actions.editDetails} />
-              </Section>
-              <Section>
-              <Button
-                role="destructive"
-                label="Delete Story"
-                systemImage="trash"
-                onPress={() => {
-                  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-                  setConfirmingDelete(true);
-                }}
-              />
-              </Section>
+              {permanently ? (
+                <>
+                  <Section>
+                    <Button label="Restore Story" systemImage="arrow.uturn.backward" onPress={() => actions.restore()} />
+                  </Section>
+                  <Section>
+                    <Button role="destructive" label="Delete Permanently" systemImage="trash" onPress={askToDelete} />
+                  </Section>
+                </>
+              ) : (
+                <>
+                  <Section>
+                    <Button label="Share" systemImage="square.and.arrow.up" onPress={() => { void actions.share(); }} />
+                    <Button label="Copy Link" systemImage="link" onPress={() => { void actions.copyLink(); }} />
+                    <Button
+                      label={actions.bookmarked ? 'Remove Bookmark' : 'Add Bookmark'}
+                      systemImage={actions.bookmarked ? 'bookmark.slash' : 'bookmark'}
+                      onPress={actions.bookmark}
+                    />
+                  </Section>
+                  <Section>
+                    <Button label="Edit Details…" systemImage="slider.horizontal.3" onPress={actions.editDetails} />
+                  </Section>
+                  <Section>
+                    <Button role="destructive" label="Delete Story" systemImage="trash" onPress={askToDelete} />
+                  </Section>
+                </>
+              )}
             </Menu>
           </ConfirmationDialog.Trigger>
           <ConfirmationDialog.Actions>
-            <Button role="destructive" label="Delete Story" onPress={() => { setConfirmingDelete(false); actions.deleteStory(); }} />
+            <Button
+              role="destructive"
+              label={permanently ? 'Delete Permanently' : 'Delete Story'}
+              onPress={() => { setConfirmingDelete(false); (permanently ? actions.deletePermanently : actions.deleteStory)(); }}
+            />
             <Button role="cancel" label="Cancel" onPress={() => setConfirmingDelete(false)} />
           </ConfirmationDialog.Actions>
           <ConfirmationDialog.Message>
-            <Text>This can’t be undone.</Text>
+            <Text>{permanently ? DELETE_PERMANENTLY_MESSAGE : MOVE_TO_DELETED_MESSAGE}</Text>
           </ConfirmationDialog.Message>
         </ConfirmationDialog>
       </Host>

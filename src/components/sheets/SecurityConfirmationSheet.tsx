@@ -5,6 +5,7 @@ import AlertTriangle from 'lucide-react-native/icons/triangle-alert';
 import * as Haptics from 'expo-haptics';
 import { AlertTriangleIcon, Button, ZapIcon } from '@/components/ui';
 import { TYPE } from '@/constants/typography';
+import { MOVE_TO_DELETED_MESSAGE } from '@/features/memories/story-recovery';
 import { COLORS, FONTS } from '@/constants/tokens';
 
 type ConfirmationKind =
@@ -42,7 +43,7 @@ const COPY: Record<ConfirmationKind, {
   },
   'delete-memory': {
     title: 'Delete this story?',
-    description: 'This action can\'t be undone.',
+    description: MOVE_TO_DELETED_MESSAGE,
     confirm: 'Delete story',
     destructive: true,
   },

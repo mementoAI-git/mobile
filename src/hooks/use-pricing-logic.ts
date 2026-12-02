@@ -12,7 +12,7 @@ export type Currency = 'USD' | 'NGN';
 
 export const PRICING_TABLE = {
   USD: {
-    pro: { monthly: 9.99, annual: 79 },
+    pro: { monthly: 9.99, annual: 94.99 },
     legacy: { monthly: 19.99, annual: 179 },
   },
 };
