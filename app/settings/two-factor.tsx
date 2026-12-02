@@ -5,7 +5,7 @@ import { View, ScrollView, Text } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
 import { UiShieldTick, UiShieldOff, UiPhone01, UiCopy01 } from '@/components/ui/icons/SettingsIcons';
 import { Button, ResponsiveScreen, TextInput } from '@/components/ui';
 import { useTwoFactorSettingsLogic } from '@/hooks/use-two-factor-settings-logic';
@@ -36,24 +36,14 @@ export default function TwoFactorScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }} edges={['top']}>
+      <SettingsSubpageHeader
+        title="Two-Factor Auth"
+        onBack={() => { Haptics.selectionAsync(); if (router.canGoBack()) { router.back(); } else { router.replace('/settings'); } }}
+      />
       <ResponsiveScreen maxWidth={720}>
-        {/* Header */}
-        <View className="flex-row items-center gap-3 py-4">
-          <TouchableOpacity
-            onPress={() => { Haptics.selectionAsync(); if (router.canGoBack()) { router.back(); } else { router.replace('/settings'); } }}
-            className="size-11 rounded-full bg-fill-weak items-center justify-center"
-          >
-            <ChevronLeft size={22} color={COLORS.textBase} />
-          </TouchableOpacity>
-          <View style={{ flex: 1 }}>
-            <Text style={TYPE.screenTitle}>
-              Two-Factor Auth
-            </Text>
-            <Text style={TYPE.bodySmall}>
-              Add a second layer of protection
-            </Text>
-          </View>
-        </View>
+        <Text style={[TYPE.bodySmall, { color: COLORS.textBase, marginBottom: 12 }]}>
+          Add a second layer of protection
+        </Text>
 
         <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="pb-16 gap-5">
 

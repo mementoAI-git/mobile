@@ -9,16 +9,15 @@ import {
   RefreshControl,
   StyleSheet,
   ImageBackground,
-  Image,
   type LayoutChangeEvent,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 /** Header height before its first layout, so the content starts below it. */
 const OVERVIEW_HEADER_HEIGHT = 60;
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import Plus from 'lucide-react-native/icons/plus';
 import { CaptureFab } from '@/components/memory/CaptureFab';
 import Zap from 'lucide-react-native/icons/zap';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
@@ -97,7 +96,7 @@ const OverviewJourneyCard = React.memo(function OverviewJourneyCard({
           <Image
             source={icon}
             style={{ width: 60, height: 60 }}
-            resizeMode="contain"
+            contentFit="contain"
           />
         ) : typeof icon === 'string' ? (
           <Text className="" style={TYPE.screenTitle}>{icon}</Text>
@@ -161,10 +160,6 @@ export default function OverviewScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     openRecorder();
   }, [openRecorder]);
-  const handleQuickCapture = useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    router.push({ pathname: '/editor', params: { mode: 'quick-capture' } });
-  }, [router]);
   const handleViewInsights = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     router.push('/insights');
@@ -305,31 +300,6 @@ export default function OverviewScreen() {
     openSheet('calendar-stories', { date: new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day) });
   }, [openSheet, calendarMonth]);
 
-  // Live formatted time for calendar card
-  const [currentTime, setCurrentTime] = useState(() => {
-    const now = new Date();
-    return now.toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    });
-  });
-
-  useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      setCurrentTime(
-        now.toLocaleTimeString('en-US', {
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: true,
-        })
-      );
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 30_000);
-    return () => clearInterval(interval);
-  }, []);
 
   const [headerHeight, setHeaderHeight] = useState(OVERVIEW_HEADER_HEIGHT);
   const handleHeaderLayout = useCallback((event: LayoutChangeEvent) => {
@@ -342,7 +312,6 @@ export default function OverviewScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }} edges={['top']}>
       {/* Floats over the content, which scrolls up beneath its frosted fade. */}
       <DashboardHeader
-        compactTitle
         floating
         title="Overview"
         onStreakPress={openStreakSheet}
@@ -460,12 +429,10 @@ export default function OverviewScreen() {
               month={calendarMonth}
               selectedDate={selectedCalendarDay}
               eventDates={calendarStreakDays}
-              time={currentTime}
               onPreviousMonth={handlePrevMonth}
               onNextMonth={handleNextMonth}
               onMonthPress={handleResetMonth}
               onDatePress={handleCalendarDayPress}
-              onTimePress={openStreakSheet}
             />
 
             {/* ── Browse Topics (Horizontal Scroll) ─────────────────── */}
@@ -474,7 +441,7 @@ export default function OverviewScreen() {
           </Animated.ScrollView>
 
           {/* Floating + capture button, revealed on scroll; opens Talk / Write / Record like Stories. */}
-          <CaptureFab icon={Plus} revealStyle={fabStyle} onTalk={handleTalk} onWrite={handleAddStory} onRecord={handleRecord} />
+          <CaptureFab revealStyle={fabStyle} onTalk={handleTalk} onWrite={handleAddStory} onRecord={handleRecord} />
         </>
       )}
 

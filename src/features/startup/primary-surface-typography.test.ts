@@ -30,7 +30,7 @@ const primarySurfaces = [
   'src/components/chat/PromptReflectionHeader.tsx',
   'src/components/chat/EmojiPickerSheet.tsx',
   'src/components/chat/ChatAttachmentPickerSheet.tsx',
-  'src/components/chat/VoiceUpgradeScreen.tsx',
+  'src/components/sheets/UpgradePromptSheet.tsx',
 ];
 
 describe('primary surface typography', () => {
@@ -67,12 +67,8 @@ describe('primary surface typography', () => {
     expect(storyDetail).toContain('...TYPE.body,');
   });
 
-  test('editor and article flows use button roles for CTAs and TYPE.input for editable fields', () => {
-    const article = readFileSync('app/article.tsx', 'utf8');
+  test('editor CTAs use button roles', () => {
     const editor = readFileSync('app/editor.tsx', 'utf8');
-
-    expect(article).not.toContain('postBtnText: { ...TYPE.bodyLarge');
-    expect(article).toContain('bodyInput: { ...TYPE.input');
 
     expect(editor).not.toContain('style={{ ...TYPE.bodyLarge, color: COLORS.textInverse }}>Post now');
     expect(editor).not.toContain('style={{ ...TYPE.bodyLarge, color: COLORS.textInverse }}>Add another story');
@@ -83,7 +79,6 @@ describe('primary surface typography', () => {
     const weeklyCard = readFileSync('src/components/account/WeeklyProgressCard.tsx', 'utf8');
     const narration = readFileSync('src/components/audio/StoryNarrationPlayer.tsx', 'utf8');
     const mediaModal = readFileSync('src/components/ui/MediaPreviewModal.tsx', 'utf8');
-    const create = readFileSync('app/create.tsx', 'utf8');
 
     expect(planBanner).not.toContain('...TYPE.bodyLarge');
     expect(planBanner).toContain('...TYPE.body');
@@ -96,11 +91,6 @@ describe('primary surface typography', () => {
 
     expect(mediaModal).not.toContain('...TYPE.bodyLarge');
     expect(mediaModal).toContain('...TYPE.body');
-
-    expect(create).not.toContain('userName: { ...TYPE.bodyLarge');
-    expect(create).toContain('userName: { ...TYPE.label');
-    expect(create).not.toContain('input: {\n    ...TYPE.bodyLarge');
-    expect(create).toContain('input: {\n    ...TYPE.input');
   });
 
   test('auth and flow screen subtitles use standard TYPE.body (15px)', () => {

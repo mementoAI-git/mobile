@@ -10,7 +10,7 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import { ResponsiveScreen } from '@/components/ui';
+import { Button, ResponsiveScreen } from '@/components/ui';
 import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
 import { UiShieldTick } from '@/components/ui/icons/SettingsIcons';
 import { PRIVACY_URL, TERMS_URL } from '@/lib/env';
@@ -123,15 +123,18 @@ export default function PrivacySettingsScreen() {
               <Text className="flex-1" style={{ ...TYPE.body, color: COLORS.textStrong }}>
                 Delete your account
               </Text>
-              <TouchableOpacity
+              <Button
+                variant="secondary"
+                rounded="full"
+                iconOnly
                 onPress={requestDeletion}
-                activeOpacity={0.76}
-                className="h-10 items-center justify-center rounded-full bg-error/5 px-4"
+                accessibilityLabel="Delete account"
+                style={{ height: 40, minHeight: 40, paddingHorizontal: 16 }}
               >
                 <Text style={{ ...TYPE.buttonSmall, color: COLORS.error }}>
                   Delete account
                 </Text>
-              </TouchableOpacity>
+              </Button>
             </View>
           </View>
         </ScrollView>

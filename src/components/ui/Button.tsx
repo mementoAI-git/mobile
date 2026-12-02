@@ -1,7 +1,8 @@
 import { withPressableBrandSurface } from '@/features/appearance/brand-button-surface';
-import { useThemeColors } from '@/hooks/use-theme-colors';
+import { useResolvedAppearance, useThemeColors } from '@/hooks/use-theme-colors';
 import React from 'react';
-import { Pressable, Text, ActivityIndicator, View, Platform, type StyleProp, type ViewStyle, type PressableProps } from 'react-native';
+import { Pressable, Text, ActivityIndicator, View, Platform, StyleSheet, type StyleProp, type ViewStyle, type PressableProps } from 'react-native';
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -9,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { cn } from '@/lib/utils';
-import { COLORS } from '@/constants/tokens';
+import { BRAND_BUTTON_GRADIENT, GLASS_BUTTON_HIGHLIGHT } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { minTouchTarget, mvs, responsiveSpace } from '@/constants/responsive';
 import { useVoicePressTarget } from '@/features/voice-control/hooks';
@@ -129,6 +130,26 @@ const sizeMetrics: Record<
   },
 };
 
+/**
+ * iOS 26: buttons sit on Apple's Liquid Glass (rim light, refraction, press response),
+ * like the SwiftUI controls. Primary is brand-tinted glass, destructive error-tinted,
+ * black ink-tinted; secondary and outline are clear glass. Ghost stays transparent (rows
+ * and links). Other platforms keep the flat fills below.
+ */
+const USE_LIQUID_GLASS = Platform.OS === 'ios' && (() => {
+  try { return isLiquidGlassAvailable(); } catch { return false; }
+})();
+const GLASS_VARIANTS: Partial<Record<Variant, 'brand' | 'error' | 'ink' | 'clear'>> = {
+  primary: 'brand',
+  destructive: 'error',
+  black: 'ink',
+  secondary: 'clear',
+  outline: 'clear',
+};
+const ROUNDED_RADIUS: Record<NonNullable<ButtonProps['rounded']>, number> = {
+  default: 10, lg: 8, xl: 12, '2xl': 16, full: 999,
+};
+
 // Resolve NativeWind classes on the primitive after Reanimated forwards props.
 // Styling the animated wrapper can drop the native button surface styles.
 const StyledPressable = React.forwardRef<
@@ -159,10 +180,16 @@ export function Button({
   voiceLabel,
 }: ButtonProps) {
   const COLORS = useThemeColors();
+  // Glass follows the app's appearance, not the phone's.
+  const glassScheme = useResolvedAppearance() === 'light' ? 'light' : 'dark';
   const isDisabled = disabled || loading;
   useVoicePressTarget(voiceLabelFor(voiceLabel, accessibilityLabel, children), onPress, !isDisabled);
   const v = variantStyles[variant];
   const s = sizeMetrics[size];
+  const glass = USE_LIQUID_GLASS ? GLASS_VARIANTS[variant] : undefined;
+  const glassTint = glass === 'brand' ? COLORS.brand : glass === 'error' ? COLORS.error : glass === 'ink' ? 'black' : undefined;
+  // The glass follows the button's corners, including a radius passed in `style`.
+  const glassRadius = (StyleSheet.flatten(style)?.borderRadius as number | undefined) ?? ROUNDED_RADIUS[rounded];
 
   const scale = useSharedValue(1);
   const animStyle = useAnimatedStyle(() => ({
@@ -207,7 +234,8 @@ export function Button({
       ]}
       className={cn(
         'flex-row items-center justify-center',
-        v.container,
+        // On glass the fill and border come from the glass itself.
+        glass ? 'bg-transparent' : v.container,
         rounded === 'default'
           ? 'rounded-[10px]'
           : rounded === 'xl'
@@ -222,6 +250,38 @@ export function Button({
         className,
       )}
     >
+      {glass && (
+        // Touch-transparent: the glass is the surface and the Pressable keeps the taps. An
+        // interactive UIKit glass view swallows them (tested: buttons stop responding).
+        <GlassView
+          pointerEvents="none"
+          glassEffectStyle="regular"
+          colorScheme={glassScheme}
+          tintColor={glassTint}
+          style={[StyleSheet.absoluteFill, { borderRadius: glassRadius }]}
+        />
+      )}
+      {glass === 'brand' && (
+        // The brand button's soft top highlight (web's gradient), laid over the tinted glass.
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { borderRadius: glassRadius, overflow: 'hidden', experimental_backgroundImage: BRAND_BUTTON_GRADIENT }]}
+        />
+      )}
+      {glass === 'clear' && (
+        // Clear glass on a flat surface has nothing to refract and reads as a plain disc: a
+        // hairline rim and a faint top sheen give it the glass edge.
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, {
+            borderRadius: glassRadius,
+            overflow: 'hidden',
+            borderWidth: StyleSheet.hairlineWidth * 2,
+            borderColor: COLORS.strokeWeak,
+            experimental_backgroundImage: GLASS_BUTTON_HIGHLIGHT,
+          }]}
+        />
+      )}
       {loading ? (
         <ActivityIndicator
           size="small"

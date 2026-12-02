@@ -3,12 +3,12 @@ import React from 'react';
 import {
   View,
   Text,
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import X from 'lucide-react-native/icons/x';
@@ -56,7 +56,7 @@ export default function VerifyEmailScreen() {
             <View>
               {/* Top Navigation Row: App Icon & Close Button */}
               <View style={styles.topNavRow}>
-                <Image source={APP_ICON} style={styles.appIcon} resizeMode="cover" />
+                <Image source={APP_ICON} style={styles.appIcon} contentFit="cover" />
                 <TouchableOpacity
                   onPress={() => {
                     Haptics.selectionAsync();

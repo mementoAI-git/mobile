@@ -44,24 +44,24 @@ export const EnrichmentSummaryCard = React.memo(function EnrichmentSummaryCard({
         <Text
           accessibilityRole="header"
           accessibilityLabel={`Enrichment score: ${strength}`}
-          style={[TYPE.button, styles.title]}
+          style={[TYPE.bodyLargeSemi, styles.title]}
         >
           {strength}
         </Text>
         <Button
           onPress={onViewInsight}
           size="sm"
-          variant="ghost"
+          // Clear Liquid Glass on iOS 26 (with its rim and sheen), like the app's other buttons.
+          variant="secondary"
           rounded="full"
-          className="bg-active-fill shrink-0"
-          textClassName="text-active-text"
+          className="shrink-0"
           style={styles.insightButton}
           hitSlop={{ top: 6, bottom: 6, left: 0, right: 0 }}
         >
           View Insight
         </Button>
       </View>
-      <Text style={[TYPE.label, styles.description]}>
+      <Text style={[TYPE.bodySmall, styles.description]}>
         {'Your Enrichment score reflects\nyour memory health across 10 key life areas.'}
       </Text>
     </TouchableOpacity>

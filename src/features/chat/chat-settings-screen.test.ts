@@ -49,8 +49,10 @@ describe('chat settings details', () => {
     const source = await Bun.file(new URL('../../../app/chat/settings.tsx', import.meta.url)).text();
     const card = await Bun.file(new URL('../../components/overview/EnrichmentSummaryCard.tsx', import.meta.url)).text();
     const hook = await Bun.file(new URL('../../hooks/use-voice-sample-clips.ts', import.meta.url)).text();
-    expect(source).toContain("roundButton: {\n    alignItems: 'center',\n    backgroundColor: COLORS.fillWeak,");
-    expect(source).toContain('paddingHorizontal: 20,\n    paddingVertical: 16,\n  },\n  sharedLabel');
+    // Liquid Glass back button; shared media and the switches sit in Settings-style trays.
+    expect(source).toContain('<SettingsSubpageHeader title="Chat settings" onBack={goBack} />');
+    expect(source).toContain('style={[styles.tray, styles.trayRow]}');
+    expect(source).toContain('minHeight: 56,');
     expect(source).toContain("router.push({ pathname: '/insights', params: { section: 'enrichment' } })");
     expect(card).toContain('<TouchableOpacity\n      onPress={onViewInsight}');
     // The sample plays before the save, and the current voice replays.
@@ -59,10 +61,9 @@ describe('chat settings details', () => {
     expect(hook).toContain('VOICE_PREVIEW_CLIPS');
   });
 
-  test('shared media tabs use the paired active fill and text', async () => {
+  test('shared media has the page title and the Stories filter pills', async () => {
     const media = await Bun.file(new URL('../../../app/chat/media.tsx', import.meta.url)).text();
-    expect(media).toContain('backgroundColor: active ? COLORS.activeFill : COLORS.fillWeak');
-    expect(media).toContain('color: active ? COLORS.activeText : COLORS.textStrong');
-    expect(media).not.toContain('COLORS.textInverse : COLORS.textStrong');
+    expect(media).toContain('<SettingsSubpageHeader title="Shared media" onBack={goBack} />');
+    expect(media).toContain('<StoryFilterTabs tabs={filterTabs} active={tab} onSelect={selectTab} />');
   });
 });

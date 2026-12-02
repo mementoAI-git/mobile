@@ -95,6 +95,10 @@ export function TextInput({
     ? (size === 'compact' ? minTouchTarget(46) : minTouchTarget(50))
     : (size === 'compact' ? minTouchTarget(48) : minTouchTarget(56));
 
+  // A single-line iOS input with a lineHeight draws its text below centre, so only
+  // multi-line inputs keep the role's line height.
+  const inputTextStyle = props.multiline ? TYPE.input : { ...TYPE.input, lineHeight: undefined };
+
   // Input fields always use 12px corners, never pill or large rounded shapes.
   const resolvedRadius = INPUT_RADIUS;
 
@@ -135,7 +139,7 @@ export function TextInput({
           <InputComponent
             className={cn('flex-1 text-text-strong', inputClassName)}
             style={{
-              ...TYPE.input,
+              ...inputTextStyle,
               color: COLORS.textStrong,
               padding: 0,
               ...Platform.select({ android: { paddingVertical: 0 } }),
@@ -158,7 +162,7 @@ export function TextInput({
           <RNTextInput
             className={cn('flex-1 text-text-strong', inputClassName)}
             style={{
-              ...TYPE.input,
+              ...inputTextStyle,
               color: COLORS.textStrong,
               padding: 0,
               ...Platform.select({ android: { paddingVertical: 0 } }),

@@ -40,18 +40,20 @@ export const TYPE = StyleSheet.create({
   displayStat: {fontFamily: FONTS.serif, ...TYPE_METRICS.displayStat},
   displayTitle: {fontFamily: FONTS.serif, ...TYPE_METRICS.displayTitle},
   sheetTitle: {fontFamily: Platform.select({ios: FONTS.sans, default: FONTS.sansSemi}), fontWeight: '600', fontSize: 20, lineHeight: 32},
+  /** Text toolbar buttons (editor Drafts): iOS toolbar text is 17pt regular. */
+  toolbarButton: {fontFamily: FONTS.sans, fontSize: 17, lineHeight: 22},
+  /** The prominent toolbar action (editor Next / Save): 17pt semibold, like iOS Done. */
+  toolbarButtonStrong: {fontFamily: Platform.select({ios: FONTS.sans, default: FONTS.sansSemi}), fontWeight: '600', fontSize: 17, lineHeight: 22},
   editorTitle: {fontFamily: FONTS.serif, fontSize: 24, lineHeight: 32},
   screenTitle: {fontFamily: FONTS.serif, ...TYPE_METRICS.screenTitle},
   /** The italic word in a screen title ("My *insights*"): the loaded serif italic face. */
   screenTitleAccent: {fontFamily: FONTS.serifItalic, ...TYPE_METRICS.screenTitle},
   dashboardTitle: {fontFamily: Platform.select({ios: FONTS.sans, default: FONTS.sansSemi}), fontWeight: '600', fontSize: 24, lineHeight: 30},
   dashboardTitleSmall: {fontFamily: FONTS.bodyBold, fontWeight: '700', fontSize: 16, lineHeight: 22},
-  publishSuccessTitle: {fontFamily: FONTS.sans, fontWeight: '600', fontSize: ms(24, 0.25), lineHeight: ms(32, 0.25)},
   musicCaption: {fontFamily: FONTS.sansMedium, fontSize: 12, lineHeight: 16},
   musicTrack: {fontFamily: FONTS.sansMedium, fontSize: 14, lineHeight: 20},
   musicVolume: {fontFamily: FONTS.sans, fontSize: 14, lineHeight: 20},
   calendarWheel: {fontSize: 23, fontWeight: '400'},
-  publishSuccessAction: {fontFamily: FONTS.sans, fontWeight: '600', ...TYPE_METRICS.bodyLarge},
   voicePickerTitle: {fontFamily: FONTS.bodyBold, fontWeight: '700', fontSize: 20, lineHeight: 26},
   /** Settings profile card name; web settings-profile-header text-xl bold. */
   profileName: {fontFamily: FONTS.bodyBold, fontWeight: '700', ...TYPE_METRICS.uiTitle},
@@ -109,12 +111,3 @@ export const TYPE = StyleSheet.create({
 
 export type TypographyRole = keyof typeof TYPE;
 
-/** Draft artwork uses its bundled face once loaded, with the system face as fallback. */
-export function getDraftTypography(fontFamily: string) {
-  return {
-    action: {...TYPE.buttonSmall, fontFamily, fontWeight: '700' as const},
-    emptyTitle: {...TYPE.button, fontFamily},
-    emptyDescription: {...TYPE.label, fontFamily},
-    date: {...TYPE.metadata, fontFamily, fontSize: 12, lineHeight: 16},
-  };
-}

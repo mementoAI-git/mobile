@@ -2,11 +2,9 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useMemo, useCallback, useState, useEffect, forwardRef } from 'react';
 import { View, Text } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import {
-  BottomSheetModal,
-  BottomSheetScrollView,
-  BottomSheetTextInput,
-} from '@gorhom/bottom-sheet';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { SheetScrollView, SheetTextInput } from './SheetScrollView';
+import { StackedNativeSheet } from './StackedNativeSheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Check from 'lucide-react-native/icons/check';
 import Lock from 'lucide-react-native/icons/lock';
@@ -23,7 +21,6 @@ import { TYPE } from '@/constants/typography';
 import { normalizeCollection } from '@/features/beneficiaries/collections';
 import { buildAudienceRecipientItems, type AudienceRecipientItem } from '@/features/memories/audience-recipient-items';
 import { canApplyMemoryAudience } from '@/features/memories/memory-audience';
-import { useSheetChrome } from '@/components/sheets/use-sheet-chrome';
 import { SheetHeader } from '@/components/sheets/SheetHeader';
 import { SHEET_GROUP_GAP, getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
 
@@ -53,7 +50,6 @@ export const PublishPrivacySheet = forwardRef<BottomSheetModal, Props>(function 
 }, ref) {
   const COLORS = useThemeColors();
   const insets = useSafeAreaInsets();
-  const sheetChrome = useSheetChrome();
   const [search, setSearch] = useState('');
 
   // Draft states so Dismiss vs Apply changes function cleanly
@@ -167,20 +163,7 @@ export const PublishPrivacySheet = forwardRef<BottomSheetModal, Props>(function 
   ]);
 
 
-  return (
-    <BottomSheetModal
-      ref={ref}
-      {...sheetChrome.props}
-      index={0}
-      snapPoints={sheetChrome.snapPoints(['92%'])}
-      enableDynamicSizing={false}
-      stackBehavior="push"
-      enablePanDownToClose
-      onDismiss={resetDraft}
-      keyboardBehavior="interactive"
-      keyboardBlurBehavior="restore"
-      android_keyboardInputMode="adjustResize"
-    >
+  const body = (
       <View style={{ flex: 1, backgroundColor: COLORS.sheet }}>
         {/* ── Header ── */}
         <SheetHeader
@@ -190,7 +173,7 @@ export const PublishPrivacySheet = forwardRef<BottomSheetModal, Props>(function 
           style={{ paddingHorizontal: 20 }}
         />
 
-        <BottomSheetScrollView
+        <SheetScrollView
           style={{ flex: 1 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -330,7 +313,7 @@ export const PublishPrivacySheet = forwardRef<BottomSheetModal, Props>(function 
           {/* Shared input keeps focus, selection and keyboard behavior consistent. */}
           <View style={{ marginHorizontal: 20, marginTop: 16 }}>
             <TextInput
-              InputComponent={BottomSheetTextInput}
+              InputComponent={SheetTextInput}
               accessibilityLabel="Search user or group"
               value={search}
               onChangeText={setSearch}
@@ -484,7 +467,7 @@ export const PublishPrivacySheet = forwardRef<BottomSheetModal, Props>(function 
               </Text>
             )}
           </View>
-        </BottomSheetScrollView>
+        </SheetScrollView>
 
         {/* ── Bottom Action Buttons: Dismiss & Apply changes ── */}
         <View
@@ -508,8 +491,10 @@ export const PublishPrivacySheet = forwardRef<BottomSheetModal, Props>(function 
           </Button>
         </View>
       </View>
-    </BottomSheetModal>
   );
+
+  // A native sheet, stacked over whatever opened it (Story actions, the editor's publish sheet, an article).
+  return <StackedNativeSheet ref={ref as never} onDismiss={resetDraft}>{body}</StackedNativeSheet>;
 });
 
 PublishPrivacySheet.displayName = 'PublishPrivacySheet';

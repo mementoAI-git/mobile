@@ -17,15 +17,16 @@ import React, { useCallback, memo, useRef } from 'react';
 import { BlurView } from 'expo-blur';
 import MaskedView from '@react-native-masked-view/masked-view';
 import { LinearGradient } from 'expo-linear-gradient';
+import { dockFade } from '@/features/layout/page-fade';
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   Platform,
   PanResponder,
   useWindowDimensions,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { Pressable } from '@/components/ui/Touchable';
 import Timer from 'lucide-react-native/icons/timer';
 import Settings from 'lucide-react-native/icons/settings';
@@ -76,7 +77,7 @@ const GLASS_BG = Platform.select({
 
 const PILL_H     = Platform.OS === 'android' ? 66 : 64;
 /** The frosted fade rises this far above the pill's vertical centre. */
-const FADE_RISE  = 64;
+const FADE_RISE  = 44;
 
 /** Bottom inset of the tab bar pill's top edge, so floating buttons can sit just above it. */
 export function tabBarPillTop(safeAreaBottom: number): number {
@@ -165,7 +166,7 @@ const TabItem = memo(function TabItem({
           <Image
             source={iconSource}
             style={styles.tabIcon}
-            resizeMode="contain"
+            contentFit="contain"
           />
         ) : tabKey === 'capsule' ? (
           <Timer
@@ -217,6 +218,7 @@ const TabItem = memo(function TabItem({
 export function TabBar({ state, navigation }: TabBarProps) {
   const dark = useResolvedAppearance() === 'dark';
   const COLORS = useThemeColors();
+  const fade = dockFade({ dark, background: COLORS.background });
   const styles = useThemeStyles(createStyles);
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -309,7 +311,7 @@ export function TabBar({ state, navigation }: TabBarProps) {
         accessible={false}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={{ position: 'absolute', left: -20, right: -20, top: -PILL_H / 2 - FADE_RISE, bottom: -bottomPad, overflow: 'hidden' }}
+        style={{ position: 'absolute', left: -20, right: -20, top: -PILL_H / 2 - FADE_RISE, bottom: -bottomPad, overflow: 'hidden', opacity: fade.opacity }}
         maskElement={
           <LinearGradient
             colors={['transparent', COLORS.textInverse, COLORS.textInverse]}
@@ -318,10 +320,11 @@ export function TabBar({ state, navigation }: TabBarProps) {
           />
         }
       >
-        {Platform.OS === 'ios' && (
-          <BlurView tint={dark ? 'dark' : 'light'} intensity={90} style={StyleSheet.absoluteFill} />
+        {/* The page colour, so the fade blends into the screen; sky themes blur the sky under it. */}
+        {Platform.OS === 'ios' && COLORS.background === 'transparent' && (
+          <BlurView tint={dark ? 'dark' : 'light'} intensity={fade.blurIntensity} style={StyleSheet.absoluteFill} />
         )}
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: Platform.OS === 'ios' ? COLORS.glass : COLORS.popover }]} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: COLORS.pageFade }]} />
       </MaskedView>
       {/* ── Main pill ── */}
       <View style={[styles.pill, { backgroundColor: COLORS.popover, borderColor: COLORS.strokeWeak, borderWidth: 1 }]}>

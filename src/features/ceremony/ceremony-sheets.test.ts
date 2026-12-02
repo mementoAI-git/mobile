@@ -63,14 +63,14 @@ describe('celebration sheets', () => {
     expect(upgrade).toContain('<CelebrationSheet');
     expect(upgrade).toContain('PRO_FEATURES');
     expect(layout).toContain('SHEET_GROUP_GAP');
-    expect(layout).toContain('SHEET_CLOSE_BUTTON_STYLE');
+    expect(layout).toContain('<SheetCloseButton');
     expect(layout).toContain('TYPE.sheetTitle');
   });
 
-  test('first story opens after the publish success page; Pro after a store purchase', async () => {
+  test('first story opens once the editor closes after saving; Pro after a store purchase', async () => {
     const editor = await Bun.file(new URL('../../../app/editor.tsx', import.meta.url)).text();
     const billing = await Bun.file(new URL('../settings/billing-flow.ts', import.meta.url)).text();
-    const dismiss = editor.slice(editor.indexOf('const handleDismissPublishedSuccess'));
+    const dismiss = editor.slice(editor.indexOf('const finishStory = useCallback('));
     expect(dismiss.slice(0, dismiss.indexOf('}, ['))).toContain('celebrateFirstStory(');
     expect(billing).toContain("openSheet('upgrade-success')");
   });

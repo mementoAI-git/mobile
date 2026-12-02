@@ -82,12 +82,17 @@ export function getExpandedComposerTextMaxHeight({
   return Math.max(minHeight, composerMaxHeight - assetStripHeight - actionRowHeight - composerChromeHeight);
 }
 
+/** The share of the chat (below the header) a growing composer may take. */
+export const COMPOSER_OVERLAY_MAX_SHARE = 0.5;
+
 export function getComposerOverlayMaxHeight({
   visibleHeight,
   headerHeight,
   minHeight,
 }: OverlayMaxHeightInput) {
-  return Math.max(minHeight, visibleHeight - headerHeight);
+  // The composer grows to half the chat below the header, then scrolls inside, so the
+  // conversation stays in view while writing a long message.
+  return Math.max(minHeight, Math.round((visibleHeight - headerHeight) * COMPOSER_OVERLAY_MAX_SHARE));
 }
 
 export function getComposerOverlayBottomPadding({
@@ -120,7 +125,9 @@ export function getChatComposerControls({
   return {
     showStop: loading,
     showMic: !loading,
-    showEmoji: !loading,
+    // The call button sits where send goes, until there is something to send; dictating
+    // keeps the row to cancel, the live text and stop.
+    showCall: !loading && !isRecording && !showSend,
     showSend,
     sendDisabled: disabled || !hasContent || anyUploading || isRecording,
   };

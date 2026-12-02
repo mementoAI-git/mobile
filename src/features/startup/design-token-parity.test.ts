@@ -21,8 +21,6 @@ describe('design token parity', () => {
       new URL('../../../docs/modal-policy.md', import.meta.url),
     ).text();
     for (const file of [
-      'app/create.tsx',
-      'app/article.tsx',
       'app/editor.tsx',
       'src/components/ui/MediaPreviewModal.tsx',
       'src/components/ui/CameraCaptureModal.tsx',
@@ -31,4 +29,10 @@ describe('design token parity', () => {
       expect(policy).toContain(`\`${file}\``);
     }
   });
+});
+
+test('Talk has its own call-green design token, the same in every appearance', async () => {
+  const { COLORS } = await import('@/constants/tokens');
+  const { DARK_COLORS, DEEP_SKY_COLORS, LIGHT_SKY_COLORS } = await import('@/constants/appearance');
+  for (const palette of [COLORS, DARK_COLORS, DEEP_SKY_COLORS, LIGHT_SKY_COLORS]) expect(palette.talk).toBe('#20C660');
 });

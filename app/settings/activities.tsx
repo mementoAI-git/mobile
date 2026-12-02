@@ -4,7 +4,7 @@ import { View, ScrollView, Text, ActivityIndicator } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import dayjs from 'dayjs';
@@ -128,26 +128,16 @@ export default function ActivitiesScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }} edges={['top']}>
+      <SettingsSubpageHeader
+        title="Activity"
+        onBack={() => { Haptics.selectionAsync(); if (router.canGoBack()) { router.back(); } else { router.replace('/settings'); } }}
+      />
       <ResponsiveScreen maxWidth={720}>
-        {/* Header */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 16 }}>
-          <TouchableOpacity
-            onPress={() => { Haptics.selectionAsync(); if (router.canGoBack()) { router.back(); } else { router.replace('/settings'); } }}
-            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: COLORS.fillWeak, alignItems: 'center', justifyContent: 'center' }}
-          >
-            <ChevronLeft size={22} color={COLORS.textBase} />
-          </TouchableOpacity>
-          <View style={{ flex: 1 }}>
-            <Text style={TYPE.screenTitle}>
-              Activity
-            </Text>
-            <Text style={[TYPE.bodySmall, { marginTop: 1 }]}>
-              {showCount && totalDocs > 0
-                ? `${totalDocs} actions across your account`
-                : ''}
-            </Text>
-          </View>
-        </View>
+        {showCount && totalDocs > 0 ? (
+          <Text style={[TYPE.bodySmall, { color: COLORS.textBase, marginBottom: 12 }]}>
+            {`${totalDocs} actions across your account`}
+          </Text>
+        ) : null}
 
         <View style={{ flex: 1 }}>
 
@@ -196,7 +186,7 @@ export default function ActivitiesScreen() {
               title="No activity yet"
               description="Creating memories, editing stories, and sending capsules will all show up here."
               actionLabel="Create a story"
-              onAction={() => router.push('/editor?mode=quick-capture')}
+              onAction={() => router.push('/editor?lockMode=true')}
             />
           ) : (
             <ScrollView

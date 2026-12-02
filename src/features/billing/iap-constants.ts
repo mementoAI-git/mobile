@@ -51,9 +51,9 @@ export const FALLBACK_PRODUCTS: Record<IAPPlanInterval, IAPProduct> = {
     productId: getPlatformSku('annual'),
     title: 'Memento Pro Annual',
     description: 'Full access to voice mode, AI memory insights, and expanded 10GB storage.',
-    price: 79.0,
+    price: 94.99,
     currency: 'USD',
-    localizedPrice: '$79.00',
+    localizedPrice: '$94.99',
     interval: 'annual',
     storeAvailable: false,
   },
@@ -95,3 +95,14 @@ export function getIapDisclosureCopy(os: typeof Platform.OS = Platform.OS): stri
 }
 
 export const IAP_DISCLOSURE_COPY = getIapDisclosureCopy();
+
+/**
+ * The upgrade sheet's one-line version. The line above it already gives the price, the
+ * period and any trial; this keeps what the stores ask for: it renews until cancelled,
+ * the 24-hour window, and where to cancel.
+ */
+export function getIapShortDisclosureCopy(os: typeof Platform.OS = Platform.OS): string {
+  const store = os === 'android' ? 'Google Play' : 'App Store';
+  // Two lines: the 24-hour window starts the second.
+  return `Renews automatically. Cancel anytime in ${store} settings,\nat least 24 hours before renewal.`;
+}

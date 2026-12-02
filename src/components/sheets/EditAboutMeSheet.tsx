@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { useSheetInputComponent } from './SheetScrollView';
 import * as Haptics from 'expo-haptics';
 import { Button, TextInput } from '@/components/ui';
 import { toast } from '@/components/ui/Toast';
@@ -19,6 +19,7 @@ interface EditAboutMeSheetProps {
 }
 
 export function EditAboutMeSheet({ onClose }: EditAboutMeSheetProps) {
+  const inputComponent = useSheetInputComponent();
   const { data: profile } = useProfile();
   const { data: persona } = usePersona();
   const updateProfile = useUpdateProfile();
@@ -52,7 +53,7 @@ export function EditAboutMeSheet({ onClose }: EditAboutMeSheetProps) {
       <SheetHeader title="About me" onClose={onClose} closeLabel="Close About me" />
 
       <TextInput
-        InputComponent={BottomSheetTextInput}
+        InputComponent={inputComponent}
         label="In your own words"
         hint={`${biography.length}/${ABOUT_ME_MAX_LENGTH}`}
         value={biography}

@@ -11,8 +11,6 @@ import { getRecordingActivityAdapter, useRecordingActivity } from './recording-a
 export interface RecordingSession {
   phase: 'idle' | 'starting' | 'recording' | 'transcribing';
   isPaused: boolean;
-  duration: number;
-  levels: number[];
   error: string | null;
   /** A take is starting, recording, paused or saving: closing the sheet only minimizes it. */
   busy: boolean;
@@ -35,7 +33,19 @@ export interface RecordingSession {
   togglePause: () => void;
 }
 
+/** What changes many times a second while recording, kept apart so only the live views re-render. */
+export interface RecordingMeter {
+  duration: number;
+  levels: number[];
+}
+
 const RecordingSessionContext = createContext<RecordingSession | null>(null);
+const RecordingMeterContext = createContext<RecordingMeter>({ duration: 0, levels: [] });
+
+/** The take's timer and waveform levels (about 14 updates a second while recording). */
+export function useRecordingMeter(): RecordingMeter {
+  return useContext(RecordingMeterContext);
+}
 
 export function useRecordingSession(): RecordingSession {
   const session = useContext(RecordingSessionContext);
@@ -145,10 +155,17 @@ export function RecordingSessionProvider({ children }: { children: React.ReactNo
     }
   }, [canRetry, error, phase]);
 
+  // The session (state and actions) changes only when the take does; the meter carries the
+  // timer and waveform, so screens that only open the recorder don't re-render while it runs.
   const value = useMemo<RecordingSession>(() => ({
-    phase, isPaused, duration, levels, error, busy, recordingLive, saving, pending, startFailed, expanded, closeRequest,
+    phase, isPaused, error, busy, recordingLive, saving, pending, startFailed, expanded, closeRequest,
     open, done, discard, togglePause,
-  }), [busy, closeRequest, discard, done, duration, error, expanded, isPaused, levels, open, pending, phase, recordingLive, saving, startFailed, togglePause]);
+  }), [busy, closeRequest, discard, done, error, expanded, isPaused, open, pending, phase, recordingLive, saving, startFailed, togglePause]);
+  const meter = useMemo<RecordingMeter>(() => ({ duration, levels }), [duration, levels]);
 
-  return <RecordingSessionContext.Provider value={value}>{children}</RecordingSessionContext.Provider>;
+  return (
+    <RecordingSessionContext.Provider value={value}>
+      <RecordingMeterContext.Provider value={meter}>{children}</RecordingMeterContext.Provider>
+    </RecordingSessionContext.Provider>
+  );
 }

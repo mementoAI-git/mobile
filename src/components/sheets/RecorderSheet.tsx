@@ -10,7 +10,7 @@ import { TYPE } from '@/constants/typography';
 import type { ThemeColors } from '@/constants/tokens';
 import { formatVoiceCallDuration } from '@/features/chat/voice-call-flow';
 import { SHEET_GROUP_GAP } from '@/features/layout/sheet-safe-area';
-import { useRecordingSession } from '@/features/overview/recording-session';
+import { useRecordingMeter, useRecordingSession } from '@/features/overview/recording-session';
 import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 
 const ROUND_BUTTON = { width: 56, height: 56, minHeight: 56 };
@@ -30,7 +30,8 @@ export function RecorderSheet({ onClose }: { onClose: () => void }) {
   const colors = useThemeColors();
   const styles = useThemeStyles(createStyles);
   const session = useRecordingSession();
-  const { isPaused, duration, levels, error, busy, recordingLive, saving, pending, startFailed, closeRequest, done, discard, togglePause } = session;
+  const { isPaused, error, busy, recordingLive, saving, pending, startFailed, closeRequest, done, discard, togglePause } = session;
+  const { duration, levels } = useRecordingMeter();
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
 
@@ -76,18 +77,24 @@ export function RecorderSheet({ onClose }: { onClose: () => void }) {
         </View>
       </View>
 
-      <View style={styles.wave} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {levels.map((level, index) => (
-          <View
-            // Levels shift left as new samples arrive; position is the identity.
-            // eslint-disable-next-line react/no-array-index-key
-            key={index}
-            style={[styles.bar, { height: Math.max(BAR_WIDTH, Math.round(level * WAVE_HEIGHT)) }]}
-          />
-        ))}
-      </View>
-
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {/* An error takes the waveform's place (nothing is recording then), so the sheet keeps
+          its height: Android's native sheet doesn't grow after opening, which cut off Done. */}
+      {error ? (
+        <View style={styles.wave}>
+          <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text>
+        </View>
+      ) : (
+        <View style={styles.wave} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {levels.map((level, index) => (
+            <View
+              // Levels shift left as new samples arrive; position is the identity.
+              // eslint-disable-next-line react/no-array-index-key
+              key={index}
+              style={[styles.bar, { height: Math.max(BAR_WIDTH, Math.round(level * WAVE_HEIGHT)) }]}
+            />
+          ))}
+        </View>
+      )}
 
       <View style={styles.actions} onLayout={handleActionsLayout}>
         <Button
@@ -178,6 +185,7 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   error: {
     ...TYPE.bodySmall,
+    flex: 1,
     color: c.textWeak,
     textAlign: 'center',
   },

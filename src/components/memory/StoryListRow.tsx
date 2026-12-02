@@ -4,9 +4,11 @@ import { Image } from 'expo-image';
 import dayjs from 'dayjs';
 import * as Haptics from 'expo-haptics';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import MoreVertical from 'lucide-react-native/icons/ellipsis-vertical';
+import MoreHorizontal from 'lucide-react-native/icons/ellipsis';
 import Mic from 'lucide-react-native/icons/mic';
 import { TouchableOpacity } from '@/components/ui/Touchable';
+import { StoryActionsButton } from './StoryActionsButton';
+import { useWarmStory } from '@/hooks/use-warm-story';
 import { SignedAttachmentImage } from '@/components/ui/SignedAttachmentImage';
 import { TYPE } from '@/constants/typography';
 import { getQuestionIdenticonUrl } from '@/features/explore/question-presentation';
@@ -17,8 +19,12 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useUiStore } from '@/store';
 import type { IMemory } from '@/types';
 
-const THUMBNAIL_SIZE = 40;
-const THUMBNAIL_STYLE = { width: THUMBNAIL_SIZE, height: THUMBNAIL_SIZE, borderRadius: 8 } as const;
+/**
+ * Style A's cover: the Topics category row's 128px cover made 15% smaller twice (about 92px),
+ * since most stories show a pattern rather than a photo. Topics keeps 128px.
+ */
+const COVER_SIZE = Math.round(128 * 0.85 * 0.85);
+const COVER_RADIUS = 12;
 
 /** The story's own image (or a video's poster) when it has one; otherwise null. */
 export function findStoryThumbnail(memory: IMemory) {
@@ -30,8 +36,13 @@ export function findStoryThumbnail(memory: IMemory) {
 }
 
 /** Story thumbnail first; the DiceBear identicon seeded by the story id otherwise, or if the image fails. */
-const StoryThumbnail = React.memo(function StoryThumbnail({ memory }: { memory: IMemory }) {
+export const StoryThumbnail = React.memo(function StoryThumbnail({ memory, size, radius }: {
+  memory: IMemory;
+  size: number;
+  radius: number;
+}) {
   const COLORS = useThemeColors();
+  const coverStyle = { width: size, height: size, borderRadius: radius };
   const attachment = useMemo(() => findStoryThumbnail(memory), [memory]);
   const [failed, setFailed] = useState(false);
   const handleError = useCallback(() => setFailed(true), []);
@@ -44,7 +55,7 @@ const StoryThumbnail = React.memo(function StoryThumbnail({ memory }: { memory: 
         context={{ memory_id: memory._id }}
         preferThumbnail
         resizeMode="cover"
-        style={[THUMBNAIL_STYLE, background]}
+        style={[coverStyle, background]}
         onError={handleError}
       />
     );
@@ -52,7 +63,7 @@ const StoryThumbnail = React.memo(function StoryThumbnail({ memory }: { memory: 
   return (
     <Image
       source={{ uri: getQuestionIdenticonUrl(memory._id) }}
-      style={[THUMBNAIL_STYLE, background]}
+      style={[coverStyle, background]}
       contentFit="cover"
       cachePolicy="disk"
       accessibilityIgnoresInvertColors
@@ -76,25 +87,29 @@ export function recordingDurationLabel(memory: IMemory) {
   return seconds > 0 ? formatVoiceNoteDuration(seconds) : '';
 }
 
-function getStoryRowTitle(memory: IMemory): string {
+export function getStoryRowTitle(memory: IMemory): string {
   const promptText = (memory as IMemory & { prompt_text?: string }).prompt_text?.trim();
   if (memory.prompt_type && promptText) return promptText;
   return memory.title?.trim() || 'Untitled story';
 }
 
-export const StoryListRow = React.memo(function StoryListRow({ memory, onOpen }: {
+/** Style A (default): laid out like a Topics category row. Style B is StoryListRowB. */
+export const StoryListRow = React.memo(function StoryListRow({ memory, onOpen, first = false }: {
   memory: IMemory;
   onOpen: (id: string) => void;
+  /** The first row has no hairline above it. */
+  first?: boolean;
 }) {
   const COLORS = useThemeColors();
   const title = getStoryRowTitle(memory);
-  const date = memory.created_at ? dayjs(memory.created_at).format('MMM DD, YYYY') : '';
+  const date = memory.created_at ? dayjs(memory.created_at).format('MMM D, YYYY') : '';
   const isRecording = useMemo(() => hasAudioAttachment(memory), [memory]);
   const duration = useMemo(() => (isRecording ? recordingDurationLabel(memory) : ''), [isRecording, memory]);
 
   const scale = useSharedValue(1);
   const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-  const handlePressIn = useCallback(() => { scale.value = withSpring(0.97); }, [scale]);
+  const warmStory = useWarmStory(memory);
+  const handlePressIn = useCallback(() => { scale.value = withSpring(0.97); warmStory(); }, [scale, warmStory]);
   const handlePressOut = useCallback(() => { scale.value = withSpring(1); }, [scale]);
 
   const handlePress = useCallback(() => {
@@ -102,75 +117,45 @@ export const StoryListRow = React.memo(function StoryListRow({ memory, onOpen }:
     onOpen(memory._id);
   }, [onOpen, memory._id]);
 
-  const handleActions = useCallback(() => {
-    Haptics.selectionAsync();
-    useUiStore.getState().openSheet('memory-actions', { memory });
-  }, [memory]);
 
+  // Laid out like a Topics category row: title and date on the left, the cover on the
+  // right, a hairline between rows (none above the first). No body preview.
   return (
-    <Animated.View
-      style={[animStyle, {
-        backgroundColor: COLORS.fillWeak,
-        borderColor: COLORS.strokeWeak,
-        borderWidth: 1,
-        borderRadius: 16,
-      }]}
-    >
+    <Animated.View style={[animStyle, { borderTopWidth: first ? 0 : 1, borderTopColor: COLORS.strokeWeak }]}>
       <TouchableOpacity
         onPress={handlePress}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
-        activeOpacity={0.9}
+        activeOpacity={0.85}
         accessibilityRole="button"
         accessibilityLabel={`Story: ${title}${isRecording ? ', recording' : ''}${duration ? `, ${duration}` : ''}${date ? `, ${date}` : ''}`}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, paddingRight: 64, minHeight: 74 }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 16 }}
       >
-        <StoryThumbnail memory={memory} />
-        <View style={{ flex: 1, gap: 4 }}>
-          <Text numberOfLines={1} style={[TYPE.bodyStrong, { color: COLORS.textStrong }]}>
+        <View style={{ flex: 1, gap: 6 }}>
+          <Text numberOfLines={2} style={[TYPE.bodyLargeSemi, { color: COLORS.textStrong }]}>
             {title}
           </Text>
           {date || isRecording ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
               {/* Recordings: a mic first, then the date · length. */}
               {isRecording ? (
-                <Mic size={12} color={COLORS.textWeak} strokeWidth={2} accessibilityLabel="Recording" />
+                <Mic size={14} color={COLORS.textWeak} strokeWidth={2} accessibilityLabel="Recording" />
               ) : null}
-              {date ? (
-                <Text style={[TYPE.metadata, { color: COLORS.textWeak }]} className="uppercase tracking-widest">
-                  {date}
-                </Text>
-              ) : null}
+              {date ? <Text style={[TYPE.metadata, { color: COLORS.textWeak }]}>{date}</Text> : null}
               {duration ? (
                 <>
                   {date ? <Text style={[TYPE.metadata, { color: COLORS.textWeak }]}>·</Text> : null}
-                  <Text style={[TYPE.metadata, { color: COLORS.textWeak, fontVariant: ['tabular-nums'] }]} className="tracking-widest">
-                    {duration}
-                  </Text>
+                  <Text style={[TYPE.metadata, { color: COLORS.textWeak, fontVariant: ['tabular-nums'] }]}>{duration}</Text>
                 </>
               ) : null}
             </View>
           ) : null}
         </View>
-      </TouchableOpacity>
-      <TouchableOpacity
-        onPress={handleActions}
-        hitSlop={4}
-        accessibilityRole="button"
-        accessibilityLabel={`Options for ${title}`}
-        style={{
-          position: 'absolute',
-          right: 12,
-          top: '50%',
-          marginTop: -22,
-          width: 44,
-          height: 44,
-          borderRadius: 22,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <MoreVertical size={18} color={COLORS.textStrong} />
+        <View>
+          <StoryThumbnail memory={memory} size={COVER_SIZE} radius={COVER_RADIUS} />
+          {/* Story options, as on the grid cards: a small pill on the cover. */}
+          <StoryActionsButton memory={memory} accessibilityLabel={`Options for ${title}`} size={32} iconSize={14} iconColor={COLORS.textInverse} background={COLORS.mediaScrim} className="absolute top-2 right-2" />
+        </View>
       </TouchableOpacity>
     </Animated.View>
   );

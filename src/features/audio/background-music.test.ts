@@ -27,8 +27,8 @@ describe('background music catalog and helpers', () => {
 
   test('versions every playable source so CDN and device caches can be invalidated', () => {
     for (const track of BACKGROUND_TRACKS.filter((item) => item.key !== 'none')) {
-      expect(track.cacheVersion).toBe('v1');
-      expect(track.remoteUrl).toEndWith('?v=v1');
+      expect(track.cacheVersion).toBe('v2');
+      expect(track.remoteUrl).toEndWith('?v=v2');
     }
   });
 

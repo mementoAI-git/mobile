@@ -418,19 +418,19 @@ export function AnimatedSplash({
       return;
     }
     const playDuration = Math.round(CINEMATIC_SPLASH.duration / replaySpeed);
+    // Decided on the JS thread: a worklet that read mountedRef would freeze it (Reanimated
+    // makes captured objects read-only) and only ever see a stale copy.
+    const onPlayed = () => {
+      if (loop && mountedRef.current) startAnim();
+      else finish();
+    };
     const startAnim = () => {
       clock.value = 0;
       clock.value = withTiming(
         CINEMATIC_SPLASH.duration,
         { duration: playDuration, easing: Easing.linear },
         (complete) => {
-          if (complete) {
-            if (loop && mountedRef.current) {
-              runOnJS(startAnim)();
-            } else {
-              runOnJS(finish)();
-            }
-          }
+          if (complete) runOnJS(onPlayed)();
         },
       );
     };

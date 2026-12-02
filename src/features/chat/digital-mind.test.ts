@@ -49,7 +49,7 @@ describe('friendly avatar geometry and chat surfaces', () => {
     }
     expect(roundedAvatarPath('square')).toContain('A 14 14');
   });
-  test('keeps AI bubbles and Save on theme-adaptive neutral tokens', async () => {
+  test('keeps AI bubbles on theme-adaptive neutral tokens and saves from the header checkmark', async () => {
     const [bubble, sheet] = await Promise.all([
       Bun.file(new URL('../../components/chat/MessageBubble.tsx', import.meta.url)).text(),
       Bun.file(new URL('../../components/sheets/DigitalMindSheet.tsx', import.meta.url)).text(),
@@ -57,8 +57,19 @@ describe('friendly avatar geometry and chat surfaces', () => {
     expect(bubble).toContain('useThemeStyles(createStyles)');
     expect(bubble).toContain('assistantSurface: { backgroundColor: COLORS.fillWeak, borderRadius: 14, padding: 10 }');
     expect(sheet).toContain("['identicon', ...DIGITAL_MIND_SHAPES]");
-    expect(sheet).toContain('height: 48, minHeight: 48, borderRadius: 100');
-    expect(sheet).toContain('backgroundColor: colors.activeFill');
-    expect(sheet).toContain('color: colors.activeText');
+    expect(sheet).toContain('onDone={save}');
+    expect(sheet).not.toContain('<SheetActions');
+  });
+
+  test('the host chat header follows Messages with Liquid Glass toolbar buttons', async () => {
+    const screen = await Bun.file(new URL('../../screens/ChatScreen.tsx', import.meta.url)).text();
+    expect(screen).toContain('symbol="chevron.left"');
+    expect(screen).toContain('onPress={handleBack}');
+    expect(screen).toContain('onVoiceCall={handleVoiceCall}');
+    expect(screen).toContain('symbol="slider.horizontal.3"');
+    expect(screen).not.toContain('HeaderButtonBlur');
+    const glass = await Bun.file(new URL('../../components/ui/GlassIconButton.ios.tsx', import.meta.url)).text();
+    expect(glass).toContain("glassEffect({ glass: { variant: 'regular', interactive: true, ...(tint ? { tint } : {}) }, shape: 'circle' })");
+    expect(glass).toContain('GLASS_ICON_BUTTON_SIZE');
   });
 });

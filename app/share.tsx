@@ -12,18 +12,17 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
  *   1. OS launches Memento with shared file(s)
  *   2. This screen receives the payload via expo-share-intent
  *   3. User sees a preview of the shared media
- *   4. Tapping "Save as memory" → navigates to /editor pre-loaded with the file
- *   5. Tapping "Quick capture" → navigates to /editor in quick-capture mode
- *   6. Dismissing → clears the intent and returns to the app
+ *   4. Tapping "Write a story about this" → opens /editor started with the text and file
+ *   5. Dismissing → clears the intent and returns to the app
  */
 
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
-  Image,
   ScrollView,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -38,7 +37,7 @@ import { COLORS, FONTS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { minTouchTarget, radius, iconSize } from '@/constants/responsive';
 import { Spinner, Button } from '@/components/ui';
-import { UiZapFast, UiDatabase01 } from '@/components/ui/icons/SettingsIcons';
+import { UiDatabase01 } from '@/components/ui/icons/SettingsIcons';
 import { NativeModalSafeAreaBoundary } from '@/components/system/NativeModalSafeAreaBoundary';
 
 // ─── File type helpers ────────────────────────────────────────────────────────
@@ -60,7 +59,7 @@ function FilePreview({ uri, mimeType, name }: { uri: string; mimeType?: string; 
       <Image
         source={{ uri }}
         style={{ width: '100%', aspectRatio: 4 / 3, borderRadius: 20 }}
-        resizeMode="cover"
+        contentFit="cover"
       />
     );
   }
@@ -151,35 +150,7 @@ function ShareContent() {
       resetShareIntent();
       router.replace({
         pathname: '/editor',
-        params: { mode: 'story', initialData: payload, fromShare: 'true' },
-      });
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [shareIntent, resetShareIntent, router]);
-
-  const handleQuickCapture = useCallback(async () => {
-    if (!shareIntent?.files?.length && !shareIntent?.text) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setIsProcessing(true);
-
-    try {
-      const file = shareIntent.files?.[0];
-      const initialAttachments = file ? [{
-        url: file.path,
-        name: file.fileName ?? 'shared_file',
-        type: file.mimeType ?? 'application/octet-stream',
-      }] : [];
-
-      const payload = encodeURIComponent(JSON.stringify({
-        body: shareIntent.text ?? '',
-        attachments: initialAttachments,
-      }));
-
-      resetShareIntent();
-      router.replace({
-        pathname: '/editor',
-        params: { mode: 'quick-capture', initialData: payload, fromShare: 'true' },
+        params: { initialData: payload, fromShare: 'true' },
       });
     } finally {
       setIsProcessing(false);
@@ -257,30 +228,6 @@ function ShareContent() {
             >
               Write a story about this
             </Button>
-
-            {/* Secondary — quick capture */}
-            <TouchableOpacity
-              onPress={handleQuickCapture}
-              disabled={isProcessing}
-              activeOpacity={0.8}
-              style={{
-                height: 52,
-                borderRadius: 999,
-                backgroundColor: COLORS.fillWeaker,
-                borderWidth: 1,
-                borderColor: COLORS.strokeWeaker,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 10,
-                opacity: isProcessing ? 0.6 : 1,
-              }}
-            >
-              <UiZapFast size={16} color={COLORS.textStrong} strokeWidth={2} />
-              <Text style={{ ...TYPE.label, color: COLORS.textStrong }}>
-                Quick capture
-              </Text>
-            </TouchableOpacity>
 
             {/* Cancel */}
             <TouchableOpacity

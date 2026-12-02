@@ -2,7 +2,7 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { SheetScrollView } from './SheetScrollView';
 import Check from 'lucide-react-native/icons/check';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -70,7 +70,7 @@ export function AddMemberToGroupSheet({ groupId, onClose }: Props) {
     <View style={{ flex: 1 }}>
       <SheetHeader title="Manage members" onClose={() => onClose?.()} style={{ paddingHorizontal: 20 }} />
 
-      <BottomSheetScrollView
+      <SheetScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: SHEET_GROUP_GAP, paddingBottom: SHEET_GROUP_GAP - 12, gap: 12 }}
         showsVerticalScrollIndicator={false}
@@ -128,7 +128,7 @@ export function AddMemberToGroupSheet({ groupId, onClose }: Props) {
             );
           })
         )}
-      </BottomSheetScrollView>
+      </SheetScrollView>
 
       <View style={{
         paddingHorizontal: 20,

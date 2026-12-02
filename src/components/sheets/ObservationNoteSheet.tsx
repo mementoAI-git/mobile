@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { SheetActions, SHEET_FILL } from './SheetActions';
-import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { SheetTextInput } from '@/components/sheets/SheetScrollView';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import ListTree from 'lucide-react-native/icons/list-tree';
@@ -137,7 +137,7 @@ export function ObservationNoteSheet({
             Put this note in your own words. Memento will use this version from now on.
           </Text>
           <TextInput
-            InputComponent={BottomSheetTextInput}
+            InputComponent={SheetTextInput}
             label="Heading"
             value={heading}
             onChangeText={setHeading}
@@ -145,7 +145,7 @@ export function ObservationNoteSheet({
             editable={!busy}
           />
           <TextInput
-            InputComponent={BottomSheetTextInput}
+            InputComponent={SheetTextInput}
             label="Note"
             hint={`${note.length}/${MAX_OBSERVATION_NOTE_LENGTH}`}
             value={note}

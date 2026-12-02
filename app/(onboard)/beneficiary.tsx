@@ -64,7 +64,7 @@ export default function BeneficiaryOnboardScreen() {
           <Animated.Text
             className="text-text-base mt-4 leading-relaxed text-center"
             style={TYPE.body}>
-            A beneficiary can receive your memories and time capsules if you're away.
+            A connection can receive your memories and time capsules if you're away.
           </Animated.Text>
         </Animated.View>
 
@@ -129,7 +129,6 @@ export default function BeneficiaryOnboardScreen() {
             size="lg"
             rounded="full"
             style={ONBOARDING_BUTTON_STYLE}
-            className={`shadow-md ${isFormValid ? 'bg-brand shadow-brand/20' : 'bg-brand-weak shadow-none'}`}
           >
             <Animated.Text className="text-white" style={TYPE.button}>
               {isFormValid ? 'Add & Finish Setup' : 'Finish Setup'}

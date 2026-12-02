@@ -28,25 +28,21 @@ const EXACT: Record<string, string> = {
   '/pricing': 'Plans',
   '/voice-call': 'Voice call',
   '/editor': 'Editor',
-  '/create': 'Create',
   '/share': 'Share',
   '/summary': 'Summary',
-  '/article': 'Article',
 };
 
 const PATTERNS: [RegExp, string][] = [
   [/^\/stories\/[^/]+$/, 'A story'],
   [/^\/chat\/[^/]+$/, 'A conversation'],
   [/^\/explore\/[^/]+$/, 'A prompt category'],
-  [/^\/settings\/beneficiary\/[^/]+$/, 'A beneficiary'],
+  [/^\/settings\/beneficiary\/[^/]+$/, 'A connection'],
   [/^\/settings\/group\/[^/]+$/, 'A group'],
 ];
 
-export function voiceScreenName(pathname: string | undefined, search = ''): string {
+export function voiceScreenName(pathname: string | undefined, _search = ''): string {
   const path = (pathname || '/').replace(/\/+$/, '') || '/';
-  if (path === '/editor') {
-    return /mode=quick-capture/.test(search) ? 'Quick note editor' : 'Story editor';
-  }
+  if (path === '/editor') return 'Story editor';
   if (EXACT[path]) return EXACT[path];
   for (const [pattern, name] of PATTERNS) if (pattern.test(path)) return name;
   return path.split('/').filter(Boolean).pop()?.replace(/[-_]/g, ' ') ?? 'an app screen';

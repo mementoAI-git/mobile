@@ -37,11 +37,11 @@ describe('Beneficiaries settings flow', () => {
   });
 
   test('invite sheet matches web Invite person: name, email, relationship and groups only', () => {
-    expect(manager).toContain("'add-beneficiary': { component: AddBeneficiarySheet, snapPoints: ['92%']");
+    expect(manager).toContain("'add-beneficiary': { component: AddBeneficiarySheet, native: true, snapPoints: ['92%']");
     expect(manager).toContain("'create-memory', 'create-group', 'add-beneficiary'");
     expect(addBeneficiarySheet).toContain('useGroups()');
     expect(addBeneficiarySheet).toContain('buildBeneficiaryInvitePayload');
-    expect(addBeneficiarySheet).toContain('BottomSheetScrollView');
+    expect(addBeneficiarySheet).toContain('SheetScrollView');
     expect(addBeneficiarySheet).toContain('Add to groups');
     expect(addBeneficiarySheet).toContain('Send invite');
     for (const removed of ['VAULT_ACCESS_OPTIONS', 'Vault access level', 'ImagePicker', 'About', 'Search group name']) {

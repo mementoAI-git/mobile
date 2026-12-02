@@ -1,12 +1,20 @@
 import React, { useCallback } from 'react';
 import { Text, View } from 'react-native';
-import Sparkles from 'lucide-react-native/icons/sparkles';
+import { Image } from 'expo-image';
+import { TAB_ICONS } from '@/constants/tab-icons';
 import { TYPE } from '@/constants/typography';
 import { formatDayMonth, type Insight } from '@/features/insights/insights-model';
 import { useInsightList } from '@/hooks/queries/use-insights';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { EnrichmentFieldIcon } from './EnrichmentFieldIcon';
-import { INSIGHTS_RADIUS, InsightsMessage, InsightsPressable } from './InsightsPrimitives';
+import {
+  INSIGHTS_CARD_GAP,
+  INSIGHTS_CARD_MIN_HEIGHT,
+  INSIGHTS_CARD_PADDING,
+  INSIGHTS_RADIUS,
+  InsightsMessage,
+  InsightsPressable,
+} from './InsightsPrimitives';
 
 /** The icon is the field the insight leans toward most, which the API lists first. */
 const InsightCard = React.memo(function InsightCard({
@@ -23,18 +31,21 @@ const InsightCard = React.memo(function InsightCard({
       onPress={open}
       accessibilityLabel={insight.title}
       style={{
+        minHeight: INSIGHTS_CARD_MIN_HEIGHT,
         flexDirection: 'row',
         alignItems: 'flex-start',
-        gap: 16,
-        padding: 16,
+        gap: 14,
+        padding: INSIGHTS_CARD_PADDING,
         borderRadius: INSIGHTS_RADIUS,
         backgroundColor: colors.fillWeak,
       }}
     >
-      <EnrichmentFieldIcon field={insight.categories[0]} size={32} />
+      <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+        <EnrichmentFieldIcon field={insight.categories[0]} size={32} />
+      </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={[TYPE.bodyLarge, { color: colors.textStrong }]}>{insight.title}</Text>
-        <Text style={[TYPE.bodySmall, { color: colors.textBase, marginTop: 8 }]} numberOfLines={2}>
+        <Text style={[TYPE.bodyStrong, { color: colors.textStrong }]}>{insight.title}</Text>
+        <Text style={[TYPE.bodySmall, { color: colors.textBase, marginTop: 2 }]} numberOfLines={2}>
           {insight.body}
         </Text>
       </View>
@@ -64,7 +75,7 @@ export function InsightsPanel({ onOpen }: { onOpen: (insight: Insight) => void }
     return (
       <InsightsMessage
         loading={list?.generating}
-        icon={<Sparkles size={32} color={colors.textWeak} />}
+        icon={<Image source={TAB_ICONS.insights} style={{ width: 48, height: 48 }} accessible={false} />}
         title={
           list?.generating
             ? 'Looking across your memories…'
@@ -76,8 +87,8 @@ export function InsightsPanel({ onOpen }: { onOpen: (insight: Insight) => void }
           list?.generating
             ? 'This can take a moment.'
             : checked
-              ? `Memento shares a pattern once it shows up across several of your memories over time.${nextLook ? ` It looks again around ${nextLook}.` : ''}`
-              : 'Keep saving memories and reflecting. Memento shares a pattern once it shows up across several of them.'
+              ? `Patterns appear once they repeat across your stories.${nextLook ? ` Next look: ${nextLook}.` : ''}`
+              : 'Patterns appear here as your stories grow.'
         }
       />
     );
@@ -85,7 +96,7 @@ export function InsightsPanel({ onOpen }: { onOpen: (insight: Insight) => void }
 
   const nextLook = formatDayMonth(list.next_refresh_at);
   return (
-    <View style={{ gap: 16 }}>
+    <View style={{ gap: INSIGHTS_CARD_GAP }}>
       {list.insights.map((insight) => (
         <InsightCard key={insight.id} insight={insight} onOpen={onOpen} />
       ))}

@@ -20,8 +20,6 @@ unchanged until each has a SheetManager or route-based replacement with tests.
 
 | File | Current surface | Required replacement |
 | --- | --- | --- |
-| `app/create.tsx` | Emoji picker overlay | `EmojiPickerSheet` through `SheetManager`. |
-| `app/article.tsx` | Article composer/publish flow | Expo Router full-screen route. |
 | `app/editor.tsx` | Publish-success window | Route-owned success state or registered full-height sheet. |
 | `src/components/ui/MediaPreviewModal.tsx` | Nested share action panel | Registered share-actions sheet; the preview itself remains approved. |
 | `src/components/ui/ConfirmDialog.tsx` | Generic confirmation dialog | Registered confirmation sheet with the existing API adapted centrally. |

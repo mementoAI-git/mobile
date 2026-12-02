@@ -14,7 +14,7 @@ import type { IBeneficiary, ICapsule } from '@/types';
 
 interface GuardianLensSheetProps {
   beneficiary: IBeneficiary;
-  onClose?: () => void;
+  onClose?: (afterDismiss?: () => void) => void;
 }
 
 export function GuardianLensSheet({
@@ -54,8 +54,10 @@ export function GuardianLensSheet({
   const handleSimulateInFeed = () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     useGuardianLensStore.getState().setSimulation(beneficiary);
-    onClose?.();
-    router.push('/(tabs)/stories');
+    // Open Stories once the sheet has closed, so closing it can't pop the new page.
+    const open = () => router.push('/(tabs)/stories');
+    if (onClose) onClose(open);
+    else open();
   };
 
   return (

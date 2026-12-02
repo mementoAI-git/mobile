@@ -1,7 +1,8 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React from 'react';
-import { View, Image, ImageSourcePropType } from 'react-native';
-import { TouchableOpacity } from '@/components/ui/Touchable';
+import { View, ImageSourcePropType } from 'react-native';
+import { Image } from 'expo-image';
+import { Button } from '@/components/ui/Button';
 import Animated from 'react-native-reanimated';
 import { cn } from '@/lib/utils';
 import { COLORS } from '@/constants/tokens';
@@ -40,7 +41,7 @@ export function EmptyState({
         <Image
           source={image}
           style={{ width: artworkSize, height: artworkSize, marginBottom: responsiveSpace(24) }}
-          resizeMode="contain"
+          contentFit="contain"
         />
       ) : Icon ? (
         <View
@@ -71,11 +72,12 @@ export function EmptyState({
       ) : null}
 
       {actionLabel && onAction && (
-        <TouchableOpacity
+        // Brand: the glass primary button. Inverse: the theme's selected fill, kept flat.
+        <Button
           onPress={onAction}
-          activeOpacity={0.8}
-          accessibilityRole="button"
-          className={cn('rounded-full items-center justify-center', actionTone === 'brand' && 'bg-brand shadow-sm')}
+          variant={actionTone === 'inverse' ? 'ghost' : 'primary'}
+          size="lg"
+          rounded="full"
           style={{
             backgroundColor: actionTone === 'inverse' ? COLORS.activeFill : undefined,
             minHeight: minTouchTarget(44),
@@ -86,7 +88,7 @@ export function EmptyState({
           <Animated.Text style={[TYPE.button, { color: actionTone === 'inverse' ? COLORS.activeText : COLORS.textInverse }]}>
             {actionLabel}
           </Animated.Text>
-        </TouchableOpacity>
+        </Button>
       )}
     </View>
   );

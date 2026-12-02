@@ -2,13 +2,18 @@ import React, { useCallback } from 'react';
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { Button, Spinner } from '@/components/ui';
+import { Spinner } from '@/components/ui';
+import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
 import { Pressable } from '@/components/ui/Touchable';
 import { TYPE } from '@/constants/typography';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 
 /** Web `--insights-card` radius. */
-export const INSIGHTS_RADIUS = 12;
+export const INSIGHTS_RADIUS = 20;
+/** One card layout for observations, preferences and insights: 16 padding, 12 between cards. */
+export const INSIGHTS_CARD_PADDING = 16;
+export const INSIGHTS_CARD_GAP = 12;
+export const INSIGHTS_CARD_MIN_HEIGHT = 76;
 /** Web `--insights-note`: a warm amber wash behind Memento's own words. */
 export const INSIGHT_NOTE_FILL = 'rgba(217,154,28,0.12)';
 
@@ -51,6 +56,9 @@ export function InsightsPressable({
 }
 
 /** Web `.insights-empty`: loading, error and empty states share one calm panel. */
+/** Empty-state icons sit bare above the title. */
+export const EMPTY_ICON_SIZE = 32;
+
 export function InsightsMessage({
   icon,
   loading,
@@ -74,23 +82,29 @@ export function InsightsMessage({
         minHeight: 240,
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 12,
-        borderRadius: INSIGHTS_RADIUS,
-        backgroundColor: colors.fillWeak,
-        padding: 32,
+        paddingHorizontal: 24,
+        paddingVertical: 40,
       }}
     >
-      {loading ? <Spinner size="small" color={colors.textWeak} /> : icon}
+      {loading ? (
+        <Spinner size="small" color={colors.textWeak} />
+      ) : (
+        icon ?? null
+      )}
       {title ? (
-        <Text style={[TYPE.bodyStrong, { color: colors.textStrong, textAlign: 'center' }]}>{title}</Text>
+        <Text style={[TYPE.cardTitle, { color: colors.textStrong, textAlign: 'center', marginTop: loading || icon ? 16 : 0 }]}>
+          {title}
+        </Text>
       ) : null}
       {body ? (
-        <Text style={[TYPE.bodySmall, { color: colors.textBase, textAlign: 'center' }]}>{body}</Text>
+        <Text style={[TYPE.bodySmall, { color: colors.textWeak, textAlign: 'center', maxWidth: 280, marginTop: title ? 6 : loading ? 12 : 0 }]}>
+          {body}
+        </Text>
       ) : null}
       {actionLabel && onAction ? (
-        <Button variant="outline" size="md" onPress={onAction}>
-          {actionLabel}
-        </Button>
+        <View style={{ marginTop: 20 }}>
+          <ToolbarTextButton label={actionLabel} onPress={onAction} />
+        </View>
       ) : null}
     </View>
   );

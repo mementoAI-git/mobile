@@ -1,6 +1,7 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React from 'react';
-import { View, FlatList, Image, RefreshControl } from 'react-native';
+import { View, FlatList, RefreshControl } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
@@ -129,7 +130,7 @@ export default function CategoryPromptsScreen() {
                       <Image
                         source={categoryMeta.image}
                         className="w-full h-full"
-                        resizeMode="cover"
+                        contentFit="cover"
                       />
                     </View>
                   )}

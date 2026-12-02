@@ -4,6 +4,8 @@ This document describes the design language, technical architecture, and impleme
 
 > 🧭 **The code is the source of truth.** Token values live in `src/constants/tokens.ts`, `src/constants/typography.ts` and `tailwind.config.ts`, and are enforced by the startup tests in `src/features/startup/` and the checks in `bun run verify`. If this document disagrees with the code or those checks, follow the code and update this document in the same change.
 
+> 🧰 **Skills live in `~/.codex/skills/<name>/SKILL.md`.** When someone names a skill (`/transitions-dev`, "use git-pr"), read it from there and follow it, even if your tool's own skill list doesn't show it. Run `ls ~/.codex/skills` to see them all; never say a skill doesn't exist without checking there.
+
 ---
 
 ## 🎯 Design Identity: "Crispy, Sharp, Smooth, Happy"
@@ -45,6 +47,7 @@ All colors come from `COLORS` in `src/constants/tokens.ts` and the Tailwind conf
 | Primary CTA, active states | `COLORS.brand` | `#E98246` | `bg-brand`, `text-brand`, `border-brand` |
 | Button hover/press tint | `COLORS.brandTint` | `rgba(233,130,70,0.2)` | `bg-brand/20` |
 | Very subtle brand wash | `COLORS.brandSubtle` | `rgba(233,130,70,0.05)` | `bg-brand/5` |
+| Talk (voice conversation) | `COLORS.talk` | `#20C660` (every appearance) | — (the Overview Talk button and the chat header call button; white text and icon) |
 
 #### Text — Always Warm Brown, Never Cool Grey
 The text system is built on `rgba(23, 11, 0, *)` — a warm, almost-black brown. This is what makes Memento feel editorial and grounded, not clinical.
@@ -221,8 +224,9 @@ The only exception is capsule theme previews, marked with a `typography-exceptio
 
 ### 3. Layout & Spacing
 
-- The `DashboardHeader` right-most control is the user's avatar, which opens `/account`. The account page shows Quick actions (`QuickActions`: Quick note, Add people, Insights) under the profile card; there is no Quick tools sheet.
-- Account page cards (profile, music, streak, enrichment) share **20px radius and 20px padding**. Settings hub rows match web `settings-grouped-list`: 60px `SettingsHubRow` cards on `fillWeak`, 4px apart with 4px inner and 20px outer corners (`SettingsGroupedList`); Logout is its own one-row group 16px below. The onboarding reminder is web's compact row (12px radius, title + one line, small "Start" pill). The profile card is white with light-mode ink on Dark and Deep Sky.
+- Page titles share one header row (`SCREEN_HEADER_ROW` in `src/components/ui/screen-header-layout.ts`): a 44px round leading button with the title left-aligned beside it in `TYPE.dashboardTitle`. Main tabs (Overview, Stories, Topics) use `DashboardHeader` (menu button); Settings and its subpages use `SettingsSubpageHeader`: the Settings hub omits `onBack` and shows the same menu button, subpages pass `onBack` for a back button. Don't centre titles or switch them to a serif role on these pages.
+- The `DashboardHeader` right-most control is the user's avatar, which opens `/account`. The account page shows Quick actions (`QuickActions`: New story, Add people, Insights) under the profile card; there is no Quick tools sheet.
+- Account page cards (profile, music, streak, enrichment) share **20px radius and 20px padding**. The Settings hub follows WhatsApp's profile layout: a centred 128px avatar, name (`TYPE.dashboardTitle`) and joined date (no email; Personal info shows it with a copy button), then `SettingsQuickActions` (Voice → `/voice-call`, Insights → `/insights`, Search → `search-memory` sheet), then the plan and onboarding cards, then the trays. Each `SettingsGroupedList` is one `fillWeak` tray (20px radius) of 56px `SettingsHubRow`s with hairline `strokeWeak` dividers inset to the label; trays sit 24px apart, and Send Feedback and Logout share the second tray. The onboarding reminder is web's compact row (12px radius, title + one line, small "Start" pill). The profile card is white with light-mode ink on Dark and Deep Sky.
 
 - Page content and headers use **16px** left/right gutters. Bottom sheets use **20px** total left/right gutters; avoid adding the sheet manager gutter twice. Internal card/control padding stays component-specific.
 
@@ -286,6 +290,7 @@ Destructive:     border-error/20, bg-error/5, text-error
 Icon-only round: size-10 or size-11, rounded-full, bg-fill-weaker, border-stroke-weaker
 Overlay pill:    bg-black/50, rounded-full, px-2.5 py-1 (for on-image overlays)
 ```
+On iOS 26 `Button` draws Apple's Liquid Glass (`expo-glass-effect` `GlassView`, following the app's appearance) behind every variant except ghost: primary is brand-tinted with the `BRAND_BUTTON_GRADIENT` top highlight laid over it (`ToolbarTextButton` prominent draws the same highlight in SwiftUI), destructive error-tinted, black ink-tinted, and secondary and outline are clear glass with a hairline `strokeWeak` rim and a faint `GLASS_BUTTON_HIGHLIGHT` sheen, so they read as glass on flat surfaces. The glass is touch-transparent; an interactive glass view swallows the Pressable's taps. Don't hand-build filled CTA buttons with `TouchableOpacity`. Use `Button`, `GlassIconButton` for 44pt round icon buttons, or `ToolbarTextButton` for toolbar and composer text actions, so every action gets the glass and its rim.
 
 #### Inputs
 ```
@@ -324,7 +329,15 @@ Body text:   TYPE.bodySmall, text-text-base — user's own words only
 #### Sheets (Bottom Sheets)
 ```
 Provider:      @gorhom/bottom-sheet via SheetManager
-Header:        <SheetHeader title onClose /> (no description line under the title) (src/components/sheets/SheetHeader.tsx): TYPE.sheetTitle left, 44px close right.
+Header:        <SheetHeader title onClose onDone? /> (no description line under the title) (src/components/sheets/SheetHeader.tsx). Close and Done are
+               `SheetCloseButton` / `SheetDoneButton` (src/components/ui/SheetBarButton): the round 44pt `Button` (close: outline, Done:
+               primary), so on iOS 26 they get the app's Liquid Glass (clear glass with a rim and sheen / brand glass with the gradient).
+               SwiftUI's own sheet buttons drew flat discs on the opaque sheet.
+               Never draw a sheet close X by hand. Placement follows iOS: a sheet with Done puts close on the LEFT and Done on the right;
+               a close-only sheet puts close on the RIGHT (Apple's information sheets). Native sheets centre the title (NativeSheetHeader.base.tsx,
+               with the SwiftUI glass buttons on iOS 26); close-only gorhom sheets keep the title left with close right.
+               Done (`onDone`) goes on sheets that apply changes as you tap or save on confirm and have no primary action
+               (Appearance, Choose a date, Story options, where close discards the tag/audience edits). Sheets with a primary CTA keep it in <SheetActions>.
                32px (SHEET_GROUP_GAP) between header, body and actions; 24px (SHEET_SECTION_GAP) between body sections.
                Alert-style confirmations and celebration sheets keep their centred layout.
 Chrome:        useSheetChrome() (src/components/sheets/use-sheet-chrome.ts) on every BottomSheetModal — matches web phone sheets:
@@ -335,6 +348,8 @@ Background:    colors.sheet from useThemeColors() — #ffffff light, #12131a dar
 Backdrop:      backdropComponent={SheetBackdrop} (SHEET_BACKDROP in sheet-presentation.ts)
 Trigger:       useUiStore.getState().openSheet() — never use local Modal state
 ```
+
+> 🧪 **Native sheets (rolling out page by page):** a sheet marked `native: true` in `SHEET_CONFIGS` (SheetManager) opens as the system sheet — iOS sheet with Liquid Glass on iOS 26, Material bottom sheet on Android — through one route, `app/native-sheet.tsx` (`formSheet`), with the same `openSheet(name, props)` call and props. Native sheets fit their content (set `nativeDetents` only for a fixed height), and are at least `min(524pt, 92%)` tall like the app sheets unless `compact` (`nativeSheetMinHeight`, applied in `app/native-sheet.tsx`). Inside one, `useInNativeSheet()` is true and the shared parts adapt: `SheetHeader` becomes `NativeSheetHeader` (glass close on iOS), `SheetScrollView` / `SheetTextInput` (from `SheetScrollView.tsx`) replace gorhom's `BottomSheetScrollView` / `BottomSheetTextInput` — use them, not the gorhom parts, in any sheet. `SheetView` replaces gorhom's `BottomSheetView`. Done: Settings (Edit profile route, About me, Security, People & Groups, Privacy, Billing, confirmations), Overview (calendar date and day stories, streak, recorder, upgrade success, first-story milestone), Stories (story actions, create memory, search, share). Sheets that a screen or another sheet opens imperatively through a ref (`PublishPrivacySheet`, `SelectFromMediaModal`, the chat emoji and attachment pickers) render `StackedNativeSheet`: `present()` pushes `app/native-sheet-stacked.tsx` at the next level (sheets can stack: publish → audience), and the content is mirrored into it each render, so state and callbacks stay live; `detents` sets its height. Still gorhom: the media viewer's share sheet (`MediaShareSheet` inside `MediaPreviewModal`, a React Native `Modal` a router sheet would open behind) and Capsules. Also done: Chat (digital mind, emoji picker, voice call settings, end voice session, AI data consent), Insights (observation note, memory insights), the shared `select` sheet, and global sheets (appearance, guardian lens, daily ritual, upgrade). The upgrade sheet (`upgrade-prompt`, `UpgradePromptSheet`) is where a free account goes to buy Pro: the Memento icon on a brand glow, what Pro adds, Yearly and Monthly cards side by side (brand rim on the chosen one, Yearly by default with its monthly share and saving), one brand checkout button with the trial or price terms, then Restore Purchases, Terms, Privacy and the store disclosure. Voice calls on a free plan, the capsules limit and the Billing page's Upgrade open it; My plan (`app/pricing.tsx`) is for managing a plan. Left: Capsules (paused feature). Edit profile is its own route (`app/settings/edit-profile.tsx`) with a pinned header: a form sheet lays out exactly two children, a `collapsable={false}` header and the scroll view. Birthday uses `NativeDateSheet` (SwiftUI sheet with the iOS date wheel; Android's date dialog). Pass `colorScheme` to `@expo/ui` `Host`s so they follow the app's appearance.
 
 #### Pills / Tags / Badges
 ```
@@ -382,6 +397,9 @@ onPressIn: cardScale.value = withSpring(0.97)  // cards
 onPressIn: cardScale.value = withSpring(0.98)  // buttons
 onPressOut: cardScale.value = withSpring(1)
 ```
+
+#### Motion tokens
+`MOTION` in `src/constants/motion.ts` holds the transitions.dev tokens for Reanimated (`durationFast` 250ms, `durationQuick` 150ms, `distanceBase` 8px, `easeSmoothOut` = cubic-bezier(0.22, 1, 0.36, 1)). Match a token by what the motion does, not by its number. Insights uses them: `GlassTabs` slides the selected tab (on iOS 26 the selected Liquid Glass morphs between tabs via `glassEffectId`) and the section content enters 8px from the side of the tab picked. Respect `useReducedMotion()`.
 
 #### Enter Animations
 - New screens / list headers: `FadeInDown.duration(600)` with staggered children using `.delay(100 * index)`
@@ -506,9 +524,13 @@ The simple form is an icon, the title and a CTA, with no illustration or descrip
 ## 📐 Tab-by-Tab Reference
 
 ### Overview Tab
-- Primary action: `OverviewCaptureCard` ("What's on your mind today?"), ported from web `overview-capture-card.tsx`. Tapping the card opens the add-story editor, carrying any draft. Default actions: Talk (white pill, first), Write (orange, square-pen icon; opens the add-story editor), and record. With a draft (voice notes or a saved text): Save now, Use as story (editor `initialDraft` handoff), Discuss (chat `discussText`), clear and record more.
+- Primary action: `OverviewCaptureCard` ("What's on your mind today?"), an iOS-style composer: the serif question sits over a real text field (typed text uses `TYPE.bodyLarge`; the draft persists per person). Empty: Talk is the hero, a prominent `ToolbarTextButton` in `COLORS.talk` (call green) leading the row, with record (opens the recorder) and expand (opens the Add story editor carrying the text and voice notes, `initialDraft` handoff) as 44pt glass `GlassIconButton`s on the right. With a draft, Save (prominent brand) is the one main action on the right, Talk steps aside, and record and expand move left. Save keeps the draft as a private quick note.
 - The story editor's + button opens the iOS system menu (`NativeMediaMenu.ios.tsx`, `@expo/ui` SwiftUI `Menu`: Gallery, Camera, Audio, Files); other platforms keep the `MediaPickerMenu` tile popup.
-- Add story (`app/editor.tsx`, new stories only) sits on web mobile's album paper via `StoryComposerBackdrop`: light/dark artwork by resolved appearance (Deep Sky uses dark), 10% paper grain on light; the rich-text WebView is transparent.
+- Editor bars follow iOS 26 compose screens. Top: glass close X left (`SheetCloseButton`) and the round orange Done tick right (`SheetDoneButton`). Stories have no drafts, publish sheet or success page: Done, close, Android back and the app going to the background all save the story itself (`saveStory` in `app/editor.tsx`, rules in `src/features/editor/story-save.ts`; created on the first save, updated after, private by default, tags added in the background). A failed save keeps the editor open. Audience and tags are changed afterwards from the story's options. There is no separate quick note screen: the Overview capture card is the quick way in, and a story saved without a title becomes a quick note that the server names. The share sheet opens this editor with the shared text and file. Drafts are gone from the app; `useConvertDraftsToStories` (tabs layout, `src/features/drafts/convert-drafts.ts`) turns any drafts left on an account (device, server and the quick note draft) into private stories once. Bottom (story mode): `NativeStoryToolbar` on iOS 26, one SwiftUI Liquid Glass capsule (48pt) of 44pt SF Symbol buttons (add menu, dictation, formatting). The editor's SafeAreaView omits the bottom edge and `EditorActionBar placesOwnBottom` sits the bar 20pt above the screen edge (level with the tab bar) or 8pt above the keyboard.
+- Story recording (`useStoryRecording`: editor dictation, the Overview recorder, onboarding) is crash-safe. RNAudioAPI records mono AAC in finished ~1-minute segments under `Documents/recordings/<take>`, and a journal entry (`src/features/recording/recording-journal.ts`) is written before the mic starts. Stop (or an unmount mid-take) joins the segments (`modules/memento-recording-files` on iOS, pass-through AVFoundation; RNAudioAPI/FFmpeg on Android) into one m4a; the next launch rebuilds any take the app was killed during and offers it back. Calls and Siri pause and resume the take; recorder errors and low storage stop and keep it. Never copy or move a file without awaiting it. The lock-screen card heartbeats every 15 s and shows "Recording stopped" if the app dies; leftover cards are ended at launch. The editor's dictation panel is SwiftUI glass on iOS 26 (`StoryRecordingPanel.ios.tsx`).
+- The mobile story editor is ruled notebook paper (`src/features/editor/ruled-paper.ts`, mobile only): a soft brand margin line at 16pt (the page gutter) down the page, rules one ruled line apart under the text, title and body text starting 12pt right of it (28pt). The title sits on an unruled band; body blocks keep to whole lines (no paragraph gaps, headings two lines) so text stays on the rules. No title or body placeholders; a downward swipe in the body closes the keyboard (`swipe-dismiss.ts`).
+- Add story (`app/editor.tsx`, new stories only) and the story page (`app/(tabs)/stories/[id].tsx`) sit on web mobile's album paper via `StoryComposerBackdrop`: light/dark artwork by resolved appearance (Deep Sky uses dark), 10% paper grain on light, and on dark a 28% `canvas` wash plus the grain at 16%, so it stays textured paper; the rich-text WebView is transparent.
+- Both draw the ruled page with the shared `RuledPaper` (`src/components/editor/RuledPaper.tsx`: margin line plus body rules). The pitch is 1.9× the body size, so each line of text sits centred between two rules (CSS and native both centre it; native lifts 2pt on iOS to match). The title sits on clear paper with no rule of its own, then one blank ruled line (`RULED_TITLE_GAP`) before the story. The story page lays out media first, then the date (`bodySmall`, `textWeak`) and the title (`editorTitle`), then `StoryHtmlBody ruled` (every line on the pitch, blank lines kept, no paragraph gaps). It shows no tags.
 - Reflection cards open the full reflection conversation on the topic route (`/chat/[id]`, `type: 'prompt'`), including answered cards — never a sheet.
 - Enrichment score: `EnrichmentSummaryCard`, matching web chat settings `enrichment-summary.tsx` (strength word, View Insight pill, `fillWeaker` surface, `strokeWeak` border). The enrichment card and the journey stat cards use the calendar card's 20px radius. No Memory Spotlight on Overview.
 - Stats: 4 `OverviewJourneyCard` items with background images from `/assets/images/backgrounds/`
@@ -519,13 +541,17 @@ The simple form is an icon, the title and a CTA, with no illustration or descrip
 - Entry screen: resolves `primary_conversation_id` then `router.replace` — never shows a blank spinner for long
 - Voice mode: with a saved voice, the chat call button starts the call directly (no `/voice-call` page); the page only opens for the intro, the voice picker or the upgrade screen. When a call ends, a toast confirms the recording was saved to Stories (iOS records calls).
 - Chat screen: `FlatList inverted`, `TypingIndicator` when streaming, `MilestoneCard` for enrichment milestones
-- Input: `ChatInput` floating pill with glassmorphism background on iOS
+- Header follows Messages: a glass back button (left), the digital mind centred (`DigitalMindHeader`: 40pt avatar with no badge, the name in a glass capsule with ›, opens the customise sheet), chat settings (right). Digital mind shape avatars have no tinted circle behind them.
+- Input: `ChatInput` floating pill with glassmorphism background on iOS: + (system menu), the field, mic, then the green call button (`COLORS.talk`, `onVoiceCall`), which becomes Send once there is something to send. No emoji button (the keyboard has one); the emoji picker sheet stays for message reactions.
+- Empty chat: the `listening` ThinkingOrb and "What shall we talk about?" centred, and the starters (things a fresh chat can do) in one grouped tray above the composer.
+- Long-press a message: a glass tapback capsule of quick reactions and a glass Reply/Copy card (`MessageActionsProvider`), kept clear of the composer (`bottomInset`).
 - Deep Dive: `DeepDiveBanner` + `DeepDiveNudge` surface contextually — never persistently
-- Chat settings (`app/chat/settings.tsx`): full-screen with the warm gradient; sections 32px apart. Enrichment summary (20px padding and radius) + "Shared media & links" row; AI Voice: Voice narration switch, then two-column voice cards; Background Ambience: volume slider, then two-column tune cards. Voice narration (`useSpokenRepliesStore`, `useSpokenReplies`) reads each finished reply aloud via `/ai/spoken-reply`; the chat header speaker button toggles the same setting.
+- Chat settings (`app/chat/settings.tsx`): full-screen with the warm gradient; sections 32px apart. Its header is `SettingsSubpageHeader` (back button and `TYPE.dashboardTitle`, as on Topics), and all its text is SF Pro Rounded (`rowTitle`, `bodySmall`, `bodyLargeSemi`). On iOS 26 it is Liquid Glass: the View Insight pill as a secondary glass `Button`, Shared media and the two switches in Settings-style `fillWeak` trays (20px radius, 56px rows, inset hairline), glass voice and tune cards (the chosen one a touch lighter with a `strokeStrong` rim, no brand fill), and the SwiftUI `Slider` for volume. Enrichment summary (20px padding and radius) + "Shared media & links" row; AI Voice: Voice narration switch, then two-column voice cards; Background Ambience: volume slider, then two-column tune cards. Voice narration (`useSpokenRepliesStore`, `useSpokenReplies`) reads each finished reply aloud via `/ai/spoken-reply`; the chat header speaker button toggles the same setting.
 
 ### Memories (Stories) Tab
 - **Grid mode**: `MasonryMemoryGrid` with 2-column column-balancing algorithm
-- **List mode**: `MasonryMemoryCard` with `variant="list"` — editorial feed with 3:2 hero image, date pill overlay, actions pill overlay
+- **List mode**: two row styles, picked by `STORY_LIST_STYLE` in `app/(tabs)/stories/index.tsx`; keep both. **Style A** (default, `StoryListRow`): laid out like the Topics category row — hairline divider, title, date and length (no body preview), and a cover on the right about 92px — Topics' 128px made 15% smaller twice, since most stories show a pattern, not a photo — with the ••• pill on it. **Style B** (`StoryListRowB`): the compact card row with a 40px thumbnail.
+- **Filters**: `StoryFilterTabs` (also Shared media's Media / Docs / Links) — on iOS 26 the SwiftUI Liquid Glass `GlassTabs` (the selected glass morphs between tabs, SF Pro Rounded labels); elsewhere the selected highlight springs between the pills. Only the selected filter shows its count.
 - Never show AI `summary` or `topics` on feed cards
 - Masonry cards: seeded aspect ratio + seeded pastel surface (text-only) — consistent per memory across sessions
 
@@ -535,6 +561,7 @@ The simple form is an icon, the title and a CTA, with no illustration or descrip
 - `useFocusEffect` to refetch on tab focus
 
 ### Insights Screen (`app/insights.tsx`)
+- The `MemoryStatistics` tiles are Liquid Glass on iOS 26 (`GlassSurface` in `src/components/ui/GlassSurface.tsx`: clear glass with a hairline `strokeWeak` rim; `fillWeak` elsewhere). Use `GlassSurface` for other glass cards.
 - Ported from web `src/pages/dashboard/insights` + `src/features/insights`: title, `MemoryStatistics` and the sections tabs 40px apart; sections Observations, Insights, Preferences, Enrichment fields, and Milestones (web has the same five tabs). Milestones is the milestone cards only, with no heading or "X of Y reached" count, like the other tabs (`MILESTONE_CATALOGUE`, closest unreached first, brand-orange ticks, green Unlocked pill, counts on multi-step goals; Future Messenger dimmed as Coming soon while capsules are paused; plan in `docs/milestones-plan.md`) — no ritual row, streak card or ceremony lab. The Enrichment score tile uses the enrichment card scale (`features/overview/enrichment-strength.ts`).
 - Celebration sheets (`CelebrationSheet`): `first-story-milestone` opens once per account after the first story's publish success page closes (`celebrateFirstStory`); `upgrade-success` opens after a confirmed Pro store purchase or the web checkout return (`/overview?checkout=success`).
 - Detail pages (insight, note, enrichment field) open in place with their memory sources; Android back steps out of them first. `/insights?observation=<id>` opens that note.

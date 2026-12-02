@@ -12,7 +12,7 @@ import type { ThemeColors } from '@/constants/tokens';
 import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, StyleSheet, Text, View } from 'react-native';
-import { BottomSheetScrollView, BottomSheetTextInput, BottomSheetView } from '@gorhom/bottom-sheet';
+import { SheetScrollView, SheetTextInput, SheetView } from './SheetScrollView';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -97,7 +97,7 @@ const SearchRow = React.memo(function SearchRow({
   );
 });
 
-export function SearchMemorySheet() {
+export function SearchMemorySheet({ onClose }: { onClose?: (afterDismiss?: () => void) => void }) {
   const COLORS = useThemeColors();
   const styles = useThemeStyles(createStyles);
   const closeSheet = useUiStore((s) => s.closeSheet);
@@ -146,11 +146,15 @@ export function SearchMemorySheet() {
   const handleSelect = useCallback((memory: SearchMemory) => {
     Haptics.selectionAsync();
     navigateAfterKeyboard(() => {
-      closeSheet();
-      if (memory.type === 'conversation') router.push({ pathname: '/chat/[id]', params: { id: memory._id } });
-      else router.push({ pathname: '/(tabs)/stories/[id]', params: { id: memory._id } });
+      const open = () => {
+        if (memory.type === 'conversation') router.push({ pathname: '/chat/[id]', params: { id: memory._id } });
+        else router.push({ pathname: '/(tabs)/stories/[id]', params: { id: memory._id } });
+      };
+      // Open the result once the sheet has closed, so closing it can't pop the new page.
+      if (onClose) onClose(open);
+      else { closeSheet(); open(); }
     });
-  }, [closeSheet, navigateAfterKeyboard]);
+  }, [closeSheet, navigateAfterKeyboard, onClose]);
 
   const handleClear = useCallback(() => {
     Haptics.selectionAsync();
@@ -165,11 +169,11 @@ export function SearchMemorySheet() {
   const status = showRecent ? null : searchStatusText({ isSearching, failed: searchError, search: data?.search });
 
   return (
-    <BottomSheetView style={styles.container}>
+    <SheetView style={styles.container}>
       <View style={styles.header}>
         <View style={[styles.field, focused && styles.fieldFocused]}>
           <Search size={16} color={COLORS.textWeak} />
-          <BottomSheetTextInput
+          <SheetTextInput
             ref={inputRef}
             value={query}
             onChangeText={setQuery}
@@ -207,7 +211,7 @@ export function SearchMemorySheet() {
         </View>
       ) : null}
 
-      <BottomSheetScrollView
+      <SheetScrollView
         style={styles.list}
         contentContainerStyle={styles.listContent}
         keyboardShouldPersistTaps="handled"
@@ -236,8 +240,8 @@ export function SearchMemorySheet() {
             </View>
           </View>
         ) : null}
-      </BottomSheetScrollView>
-    </BottomSheetView>
+      </SheetScrollView>
+    </SheetView>
   );
 }
 

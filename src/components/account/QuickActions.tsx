@@ -1,27 +1,28 @@
 import React, { useId } from 'react';
-import { Image, type ImageSourcePropType, Text, View } from 'react-native';
+import { type ImageSourcePropType, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import Svg, { Defs, Pattern, Path, Rect } from 'react-native-svg';
 import { Button } from '@/components/ui/Button';
 import { TYPE } from '@/constants/typography';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 
-const QUICK_NOTE_ICON = require('../../../assets/images/icons/quick-tools/quick-note.png');
+const NEW_STORY_ICON = require('../../../assets/images/icons/quick-tools/quick-note.png');
 const ADD_PEOPLE_ICON = require('../../../assets/images/icons/quick-tools/add-people.png');
 const INSIGHTS_ICON = require('../../../assets/images/icons/quick-tools/insights.png');
 
 interface QuickActionsProps {
-  onQuickNote: () => void;
+  onNewStory: () => void;
   onAddPeople: () => void;
   onInsights: () => void;
 }
 
 // The account page's Quick actions, carried over from the old Quick tools sheet.
-export function QuickActions({ onQuickNote, onAddPeople, onInsights }: QuickActionsProps) {
+export function QuickActions({ onNewStory, onAddPeople, onInsights }: QuickActionsProps) {
   return (
     <View className="gap-2">
       <Text style={TYPE.label} className="text-text-base">Quick actions</Text>
       <View className="flex-row gap-3">
-        <QuickActionCard label="Quick note" icon={QUICK_NOTE_ICON} onPress={onQuickNote} />
+        <QuickActionCard label="New story" icon={NEW_STORY_ICON} onPress={onNewStory} />
         <QuickActionCard label="Add people" icon={ADD_PEOPLE_ICON} onPress={onAddPeople} />
         <QuickActionCard label="Insights" icon={INSIGHTS_ICON} onPress={onInsights} />
       </View>

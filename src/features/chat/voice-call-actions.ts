@@ -21,7 +21,8 @@ export const VOICE_DESTINATIONS = {
   stories: { href: '/(tabs)/stories', label: 'your stories' },
   bookmarks: { href: '/(tabs)/stories?filter=bookmarked', label: 'your bookmarked stories' },
   new_story: { href: '/editor?mode=story&lockMode=true', label: 'a new story' },
-  quick_note: { href: '/editor?mode=quick-capture', label: 'a quick note' },
+  // The API still offers quick notes; they are written as stories now.
+  quick_note: { href: '/editor?lockMode=true', label: 'a new story' },
   explore_prompts: { href: '/(tabs)/explore', label: 'topics' },
   insights: { href: '/insights', label: 'insights' },
   account: { href: '/account', label: 'your account' },
@@ -30,7 +31,9 @@ export const VOICE_DESTINATIONS = {
   plan_and_billing: { href: '/settings/billing', label: 'plan and billing' },
   upgrade: { href: '/pricing', label: 'plans' },
   privacy: { href: '/settings/privacy', label: 'privacy settings' },
-  beneficiaries: { href: '/settings/beneficiaries', label: 'beneficiaries' },
+  // 'beneficiaries' is the name the API still sends; 'connections' is its replacement.
+  beneficiaries: { href: '/settings/beneficiaries', label: 'your connections' },
+  connections: { href: '/settings/beneficiaries', label: 'your connections' },
   feedback: { href: '/settings/feedback', label: 'feedback' },
   activity: { href: '/settings/activities', label: 'your activity' },
   two_factor: { href: '/settings/two-factor', label: 'two-factor settings' },

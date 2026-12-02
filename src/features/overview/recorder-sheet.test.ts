@@ -33,9 +33,22 @@ test('a microphone that fails to start is retried once and then offers Try again
   const hook = read('src/hooks/use-story-recording.ts');
   // iOS can refuse to activate the audio session for a moment; one retry after a pause.
   expect(hook).toContain('setTimeout(resolve, 400)');
-  expect(hook.match(/prepareToRecordAsync\(\)/g)?.length).toBe(2);
+  expect(hook).toContain('for (let attempt = 0; attempt < 2 && !recorder; attempt += 1)');
   // The native error is logged, never shown.
-  expect(hook).toContain('setError(START_FAILED_MESSAGE)');
+  expect(hook).toContain(': START_FAILED_MESSAGE);');
+  // A call holding the microphone gets its own message instead.
+  expect(hook).toContain('MIC_BUSY_MESSAGE');
   expect(read('src/components/sheets/RecorderSheet.tsx')).toContain("startFailed ? 'Try again'");
   expect(read('src/features/overview/recording-session.tsx')).toContain('else if (startFailed) void start();');
+});
+
+test('the capture button shows an edit icon and sits above the tab bar fade', () => {
+  const fab = read('src/components/memory/CaptureFab.tsx');
+  expect(fab).toContain('icon: Icon = SquarePen');
+  // The tab bar's root (with its fade) is zIndex 100: the button must be above it.
+  const z = Number(/const FAB_Z_INDEX = (\d+)/.exec(fab)?.[1]);
+  const tabBar = read('src/components/TabBar.tsx');
+  const tabZ = Number(/zIndex: (\d+)/.exec(tabBar.slice(tabBar.indexOf('  root: {')))?.[1]);
+  expect(z).toBeGreaterThan(tabZ);
+  expect(read('app/(tabs)/overview/index.tsx')).not.toContain('icon={Plus}');
 });

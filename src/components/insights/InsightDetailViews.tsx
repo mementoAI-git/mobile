@@ -3,9 +3,7 @@ import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import Sparkles from 'lucide-react-native/icons/sparkles';
-import Undo2 from 'lucide-react-native/icons/undo-2';
-import ArrowUpDown from 'lucide-react-native/icons/arrow-up-down';
-import { Button } from '@/components/ui';
+import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
 import type { EnrichmentCategory } from '@/constants/enrichment';
 import { TYPE } from '@/constants/typography';
 import { getQuestionIdenticonUrl } from '@/features/explore/question-presentation';
@@ -89,10 +87,15 @@ const SourceRow = React.memo(function SourceRow({
 function SourcesList({
   url,
   empty,
+  emptyActionLabel,
+  onEmptyAction,
   onView,
 }: {
   url: string;
   empty: string;
+  /** A button under the empty message (Reflect on this). */
+  emptyActionLabel?: string;
+  onEmptyAction?: () => void;
   onView: (source: InsightSource) => void;
 }) {
   const colors = useThemeColors();
@@ -119,18 +122,14 @@ function SourcesList({
         <Text style={[TYPE.bodyStrong, { color: colors.textStrong }]}>
           {all.length} Memory {all.length === 1 ? 'source' : 'sources'}
         </Text>
-        <Button
-          variant="outline"
-          size="sm"
+        <ToolbarTextButton
+          label={SOURCE_ORDER_LABELS[order]}
           onPress={toggleOrder}
           accessibilityLabel={`Sort memory sources, ${SOURCE_ORDER_LABELS[order]}`}
-          rightIcon={<ArrowUpDown size={14} color={colors.textStrong} />}
-        >
-          {SOURCE_ORDER_LABELS[order]}
-        </Button>
+        />
       </View>
       {!sources.length ? (
-        <InsightsMessage body={empty} />
+        <InsightsMessage body={empty} actionLabel={emptyActionLabel} onAction={onEmptyAction} />
       ) : (
         <View
           style={{
@@ -155,15 +154,11 @@ function DetailFrame({
   categories,
   subtitle,
   note,
-  onBack,
-  action,
   children,
 }: {
   categories: EnrichmentCategory[];
   subtitle: string;
   note: React.ReactNode;
-  onBack: () => void;
-  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const colors = useThemeColors();
@@ -171,19 +166,8 @@ function DetailFrame({
   const field = categories[0] ? getEnrichmentField(categories[0]) : undefined;
   return (
     <Animated.View entering={FadeInDown.duration(300)} style={{ gap: 16 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Button
-          iconOnly
-          variant="secondary"
-          rounded="full"
-          onPress={onBack}
-          accessibilityLabel="Back to insights"
-          style={{ width: 44, height: 44, minHeight: 44, paddingHorizontal: 0 }}
-        >
-          <Undo2 size={20} color={colors.textStrong} />
-        </Button>
-        <FieldHeading label={field?.label ?? 'Insight'} />
-      </View>
+      {/* The screen's back arrow steps out of the details (web's extra back button isn't needed). */}
+      <FieldHeading label={field?.label ?? 'Insight'} />
       <View
         style={{
           gap: 16,
@@ -199,7 +183,6 @@ function DetailFrame({
             <Text style={[TYPE.bodySmall, { color: colors.textBase, marginTop: 4 }]}>{subtitle}</Text>
           </View>
         </View>
-        {action}
       </View>
       <View
         style={{
@@ -232,18 +215,15 @@ function NoteText({ title, detail }: { title: string; detail?: string }) {
 
 export function InsightDetail({
   insight,
-  onBack,
   onView,
 }: {
   insight: Insight;
-  onBack: () => void;
   onView: (source: InsightSource) => void;
 }) {
   return (
     <DetailFrame
       categories={insight.categories}
       subtitle="Memories that helped shape this insight"
-      onBack={onBack}
       note={<NoteText title={insight.title} detail={insight.body} />}
     >
       <SourcesList
@@ -258,18 +238,15 @@ export function InsightDetail({
 /** One observation or preference and the memories it came from. */
 export function ObservationDetail({
   item,
-  onBack,
   onView,
 }: {
   item: ObservationItem;
-  onBack: () => void;
   onView: (source: InsightSource) => void;
 }) {
   return (
     <DetailFrame
       categories={[item.category]}
       subtitle="Memories behind this note"
-      onBack={onBack}
       note={<NoteText title={item.title} detail={item.detail} />}
     >
       <SourcesList url={observationSourcesUrl(item.id)} empty={NO_OBSERVATION_SOURCES} onView={onView} />
@@ -280,12 +257,10 @@ export function ObservationDetail({
 /** One enrichment field and every memory tagged with it. */
 export function EnrichmentFieldDetail({
   field,
-  onBack,
   onView,
   onReflect,
 }: {
   field: EnrichmentCategory;
-  onBack: () => void;
   onView: (source: InsightSource) => void;
   onReflect: (field: EnrichmentCategory) => void;
 }) {
@@ -293,17 +268,13 @@ export function EnrichmentFieldDetail({
     <DetailFrame
       categories={[field]}
       subtitle="Memories that shape this field"
-      onBack={onBack}
       note={<NoteText title={getEnrichmentField(field).description} />}
-      action={
-        <Button variant="outline" size="md" onPress={() => onReflect(field)}>
-          Reflect on this
-        </Button>
-      }
     >
       <SourcesList
         url={fieldSourcesUrl(field)}
         empty="No memories here yet. Reflect on this field to start filling it in."
+        emptyActionLabel="Reflect on this"
+        onEmptyAction={() => onReflect(field)}
         onView={onView}
       />
     </DetailFrame>

@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { TouchableOpacity } from '@/components/ui/Touchable';
+import { GlassIconButton } from '@/components/ui/GlassIconButton';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Settings from 'lucide-react-native/icons/settings';
@@ -78,7 +78,6 @@ export default function AccountOverviewScreen() {
   const hasError = profileError || statsError;
 
   const handleBack = useCallback(() => {
-    Haptics.selectionAsync();
     if (router.canGoBack()) router.back();
     else router.replace('/(tabs)/overview');
   }, [router]);
@@ -88,7 +87,6 @@ export default function AccountOverviewScreen() {
   }, [router]);
 
   const handleSettings = useCallback(() => {
-    Haptics.selectionAsync();
     navigateSettings();
   }, [navigateSettings]);
 
@@ -96,7 +94,9 @@ export default function AccountOverviewScreen() {
     router.push('/insights');
   }, [router]);
 
-  const openQuickNote = useCallback(() => openSheet('quick-capture'), [openSheet]);
+  const openNewStory = useCallback(() => {
+    router.push({ pathname: '/editor', params: { lockMode: 'true' } });
+  }, [router]);
   const openAddPeople = useCallback(() => openSheet('add-beneficiary'), [openSheet]);
 
   // The enrichment card opens Insights on its Enrichment fields tab.
@@ -135,22 +135,12 @@ export default function AccountOverviewScreen() {
               justifyContent: 'space-between',
             }}
           >
-          <TouchableOpacity
+          <GlassIconButton
+            symbol="arrow.left"
+            fallbackIcon={<ArrowLeft size={22} color={COLORS.textBase} strokeWidth={2.2} />}
             onPress={handleBack}
-            activeOpacity={0.78}
-            accessibilityRole="button"
             accessibilityLabel="Go back"
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: COLORS.fillWeak,
-            }}
-          >
-            <ArrowLeft size={22} color={COLORS.textBase} strokeWidth={2.2} />
-          </TouchableOpacity>
+          />
 
           <Text
             style={{
@@ -165,22 +155,12 @@ export default function AccountOverviewScreen() {
             Account
           </Text>
 
-          <TouchableOpacity
+          <GlassIconButton
+            symbol="gearshape"
+            fallbackIcon={<Settings size={22} color={COLORS.textBase} strokeWidth={2.2} />}
             onPress={handleSettings}
-            activeOpacity={0.78}
-            accessibilityRole="button"
             accessibilityLabel="Open settings"
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: COLORS.fillWeak,
-            }}
-          >
-            <Settings size={22} color={COLORS.textBase} strokeWidth={2.2} />
-          </TouchableOpacity>
+          />
           </View>
 
           <ScrollView
@@ -254,7 +234,7 @@ export default function AccountOverviewScreen() {
               </Animated.View>
 
               <Animated.View entering={FadeInDown.delay(40).duration(500)}>
-                <QuickActions onQuickNote={openQuickNote} onAddPeople={openAddPeople} onInsights={openInsights} />
+                <QuickActions onNewStory={openNewStory} onAddPeople={openAddPeople} onInsights={openInsights} />
               </Animated.View>
 
               {hasError && (

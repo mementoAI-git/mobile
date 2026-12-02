@@ -101,6 +101,12 @@ export const COLORS = {
   /** Web --icon-neutral-disabled (--brown-50). */
   iconDisabled: 'rgba(23,11,0,0.04)',
 
+  /**
+   * Talk (voice conversations with Memento): the call green, the same in every
+   * appearance (like an iOS call button), always with white text and icons.
+   */
+  talk: '#20C660',
+
   // Status
   success: '#067A57',
   /** Aligned with web #C73A3A (brick red) — team confirmed. */
@@ -190,6 +196,9 @@ export const COLORS = {
   // Effects
   shadow: '#170B00',
   glass: 'rgba(255, 255, 255, 0.7)',
+  // The fades under floating headers, the tab bar and the chat composer: the page colour,
+  // so they blend into the screen. Sky themes use their translucent glass over a blur.
+  pageFade: '#ffffff',
   glassDark: 'rgba(23, 11, 0, 0.05)',
 };
 
@@ -277,5 +286,8 @@ export const VOICE_GLOW_PALETTE = {
 /** Exact --gradient-brand-button-surface from Web/memento-web/src/index.css.
  * A background image only: the existing brand fill, shape and layout stay intact.
  */
+/** Clear Liquid Glass buttons: a faint specular sheen across the top, so the glass reads on flat surfaces. */
+export const GLASS_BUTTON_HIGHLIGHT =
+  'radial-gradient(ellipse 100% 100% at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 100%)';
 export const BRAND_BUTTON_GRADIENT =
   'radial-gradient(ellipse 100% 100% at 50% 0%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 100%)';

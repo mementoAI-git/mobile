@@ -24,26 +24,17 @@ describe('OpenGraph link previews', () => {
     expect(urls).toEqual(['https://example.com/search?q=test&category=mobile']);
   });
 
-  test('editor, quick capture sheet, and create memory include LinkPreviews', async () => {
+  test('editor and create memory include LinkPreviews', async () => {
     const editor = await Bun.file(
       new URL('../../../app/editor.tsx', import.meta.url),
-    ).text();
-    const quickCapture = await Bun.file(
-      new URL('../../components/sheets/QuickCaptureSheet.tsx', import.meta.url),
     ).text();
     const createMemory = await Bun.file(
       new URL('../../components/sheets/CreateMemorySheet.tsx', import.meta.url),
     ).text();
-    const fullCreate = await Bun.file(
-      new URL('../../../app/create.tsx', import.meta.url),
-    ).text();
 
     expect(editor).toContain('<LinkPreviews variant="composer" text={storyLinkText');
     expect(editor).toContain('!dismissedLinks.includes(url)');
-    expect(editor).toContain('<LinkPreviews text={qcBody}');
-    expect(quickCapture).toContain('<LinkPreviews text={text}');
     expect(createMemory).toContain('<LinkPreviews text={body}');
-    expect(fullCreate).toContain('<LinkPreviews text={body}');
   });
 });
 

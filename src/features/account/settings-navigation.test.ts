@@ -24,7 +24,7 @@ describe('settings and personal info navigation', () => {
     const settings = await Bun.file(new URL('../../../app/settings/index.tsx', import.meta.url)).text();
     const account = await Bun.file(new URL('../../../app/account.tsx', import.meta.url)).text();
     const milestones = await Bun.file(new URL('../../components/insights/MilestonesPanel.tsx', import.meta.url)).text();
-    const labels = ['Personal info', 'Security', 'People & Groups', 'Privacy & Account', 'Billing', 'Send Feedback']
+    const labels = ['Profile', 'Security', 'People & Groups', 'Privacy & Account', 'Billing', 'Send Feedback']
       .map((label) => settings.indexOf(`label="${label}"`));
     expect(labels.every((index) => index > -1)).toBe(true);
     expect([...labels].sort((a, b) => a - b)).toEqual(labels);
@@ -44,9 +44,9 @@ describe('settings and personal info navigation', () => {
       new URL('../../../app/settings/profile.tsx', import.meta.url),
     ).text();
 
-    expect(profile).toContain('Personal information');
+    expect(profile).toContain('title="Profile"');
     expect(profile).toContain('About me');
-    expect(profile).toContain("openSheet('edit-profile')");
+    expect(profile).toContain("router.push('/settings/edit-profile')");
     expect(profile).toContain("router.replace('/settings')");
     expect(profile).toContain('Display name (Nickname)');
     expect(profile).toContain('City/Location');

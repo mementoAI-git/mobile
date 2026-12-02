@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SheetHeader } from './SheetHeader';
 import { SHEET_GROUP_GAP, SHEET_SECTION_GAP, getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
-import { BottomSheetScrollView, BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { SheetScrollView, SheetTextInput } from './SheetScrollView';
 import * as Haptics from 'expo-haptics';
 import Check from 'lucide-react-native/icons/check';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -32,12 +32,12 @@ interface Props {
 function Field({
   label,
   ...props
-}: { label: string } & React.ComponentProps<typeof BottomSheetTextInput>) {
+}: { label: string } & React.ComponentProps<typeof SheetTextInput>) {
   const COLORS = useThemeColors();
   return (
     <View style={{ gap: 8 }}>
       <Text style={{ ...TYPE.label, color: COLORS.textStrong }}>{label}</Text>
-      <BottomSheetTextInput
+      <SheetTextInput
         {...props}
         accessibilityLabel={label}
         placeholderTextColor={COLORS.textMuted}
@@ -120,7 +120,7 @@ export function AddBeneficiarySheet({ onClose, editData }: Props) {
           style={{ paddingHorizontal: 20 }}
         />
 
-        <BottomSheetScrollView
+        <SheetScrollView
           style={{ flex: 1 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -170,7 +170,7 @@ export function AddBeneficiarySheet({ onClose, editData }: Props) {
               </View>
             </View>
           ) : null}
-        </BottomSheetScrollView>
+        </SheetScrollView>
 
         <View style={{
           flexDirection: 'row',

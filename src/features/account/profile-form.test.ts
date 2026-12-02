@@ -23,7 +23,7 @@ describe('edit profile form', () => {
 
   test('keeps About me out of the Edit profile sheet', async () => {
     const editSheet = await Bun.file(
-      new URL('../../components/sheets/EditProfileSheet.tsx', import.meta.url),
+      new URL('../../components/settings/EditProfileForm.tsx', import.meta.url),
     ).text();
     expect(editSheet).not.toContain("'About me'");
     expect(editSheet).not.toContain('self_description');
@@ -71,7 +71,14 @@ describe('edit profile form', () => {
     });
   });
 
-  test('registers edit profile in the shared sheet manager', async () => {
+  test('leaves out an empty birthday, which the API would reject', () => {
+    const payload = toProfileUpdatePayload({
+      email: '', nickname: 'Groot', firstName: '', lastName: '', birthday: '', phone: '', country: '', location: '',
+    });
+    expect(payload).not.toHaveProperty('dob');
+  });
+
+  test('edit profile is no longer in the shared sheet manager', async () => {
     const manager = await Bun.file(
       new URL('../../components/sheets/SheetManager.tsx', import.meta.url),
     ).text();
@@ -79,21 +86,25 @@ describe('edit profile form', () => {
       new URL('../../store/ui.store.ts', import.meta.url),
     ).text();
 
-    expect(store).toContain("'edit-profile'");
-    expect(manager).toContain("import { EditProfileSheet }");
-    expect(manager).toContain("'edit-profile':");
+    // Edit profile left the app sheet manager for a native sheet route.
+    expect(store).not.toContain("'edit-profile'");
+    expect(manager).not.toContain('EditProfileSheet');
   });
 
   test('supports avatar picking and upload in the edit profile sheet', async () => {
     const editSheet = await Bun.file(
-      new URL('../../components/sheets/EditProfileSheet.tsx', import.meta.url),
+      new URL('../../components/settings/EditProfileForm.tsx', import.meta.url),
     ).text();
     const mutation = await Bun.file(
       new URL('../../hooks/mutations/use-profile-mutation.ts', import.meta.url),
     ).text();
 
-    expect(editSheet).toContain('useUploadProfilePicture');
-    expect(editSheet).toContain('ImagePicker.launchImageLibraryAsync');
+    const picker = await Bun.file(
+      new URL('../../components/settings/ProfilePhotoPicker.tsx', import.meta.url),
+    ).text();
+    expect(editSheet).toContain('<ProfilePhotoPicker');
+    expect(picker).toContain('useUploadProfilePicture');
+    expect(picker).toContain('ImagePicker.launchImageLibraryAsync');
     expect(mutation).toContain('export function useUploadProfilePicture');
     expect(mutation).toContain('endpoint.uploadPicture');
   });

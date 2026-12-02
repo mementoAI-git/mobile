@@ -5,12 +5,11 @@ import {
   Text,
   StyleSheet,
   Linking,
-  Image,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import { Image as ExpoImage } from 'expo-image';
+import { Image, Image as ExpoImage } from 'expo-image';
 import ExternalLink from 'lucide-react-native/icons/external-link';
 import X from 'lucide-react-native/icons/x';
 import Globe from 'lucide-react-native/icons/globe';
@@ -41,7 +40,7 @@ function FaviconBadge({ url, hostname }: { url: string; hostname: string }) {
     <Image
       source={{ uri: url }}
       style={styles.faviconImage}
-      resizeMode="contain"
+      contentFit="contain"
       onError={() => setFailed(true)}
     />
   );

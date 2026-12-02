@@ -1,3 +1,5 @@
+import { toast } from '@/components/ui/Toast';
+import { patchStoryEverywhere, restoreStoryCaches, snapshotStoryCaches } from '@/features/memories/optimistic';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { post, put, del } from '@/api/mutations';
 import endpoint from '@/api/endpoint';
@@ -66,12 +68,16 @@ export function useCreateMemory() {
   });
 }
 
-export function useUpdateMemory(id: string) {
+/** `id` may be a getter, for a story whose id is only known once an earlier save returns. */
+export function useUpdateMemory(memoryId: string | (() => string)) {
   const queryClient = useQueryClient();
   const enqueueMutation = useOfflineQueueStore((s) => s.enqueueMutation);
 
+  const resolveId = () => (typeof memoryId === 'function' ? memoryId() : memoryId);
+
   return useMutation({
     mutationFn: async (payload: Partial<MemoryMutationPayload>) => {
+      const id = resolveId();
       const serializedPayload = serializeMemoryMutationPayload(payload);
       const netState = await NetInfo.fetch();
       if (!netState.isConnected) {
@@ -86,31 +92,27 @@ export function useUpdateMemory(id: string) {
       }
       return put<IMemory>(endpoint.memory.replace(':id', id), serializedPayload);
     },
-    onSuccess: (_response, variables) => {
-      // Server PUT returns the PRE-update document (MongoDB { new: false } default).
-      // Patch text fields instantly from variables — no network call needed.
+    // Shown on tap: title, body, tags and status patch every cached copy at once;
+    // a refused save puts them back.
+    onMutate: async (variables) => {
+      const id = resolveId();
+      const snapshot = await snapshotStoryCaches(queryClient, id);
       const safeFields: Partial<IMemory> = {};
       if (variables.title  !== undefined) safeFields.title  = variables.title;
       if (variables.body   !== undefined) safeFields.body   = variables.body;
       if (variables.tags   !== undefined) safeFields.tags   = variables.tags;
       if (variables.status !== undefined) safeFields.status = variables.status;
       if (variables.capture_source !== undefined) safeFields.capture_source = variables.capture_source;
-
-      const textPatcher = (old: any) => {
-        if (!old?.pages) return old;
-        return {
-          ...old,
-          pages: old.pages.map((page: any) => ({
-            ...page,
-            docs: (page.docs ?? []).map((s: any) =>
-              s._id === id ? { ...s, ...safeFields } : s
-            ),
-          })),
-        };
-      };
-      queryClient.setQueriesData({ queryKey: [queryKeys.stories()[0]] }, textPatcher);
-      queryClient.setQueriesData({ queryKey: [queryKeys.memories()[0]] }, textPatcher);
-
+      patchStoryEverywhere(queryClient, id, (story) => ({ ...story, ...safeFields }));
+      return { snapshot };
+    },
+    onError: (_error, _variables, context) => {
+      restoreStoryCaches(queryClient, context?.snapshot);
+    },
+    onSuccess: (_response, variables) => {
+      const id = resolveId();
+      // Server PUT returns the PRE-update document (MongoDB { new: false } default),
+      // so the optimistic patch stays; the detail refetches quietly below.
       // Silently invalidate the individual memory for the detail screen.
       // The MasonryMemoryGrid key change handles thumbnail updates on the card.
       invalidateMemoryQueries(queryClient, {
@@ -137,19 +139,16 @@ export function useDeleteMemory() {
       }
       return del(endpoint.memory.replace(':id', id));
     },
+    // Gone from every list on tap; back in place if the server refuses.
+    onMutate: async (id) => {
+      const snapshot = await snapshotStoryCaches(queryClient, id);
+      patchStoryEverywhere(queryClient, id, () => null);
+      return { snapshot };
+    },
+    onError: (_error, _id, context) => {
+      restoreStoryCaches(queryClient, context?.snapshot);
+    },
     onSuccess: (_res, id) => {
-      // Instantly remove the deleted item from all list caches — no refetch needed.
-      const remover = (old: any) => {
-        if (!old?.pages) return old;
-        return {
-          ...old,
-          pages: old.pages.map((page: any) => ({
-            ...page,
-            docs: (page.docs ?? []).filter((s: any) => s._id !== id),
-          })),
-        };
-      };
-      queryClient.setQueriesData({ queryKey: [queryKeys.stories()[0]] }, remover);
       // Invalidate list feeds and stats caches without refetching the deleted memory
       invalidateMemoryQueries(queryClient);
       // Remove individual memory query from cache so active views don't refetch a deleted entity
@@ -187,28 +186,16 @@ export function useBookmarkMemory() {
       bookmarked
         ? del(endpoint.bookmarkMemory.replace(':id', id))
         : post(endpoint.bookmarkMemory.replace(':id', id)),
-    onSuccess: (_data, vars) => {
-      // Instantly flip bookmarked state in both list caches and detail cache.
-      // `vars.bookmarked` is the OLD state — the new state is the opposite.
-      const newBookmarked = !vars.bookmarked;
-      const flipper = (old: any) => {
-        if (!old?.pages) return old;
-        return {
-          ...old,
-          pages: old.pages.map((page: any) => ({
-            ...page,
-            docs: (page.docs ?? []).map((s: any) =>
-              s._id === vars.id ? { ...s, bookmarked: newBookmarked } : s
-            ),
-          })),
-        };
-      };
-      queryClient.setQueriesData({ queryKey: [queryKeys.stories()[0]] }, flipper);
-      queryClient.setQueriesData({ queryKey: [queryKeys.memories()[0]] }, flipper);
-      // Also patch the individual memory detail cache
-      queryClient.setQueryData(queryKeys.memory(vars.id), (old: any) =>
-        old ? { ...old, bookmarked: newBookmarked } : old
-      );
+    // Flips on tap everywhere the story is shown; flips back if the server refuses.
+    // `vars.bookmarked` is the OLD state, the new state is the opposite.
+    onMutate: async (vars) => {
+      const snapshot = await snapshotStoryCaches(queryClient, vars.id);
+      patchStoryEverywhere(queryClient, vars.id, (story) => ({ ...story, bookmarked: !vars.bookmarked }));
+      return { snapshot };
+    },
+    onError: (_error, _vars, context) => {
+      restoreStoryCaches(queryClient, context?.snapshot);
+      toast('We couldn’t update the bookmark. Please try again.', 'error');
     },
   });
 }

@@ -64,7 +64,7 @@ describe('Settings typography', () => {
 
   test('applies the hierarchy to Settings sheets', () => {
     const settingsSheets = [
-      '../../components/sheets/EditProfileSheet.tsx',
+      '../../components/settings/EditProfileForm.tsx',
       '../../components/sheets/ChangePasswordSheet.tsx',
       '../../components/sheets/SetupTwoFactorSheet.tsx',
       '../../components/sheets/SecurityConfirmationSheet.tsx',
@@ -186,7 +186,7 @@ describe('Settings typography', () => {
       'utf8',
     );
 
-    expect(profileScreen).toContain('<SettingsSubpageHeader title="Personal information"');
+    expect(profileScreen).toContain('<SettingsSubpageHeader title="Profile"');
     expect(profileScreen).not.toContain('TYPE.sectionTitle');
     expect(profileScreen).not.toContain('TYPE.cardTitle');
     expect(profileScreen).not.toContain('borderColor: COLORS.strokeWeaker');
@@ -239,7 +239,7 @@ describe('Settings typography', () => {
 
     expect(feedbackScreen).toContain('<SettingsSubpageHeader title="Send" accent="feedback"');
     expect(feedbackScreen).toContain('Share a bug, an idea, or something we could improve.');
-    expect(feedbackScreen).toContain('label="Message"');
+    expect(feedbackScreen).toContain('accessibilityLabel="Message"');
     expect(feedbackScreen).toContain('Add screenshots');
     expect(feedbackScreen).toContain('border border-stroke-weak bg-fill-weak');
     expect(feedbackScreen).toContain('variant="filled"');

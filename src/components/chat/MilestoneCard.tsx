@@ -1,6 +1,7 @@
 import { useThemedStyles } from '@/hooks/use-theme-colors';
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { Image } from 'expo-image';
 import Animated, {
   FadeInDown,
   FadeOutUp,
@@ -62,7 +63,7 @@ export function MilestoneCard({ enrichmentDelta, milestoneLabel }: MilestoneCard
           <Image
             source={STREAK_FLAME}
             style={{ width: iconSize(24), height: iconSize(24) }}
-            resizeMode="contain"
+            contentFit="contain"
           />
         </View>
         <View style={styles.textContainer}>

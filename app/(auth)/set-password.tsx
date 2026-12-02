@@ -6,9 +6,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Image,
   StyleSheet,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { Controller } from 'react-hook-form';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -113,7 +113,7 @@ export default function SetPasswordScreen() {
                 <Image
                   source={require('../../assets/icon.png')}
                   style={styles.logoIcon}
-                  resizeMode="contain"
+                  contentFit="contain"
                 />
                 <TouchableOpacity
                   onPress={() => {
@@ -209,7 +209,7 @@ export default function SetPasswordScreen() {
                 fullWidth
                 size="lg"
                 rounded="xl"
-                className="!h-[52px] bg-brand"
+                className="!h-[52px]"
               >
                 Reset password
               </Button>
@@ -252,7 +252,7 @@ export default function SetPasswordScreen() {
                 fullWidth
                 size="lg"
                 rounded="xl"
-                className="!h-[52px] bg-brand mt-6"
+                className="!h-[52px] mt-6"
               >
                 Done
               </Button>

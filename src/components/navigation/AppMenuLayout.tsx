@@ -1,7 +1,8 @@
 import { appearanceLabel } from '@/features/appearance/appearance';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { BackHandler, Image, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { BackHandler, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePathname, useRouter, type Href } from 'expo-router';
 import Animated, { FadeIn, FadeOut, SlideInLeft, SlideOutLeft, ReduceMotion } from 'react-native-reanimated';
@@ -47,7 +48,7 @@ function MenuDestination({ item }: { item: (typeof DESTINATIONS)[number] }) {
       size="menu"
       className={selected ? 'justify-start bg-fill-weak' : 'justify-start'}
       textClassName="text-text-strong"
-      leftIcon={<Image source={item.icon} style={{ width: iconSize(26), height: iconSize(26) }} resizeMode="contain" />}
+      leftIcon={<Image source={item.icon} style={{ width: iconSize(26), height: iconSize(26) }} contentFit="contain" />}
       accessibilityLabel={selected ? `${item.label}, current page` : item.label}
       onPress={handlePress}
     >

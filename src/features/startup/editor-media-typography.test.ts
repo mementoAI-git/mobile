@@ -3,8 +3,6 @@ import {describe, expect, test} from 'bun:test';
 
 const editorMediaSurfaces = [
   'app/editor.tsx',
-  'app/article.tsx',
-  'app/create.tsx',
   'app/share.tsx',
   'app/chat/media.tsx',
   'app/chat/settings.tsx',

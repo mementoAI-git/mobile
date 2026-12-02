@@ -1,7 +1,7 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useEffect } from 'react';
 import { Keyboard, Text, View } from 'react-native';
-import { BottomSheetScrollView, BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { SheetScrollView, SheetTextInput } from './SheetScrollView';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import { Controller, useForm } from 'react-hook-form';
@@ -19,7 +19,7 @@ interface PasswordValues {
   confirmPassword: string;
 }
 
-const BottomSheetScrollViewComponent = BottomSheetScrollView as any;
+const SheetScrollViewComponent = SheetScrollView as any;
 
 interface ChangePasswordSheetProps {
   onClose?: () => void;
@@ -63,7 +63,7 @@ export function ChangePasswordSheet({
 
   return (
     <KeyboardAwareScrollView
-      ScrollViewComponent={BottomSheetScrollViewComponent}
+      ScrollViewComponent={SheetScrollViewComponent}
       bottomOffset={24}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
@@ -75,7 +75,7 @@ export function ChangePasswordSheet({
           value={profile?.email ?? ''}
           editable={false}
           inputClassName="text-text-weak"
-          InputComponent={BottomSheetTextInput}
+          InputComponent={SheetTextInput}
         />
         <Controller
           control={control}
@@ -84,7 +84,7 @@ export function ChangePasswordSheet({
           render={({ field: { value, onChange, onBlur } }) => (
             <PasswordInput bordered
               label="Current password"
-              InputComponent={BottomSheetTextInput}
+              InputComponent={SheetTextInput}
               onFocus={expandSheet}
               value={value}
               onChangeText={onChange}
@@ -100,7 +100,7 @@ export function ChangePasswordSheet({
           render={({ field: { value, onChange, onBlur } }) => (
             <PasswordInput bordered
               label="New password"
-              InputComponent={BottomSheetTextInput}
+              InputComponent={SheetTextInput}
               onFocus={expandSheet}
               value={value}
               onChangeText={onChange}
@@ -119,7 +119,7 @@ export function ChangePasswordSheet({
           render={({ field: { value, onChange, onBlur } }) => (
             <PasswordInput bordered
               label="Confirm new password"
-              InputComponent={BottomSheetTextInput}
+              InputComponent={SheetTextInput}
               onFocus={expandSheet}
               value={value}
               onChangeText={onChange}

@@ -19,6 +19,15 @@ export function resolveAppearance(preference: AppearancePreference, system: stri
   return preference;
 }
 
+/**
+ * The light/dark style to pin the app's native UI to. iOS draws menus, alerts, share sheets
+ * and pickers itself and follows the phone's setting, so without this a phone in Light shows
+ * light menus over the app's default Dark. System leaves it to the phone.
+ */
+export function nativeColorScheme(preference: AppearancePreference): ResolvedAppearance | 'unspecified' {
+  return preference === 'system' ? 'unspecified' : resolveAppearance(preference, null);
+}
+
 /** The sky backdrop to draw behind the app, if any. */
 export function skyAppearance(preference: AppearancePreference): SkyAppearance | null {
   return preference === 'deep-sky' || preference === 'light-sky' ? preference : null;

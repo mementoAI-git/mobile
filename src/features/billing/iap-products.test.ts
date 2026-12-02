@@ -7,6 +7,7 @@ import {
   IAP_STORE_MANAGEMENT_URLS,
   getAllPlatformSkus,
   getIapDisclosureCopy,
+  getIapShortDisclosureCopy,
   getIntervalFromSku,
   getPlatformSku,
   getStoreManagementUrl,
@@ -44,8 +45,8 @@ describe('IAP Constants and SKUs', () => {
     expect(FALLBACK_PRODUCTS.monthly.interval).toBe('monthly');
     expect(FALLBACK_PRODUCTS.monthly.storeAvailable).toBe(false);
 
-    expect(FALLBACK_PRODUCTS.annual.price).toBe(79.0);
-    expect(FALLBACK_PRODUCTS.annual.localizedPrice).toBe('$79.00');
+    expect(FALLBACK_PRODUCTS.annual.price).toBe(94.99);
+    expect(FALLBACK_PRODUCTS.annual.localizedPrice).toBe('$94.99');
     expect(FALLBACK_PRODUCTS.annual.interval).toBe('annual');
     expect(FALLBACK_PRODUCTS.annual.storeAvailable).toBe(false);
   });
@@ -81,4 +82,9 @@ describe('IAP Constants and SKUs', () => {
     expect(androidCopy).toContain('Play Store');
     expect(androidCopy).not.toContain('Apple');
   });
+});
+
+test('the upgrade sheet keeps a short disclosure: auto-renew, the 24-hour window and where to cancel', () => {
+  expect(getIapShortDisclosureCopy('ios')).toBe('Renews automatically. Cancel anytime in App Store settings,\nat least 24 hours before renewal.');
+  expect(getIapShortDisclosureCopy('android')).toContain('Google Play');
 });

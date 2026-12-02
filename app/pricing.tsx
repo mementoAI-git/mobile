@@ -1,11 +1,12 @@
 /**
  * Plans — the mobile port of web `src/features/pricing/pricing-overlay.tsx`:
- * a heading, then the Free and Pro cards stacked, then the plan note and the
- * Cancel / Keep plan row. Every label and action comes from `getPlanState`
+ * a heading, then the Free and Pro cards stacked, then the plan note and, only
+ * while auto-renew is off, a card to turn it back on. Every label and action comes from `getPlanState`
  * (web `plan-state.ts`), extended for App Store and Google Play billing.
  * Restore Purchases and the store disclosure stay at the bottom, as the stores require.
  */
 import React, { useCallback, useMemo } from 'react';
+import { toast } from '@/components/ui/Toast';
 import { Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -146,13 +147,19 @@ export default function ManagePlanScreen() {
     useUiStore.getState().openSheet('cancel-subscription-confirmation');
   }, [summary?.provider]);
 
+  /** Downgrading cancels Pro; when nothing here can be cancelled, it says why instead. */
+  const downgradeToFree = useCallback(() => {
+    if (plan.free.blockedReason) {
+      Haptics.selectionAsync();
+      toast(plan.free.blockedReason, 'info');
+      return;
+    }
+    requestCancellation();
+  }, [plan.free.blockedReason, requestCancellation]);
+
   const runCancelRow = useCallback(async () => {
     const action = plan.cancelRow?.action;
     if (!action || busy) return;
-    if (action === 'cancel') {
-      requestCancellation();
-      return;
-    }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     if (action === 'store') {
       await openManagement();
@@ -165,7 +172,7 @@ export default function ManagePlanScreen() {
     } finally {
       setResuming(false);
     }
-  }, [busy, openManagement, plan.cancelRow?.action, queryClient, refetch, requestCancellation]);
+  }, [busy, openManagement, plan.cancelRow?.action, queryClient, refetch]);
 
   const selectInterval = useCallback((next: BillingInterval) => {
     if (plan.intervalControl !== 'enabled' || busy) return;
@@ -183,7 +190,7 @@ export default function ManagePlanScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <SettingsSubpageHeader title="My" accent="plan" onBack={back} />
+      <SettingsSubpageHeader title="My plan" onBack={back} />
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
@@ -194,7 +201,8 @@ export default function ManagePlanScreen() {
         contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 56, gap: 24 }}
       >
         <Animated.Text entering={FadeInDown.duration(600)} accessibilityRole="header" style={styles.heading}>
-          Plans that grow with your memories
+          {/* Broken by hand so the last line is never a lone word. */}
+          {'Plans that grow\nwith your memories'}
         </Animated.Text>
 
         {/* ── Free ── */}
@@ -206,12 +214,12 @@ export default function ManagePlanScreen() {
             <Text style={styles.planDescription}>Capture and reflect at your own pace.</Text>
           </View>
           <Button
-            variant="outline"
+            variant="secondary"
             size="lg"
             rounded="full"
             fullWidth
             disabled={!plan.free.canDowngrade || busy}
-            onPress={requestCancellation}
+            onPress={downgradeToFree}
           >
             {plan.free.label}
           </Button>
@@ -290,31 +298,17 @@ export default function ManagePlanScreen() {
               <Text style={[TYPE.label, { color: colors.textStrong }]}>{plan.cancelRow.title}</Text>
               <Text style={[TYPE.bodySmall, { color: colors.textBase }]}>{plan.cancelRow.body}</Text>
             </View>
-            {plan.cancelRow.action === 'cancel' ? (
-              <Button
-                variant="ghost"
-                size="md"
-                rounded="full"
-                className="self-start bg-error-weak"
-                textClassName="text-error-strong"
-                disabled={busy || isLoading || Boolean(error)}
-                onPress={() => void runCancelRow()}
-              >
-                {plan.cancelRow.buttonLabel}
-              </Button>
-            ) : (
-              <Button
-                variant="outline"
-                size="md"
-                rounded="full"
-                className="self-start"
-                loading={resuming}
-                disabled={busy || isLoading || Boolean(error)}
-                onPress={() => void runCancelRow()}
-              >
-                {plan.cancelRow.buttonLabel}
-              </Button>
-            )}
+            <Button
+              variant="outline"
+              size="md"
+              rounded="full"
+              className="self-start"
+              loading={resuming}
+              disabled={busy || isLoading || Boolean(error)}
+              onPress={() => void runCancelRow()}
+            >
+              {plan.cancelRow.buttonLabel}
+            </Button>
           </View>
         ) : null}
 
@@ -409,11 +403,13 @@ const createStyles = (colors: ThemeColors) => ({
   intervalTextActive: { color: colors.activeText },
   note: { ...TYPE.bodySmall, color: colors.textBase },
   trialDisclosure: { ...TYPE.bodySmall, color: colors.textBase, textAlign: 'center' as const, marginTop: -12 },
-  // Web insights-card: 12px radius, 20px padding.
+  // Shaped like the plan cards: 24px radius, a weak stroke.
   cancelRow: {
-    gap: 12,
-    borderRadius: 12,
-    padding: 20,
+    gap: 16,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: colors.strokeWeak,
+    padding: 24,
     backgroundColor: colors.fillWeak,
   },
   legal: {

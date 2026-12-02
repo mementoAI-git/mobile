@@ -83,10 +83,10 @@ export function BrowseTopicsSection() {
     <Animated.View entering={FadeInDown.delay(250)} className="gap-5">
       <View className="flex-row items-center justify-between px-1">
         <Animated.Text className="text-text-strong flex-1 pr-4" style={TYPE.sectionTitle}>
-          Browse conversations <Animated.Text className="text-text-weak" style={TYPE.sectionTitleWeak}>by topics</Animated.Text>
+          Explore <Animated.Text className="text-text-weak" style={TYPE.sectionTitleWeak}>topics</Animated.Text>
         </Animated.Text>
         <TouchableOpacity onPress={handleSeeAll} accessibilityRole="button" accessibilityLabel="See all topics" className="min-h-11 justify-center shrink-0" activeOpacity={0.7}>
-          <Animated.Text className="text-brand" style={TYPE.buttonSmall}>See all</Animated.Text>
+          <Animated.Text className="text-text-strong" style={TYPE.buttonSmall}>See all</Animated.Text>
         </TouchableOpacity>
       </View>
 

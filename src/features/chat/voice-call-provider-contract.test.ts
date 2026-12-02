@@ -71,8 +71,8 @@ describe('app-wide voice call', () => {
   test('tells the user when a call could not start instead of silently resetting', async () => {
     const provider = await Bun.file(new URL('../../hooks/use-voice-call.tsx', import.meta.url)).text();
     expect(provider).toContain("voice.connectionFailure?.kind === 'connection-error'");
-    // A plan without voice reopens the voice page, which explains the upgrade.
-    expect(provider).toContain("failureKind === 'upgrade-required'");
+    // A plan without voice opens the upgrade sheet.
+    expect(provider).toContain("failureKind !== 'upgrade-required'");
   });
 
 

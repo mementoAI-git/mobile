@@ -1,6 +1,7 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useCallback } from 'react';
-import { View, Text, Image, useWindowDimensions, type ImageSourcePropType } from 'react-native';
+import { View, Text, useWindowDimensions, type ImageSourcePropType } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import * as Haptics from 'expo-haptics';
 import Check from 'lucide-react-native/icons/check';

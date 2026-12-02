@@ -9,7 +9,6 @@ import {
   StyleSheet,
   Keyboard,
   ScrollView,
-  Image,
   ActivityIndicator,
   AccessibilityInfo,
   useWindowDimensions,
@@ -17,6 +16,7 @@ import {
   UIManager,
   LayoutAnimation,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import ArrowUp from 'lucide-react-native/icons/arrow-up';
 import Mic from 'lucide-react-native/icons/mic';
@@ -25,7 +25,7 @@ import Plus from 'lucide-react-native/icons/plus';
 import X from 'lucide-react-native/icons/x';
 import FileText from 'lucide-react-native/icons/file-text';
 import Play from 'lucide-react-native/icons/play';
-import Smile from 'lucide-react-native/icons/face-slightly-smiling';
+import Phone from 'lucide-react-native/icons/phone';
 import { MediaPreviewModal, type PreviewAttachment } from '@/components/ui/MediaPreviewModal';
 import { AudioAttachmentCard } from '@/components/media/AudioAttachmentCard';
 import * as Haptics from 'expo-haptics';
@@ -36,11 +36,9 @@ import {
   ChatAttachmentPickerSheet,
   type ChatPickerAsset,
 } from '@/components/chat/ChatAttachmentPickerSheet';
-import { EmojiPickerSheet } from '@/components/chat/EmojiPickerSheet';
 import { HAS_NATIVE_MEDIA_MENU, NativeMediaMenu } from '@/components/ui/NativeMediaMenu';
-import { insertEmojiAtPosition } from '@/features/chat/emoji-data';
 import { RecordingIconButton } from '@/components/ui/RecordingIconButton';
-import { RecordingStatus } from '@/components/ui/RecordingStatus';
+import { GlassIconButton } from '@/components/ui/GlassIconButton';
 import { COLORS, type ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import Animated, {
@@ -153,7 +151,7 @@ const MemoAttachmentTile = React.memo(function MemoAttachmentTile({
       >
         {isMedia ? (
           <>
-            <Image source={{ uri: attachment.uri }} style={chatInputStyles.assetThumb} resizeMode="cover" />
+            <Image source={{ uri: attachment.uri }} style={chatInputStyles.assetThumb} contentFit="cover" />
             {isVideo && (
               <View style={chatInputStyles.videoAssetOverlay}>
                 <Play size={iconSize(18)} color={COLORS.textInverse} fill={COLORS.textInverse} strokeWidth={0} />
@@ -204,17 +202,21 @@ interface ChatInputProps {
   parentOwnsBottomSafeArea?: boolean;
   initialAudioUri?: string;
   voiceMode?: boolean;
+  /** Starts a voice call. Shown as the green call button while the composer is empty. */
+  onVoiceCall?: () => void;
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const INPUT_PILL_INSET = 6;
+// The pill wraps the 44pt call button concentrically: the same 4pt inset on every side.
+const INPUT_PILL_INSET = 4;
 const INPUT_PILL_GAP = 4;
 const SECONDARY_ACTION_SIZE = 36;
 const PRIMARY_ACTION_SIZE = 36;
 const EXPANDED_ACTION_SIZE = 44;
-const INPUT_PILL_VERTICAL_INSET = 6;
-const INPUT_PILL_HEIGHT = PRIMARY_ACTION_SIZE + INPUT_PILL_VERTICAL_INSET * 2;
+const CALL_ACTION_SIZE = 44;
+const INPUT_PILL_VERTICAL_INSET = 4;
+const INPUT_PILL_HEIGHT = CALL_ACTION_SIZE + INPUT_PILL_VERTICAL_INSET * 2;
 const INPUT_PILL_RADIUS = INPUT_PILL_HEIGHT / 2;
 const COMPACT_COMPOSER_CONTENT_RADIUS = INPUT_PILL_RADIUS;
 const PLUS_ICON_SURFACE_SIZE = 36;
@@ -249,6 +251,7 @@ export function ChatInput({
   maxComposerHeight,
   parentOwnsBottomSafeArea = false,
   initialAudioUri,
+  onVoiceCall,
 }: ChatInputProps) {
   const COLORS = useThemeColors();
   const styles = useThemeStyles(createStyles);
@@ -267,7 +270,6 @@ export function ChatInput({
   const selectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
 
   const attachmentPickerRef = useRef<BottomSheetModal>(null);
-  const emojiPickerRef = useRef<BottomSheetModal>(null);
   const textInputRef = useRef<TextInput>(null);
   const [reduceMotionEnabled, setReduceMotionEnabled] = useState(false);
 
@@ -358,7 +360,6 @@ export function ChatInput({
   const {
     isRecording,
     isUnavailable: micUnavailable,
-    duration,
     start: startRecording,
     stop: stopRecording,
     cancel: cancelRecording,
@@ -374,7 +375,7 @@ export function ChatInput({
   useEffect(() => {
     if (isRecording && !reduceMotionEnabled) {
       micPulse.value = withRepeat(
-        withSequence(withTiming(1.08, { duration: 650 }), withTiming(1, { duration: 650 })),
+        withSequence(withTiming(1.06, { duration: 700 }), withTiming(1, { duration: 700 })),
         -1,
         true,
       );
@@ -727,29 +728,10 @@ export function ChatInput({
     setPreviewVisible(true);
   }, []);
 
-  // ─── Emoji picker opener ──────────────────────────────────────────────────
-
-  const handleOpenEmojiPicker = useCallback(() => {
+  const handleVoiceCallPress = useCallback(() => {
     if (disabled) return;
-    Haptics.selectionAsync();
-    Keyboard.dismiss();
-    if (Platform.OS === 'android') {
-      const task = InteractionManager.runAfterInteractions(() => {
-        emojiPickerRef.current?.present();
-      });
-      return () => task.cancel();
-    }
-    emojiPickerRef.current?.present();
-  }, [disabled]);
-
-  const handleSelectEmoji = useCallback((emoji: string) => {
-    setText((prevText) => {
-      const { newText, newCursor } = insertEmojiAtPosition(prevText, emoji, selectionRef.current);
-      selectionRef.current = { start: newCursor, end: newCursor };
-      return newText;
-    });
-    setIsTextComposerExpanded(true);
-  }, []);
+    onVoiceCall?.();
+  }, [disabled, onVoiceCall]);
 
   // ─── Attachment picker opener ─────────────────────────────────────────────
 
@@ -926,7 +908,6 @@ export function ChatInput({
         styles.sharedTextInput,
         styles.expandedTextInput,
         { minHeight: expandedTextHeight, maxHeight: activeExpandedTextMaxHeight },
-        isRecording && styles.recordingTextInput,
       ];
     }
     return [
@@ -937,7 +918,6 @@ export function ChatInput({
         minHeight: Platform.OS === 'ios' && !multiline ? undefined : compactTextHeight, 
         maxHeight: compactTextMaxHeight 
       },
-      isRecording && styles.recordingTextInput,
     ];
   }, [
     useExpandedComposer,
@@ -948,6 +928,20 @@ export function ChatInput({
     multiline,
     isRecording,
   ]);
+
+  // While dictating, the + gives way to a cancel ✕ that drops the dictation and restores
+  // what was typed before it (Apple puts cancel on the leading side, stop on the trailing).
+  const cancelDictationButton = (
+    <TouchableOpacity
+      onPress={handleCancelRecording}
+      hitSlop={6}
+      accessibilityRole="button"
+      accessibilityLabel="Cancel dictation"
+      style={styles.plusButton}
+    >
+      <X size={iconSize(18)} color={COLORS.textBase} strokeWidth={1.8} />
+    </TouchableOpacity>
+  );
 
   // ─── Render ───────────────────────────────────────────────────────────────
 
@@ -1005,7 +999,7 @@ export function ChatInput({
 
           {/* Plus / attach button (compact mode: inline on left) */}
           {!useExpandedComposer && (
-            HAS_NATIVE_MEDIA_MENU ? (
+            isRecording ? cancelDictationButton : HAS_NATIVE_MEDIA_MENU ? (
               <View style={styles.plusButton}>
                 <NativeMediaMenu
                   size={SECONDARY_ACTION_SIZE}
@@ -1039,7 +1033,6 @@ export function ChatInput({
           <View style={[
             styles.textWrap,
             useExpandedComposer ? styles.textWrapExpanded : styles.textWrapCompact,
-            isRecording && styles.recordingInputWrap,
           ]}>
             <TextInput
               ref={textInputRef}
@@ -1053,7 +1046,7 @@ export function ChatInput({
               }}
               scrollEnabled={useExpandedComposer ? expandedTextScrollable : compactTextScrollable}
               placeholder={isRecording ? 'Listening…' : placeholder}
-              placeholderTextColor={isRecording ? COLORS.brand : COLORS.textMuted}
+              placeholderTextColor={COLORS.textMuted}
               selectionColor={COLORS.brand}
               multiline
               maxFontSizeMultiplier={1.3}
@@ -1061,9 +1054,6 @@ export function ChatInput({
               blurOnSubmit={false}
               editable={!disabled}
             />
-            {isRecording && (
-              <RecordingStatus seconds={duration} compact onCancel={handleCancelRecording} />
-            )}
           </View>
 
           {/* Action buttons (expanded: bottom toolbar row; compact: inline on right) */}
@@ -1073,7 +1063,7 @@ export function ChatInput({
               exiting={FadeOut.duration(120)}
               style={styles.expandedBottomToolbar}
             >
-              {HAS_NATIVE_MEDIA_MENU ? (
+              {isRecording ? cancelDictationButton : HAS_NATIVE_MEDIA_MENU ? (
                 <View style={styles.plusButton}>
                   <NativeMediaMenu
                     size={SECONDARY_ACTION_SIZE}
@@ -1126,32 +1116,32 @@ export function ChatInput({
                     <Animated.View style={micPulseStyle}>
                       <RecordingIconButton
                         onPress={handleMicPress}
-                        active={isRecording}
                         disabled={disabled}
                         muted={micUnavailable}
-                        style={styles.compactMicButton}
+                        accessibilityLabel={isRecording ? 'Stop dictation' : 'Dictate a message'}
+                        style={[styles.compactMicButton, isRecording && styles.dictationStopButton]}
                       >
-                        <Mic
+                        {isRecording ? (
+                          <Square size={iconSize(12)} color={COLORS.activeText} fill={COLORS.activeText} strokeWidth={0} />
+                        ) : <Mic
                           size={18}
-                          color={isRecording ? COLORS.textInverse : COLORS.textBase}
+                          color={COLORS.textBase}
                           strokeWidth={2}
-                        />
+                        />}
                       </RecordingIconButton>
                     </Animated.View>
                   )}
-                  {controls.showEmoji && (
-                    <TouchableOpacity
-                      onPress={handleOpenEmojiPicker}
+                  {controls.showCall && onVoiceCall && !voiceMode && (
+                    // The header's call button, moved down: a 44pt call-green glass circle.
+                    <GlassIconButton
+                      symbol="phone.fill"
+                      tint={COLORS.talk}
+                      color={COLORS.textInverse}
+                      fallbackIcon={<Phone size={iconSize(20)} color={COLORS.textInverse} fill={COLORS.textInverse} strokeWidth={0} />}
+                      onPress={handleVoiceCallPress}
                       disabled={disabled}
-                      style={styles.compactEmojiButton}
-                      activeOpacity={0.7}
-                    >
-                      <Smile
-                        size={iconSize(20)}
-                        color={COLORS.textBase}
-                        strokeWidth={1.8}
-                      />
-                    </TouchableOpacity>
+                      accessibilityLabel="Start voice call"
+                    />
                   )}
                   {controls.showSend && (
                     <Animated.View style={[btnAnimStyle, { flexShrink: 0 }]}>
@@ -1208,33 +1198,32 @@ export function ChatInput({
                   <Animated.View style={micPulseStyle}>
                     <RecordingIconButton
                       onPress={handleMicPress}
-                      active={isRecording}
                       disabled={disabled}
                       muted={micUnavailable}
-                      style={styles.compactMicButton}
+                      accessibilityLabel={isRecording ? 'Stop dictation' : 'Dictate a message'}
+                      style={[styles.compactMicButton, isRecording && styles.dictationStopButton]}
                     >
-                      <Mic
+                      {isRecording ? (
+                        <Square size={iconSize(12)} color={COLORS.activeText} fill={COLORS.activeText} strokeWidth={0} />
+                      ) : <Mic
                         size={iconSize(18)}
-                        color={isRecording ? COLORS.textInverse : COLORS.textBase}
+                        color={COLORS.textBase}
                         strokeWidth={2}
-                      />
+                      />}
                     </RecordingIconButton>
                   </Animated.View>
                 )}
-                {controls.showEmoji && (
-                  <TouchableOpacity
-                    onPress={handleOpenEmojiPicker}
+                {controls.showCall && onVoiceCall && !voiceMode && (
+                  // The header's call button, moved down: a 44pt call-green glass circle.
+                  <GlassIconButton
+                    symbol="phone.fill"
+                    tint={COLORS.talk}
+                    color={COLORS.textInverse}
+                    fallbackIcon={<Phone size={iconSize(20)} color={COLORS.textInverse} fill={COLORS.textInverse} strokeWidth={0} />}
+                    onPress={handleVoiceCallPress}
                     disabled={disabled}
-                    hitSlop={6}
-                    style={styles.compactEmojiButton}
-                    activeOpacity={0.7}
-                  >
-                    <Smile
-                      size={iconSize(20)}
-                      color={COLORS.textBase}
-                      strokeWidth={1.8}
-                    />
-                  </TouchableOpacity>
+                    accessibilityLabel="Start voice call"
+                  />
                 )}
                 {controls.showSend && (
                   <Animated.View style={[btnAnimStyle, { flexShrink: 0 }]}>
@@ -1281,11 +1270,6 @@ export function ChatInput({
           onConfirm={handleAddPickerAssets}
         />
       )}
-
-      <EmojiPickerSheet
-        ref={emojiPickerRef}
-        onSelectEmoji={handleSelectEmoji}
-      />
     </Animated.View>
   );
 }
@@ -1437,12 +1421,6 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     width: '100%',
     paddingTop: responsiveSpace(2),
   },
-  recordingInputWrap: {
-    borderRadius: radius(18),
-    backgroundColor: COLORS.brandSubtle,
-    paddingHorizontal: responsiveSpace(8),
-    paddingVertical: responsiveSpace(4),
-  },
 
   // Shared text input base
   sharedTextInput: {
@@ -1474,11 +1452,6 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   },
 
   // Recording text tint
-  recordingTextInput: {
-    backgroundColor: COLORS.brandSubtle,
-    borderRadius: radius(14),
-    paddingHorizontal: responsiveSpace(8),
-  },
 
   // Action button variants
   compactActionRow: {
@@ -1494,6 +1467,13 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
+  },
+  // Dictating: the mic becomes a stop button (Messages' and Voice Memos' stop), not a
+  // brand-orange circle. activeFill/activeText pair per theme: an ink disc with a white
+  // square in Light, a white disc with an ink square in Dark and Deep Sky.
+  dictationStopButton: {
+    backgroundColor: COLORS.activeFill,
+    borderRadius: SECONDARY_ACTION_SIZE / 2,
   },
   compactEmojiButton: {
     backgroundColor: 'transparent',

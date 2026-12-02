@@ -6,7 +6,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Image,
   Keyboard,
   LayoutAnimation,
   Linking,
@@ -14,6 +13,7 @@ import {
   StyleSheet,
   useWindowDimensions,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { Controller } from 'react-hook-form';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -220,7 +220,7 @@ export default function RegisterScreen() {
           >
             {/* Top Navigation Row: App Icon & Close Button */}
             <Animated.View style={[logoStyle, styles.topNavRow]}>
-              <Image source={APP_ICON} style={styles.appIcon} resizeMode="cover" />
+              <Image source={APP_ICON} style={styles.appIcon} contentFit="cover" />
             </Animated.View>
 
             {/* Editorial Heading: "Create an account" */}
@@ -234,26 +234,30 @@ export default function RegisterScreen() {
               {/* Full OAuth Buttons */}
               {!isKeyboardVisible && (
                 <Animated.View style={[oauthStyle, styles.oauthContainer]}>
-                  <TouchableOpacity
+                  <Button
+                    variant="outline"
+                    rounded="full"
+                    iconOnly
                     onPress={handleGoogleSignup}
                     disabled={googleLoading || appleLoading || isPending}
-                    activeOpacity={0.8}
-                    style={[styles.socialBtn, { backgroundColor: COLORS.cardRaised }]}
+                    style={styles.socialBtn}
                   >
                     {googleLoading ? <ActivityIndicator size="small" color={COLORS.brand} /> : <GoogleSvgIcon size={20} />}
                     <Text style={styles.socialBtnText}>Sign up with Google</Text>
-                  </TouchableOpacity>
+                  </Button>
 
                   {appleSignInShown() && (
-                  <TouchableOpacity
+                  <Button
+                    variant="outline"
+                    rounded="full"
+                    iconOnly
                     onPress={handleAppleSignup}
                     disabled={googleLoading || appleLoading || isPending}
-                    activeOpacity={0.8}
-                    style={[styles.socialBtn, { backgroundColor: COLORS.cardRaised }]}
+                    style={styles.socialBtn}
                   >
                     {appleLoading ? <ActivityIndicator size="small" color={COLORS.brand} /> : <AppleSvgIcon size={20} />}
                     <Text style={styles.socialBtnText}>Sign up with Apple</Text>
-                  </TouchableOpacity>
+                  </Button>
                   )}
                 </Animated.View>
               )}
@@ -432,9 +436,6 @@ const stylesBase = StyleSheet.create({
   },
   socialBtn: {
     minHeight: minTouchTarget(52),
-    borderRadius: 9999,
-    borderWidth: 1,
-    borderColor: COLORS.strokeWeak,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

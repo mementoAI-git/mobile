@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useUiStore } from '@/store';
@@ -40,18 +40,23 @@ export function useStoriesLogic() {
     setDebouncedSearch(search.trim());
   }, [search]);
 
+  // The tabs switch at once; the list follows on a deferred render, so the tab's glass
+  // animation never waits on the list re-rendering.
+  const queryFilter = useDeferredValue(activeFilter);
+
   const { data: statsData } = useMemoriesStats();
   const {
     data,
     isLoading,
     isFetching,
     isFetchingNextPage,
+    isPlaceholderData,
     fetchNextPage,
     hasNextPage,
     refetch,
   } = useStories({
     limit: STORIES_PAGE_SIZE,
-    filter: activeFilter === 'All' ? undefined : activeFilter.toLowerCase(),
+    filter: queryFilter === 'All' ? undefined : queryFilter.toLowerCase(),
     search: debouncedSearch || undefined,
   });
 
@@ -103,6 +108,8 @@ export function useStoriesLogic() {
       stats,
       isLoading,
       isFetching,
+      // True while the list still shows the previous tab's stories.
+      isSwitchingFilter: isPlaceholderData || queryFilter !== activeFilter,
       isPullRefreshing,
       pullToRefresh,
       isFetchingNextPage,
@@ -125,6 +132,8 @@ export function useStoriesLogic() {
       stats,
       isLoading,
       isFetching,
+      isPlaceholderData,
+      queryFilter,
       isPullRefreshing,
       pullToRefresh,
       isFetchingNextPage,
