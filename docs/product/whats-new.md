@@ -1,0 +1,119 @@
+---
+title: "Changelog"
+description: "What changed in Memento, in plain words, newest first."
+status: live
+platforms: [ios, android, web]
+plan: mixed
+last_verified: 2026-12-02
+---
+
+Changes people can see, grouped by month, newest first. Dates are when the change was made. App changes reach people when the next App Store or Google Play update goes out, so they can arrive a little later.
+
+"App" means iPhone and Android. "Web" means app.mymemento.io.
+
+## December 2026
+
+### 2026-12-02
+
+- **60 free voice minutes a month.** Free accounts now include 60 minutes of voice conversation each month. Pro gives you more voice time, with no monthly limit at the moment. **My plan** in the app and on web now lists both.
+- **Deleted stories can be restored for 14 days.** A deleted story moves to **Deleted**, where you can restore it for 14 days before it's removed for good. In the app, a story in **Deleted** now offers **Restore Story** and **Delete Permanently** (**Restore story** and **Delete permanently** on Android), as web already did. See [Restore a deleted story](/how-to/restore-a-deleted-story).
+- **Same Pro price on web and in the app.** Pro is US$9.99 a month or US$94.99 a year everywhere, and the plan cards on web now match the app's.
+- **Clearer privacy wording on web.** The Privacy settings page and the onboarding welcome now say your data is encrypted in transit and at rest, and no longer make stronger claims.
+
+## November 2026
+
+### Writing and stories
+
+- **Stories save themselves (app).** Tap Done, close the editor, or leave the app, and your story is saved. Drafts and the separate quick note screen are gone, and any drafts left on your account become private stories. A story saved without a title becomes a quick note, and Memento names it for you.
+- **A new story editor (app).** Stories are now written on ruled notebook paper, with a margin line and text that sits on the lines. The story page uses the same paper.
+- **Recordings you won't lose (app).** Story recordings keep going when the screen locks or the app is in the background, and pause for phone calls and Siri. If the app closes mid-recording, Memento offers the recording back next time.
+- **Overview recorder.** The record buttons on Overview open a recorder. On web, Overview recordings save to Stories automatically and are named from what you said.
+- **Recordings as audio cards.** Recordings show as audio cards in Stories, with their length, and open with a player and a transcript that follows along.
+- **Stories list (app).** A cleaner list with a cover on the right, and smoother filters at the top. On iPhone with iOS 26, the filters are Liquid Glass.
+- **My Stories on web** is now one card list on every screen size.
+- **Story options (iPhone).** The **•••** button opens the iOS menu: **Share**, **Copy Link**, **Add Bookmark**, **Edit Details…** and **Delete Story**.
+
+### Capture on Overview
+
+- **A new capture card.** "What's on your mind today?" is now a writing field on Overview. **Talk** (green) starts a voice conversation, record opens the recorder, and expand opens the full editor with what you've written. Once you write something, **Save** keeps it as a quick note.
+- **New greeting.** Overview greets you with a sun or moon and your name.
+- On web, the capture card's **Add story** button is now **Write**, and sits after **Talk**.
+
+### Chat and voice
+
+- **Voice calls save as stories.** Calls are recorded and saved to Stories with a transcript, on iPhone, Android and web. If the audio can't upload, the transcript is still saved.
+- **Free accounts get 90 voice minutes a month.** After that, Memento asks you to upgrade or continue another time. **Milestones** shows this month's and all-time voice minutes.
+- **Permission first.** Memento asks for your permission, and names the AI provider, before your first chat message or voice call.
+- **Chat like Messages (app).** A new chat header with your Memento's avatar and name in the middle, a cleaner empty chat with starters, a green call button in the composer, and Liquid Glass reactions, **Reply** and **Copy** when you long-press a message.
+- **Smarter chat.** Status lines while Memento works, confirmation buttons with Undo, stories shown as cards, links shown as previews, and up to 3 photos shown as a small stack.
+- **Calls with a saved voice start straight away**, and a message confirms when a call's recording is saved.
+- **Calls end gracefully** at the time limit instead of cutting off.
+- **Chat settings (app)** have a new layout, with voice narration and background ambience controls.
+
+### Sharing and privacy
+
+- **Sharing a private story asks first.** Copying or sending a private story's link now asks you to make it public before the link will work.
+- **Copy a story's link** from its options in the app.
+- **Report a shared story (web).** Anyone reading a shared story can report it with **Report this story**.
+- **Clearer privacy wording.** The app now describes privacy accurately and no longer claims zero-knowledge encryption.
+- **"Connection", not "beneficiary".** The app and web now say "connection" for the people you invite, and "your Memento" for your AI companion.
+- **Terms and Privacy** links now open the published legal pages.
+
+### Look and feel
+
+- **Light Sky appearance.** A pale blue sky with white clouds, alongside System, Light, Dark and Deep Sky in the app.
+- **Dark by default.** The app opens in Dark until you choose an appearance. Web also defaults to dark.
+- **Liquid Glass on iOS 26.** Buttons, sheets, headers, Insights tiles and tabs use Apple's Liquid Glass. Sheets in the app now open as the phone's own system sheets.
+- **New Settings and Profile pages (app).** A centred profile, quick actions for Voice, Insights and Search, and grouped lists. **Edit profile** has country, phone and birthday pickers.
+- **New app icon:** the orange Memento M with a gradient, also used for the web favicon.
+- **Onboarding redesigned** to match web, and the reasons you pick can now be more than one.
+- **Faster launch:** returning visits open straight on the right screen, and the animated splash plays only the first time.
+
+### Plans and accounts
+
+- **Upgrade sheet (app).** Free accounts see one upgrade screen with Yearly and Monthly side by side, the free trial terms when your store offers one, and **Restore Purchases**.
+- **Android trial.** Google Play subscriptions can now start with the free trial.
+- **Annual plan price in the app** set to US$94.99 in the App Store. See [Plans and pricing](/plans-and-pricing).
+- **Deleting your account** now explains that it doesn't cancel an App Store or Google Play subscription. Web asks why you're leaving.
+- **Sign-in fixes.** Sign in with Apple shows on iPhone only, Google sign-in asks for your two-factor code when it's on, and the Android app can use passkeys saved for the website.
+- **Your app version** is shown at the bottom of Settings.
+
+### Insights (web)
+
+- Insights is rebuilt around Observations and rotating insights, with a Milestones tab, a weekly streak card, and the memories behind each insight. See [Insights](/features/insights).
+- People and connections are now in one place. From the Chat header you can switch from your own Memento to a connection's. See [People and connections](/features/people).
+
+## October 2026
+
+### Voice
+
+- **Voice calls rebuilt (app).** Faster to start, so Memento greets you right away, and steadier on loud speakers without cutting itself off.
+- **Calls stay with you.** A call keeps going while you move around the app, with a call bar at the top. On iPhone it shows in the Dynamic Island and on the lock screen. On Android it's a call notification.
+- **Call summaries and real call lengths** in chat, with each call as one thread you can expand.
+- **Control the app by voice (app).** Ask your Memento to scroll, go back, press buttons, flip switches, open bookmarked stories, or type for you.
+- **Voice on web** can search your memories, act for you and end the call, like the app.
+- **Replies appear word by word** in chat.
+
+### Everything else
+
+- **Appearance choices** are saved on your device, with new themes. Web added theme controls to the profile menu and the sky themes.
+- **Side menu (app)** with Overview, Chat, My Stories, Topics and Insights, plus Search and Settings.
+- **Topics (app)** now match web's categories and questions, and reflection prompts can be shuffled.
+- **Digital mind:** personalise your Memento's name and look in Chat.
+- **Biography and background music controls** on your account.
+- **Edit a story in place on web**, plus refreshed sign-in, voice mode and Explore pages (Explore is now called Topics).
+- **Time capsules removed from web.** The capsules page now goes back to Overview. See [Time capsules](/features/capsules).
+
+## September 2026
+
+- **Time capsules paused (app).** Capsules now show a Coming soon page.
+- **New sign-in and sign-up (app):** Sign in with Apple and Google, 6-digit email codes, and passkey or Face ID sign-in once you've set it up.
+- **First-run onboarding (app)** asks your nickname and what you'd like from Memento.
+- **Plans and billing (app):** a plan summary in Settings, a pricing screen with monthly and yearly options, cancelling from the app, and purchase restore.
+- **Who can see this story?** Choose Private, Everyone, or specific people and groups when you publish. Stories are private unless you choose otherwise.
+- **Background ambience:** calm music tracks with a volume control.
+- **Celebrations** for your first story and for upgrading.
+- **Privacy blur (app):** Memento hides its content in the app switcher.
+- **Send feedback** from the app.
+- **Dark mode and the story journal on web.** The web app added a dark theme and a new Add story editor with details beside the story.
+- **Recipient page for time capsules (web).** People receiving a capsule open it from a private link. Added late August 2026.

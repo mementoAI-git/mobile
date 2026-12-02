@@ -1,0 +1,152 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Memento Help Center",
+  "colors": {
+    "primary": "#E98246",
+    "light": "#E98246",
+    "dark": "#C9652B"
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "Start here",
+            "pages": [
+              "index",
+              "features/getting-started",
+              "features/platforms",
+              "features/navigation",
+              "status",
+              "glossary"
+            ]
+          },
+          {
+            "group": "Capture",
+            "pages": [
+              "features/overview",
+              "features/stories",
+              "features/story-editor",
+              "features/voice-recording",
+              "features/share-into-memento",
+              "features/search"
+            ]
+          },
+          {
+            "group": "Talk with Memento",
+            "pages": [
+              "features/chat",
+              "features/voice-calls",
+              "features/topics",
+              "features/digital-mind",
+              "features/how-memento-ai-works"
+            ]
+          },
+          {
+            "group": "Understand yourself",
+            "pages": [
+              "features/insights",
+              "features/enrichment-score",
+              "features/milestones",
+              "features/streaks"
+            ]
+          },
+          {
+            "group": "Share",
+            "pages": [
+              "features/sharing",
+              "features/people",
+              "features/capsules"
+            ]
+          },
+          {
+            "group": "Your account",
+            "pages": [
+              "features/settings",
+              "features/privacy-and-security",
+              "features/appearance",
+              "plans-and-pricing"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "How-to",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "how-to/create-an-account",
+              "how-to/finish-setting-up-memento",
+              "how-to/reset-your-password",
+              "how-to/turn-on-two-factor",
+              "how-to/edit-your-profile",
+              "how-to/change-the-app-theme"
+            ]
+          },
+          {
+            "group": "Stories",
+            "pages": [
+              "how-to/write-your-first-story",
+              "how-to/save-a-quick-note",
+              "how-to/record-a-story-with-your-voice",
+              "how-to/recover-a-recording",
+              "how-to/add-photos-and-files-to-a-story",
+              "how-to/edit-a-story",
+              "how-to/find-a-story",
+              "how-to/find-stories-from-a-day",
+              "how-to/change-who-can-see-a-story",
+              "how-to/delete-a-story",
+              "how-to/restore-a-deleted-story"
+            ]
+          },
+          {
+            "group": "Talk with Memento",
+            "pages": [
+              "how-to/answer-a-reflection-prompt",
+              "how-to/start-a-voice-call",
+              "how-to/change-the-ai-voice",
+              "how-to/turn-on-voice-narration",
+              "how-to/stop-recording-voice-calls",
+              "how-to/customise-your-digital-mind"
+            ]
+          },
+          {
+            "group": "Insights",
+            "pages": [
+              "how-to/see-where-an-insight-came-from",
+              "how-to/correct-or-forget-something-memento-learned",
+              "how-to/tell-memento-what-to-remember-or-forget",
+              "how-to/raise-your-enrichment-score"
+            ]
+          },
+          {
+            "group": "People and plans",
+            "pages": [
+              "how-to/invite-a-person",
+              "how-to/upgrade-to-pro",
+              "how-to/restore-purchases",
+              "how-to/cancel-your-plan",
+              "how-to/export-your-archive",
+              "how-to/delete-your-account"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Team",
+        "groups": [
+          {
+            "group": "Content team",
+            "pages": [
+              "brand-voice",
+              "whats-new"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -4,6 +4,8 @@ This document describes the design language, technical architecture, and impleme
 
 > 🧭 **The code is the source of truth.** Token values live in `src/constants/tokens.ts`, `src/constants/typography.ts` and `tailwind.config.ts`, and are enforced by the startup tests in `src/features/startup/` and the checks in `bun run verify`. If this document disagrees with the code or those checks, follow the code and update this document in the same change.
 
+> 📖 **Product docs live in `docs/product/`.** They describe the app for people using it (help center, marketing content). A change people can see (a new feature, a renamed label, a changed limit or price, something paused or removed) also updates the matching page there, `status.md` if the status changed, and a line in `whats-new.md`. Follow `docs/product/AGENTS.md`.
+
 > 🧰 **Skills live in `~/.codex/skills/<name>/SKILL.md`.** When someone names a skill (`/transitions-dev`, "use git-pr"), read it from there and follow it, even if your tool's own skill list doesn't show it. Run `ls ~/.codex/skills` to see them all; never say a skill doesn't exist without checking there.
 
 ---
