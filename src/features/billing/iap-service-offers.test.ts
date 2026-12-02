@@ -24,8 +24,10 @@ mock.module('expo-linking', () => ({ canOpenURL: async () => false, openURL: asy
 mock.module('expo-web-browser', () => ({ openBrowserAsync: async () => {} }));
 mock.module('@sentry/react-native', () => ({ captureMessage: () => {} }));
 mock.module('@/api/mutations', () => ({ post: async () => ({ data: { success: true } }) }));
+// Bun's module mocks outlive this file, so the fake must have every logger method: files
+// that run after it (the voice player calls logger.runtime) get this logger too.
 mock.module('@/lib/logger', () => ({
-  logger: { debug: () => {}, info: () => {}, warn: () => {}, error: () => {}, handledError },
+  logger: { debug: () => {}, info: () => {}, warn: () => {}, error: () => {}, runtime: () => {}, handledError },
 }));
 
 const { iapService } = await import('./iap-service');
