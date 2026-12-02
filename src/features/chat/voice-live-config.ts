@@ -10,7 +10,8 @@ import type { LiveConnectConfig, Modality } from '@google/genai/web';
  */
 const AUDIO_MODALITY: LiveConnectConfig['responseModalities'] = ['AUDIO' as Modality];
 
-export type VoiceLiveToken = {
+export type GeminiVoiceLiveToken = {
+  provider: 'gemini';
   token: string;
   /** Present when the call is limited (VOICE_MAX_CALL_MINUTES, or the free plan's monthly minutes). */
   callTime?: VoiceCallTime;
@@ -32,6 +33,25 @@ export type VoiceLiveToken = {
   /** Turn detection the API locked into the session. Undefined on older APIs. */
   turnDetection?: VoiceTurnDetection;
 };
+
+/** The API's answer for an OpenAI call: no token, a signed session ticket instead. */
+export type OpenAIVoiceLiveToken = {
+  provider: 'openai';
+  /** Handed back unchanged when the call opens. */
+  sessionTicket: string;
+  model: string;
+  voiceName: string;
+  greetingInstruction?: string;
+  memoryId?: string;
+  supportsVoiceTurns: boolean;
+  tools?: string[];
+  serverTools: string[];
+  speakerFullDuplex?: boolean;
+  callTime?: VoiceCallTime;
+  callTicket?: string;
+};
+
+export type VoiceLiveToken = GeminiVoiceLiveToken | OpenAIVoiceLiveToken;
 
 export type VoiceTurnDetection = {
   variant?: string;
@@ -60,6 +80,24 @@ function nonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
+function stringList(value: unknown, pattern?: RegExp): string[] | undefined {
+  return Array.isArray(value)
+    ? value.filter(
+        (item): item is string => typeof item === 'string' && (!pattern || pattern.test(item)),
+      )
+    : undefined;
+}
+
+/** For callers that only open Gemini sessions (they never ask for openai_live). */
+export function parseGeminiVoiceLiveToken(
+  data: unknown,
+  fallbackVoiceName: string,
+): GeminiVoiceLiveToken {
+  const parsed = parseVoiceLiveToken(data, fallbackVoiceName);
+  if (parsed.provider !== 'gemini') throw new Error('Voice session provider was not expected');
+  return parsed;
+}
+
 export function parseVoiceLiveToken(
   data: unknown,
   fallbackVoiceName: string,
@@ -67,7 +105,8 @@ export function parseVoiceLiveToken(
   const response = data && typeof data === 'object'
     ? data as Record<string, unknown>
     : {};
-  if (!nonEmptyString(response.token)) {
+  const openai = response.provider === 'openai';
+  if (!openai && !nonEmptyString(response.token)) {
     throw new Error('Voice session token was not returned');
   }
 
@@ -78,8 +117,38 @@ export function parseVoiceLiveToken(
     ? live.voice as Record<string, unknown>
     : {};
 
+  if (openai) {
+    if (!nonEmptyString(response.session_ticket)) {
+      throw new Error('Voice session ticket was not returned');
+    }
+    return {
+      provider: 'openai',
+      sessionTicket: response.session_ticket,
+      model: nonEmptyString(live.model) ? live.model : '',
+      voiceName: nonEmptyString(voice.name) ? voice.name : fallbackVoiceName,
+      greetingInstruction: nonEmptyString(response.greetingInstruction)
+        ? response.greetingInstruction
+        : undefined,
+      memoryId:
+        nonEmptyString(response.memoryId) && /^[0-9a-fA-F]{24}$/.test(response.memoryId)
+          ? response.memoryId
+          : undefined,
+      supportsVoiceTurns: nonEmptyString(response.promptVersion),
+      tools: stringList(response.tools),
+      serverTools: stringList(response.serverTools, /^[a-z_]{1,64}$/) ?? [],
+      speakerFullDuplex:
+        typeof response.speakerFullDuplex === 'boolean' ? response.speakerFullDuplex : undefined,
+      callTime: parseVoiceCallTime(response),
+      callTicket:
+        typeof response.call_ticket === 'string' && response.call_ticket
+          ? response.call_ticket
+          : undefined,
+    };
+  }
+
   return {
-    token: response.token,
+    provider: 'gemini',
+    token: response.token as string,
     model: nonEmptyString(live.model) ? live.model : LEGACY_LIVE_MODEL,
     voiceName: nonEmptyString(voice.name) ? voice.name : fallbackVoiceName,
     systemInstruction: nonEmptyString(response.systemInstruction)

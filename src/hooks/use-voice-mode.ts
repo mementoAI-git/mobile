@@ -28,8 +28,8 @@ import {
 } from '@/features/chat/voice-entitlement';
 import {
   buildGeminiLiveConfig,
-  parseVoiceLiveToken,
-  type VoiceLiveToken,
+  parseGeminiVoiceLiveToken,
+  type GeminiVoiceLiveToken as VoiceLiveToken,
 } from '@/features/chat/voice-live-config';
 import {
   summarizeVoiceServerMessage,
@@ -1132,7 +1132,7 @@ export function useVoiceMode({
               }),
               { timeout: VOICE_TOKEN_TIMEOUT_MS, headers: currentDigitalMindHeaders() },
             );
-            const liveToken = parseVoiceLiveToken(
+            const liveToken = parseGeminiVoiceLiveToken(
               tokenResponse.data,
               voiceName ?? 'Fenrir',
             );
@@ -1324,7 +1324,7 @@ export function useVoiceMode({
         try {
           const response = (await token) as Awaited<ReturnType<typeof fetchVoiceToken>>;
           if (cancelled()) return;
-          const liveToken = parseVoiceLiveToken(response.data, name ?? 'Fenrir');
+          const liveToken = parseGeminiVoiceLiveToken(response.data, name ?? 'Fenrir');
           const buffer = new VoiceMessageBuffer<LiveServerMessage>();
           const opened = await openLiveSession(liveToken, {
             activateNow: false,
@@ -1675,7 +1675,7 @@ export function useVoiceMode({
           ReturnType<typeof fetchVoiceToken>
         >;
         if (callEnded()) return;
-        liveToken = parseVoiceLiveToken(tokenResponse.data, voiceName ?? 'Fenrir');
+        liveToken = parseGeminiVoiceLiveToken(tokenResponse.data, voiceName ?? 'Fenrir');
       }
       latencyRef.current?.mark('token');
       liveModelRef.current = liveToken.model;

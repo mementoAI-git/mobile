@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   buildGeminiLiveConfig,
+  parseGeminiVoiceLiveToken,
   parseVoiceLiveToken,
 } from './voice-live-config';
 
@@ -13,6 +14,7 @@ describe('voice Live configuration', () => {
         voice: { id: 'denver', name: 'Fenrir', provider: 'gemini' },
       },
     }, 'Aoede')).toEqual({
+      provider: 'gemini',
       token: 'ephemeral',
       model: 'gemini-3.8-live',
       supportsVoiceTurns: false,
@@ -23,6 +25,7 @@ describe('voice Live configuration', () => {
 
   test('uses the one-release compatibility model for an older API response', () => {
     expect(parseVoiceLiveToken({ token: 'ephemeral' }, 'Aoede')).toEqual({
+      provider: 'gemini',
       token: 'ephemeral',
       model: 'gemini-2.5-flash-native-audio-preview-09-2025',
       voiceName: 'Aoede',
@@ -78,7 +81,7 @@ describe('voice Live configuration', () => {
   });
 
   test('parses systemInstruction from ephemeral token payload', () => {
-    const parsed = parseVoiceLiveToken({
+    const parsed = parseGeminiVoiceLiveToken({
       token: 'ephemeral',
       systemInstruction: 'HOST CONTEXT: Avery likes classical music and coffee.',
     }, 'Aoede');
@@ -99,7 +102,7 @@ describe('voice Live configuration', () => {
 
   test('parses the turn detection the API locked into the session', () => {
     expect(
-      parseVoiceLiveToken(
+      parseGeminiVoiceLiveToken(
         {
           token: 't',
           turnDetection: { variant: 'silence-800', silenceDurationMs: 800, prefixPaddingMs: 200 },
@@ -108,10 +111,10 @@ describe('voice Live configuration', () => {
       ).turnDetection,
     ).toEqual({ variant: 'silence-800', silenceDurationMs: 800, prefixPaddingMs: 200 });
     expect(
-      parseVoiceLiveToken({ token: 't', turnDetection: { silenceDurationMs: 'x' } }, 'Fenrir')
+      parseGeminiVoiceLiveToken({ token: 't', turnDetection: { silenceDurationMs: 'x' } }, 'Fenrir')
         .turnDetection,
     ).toEqual({ variant: undefined, silenceDurationMs: undefined, prefixPaddingMs: undefined });
-    expect(parseVoiceLiveToken({ token: 't' }, 'Fenrir').turnDetection).toBeUndefined();
+    expect(parseGeminiVoiceLiveToken({ token: 't' }, 'Fenrir').turnDetection).toBeUndefined();
   });
 
   test('lists the server tools to forward, dropping malformed names', () => {
@@ -124,5 +127,46 @@ describe('voice Live configuration', () => {
     );
     expect(token.serverTools).toEqual(['update_profile', 'open_story']);
   });
-});
 
+  test('parses an openai answer with its session ticket', () => {
+    const parsed = parseVoiceLiveToken(
+      {
+        provider: 'openai',
+        session_ticket: 'ticket.sig',
+        greetingInstruction: 'Greet Sam.',
+        memoryId: '64b000000000000000000001',
+        promptVersion: 'v1',
+        tools: ['search_memories'],
+        serverTools: ['create_note', 'Bad Name'],
+        live: { model: 'gpt-live', voice: { name: 'marin' } },
+        call_ticket: 'call.sig',
+        call_seconds_left: 120,
+        call_limit_reason: 'free_monthly',
+      },
+      'Fenrir',
+    );
+
+    expect(parsed).toEqual({
+      provider: 'openai',
+      sessionTicket: 'ticket.sig',
+      model: 'gpt-live',
+      voiceName: 'marin',
+      greetingInstruction: 'Greet Sam.',
+      memoryId: '64b000000000000000000001',
+      supportsVoiceTurns: true,
+      tools: ['search_memories'],
+      serverTools: ['create_note'],
+      speakerFullDuplex: undefined,
+      callTime: { ticket: 'call.sig', secondsLeft: 120, reason: 'free_monthly' },
+      callTicket: 'call.sig',
+    });
+    expect(() => parseVoiceLiveToken({ provider: 'openai' }, 'x')).toThrow(
+      'Voice session ticket was not returned',
+    );
+  });
+
+  test('treats an answer without provider as gemini', () => {
+    const parsed = parseVoiceLiveToken({ token: 'auth_tokens/abc' }, 'Fenrir');
+    expect(parsed.provider).toBe('gemini');
+  });
+});
