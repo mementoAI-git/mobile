@@ -129,6 +129,7 @@ export function BackgroundMusicProvider({ children }: { children: React.ReactNod
           cacheDirectory: FileSystem.cacheDirectory,
           getInfo: FileSystem.getInfoAsync,
           download: FileSystem.downloadAsync,
+          remove: (file) => FileSystem.deleteAsync(file, { idempotent: true }),
         });
         if (request !== loadRequestRef.current) return;
 
@@ -143,7 +144,7 @@ export function BackgroundMusicProvider({ children }: { children: React.ReactNod
       } catch (err) {
         if (request !== loadRequestRef.current) return;
         logger.handledError('Could not start background music track', err);
-        toast('This background track needs a connection the first time you play it.', 'info');
+        toast('This track isn’t available right now. Try again in a moment.', 'info');
         setIsPlaying(false);
       } finally {
         if (request === loadRequestRef.current) setIsLoading(false);

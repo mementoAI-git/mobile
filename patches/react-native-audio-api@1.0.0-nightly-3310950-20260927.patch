@@ -1,6 +1,39 @@
 diff --git a/node_modules/react-native-audio-api/.bun-tag-8441ed0afb27807c b/.bun-tag-8441ed0afb27807c
 new file mode 100644
 index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/node_modules/react-native-audio-api/.bun-tag-8f25dde40a59ab1f b/.bun-tag-8f25dde40a59ab1f
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/android/src/main/cpp/audioapi/android/AndroidDecoding.cpp b/android/src/main/cpp/audioapi/android/AndroidDecoding.cpp
+index 384f721d845a08f99925d38e00fb3f2779f2fe8f..22ce4559019e9cac426e0f0b9b8cc3103fa4c672 100644
+--- a/android/src/main/cpp/audioapi/android/AndroidDecoding.cpp
++++ b/android/src/main/cpp/audioapi/android/AndroidDecoding.cpp
+@@ -476,8 +476,23 @@ decoding::DecoderResult AndroidDecoder::open(const decoding::LocalFileSource &so
+     return Err("AndroidDecoder::open: AMediaExtractor_new failed");
+   }
+ 
+-  if (AMediaExtractor_setDataSource(state->extractor.get(), source.path.c_str()) != AMEDIA_OK) {
+-    return Err("AndroidDecoder::open setDataSource failed");
++  // Open local files through a file descriptor. AMediaExtractor_setDataSource treats the
++  // path as a URI and needs the media HTTP service, which fails in app processes on some
++  // devices ("can't create http service"), so every local file failed to open.
++  const std::string path =
++      source.path.starts_with("file://") ? source.path.substr(7) : source.path;
++  state->tempFile.reset(fopen(path.c_str(), "rb"));
++  if (state->tempFile == nullptr) {
++    return Err("AndroidDecoder::open: cannot open file");
++  }
++  if (fseeko(state->tempFile.get(), 0, SEEK_END) != 0) {
++    return Err("AndroidDecoder::open: cannot read file size");
++  }
++  const off64_t fileSize = ftello(state->tempFile.get());
++  const int fd = fileno(state->tempFile.get());
++  if (fileSize <= 0 || fd < 0 ||
++      AMediaExtractor_setDataSourceFd(state->extractor.get(), fd, 0, fileSize) != AMEDIA_OK) {
++    return Err("AndroidDecoder::open setDataSourceFd failed");
+   }
+ 
+   return finishOpeningDecoder(std::move(state), source.sampleRate);
 diff --git a/android/src/main/java/com/swmansion/audioapi/system/notification/RecordingNotification.kt b/android/src/main/java/com/swmansion/audioapi/system/notification/RecordingNotification.kt
 index ca97de44b65d74c8f88a2f57e2fd6535ed0906ba..0dae66d0795e2ac7809101921d987576b095453d 100644
 --- a/android/src/main/java/com/swmansion/audioapi/system/notification/RecordingNotification.kt
