@@ -11,11 +11,12 @@ describe('resolveBackgroundTrackUri', () => {
       getInfo: async () => ({ exists: true }),
       download: async () => {
         downloads += 1;
-        return { uri: 'file:///cache/unexpected.mp3' };
+        return { uri: 'file:///cache/unexpected.mp3', status: 200 };
       },
+      remove: async () => {},
     });
 
-    expect(uri).toBe('file:///cache/memento-background-moonlight-v1.mp3');
+    expect(uri).toBe('file:///cache/memento-background-moonlight-v2.mp3');
     expect(downloads).toBe(0);
   });
 
@@ -27,13 +28,14 @@ describe('resolveBackgroundTrackUri', () => {
       getInfo: async () => ({ exists: false }),
       download: async (remoteUrl, destination) => {
         requests.push([remoteUrl, destination]);
-        return { uri: destination };
+        return { uri: destination, status: 200 };
       },
+      remove: async () => {},
     });
 
-    expect(uri).toBe('file:///cache/memento-background-seawaves-v1.mp3');
+    expect(uri).toBe('file:///cache/memento-background-seawaves-v2.mp3');
     expect(requests).toEqual([
-      [track.remoteUrl!, 'file:///cache/memento-background-seawaves-v1.mp3'],
+      [track.remoteUrl!, 'file:///cache/memento-background-seawaves-v2.mp3'],
     ]);
   });
 
@@ -42,8 +44,37 @@ describe('resolveBackgroundTrackUri', () => {
       resolveBackgroundTrackUri(getBackgroundTrack('none'), {
         cacheDirectory: 'file:///cache/',
         getInfo: async () => ({ exists: false }),
-        download: async () => ({ uri: 'file:///cache/none.mp3' }),
+        download: async () => ({ uri: 'file:///cache/none.mp3', status: 200 }),
+        remove: async () => {},
       }),
     ).rejects.toThrow('This background track is unavailable right now.');
+  });
+
+  // A gate page, an outage or a CDN error must never be cached as the song: it would
+  // "play" silently from then on.
+  test.each([401, 404, 500, 503])('throws away a %i response instead of caching it', async (status) => {
+    const removed: string[] = [];
+    await expect(
+      resolveBackgroundTrackUri(getBackgroundTrack('moonlight'), {
+        cacheDirectory: 'file:///cache/',
+        getInfo: async () => ({ exists: false }),
+        download: async (_remoteUrl, destination) => ({ uri: destination, status }),
+        remove: async (uri) => { removed.push(uri); },
+      }),
+    ).rejects.toThrow('This background track is unavailable right now.');
+    expect(removed).toEqual(['file:///cache/memento-background-moonlight-v2.mp3']);
+  });
+
+  test('throws away a web page served in place of the track', async () => {
+    const removed: string[] = [];
+    await expect(
+      resolveBackgroundTrackUri(getBackgroundTrack('moonlight'), {
+        cacheDirectory: 'file:///cache/',
+        getInfo: async () => ({ exists: false }),
+        download: async (_remoteUrl, destination) => ({ uri: destination, status: 200, mimeType: 'text/html' }),
+        remove: async (uri) => { removed.push(uri); },
+      }),
+    ).rejects.toThrow('This background track is unavailable right now.');
+    expect(removed).toEqual(['file:///cache/memento-background-moonlight-v2.mp3']);
   });
 });

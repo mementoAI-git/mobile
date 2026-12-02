@@ -11,7 +11,8 @@ export interface BackgroundTrack {
   remoteUrl?: string;
 }
 
-export const BACKGROUND_MUSIC_CACHE_VERSION = 'v1';
+/** v2: v1 could have cached an error page in place of the track, so those copies are skipped. */
+export const BACKGROUND_MUSIC_CACHE_VERSION = 'v2';
 
 const backgroundTrackUrl = (filename: string) =>
   `${WEB_BASE_URL}/audio/${filename}?v=${BACKGROUND_MUSIC_CACHE_VERSION}`;
