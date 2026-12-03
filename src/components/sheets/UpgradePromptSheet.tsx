@@ -39,7 +39,7 @@ type Plan = 'annual' | 'monthly';
 
 /** What Pro adds (web `plan-catalog.ts` PRO_FEATURES), written out for the paywall. */
 const PRO_BENEFITS = [
-  { Icon: AudioLines, text: 'Talk to your memories by voice' },
+  { Icon: AudioLines, text: 'More time to talk with Memento by voice' },
   { Icon: HardDrive, text: '10 GB for photos, videos and recordings' },
   { Icon: BookHeart, text: 'Everything in the Free plan' },
 ] as const;

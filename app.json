@@ -114,6 +114,15 @@
       "./plugins/with-extension-react-native-path",
       "./plugins/with-storekit-config",
       "./plugins/with-audio-api-ffmpeg-disabled",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ],
       "expo-router",
       [
         "expo-secure-store",
@@ -190,6 +199,13 @@
             "mediaPlayback",
             "microphone"
           ]
+        }
+      ],
+      [
+        "@config-plugins/react-native-webrtc",
+        {
+          "cameraPermission": "Allow Memento to access your camera to capture photos and videos for your memories.",
+          "microphonePermission": "Memento uses the microphone for voice calls with your AI companion and for recording stories."
         }
       ],
       "expo-image",

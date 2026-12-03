@@ -7,12 +7,14 @@ import Bookmark from 'lucide-react-native/icons/bookmark';
 import BookmarkX from 'lucide-react-native/icons/bookmark-x';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import Trash2 from 'lucide-react-native/icons/trash';
+import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
 import type { LucideIcon } from 'lucide-react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { TYPE } from '@/constants/typography';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useStoryActions } from '@/hooks/use-story-actions';
 import { SHEET_GROUP_GAP, SHEET_SECTION_GAP } from '@/features/layout/sheet-safe-area';
+import { DELETE_PERMANENTLY_MESSAGE, MOVE_TO_DELETED_MESSAGE } from '@/features/memories/story-recovery';
 import type { IMemory } from '@/types';
 import { SheetHeader } from './SheetHeader';
 
@@ -50,7 +52,8 @@ function Row({ icon: Icon, label, onPress, destructive = false, divider = false,
 /**
  * The story's ••• on Android (iOS uses the system menu, StoryActionsButton.ios.tsx): one
  * grouped tray of quick actions, Edit details (who can see it, tags), and Delete in its
- * own group with a confirmation. Nothing here needs saving, so there is no ✓.
+ * own group with a confirmation. A story in Deleted offers Restore and Delete permanently.
+ * Nothing here needs saving, so there is no ✓.
  */
 export function MemoryActionsSheet({ memory, onClose }: Props) {
   const colors = useThemeColors();
@@ -71,23 +74,47 @@ export function MemoryActionsSheet({ memory, onClose }: Props) {
   const tray = { borderRadius: 16, backgroundColor: colors.fillWeak, overflow: 'hidden' as const };
 
   if (confirmingDelete) {
+    const permanently = actions.inDeleted;
+    const confirmLabel = permanently ? 'Delete permanently' : 'Delete story';
     return (
       <View style={{ gap: SHEET_GROUP_GAP }}>
-        <SheetHeader title="Delete this story?" onClose={() => setConfirmingDelete(false)} closeLabel="Keep the story" />
+        <SheetHeader
+          title={permanently ? 'Delete this story for good?' : 'Delete this story?'}
+          onClose={() => setConfirmingDelete(false)}
+          closeLabel="Keep the story"
+        />
         <Text style={[TYPE.body, { color: colors.textBase }]}>
-          {memory.title?.trim() ? `“${memory.title.trim()}” will be deleted. ` : ''}This can’t be undone.
+          {memory.title?.trim() ? `“${memory.title.trim()}”: ` : ''}{permanently ? DELETE_PERMANENTLY_MESSAGE : MOVE_TO_DELETED_MESSAGE}
         </Text>
         <View style={tray}>
           <TouchableOpacity
-            onPress={() => actions.deleteStory(() => close())}
+            onPress={() => (permanently ? actions.deletePermanently : actions.deleteStory)(() => close())}
             disabled={actions.isDeleting}
             activeOpacity={0.7}
             accessibilityRole="button"
-            accessibilityLabel="Delete story"
+            accessibilityLabel={confirmLabel}
             style={{ minHeight: 52, alignItems: 'center', justifyContent: 'center' }}
           >
-            {actions.isDeleting ? <ActivityIndicator color={colors.error} /> : <Text style={[TYPE.button, { color: colors.error }]}>Delete story</Text>}
+            {actions.isDeleting ? <ActivityIndicator color={colors.error} /> : <Text style={[TYPE.button, { color: colors.error }]}>{confirmLabel}</Text>}
           </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
+
+  const askToDelete = () => { void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); setConfirmingDelete(true); };
+
+  if (actions.inDeleted) {
+    return (
+      <View style={{ gap: SHEET_GROUP_GAP }}>
+        <SheetHeader title={memory.title?.trim() || 'Story options'} onClose={() => close()} closeLabel="Close story options" />
+        <View style={{ gap: SHEET_SECTION_GAP }}>
+          <View style={tray}>
+            <Row icon={RotateCcw} label="Restore story" disabled={actions.isRestoring} onPress={() => actions.restore(() => close())} />
+          </View>
+          <View style={tray}>
+            <Row icon={Trash2} label="Delete permanently" destructive onPress={askToDelete} />
+          </View>
         </View>
       </View>
     );
@@ -106,12 +133,7 @@ export function MemoryActionsSheet({ memory, onClose }: Props) {
           <Row icon={SlidersHorizontal} label="Edit details" onPress={editDetails} />
         </View>
         <View style={tray}>
-          <Row
-            icon={Trash2}
-            label="Delete story"
-            destructive
-            onPress={() => { void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); setConfirmingDelete(true); }}
-          />
+          <Row icon={Trash2} label="Delete story" destructive onPress={askToDelete} />
         </View>
       </View>
     </View>

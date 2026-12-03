@@ -22,7 +22,7 @@ describe('Gemini voice provider contract', () => {
   test('uses the API live contract and handles server interruption', async () => {
     const source = await Bun.file(new URL('../../hooks/use-voice-mode.ts', import.meta.url)).text();
 
-    expect(source).toContain('parseVoiceLiveToken');
+    expect(source).toContain('parseGeminiVoiceLiveToken');
     expect(source).toContain('buildGeminiLiveConfig');
     expect(source).toContain("effect.type === 'interrupted'");
     // Engine is the sole epoch owner — nextEpoch() is called, then interruptOutput(newEpoch)

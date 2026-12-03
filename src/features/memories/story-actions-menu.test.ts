@@ -13,7 +13,18 @@ describe('story ••• menu', () => {
     expect(menu).toContain('<ConfirmationDialog');
     // Delete only asks; the confirmation's destructive button deletes.
     expect(menu).toContain('setConfirmingDelete(true)');
-    expect(menu).toContain('actions.deleteStory()');
+    expect(menu).toContain('(permanently ? actions.deletePermanently : actions.deleteStory)()');
+  });
+
+  test('a story in Deleted offers Restore and Delete permanently on iOS and Android', () => {
+    const menu = read('src/components/memory/StoryActionsButton.ios.tsx');
+    expect(menu).toContain('"Restore Story"');
+    expect(menu).toContain('"Delete Permanently"');
+    const sheet = read('src/components/sheets/MemoryActionsSheet.tsx');
+    expect(sheet).toContain('"Restore story"');
+    expect(sheet).toContain('"Delete permanently"');
+    // Neither says a first delete can't be undone: it goes to Deleted.
+    for (const source of [menu, sheet]) expect(source).toContain('MOVE_TO_DELETED_MESSAGE');
   });
 
   test('every story card and the story page use it', () => {

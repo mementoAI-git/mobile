@@ -25,7 +25,21 @@ export type EphemeralTokenParams = {
   timeZone?: string | null;
   /** When the call has a time limit: the ticket from its first token. */
   callTicket?: string | null;
+  /**
+   * The client's id for this call. Sent with `openai_live` (the API requires it
+   * when it answers with OpenAI); without it the build asks for Gemini only.
+   */
+  callId?: string | null;
+  /** Whether this call is being recorded (sent as record=1). */
+  record?: boolean;
 };
+
+export const OPENAI_LIVE_CAPABILITY = 'openai_live';
+
+/** On unless EXPO_PUBLIC_VOICE_OPENAI is 'false'. Read per request so tests can flip it. */
+export function openaiVoiceEnabled(): boolean {
+  return process.env.EXPO_PUBLIC_VOICE_OPENAI !== 'false';
+}
 
 export function deviceTimeZone(): string | undefined {
   try {
@@ -41,7 +55,16 @@ export function buildEphemeralTokenUrl(base: string, params: EphemeralTokenParam
   if (params.resumeHandle) search.set('resume_handle', params.resumeHandle);
   if (params.callTicket) search.set('call_ticket', params.callTicket);
   if (params.deviceModel) search.set('device_model', params.deviceModel);
-  if (params.capabilities?.length) search.set('capabilities', params.capabilities.join(','));
+  const wantsOpenai = Boolean(params.callId) && openaiVoiceEnabled();
+  const capabilities = [
+    ...(params.capabilities ?? []),
+    ...(wantsOpenai && !params.capabilities?.includes(OPENAI_LIVE_CAPABILITY)
+      ? [OPENAI_LIVE_CAPABILITY]
+      : []),
+  ];
+  if (capabilities.length) search.set('capabilities', capabilities.join(','));
+  if (params.callId) search.set('call_id', params.callId);
+  if (params.record) search.set('record', '1');
   // The host's own date and weekday, for "next Friday" and "this morning".
   const timeZone = params.timeZone === undefined ? deviceTimeZone() : params.timeZone;
   if (timeZone) search.set('timezone', timeZone);

@@ -218,7 +218,7 @@ export function getPlanState(input: PlanStateInput): PlanState {
   return withRequestState(resolvePlanState(input), input.loading, input.error);
 }
 
-export const PRO_PRICES = { monthly: 9.99, annual: 79 } as const;
+export const PRO_PRICES = { monthly: 9.99, annual: 94.99 } as const;
 
 /** Web `plan-catalog.ts` feature lists. */
 export const FREE_FEATURES = [
@@ -226,9 +226,10 @@ export const FREE_FEATURES = [
   'Core chat and memories',
   'Memory insights',
   'Standard uploads and storage (200 MB)',
+  'Voice mode (60 minutes a month)',
 ] as const;
 export const PRO_FEATURES = [
   'Everything in Free',
-  'Voice mode conversations',
+  'More voice mode time',
   'Bigger storage (10 GB)',
 ] as const;

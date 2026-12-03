@@ -168,13 +168,35 @@ export function useRemoveMemoryFile(memoryId: string) {
   });
 }
 
+/** Removes a story that is already in Deleted for good (the API refuses it otherwise). */
+export function usePermanentlyDeleteMemory() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      del(endpoint.memory.replace(':id', id), { data: { delete_permanently: true } }),
+    onMutate: async (id) => {
+      const snapshot = await snapshotStoryCaches(queryClient, id);
+      patchStoryEverywhere(queryClient, id, () => null);
+      return { snapshot };
+    },
+    onError: (_error, _id, context) => {
+      restoreStoryCaches(queryClient, context?.snapshot);
+    },
+    onSuccess: (_res, id) => {
+      invalidateMemoryQueries(queryClient);
+      queryClient.removeQueries({ queryKey: queryKeys.memory(id) });
+    },
+  });
+}
+
 export function useRestoreMemory() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) =>
       post(endpoint.restoreMemory.replace(':id', id)),
-    onSuccess: () => {
+    onSuccess: (_res, id) => {
       invalidateMemoryQueries(queryClient);
+      queryClient.invalidateQueries({ queryKey: queryKeys.memory(id) });
     },
   });
 }
