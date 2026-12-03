@@ -1586,6 +1586,12 @@ export function useVoiceMode({
         onCaption,
         onConnected,
         onEnded,
+        // Transcript text stays out of release logs.
+        log: (event) =>
+          logger.runtime(
+            `[VoiceMode] OpenAI ${event.type}`,
+            event.type === 'turn' && !__DEV__ ? { ...event, text: undefined } : event,
+          ),
       });
       if (isMutedRef.current) entry.call.setMuted(true);
     },

@@ -10,6 +10,7 @@ import {
   OPENAI_VOICE_FAILURE_MESSAGE,
   pollVoiceCallEnded,
   startOpenAiVoiceCall,
+  type OpenAiCallLogEvent,
   type OpenAiVoiceCallOptions,
 } from './openai-voice-call';
 import type { OpenAIVoiceLiveToken } from './voice-live-config';
@@ -316,6 +317,137 @@ describe('startOpenAiVoiceCall', () => {
     const { sessions } = setup({ post: async () => ({ data: {} }) });
 
     await expect(sessions[0].options.startSession('offer')).rejects.toThrow();
+  });
+});
+
+describe('startOpenAiVoiceCall logging', () => {
+  function logged(overrides: Partial<OpenAiVoiceCallOptions> = {}) {
+    let clock = 1_000;
+    const events: OpenAiCallLogEvent[] = [];
+    const rig = setup({ now: () => clock, log: (event) => events.push(event), ...overrides });
+    return { ...rig, events, advance: (ms: number) => (clock += ms) };
+  }
+
+  test('logs when the call connects', () => {
+    const { sessions, events, advance } = logged();
+
+    advance(800);
+    sessions[0].emit({ type: 'connected' });
+
+    expect(events).toEqual([{ type: 'connected', afterMs: 800, reconnect: false }]);
+  });
+
+  test('logs each turn when the speaker changes, with the reply delay', () => {
+    const { sessions, events, advance } = logged();
+    sessions[0].emit({ type: 'connected' });
+
+    advance(1_000);
+    sessions[0].emit({ type: 'user-transcript', delta: 'I went ' });
+    advance(500);
+    sessions[0].emit({ type: 'user-transcript', delta: 'for a walk.' });
+    advance(700);
+    sessions[0].emit({ type: 'assistant-transcript', delta: 'Lovely' });
+    advance(1_200);
+    sessions[0].emit({ type: 'assistant-transcript', delta: ', where?' });
+    advance(300);
+    sessions[0].emit({ type: 'user-transcript', delta: 'By the river.' });
+
+    expect(events.filter((e) => e.type === 'turn')).toEqual([
+      { type: 'turn', role: 'user', text: 'I went for a walk.', chars: 18, atMs: 1_000, durationMs: 500 },
+      {
+        type: 'turn',
+        role: 'ai',
+        text: 'Lovely, where?',
+        chars: 14,
+        atMs: 2_200,
+        durationMs: 1_200,
+        replyAfterMs: 700,
+      },
+    ]);
+  });
+
+  test('logs tool calls with where they ran and whether they worked', async () => {
+    const { sessions, events } = logged({
+      deviceTools: {
+        look_at_screen: () => 'You are on Stories.',
+        press_button: () => {
+          throw new Error('gone');
+        },
+      },
+    });
+
+    sessions[0].emit({ type: 'tool-call', id: 'fc_1', name: 'look_at_screen', args: {} });
+    sessions[0].emit({ type: 'tool-call', id: 'fc_2', name: 'press_button', args: {} });
+    sessions[0].emit({ type: 'tool-call', id: 'fc_3', name: 'end_call', args: {} });
+    sessions[0].emit({ type: 'tool-call', id: 'fc_4', name: 'update_profile', args: {} });
+    await flush();
+
+    const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
+    expect(events.flatMap((e) => (e.type === 'tool' ? [e] : [])).sort(byName)).toEqual([
+      { type: 'tool', name: 'end_call', runsOn: 'phone', ok: false },
+      { type: 'tool', name: 'look_at_screen', runsOn: 'phone', ok: true },
+      { type: 'tool', name: 'press_button', runsOn: 'phone', ok: false },
+      { type: 'tool', name: 'update_profile', runsOn: 'server', ok: true },
+    ]);
+  });
+
+  test('hanging up flushes the last turn and logs a summary', () => {
+    const { call, sessions, events, advance } = logged();
+    sessions[0].emit({ type: 'connected' });
+    advance(1_000);
+    sessions[0].emit({ type: 'user-transcript', delta: 'Hi' });
+    advance(600);
+    sessions[0].emit({ type: 'assistant-transcript', delta: 'Hello!' });
+    sessions[0].emit({ type: 'tool-call', id: 'fc_1', name: 'look_at_screen', args: {} });
+    advance(2_000);
+
+    call.hangUp();
+    call.hangUp();
+
+    expect(events.at(-2)).toMatchObject({ type: 'turn', role: 'ai', text: 'Hello!' });
+    expect(events.at(-1)).toEqual({
+      type: 'summary',
+      endedBy: 'app',
+      reason: 'close_requested',
+      connected: true,
+      durationMs: 3_600,
+      userTurns: 1,
+      aiTurns: 1,
+      userChars: 2,
+      aiChars: 6,
+      replyAfterMs: [600],
+      tools: ['look_at_screen'],
+      reconnects: 0,
+    });
+    expect(events.filter((e) => e.type === 'summary')).toHaveLength(1);
+  });
+
+  test('the provider ending the call logs a summary with its reason', () => {
+    const { sessions, events } = logged();
+
+    sessions[0].emit({ type: 'closed', reason: 'remote_hangup' });
+
+    expect(events.at(-1)).toMatchObject({
+      type: 'summary',
+      endedBy: 'provider',
+      reason: 'remote_hangup',
+      connected: false,
+      durationMs: null,
+    });
+  });
+
+  test('a reconnect is logged and counted, not summarised', async () => {
+    const { sessions, events } = logged();
+    sessions[0].emit({ type: 'connected' });
+
+    sessions[0].emit({ type: 'closed', reason: 'connection_lost' });
+    await flush();
+    sessions[1].emit({ type: 'connected' });
+    sessions[1].emit({ type: 'closed', reason: 'remote_hangup' });
+
+    expect(events.map((e) => e.type)).toEqual(['connected', 'reconnecting', 'connected', 'summary']);
+    expect(events[2]).toMatchObject({ reconnect: true });
+    expect(events[3]).toMatchObject({ reconnects: 1, reason: 'remote_hangup' });
   });
 });
 
