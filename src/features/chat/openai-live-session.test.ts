@@ -187,6 +187,62 @@ describe('createOpenAiLiveSession', () => {
     ]);
   });
 
+  test('reports delegated tasks: start, tools and answer', async () => {
+    const { rtc, session, effects } = setup();
+    await session.connect();
+    rtc.openChannel();
+
+    rtc.message({
+      type: 'session.delegation.created',
+      offset_ms: 16200,
+      delegation: { id: 'd1', type: 'delegation', target: 'responses' },
+    });
+    rtc.message({
+      type: 'response.event',
+      delegation_id: 'd1',
+      event: {
+        type: 'response.output_item.done',
+        item: { type: 'function_call', call_id: 'call_1', name: 'type_text', arguments: '{}' },
+      },
+    });
+    rtc.message({
+      type: 'response.event',
+      delegation_id: 'd1',
+      event: { type: 'response.output_item.done', item: { type: 'message' } },
+    });
+
+    expect(effects.slice(1)).toEqual([
+      { type: 'task-started', id: 'd1', offsetMs: 16200 },
+      { type: 'task-tool', id: 'd1', name: 'type_text' },
+      { type: 'tool-call', id: 'call_1', name: 'type_text', args: {} },
+      { type: 'task-answered', id: 'd1' },
+    ]);
+  });
+
+  test('reports GPT-Live error events', async () => {
+    const { rtc, session, effects } = setup();
+    await session.connect();
+    rtc.openChannel();
+
+    rtc.message({
+      type: 'error',
+      error: {
+        type: 'invalid_request_error',
+        code: 'missing_required_parameter',
+        message: "Missing required parameter: 'delegation_id'.",
+        param: 'delegation_id',
+      },
+    });
+
+    expect(effects.slice(1)).toEqual([
+      {
+        type: 'provider-error',
+        code: 'missing_required_parameter',
+        message: "Missing required parameter: 'delegation_id'.",
+      },
+    ]);
+  });
+
   test('sends function output then response.create', async () => {
     const { rtc, session } = setup();
     await session.connect();
