@@ -44,4 +44,33 @@ describe('buildEphemeralTokenUrl', () => {
       'search_memories,call_actions,server_tools,screen_control,screen_fields',
     );
   });
+
+  test('adds openai_live, call_id and record', () => {
+    const url = buildEphemeralTokenUrl('/ai/ephemeral-token', {
+      capabilities: ['search_memories'],
+      callId: 'call-1',
+      record: true,
+      timeZone: null,
+    });
+    const params = new URL(`https://x${url}`).searchParams;
+    expect(params.get('capabilities')).toBe('search_memories,openai_live');
+    expect(params.get('call_id')).toBe('call-1');
+    expect(params.get('record')).toBe('1');
+  });
+
+  test('leaves openai_live out when EXPO_PUBLIC_VOICE_OPENAI is false', () => {
+    const before = process.env.EXPO_PUBLIC_VOICE_OPENAI;
+    process.env.EXPO_PUBLIC_VOICE_OPENAI = 'false';
+    try {
+      const url = buildEphemeralTokenUrl('/ai/ephemeral-token', {
+        capabilities: ['search_memories'],
+        callId: 'call-1',
+        timeZone: null,
+      });
+      expect(new URL(`https://x${url}`).searchParams.get('capabilities')).toBe('search_memories');
+    } finally {
+      if (before === undefined) delete process.env.EXPO_PUBLIC_VOICE_OPENAI;
+      else process.env.EXPO_PUBLIC_VOICE_OPENAI = before;
+    }
+  });
 });
