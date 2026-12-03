@@ -23,7 +23,7 @@ import { PlanSummaryBanner } from '@/components/subscription/PlanSummaryBanner';
 import { ProPlanCard } from '@/components/subscription/ProPlanCard';
 import type { ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
-import { billingProviderName } from '@/features/billing/plan-state';
+import { storePaymentCopy } from '@/features/billing/plan-state';
 import { canRedeemPromoCode } from '@/features/billing/promo-visibility';
 import { getStoragePresentation } from '@/features/settings/billing-storage';
 import { useBillingSettingsLogic } from '@/hooks/use-billing-settings-logic';
@@ -44,6 +44,7 @@ export default function BillingSettingsScreen() {
   } = useBillingSettingsLogic();
 
   const storage = getStoragePresentation(usage ?? DEFAULT_USAGE, isProOrAbove);
+  const payment = storeBilled ? storePaymentCopy(summary?.provider === 'google' ? 'google' : 'apple', Platform.OS) : null;
   const handleBack = useCallback(() => {
     Haptics.selectionAsync();
     if (router.canGoBack()) router.back();
@@ -87,21 +88,21 @@ export default function BillingSettingsScreen() {
             )}
             <BillingStorageCard storage={storage} />
 
-            {storeBilled ? (
+            {payment ? (
               <View style={styles.card}>
                 <Text style={[TYPE.bodyStrong, { color: COLORS.textStrong }]}>Payment details</Text>
-                <Text style={[TYPE.bodySmall, { color: COLORS.textBase, marginTop: 4 }]}>
-                  {`Your payment details are managed in ${billingProviderName(summary?.provider)}.`}
-                </Text>
-                <Button
-                  variant="secondary"
-                  size="md"
-                  rounded="full"
-                  className="mt-4 self-start"
-                  onPress={openStoreManagement}
-                >
-                  {`Open ${billingProviderName(summary?.provider)}`}
-                </Button>
+                <Text style={[TYPE.bodySmall, { color: COLORS.textBase, marginTop: 4 }]}>{payment.body}</Text>
+                {payment.buttonLabel ? (
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    rounded="full"
+                    className="mt-4 self-start"
+                    onPress={openStoreManagement}
+                  >
+                    {payment.buttonLabel}
+                  </Button>
+                ) : null}
               </View>
             ) : null}
           </View>

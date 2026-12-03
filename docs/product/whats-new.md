@@ -4,7 +4,7 @@ description: "What changed in Memento, in plain words, newest first."
 status: live
 platforms: [ios, android, web]
 plan: mixed
-last_verified: 2026-12-02
+last_verified: 2026-12-03
 ---
 
 Changes people can see, grouped by month, newest first. Dates are when the change was made. App changes reach people when the next App Store or Google Play update goes out, so they can arrive a little later.
@@ -12,6 +12,10 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 "App" means iPhone and Android. "Web" means app.mymemento.io.
 
 ## December 2026
+
+### 2026-12-03
+
+- **Billing names the right store (app).** If you subscribed on Android and open Billing on an iPhone (or the other way round), **Payment details** now says where you subscribed and how to manage it, instead of pointing to a store your phone can't open.
 
 ### 2026-12-02
 
