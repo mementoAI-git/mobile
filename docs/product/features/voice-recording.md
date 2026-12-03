@@ -122,15 +122,6 @@ There's no time limit while you record. Each file can be up to 15 MB, so very lo
 **What if Memento can't understand what I said?**
 The recording is still saved. If nothing could be heard, the story gets a plain name such as "Voice recording from 3 March".
 
-## Don't say
-
-- Don't say recordings are transcribed into the story text. The audio stays; the transcript is for reading along and naming.
-- Don't say the web recorder survives closing the browser.
-- Don't say the lock-screen card works on Android. It's iPhone only.
-- Don't say recordings are deleted after transcription. They're kept.
-- Don't confuse recording with **Talk**, which is a conversation with Memento. See [Voice calls](/features/voice-calls).
-- Don't call it "dictation".
-
 ## Related
 
 - [Story editor](/features/story-editor)

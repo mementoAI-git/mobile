@@ -33,9 +33,6 @@ iPhone, Android, and the web at app.mymemento.io, all on one account. The app an
 
 Memento is free to start. Free includes 60 voice minutes a month. Pro adds more voice time, more storage and unlimited people. See [Plans and pricing](/plans-and-pricing).
 
-## Using these docs
+## What's new
 
-- [Feature status](/status): what's live, paused or coming soon. Check it before writing about any feature.
-- [Glossary](/glossary): the names to use.
-- [Brand voice](/brand-voice): how Memento sounds.
-- [Changelog](/whats-new): what changed recently.
+See [What's new](/whats-new) for recent changes.

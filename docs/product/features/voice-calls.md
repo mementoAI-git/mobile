@@ -117,14 +117,6 @@ English, Mandarin Chinese, Hindi, Spanish, French, Arabic and Bengali.
 **Can I change the voice mid-call?**
 Yes, from the call's **Settings**. The call restarts with the new voice.
 
-## Don't say
-
-- Don't say voice calls are unlimited, on any plan, or free without the 60-minute monthly limit. Pro has no monthly limit at the moment; don't promise that forever.
-- Don't say calls are never recorded. Recording is on by default.
-- Don't say Memento can phone you, or that calls use your phone line.
-- Don't promise call summaries. None is shown after a call, in the app or on web.
-- Don't say Memento can schedule time capsules by voice. Capsules are paused.
-
 ## Related
 
 - [Start a voice call](/how-to/start-a-voice-call)

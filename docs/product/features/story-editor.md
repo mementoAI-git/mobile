@@ -132,15 +132,6 @@ Not in the app's toolbar. On the web, type **/** and choose **Heading 1** or **H
 **Does recording in the editor turn my voice into text?**
 No. The recording is added to the story as audio you can play back. Memento makes a transcript you can follow while listening, but it doesn't type your words into the story. See [Voice recording](/features/voice-recording).
 
-## Don't say
-
-- Don't describe a **Publish**, **Next** or "post" step in the app. That's web only.
-- Don't say the app has drafts or a drafts list.
-- Don't say a title is required in the app, or that it's optional on the web.
-- Don't say the web editor's **Assistant** works. It says "coming soon".
-- Don't say the app's microphone dictates text into the story. It adds a recording.
-- Don't say you can pick who sees a story or add tags inside the app's editor. That's in **Story details** after saving.
-
 ## Related
 
 - [Stories](/features/stories)

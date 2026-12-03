@@ -2,6 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Memento Help Center",
+  "favicon": "/brand/memento-icon.png",
   "colors": {
     "primary": "#E98246",
     "light": "#E98246",
@@ -19,8 +20,7 @@
               "features/getting-started",
               "features/platforms",
               "features/navigation",
-              "status",
-              "glossary"
+              "whats-new"
             ]
           },
           {
@@ -134,19 +134,19 @@
             ]
           }
         ]
-      },
-      {
-        "tab": "Team",
-        "groups": [
-          {
-            "group": "Content team",
-            "pages": [
-              "brand-voice",
-              "whats-new"
-            ]
-          }
-        ]
       }
     ]
+  },
+  "navbar": {
+    "primary": {
+      "type": "button",
+      "label": "Open Memento",
+      "href": "https://app.mymemento.io"
+    }
+  },
+  "footer": {
+    "socials": {
+      "website": "https://www.mymemento.io"
+    }
   }
 }

@@ -110,15 +110,6 @@ The app and web are in English. Voice calls can be held in several other languag
 **I upgraded on my iPhone. Do I have Pro on web too?**
 Yes. Pro belongs to your account, so it works in the app and on web wherever you sign in.
 
-## Don't say
-
-- Don't call it a "private beta". Anyone can sign up in the app or at app.mymemento.io. The website's **Request access** button collects an email for an invite code, while its **Sign up** buttons go straight to sign-up, so don't describe sign-up as invite only.
-- Don't say there's an iPad, Mac, Windows, Apple Watch or desktop app. Web runs in the browser.
-- Don't say Sign in with Apple works on Android or web.
-- Don't say story links open in the app.
-- Don't promise the Liquid Glass look on Android, on web, or on iPhones before iOS 26.
-- Don't post App Store or Google Play links until they're confirmed public.
-
 ## Related
 
 - [Sharing stories](/features/sharing)

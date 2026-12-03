@@ -137,14 +137,6 @@ There's no setting for it in the app or on web. The Privacy Policy says you can 
 **What does deleting my account remove?**
 Your account and data, including stories, files, conversations, people, groups and insights, after the 14-day grace period.
 
-## Don't say
-
-- Don't say "end-to-end encrypted", "zero-knowledge", or "only you can read your data". None of these is supported.
-- Don't say "our staff can't see your data".
-- Don't say deleting your account cancels an App Store or Google Play subscription. It doesn't.
-- Don't say export works on web.
-- Don't say Memento never shares data with anyone. It uses service providers, including Google Gemini for AI; see the Privacy Policy.
-
 ## Related
 
 - [Turn on two-factor authentication](/how-to/turn-on-two-factor)

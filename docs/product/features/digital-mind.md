@@ -61,12 +61,6 @@ Yes. It goes by that name, but it won't rename you or claim to be you.
 **Why did my digital mind reset?**
 It's saved on the device, so a new phone, a reinstall or signing in on web shows the default.
 
-## Don't say
-
-- Don't say your digital mind is a copy of you, thinks like you, or is "you after you're gone".
-- Don't say it syncs across devices or exists on web.
-- Don't say it can talk to other people on your behalf.
-
 ## Related
 
 - [Chat](/features/chat)

@@ -119,13 +119,6 @@ Your stories are deleted with your account, so they lose access. See [Delete you
 **Does anyone get my stories when I die?**
 Not automatically today. Share the stories you want people to have with them while you can.
 
-## Don't say
-
-- Don't say beneficiaries "inherit" your Memento or receive your stories after you die.
-- Don't say people can see your private stories.
-- Don't promise more than 2 people on Free.
-- Don't describe "Guardian Lens" (previewing what someone can see) or "legacy vault" permission levels as features. They aren't available in the app today.
-
 ## Related
 
 - [Invite a person](/how-to/invite-a-person)

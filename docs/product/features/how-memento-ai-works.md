@@ -103,15 +103,6 @@ It works from what you've shared and can misread it. Correct it in Insights, or 
 **Is Memento a therapist?**
 No. It's a companion for remembering and reflecting, not a medical or mental-health service.
 
-## Don't say
-
-- Don't say "your data never leaves Memento". Messages, voice and relevant memories are sent to an outside AI service to create replies.
-- Don't say Memento uses only Gemini until the provider list is confirmed.
-- Don't say Memento reads every story before each reply.
-- Don't say Memento never forgets: you can ask it to.
-- Don't promise end-to-end encryption or that "no one, not even us" can read your stories. The supported claim is "encrypted in transit and at rest" and "private to your account by default". See [Privacy and security](/features/privacy-and-security).
-- Don't describe the AI as a copy of you or a way to talk to someone after they've died.
-
 ## Related
 
 - [Chat](/features/chat)

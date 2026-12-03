@@ -148,20 +148,6 @@ App Store and Google Play subscriptions must be cancelled at least 24 hours befo
 **Do you offer family or lifetime plans?**
 No, only Free and Pro (monthly or yearly).
 
-## Don't say
-
-- Don't say voice is Pro-only. Free includes 60 minutes a month.
-- Don't say Pro voice is "unlimited" or "unlimited forever". Say Pro gives more voice time, with no monthly limit at the moment.
-- Don't quote $79 or $95.90 a year. Pro is US$9.99 a month or US$94.99 a year on web and in the App Store.
-- Don't quote a Google Play price; it isn't fixed in these docs.
-- Don't promise a free trial in the app, or a trial length there. It depends on the store and the account.
-- Don't sell "Supermemory" or deeper memory recall as a Pro reason. Recall works the same on every plan.
-- Don't promote the Legacy plan; it can't be bought.
-- Don't say promo codes work on iPhone.
-- Don't say deleting your account cancels a store subscription.
-- Don't promote time capsules or longer capsule windows as a Pro reason; capsules are paused.
-- Don't mention HD or original-quality uploads as a Pro perk. It isn't enforced today.
-
 ## Related
 
 - [Upgrade to Pro](/how-to/upgrade-to-pro)

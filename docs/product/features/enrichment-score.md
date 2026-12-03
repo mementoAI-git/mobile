@@ -122,16 +122,6 @@ No. The score counts how many memories and notes touch each life area, not how l
 **Is my Enrichment score shared with anyone?**
 No. It's shown only to you. Your connections can't see it. See [Privacy and security](/features/privacy-and-security).
 
-## Don't say
-
-- Don't call it a percentage or quote a number for the overall score. People see a word (the only number shown is the daily **+% enrichment** in the app's chat).
-- Don't call it a "memory health score", "completeness score" or "profile strength". The name is **Enrichment score**.
-- Don't say it measures how good, interesting or important someone's life is.
-- Don't say writing more words raises it. Breadth across life areas does.
-- Don't say saving stories raises it. Conversations with Memento do.
-- Don't promise exact unlock or decline timings until confirmed.
-- Don't mix web words (**Growing**, **Building**, **Weak**) with app words in the same piece without saying which platform.
-
 ## Related
 
 - [Insights](/features/insights)

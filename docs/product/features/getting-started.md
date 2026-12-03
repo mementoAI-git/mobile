@@ -110,15 +110,6 @@ Not yet. Sign in with Apple is on iPhone and iPad only. On Android and web, use 
 **Why am I asked for a code from an authenticator app?**
 You (or someone on your account) turned on two-factor authentication. Open your authenticator app and enter the current 6-digit code. See [Privacy and security](/features/privacy-and-security).
 
-## Don't say
-
-- Don't say you can sign in with Apple on Android or on the web.
-- Don't say there's a "magic link" or passwordless email sign-in. Email sign-up uses a 6-digit code to confirm your address, then a password.
-- Don't say Face ID or Touch ID sign-in is on the web.
-- Don't say the welcome questions are required, or that skipping loses your answers.
-- Don't mention a step that asks you to add beneficiaries or loved ones during sign-up. It isn't part of the current welcome.
-- Don't quote one password rule for both app and web; they differ today.
-
 ## Related
 
 - [Overview](/features/overview)

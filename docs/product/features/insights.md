@@ -163,16 +163,6 @@ No one else. Insights is shown only to you, in the app and on web. Your connecti
 **Why is the page empty?**
 Memento needs something to learn from. Save a few stories or talk to Memento, then come back.
 
-## Don't say
-
-- Don't say Memento "knows everything" about you, or that Insights is a personality test, diagnosis or assessment. These are notes drawn from what you shared.
-- Don't say people can edit or delete **insights** (patterns). Only observations and preferences have **Edit** and **Forget**.
-- Don't say Forget deletes the story or conversation a note came from. It doesn't.
-- Don't say a forgotten note can be restored.
-- Don't call observations "AI summaries" or "AI-generated facts". Say "what Memento has noticed" or "notes".
-- Don't promise when a new pattern will appear. Memento looks every few days and only shares one when it repeats.
-- Don't confuse **Insights** (the page and the patterns tab) with **Observations**. "Insights" is both the page name and one of its tabs; be clear which you mean.
-
 ## Related
 
 - [Enrichment score](/features/enrichment-score)

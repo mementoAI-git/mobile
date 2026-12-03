@@ -63,11 +63,6 @@ It's one tap away in the menu (app) or header (web) so you can switch quickly.
 **Does the theme change my shared stories for other people?**
 No. It only changes how Memento looks for you.
 
-## Don't say
-
-- Don't say web has a plain Light theme.
-- Don't say the theme syncs across devices unless confirmed.
-
 ## Related
 
 - [Change the app theme](/how-to/change-the-app-theme)
