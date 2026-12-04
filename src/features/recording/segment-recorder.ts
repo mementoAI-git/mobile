@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { canJoinSegments, protectRecordingFolder } from './recording-files';
 import { segmentSubdirectory } from './recording-paths';
 
@@ -25,6 +26,8 @@ export interface SegmentRecorderEvents {
   onError: (message: string) => void;
   /** A phone call, Siri or an alarm took the microphone (`began`), or gave it back. */
   onInterruption: (event: { began: boolean; shouldResume: boolean }) => void;
+  /** Paused (true) or resumed from the Android recording notification; the recorder already has. */
+  onNotificationPause?: (paused: boolean) => void;
 }
 
 export interface SegmentRecorder {
@@ -40,6 +43,24 @@ export interface SegmentRecorder {
    * `keepSession` leaves the session on, for a recorder that replaces this one mid-take.
    */
   release(options?: { keepSession?: boolean }): void;
+}
+
+/**
+ * The Android recording notification. While it is up, a microphone foreground service
+ * keeps the take recording with the screen off or the app in the background; without
+ * it Android silences the microphone a few seconds after the screen goes off. Stop
+ * stays in the app, where the take is joined and saved (the notification's own stop
+ * ends the recorder natively, past that).
+ */
+export function recordingNotificationInfo(paused: boolean) {
+  return {
+    title: paused ? 'Recording paused' : 'Recording',
+    contentText: paused ? 'Resume when you’re ready.' : 'Memento keeps recording until you stop.',
+    paused,
+    usesChronometer: true,
+    showStopAction: false,
+    dismissible: false,
+  };
 }
 
 /** 0–1 level from a buffer's RMS, on the -60…0 dB scale the waveform used before. */
@@ -61,7 +82,7 @@ export function levelFromSamples(samples: Float32Array): number {
  */
 export function createSegmentRecorder(takeId: string, events: SegmentRecorderEvents): SegmentRecorder {
   const api = require('react-native-audio-api') as typeof import('react-native-audio-api');
-  const { AudioManager, AudioRecorder, BitDepth, FileDirectory, FileFormat, FlacCompressionLevel, IOSAudioQuality } = api;
+  const { AudioManager, AudioRecorder, BitDepth, FileDirectory, FileFormat, FlacCompressionLevel, IOSAudioQuality, RecordingNotificationManager } = api;
 
   const recorder = new AudioRecorder();
   protectRecordingFolder(segmentSubdirectory(takeId));
@@ -86,6 +107,15 @@ export function createSegmentRecorder(takeId: string, events: SegmentRecorderEve
   /** True once this recorder configured and activated the audio session (so it may switch it off). */
   let ownsSession = false;
   let interruptions: { remove(): void } | undefined;
+  /** Android: the recording notification (and its foreground service) is up. */
+  let notifying = false;
+  let notificationActions: { remove(): void }[] = [];
+
+  const showNotification = async (paused: boolean) => {
+    if (Platform.OS !== 'android' || released) return;
+    notifying = true;
+    try { await RecordingNotificationManager.show(recordingNotificationInfo(paused)); } catch { /* The take records on; only screen-off capture is at risk. */ }
+  };
 
   const release = (options?: { keepSession?: boolean }) => {
     if (released) return;
@@ -93,6 +123,12 @@ export function createSegmentRecorder(takeId: string, events: SegmentRecorderEve
     try { recorder.clearOnAudioReady(); } catch { /* Already cleared. */ }
     try { recorder.clearOnError(); } catch { /* Already cleared. */ }
     interruptions?.remove();
+    notificationActions.forEach((subscription) => subscription.remove());
+    notificationActions = [];
+    if (notifying) {
+      notifying = false;
+      void RecordingNotificationManager.hide().catch(() => {});
+    }
     // Never touch a session this recorder didn't set up: it may be a voice call's.
     if (!ownsSession || options?.keepSession) return;
     try { AudioManager.observeAudioInterruptions(false); } catch { /* Not observing. */ }
@@ -125,9 +161,18 @@ export function createSegmentRecorder(takeId: string, events: SegmentRecorderEve
       recorder.onError((event) => events.onError(event.message));
       const started = await recorder.start();
       if (started.status === 'error') throw new Error(started.message);
+      // Shown while the app is still on screen: Android refuses to start a microphone
+      // foreground service from the background.
+      if (Platform.OS === 'android') {
+        await showNotification(false);
+        notificationActions = [
+          RecordingNotificationManager.addEventListener('recordingNotificationPause', () => events.onNotificationPause?.(true)),
+          RecordingNotificationManager.addEventListener('recordingNotificationResume', () => events.onNotificationPause?.(false)),
+        ];
+      }
     },
-    pause: () => recorder.pause(),
-    resume: () => recorder.resume(),
+    pause: () => { recorder.pause(); void showNotification(true); },
+    resume: () => { recorder.resume(); void showNotification(false); },
     async stop() {
       const result = await recorder.stop();
       if (result.status === 'error') throw new Error(result.message);
