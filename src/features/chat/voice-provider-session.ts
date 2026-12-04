@@ -23,6 +23,13 @@ export type VoiceProviderEffect =
   | { type: 'user-transcript'; delta: string }
   | { type: 'assistant-transcript'; delta: string }
   | { type: 'tool-call'; id: string; name: string; args: Record<string, unknown> }
+  /** GPT-Live delegated a task to its Responses backend. */
+  | { type: 'task-started'; id: string; offsetMs?: number }
+  | { type: 'task-tool'; id: string; name: string }
+  /** The backend's answer for the task is back. */
+  | { type: 'task-answered'; id: string }
+  /** The provider rejected something the app or server sent. */
+  | { type: 'provider-error'; code?: string; message?: string }
   | { type: 'closed'; reason: VoiceProviderCloseReason };
 
 export interface VoiceProviderSession {

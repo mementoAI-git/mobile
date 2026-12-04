@@ -104,6 +104,10 @@ type LiveEvent = {
   type?: unknown;
   delta?: unknown;
   reason?: unknown;
+  offset_ms?: unknown;
+  delegation_id?: unknown;
+  delegation?: { id?: unknown };
+  error?: { code?: unknown; message?: unknown };
   event?: {
     type?: unknown;
     item?: { type?: unknown; call_id?: unknown; name?: unknown; arguments?: unknown };
@@ -167,13 +171,35 @@ export function createOpenAiLiveSession(
       case 'session.output_transcript.delta':
         if (typeof event.delta === 'string') emit({ type: 'assistant-transcript', delta: event.delta });
         return;
+      case 'session.delegation.created': {
+        const id = event.delegation?.id;
+        if (typeof id !== 'string') return;
+        emit({
+          type: 'task-started',
+          id,
+          ...(typeof event.offset_ms === 'number' ? { offsetMs: event.offset_ms } : {}),
+        });
+        return;
+      }
+      case 'error':
+        emit({
+          type: 'provider-error',
+          code: typeof event.error?.code === 'string' ? event.error.code : undefined,
+          message: typeof event.error?.message === 'string' ? event.error.message : undefined,
+        });
+        return;
       case 'response.event': {
         const inner = event.event;
         const item = inner?.item;
+        const task = typeof event.delegation_id === 'string' ? event.delegation_id : null;
+        if (task && inner?.type === 'response.output_item.done' && item?.type === 'message') {
+          emit({ type: 'task-answered', id: task });
+        }
         if (inner?.type !== 'response.output_item.done' || item?.type !== 'function_call') return;
         if (typeof item.call_id !== 'string' || typeof item.name !== 'string') return;
         if (seenCalls.has(item.call_id)) return;
         seenCalls.add(item.call_id);
+        if (task) emit({ type: 'task-tool', id: task, name: item.name });
         emit({ type: 'tool-call', id: item.call_id, name: item.name, args: parseArgs(item.arguments) });
         return;
       }

@@ -80,6 +80,7 @@ import { saveGateCapture, VoiceGateCapture } from '@/features/chat/voice-gate-ca
 import { formatVoiceCallDuration } from '@/features/chat/voice-call-flow';
 import { VoiceLatencyTracker } from '@/features/chat/voice-latency';
 import { reportVoiceCall, type VoiceCallFailure } from '@/features/chat/voice-telemetry';
+import { reportOpenAiCall } from '@/features/chat/openai-call-telemetry';
 import { shouldRestore, VoiceSelfInterruptGuard } from '@/features/chat/voice-self-interrupt-guard';
 import { voiceControl } from '@/features/voice-control/registry';
 import {
@@ -1586,12 +1587,20 @@ export function useVoiceMode({
         onCaption,
         onConnected,
         onEnded,
-        // Transcript text stays out of release logs.
-        log: (event) =>
+        log: (event) => {
+          // Transcript text stays out of release logs.
           logger.runtime(
             `[VoiceMode] OpenAI ${event.type}`,
             event.type === 'turn' && !__DEV__ ? { ...event, text: undefined } : event,
-          ),
+          );
+          if (event.type === 'summary') {
+            reportOpenAiCall(event, {
+              endedAt: Date.now(),
+              platform: Platform.OS,
+              voice: token.voiceName,
+            });
+          }
+        },
       });
       if (isMutedRef.current) entry.call.setMuted(true);
     },

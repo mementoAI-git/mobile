@@ -418,8 +418,70 @@ describe('startOpenAiVoiceCall logging', () => {
       replyAfterMs: [600],
       tools: ['look_at_screen'],
       reconnects: 0,
+      tasks: [],
+      providerErrors: [],
     });
     expect(events.filter((e) => e.type === 'summary')).toHaveLength(1);
+  });
+
+  test('logs a task that waited for the host before Memento spoke', () => {
+    const { call, sessions, events, advance } = logged();
+    sessions[0].emit({ type: 'connected' });
+    sessions[0].emit({ type: 'user-transcript', delta: 'Write this as a reply.' });
+    sessions[0].emit({ type: 'task-started', id: 'd1', offsetMs: 9_000 });
+    sessions[0].emit({ type: 'assistant-transcript', delta: 'Alright, doing that.' });
+    sessions[0].emit({ type: 'task-tool', id: 'd1', name: 'type_text' });
+    advance(1_500);
+    sessions[0].emit({ type: 'task-answered', id: 'd1' });
+    advance(20_000);
+    sessions[0].emit({ type: 'user-transcript', delta: 'Are you still there?' });
+    advance(800);
+    sessions[0].emit({ type: 'assistant-transcript', delta: 'Yeah, done.' });
+
+    const task = {
+      delegationId: 'd1',
+      offsetMs: 9_000,
+      tools: ['type_text'],
+      answeredAfterMs: 1_500,
+      spokeAfterMs: 20_800,
+      hostSpokeFirst: true,
+    };
+    expect(events.filter((e) => e.type === 'task')).toEqual([{ type: 'task', ...task }]);
+
+    call.hangUp();
+    expect(events.at(-1)).toMatchObject({ type: 'summary', tasks: [task] });
+  });
+
+  test('logs unspoken tasks and provider errors in the summary', () => {
+    const { call, sessions, events } = logged();
+    sessions[0].emit({ type: 'task-started', id: 'd1' });
+    sessions[0].emit({
+      type: 'provider-error',
+      code: 'missing_required_parameter',
+      message: "Missing required parameter: 'delegation_id'.",
+    });
+
+    expect(events).toEqual([
+      {
+        type: 'provider-error',
+        code: 'missing_required_parameter',
+        message: "Missing required parameter: 'delegation_id'.",
+      },
+    ]);
+    call.hangUp();
+    expect(events.at(-1)).toMatchObject({
+      type: 'summary',
+      tasks: [
+        {
+          delegationId: 'd1',
+          tools: [],
+          answeredAfterMs: null,
+          spokeAfterMs: null,
+          hostSpokeFirst: false,
+        },
+      ],
+      providerErrors: ['missing_required_parameter'],
+    });
   });
 
   test('the provider ending the call logs a summary with its reason', () => {
