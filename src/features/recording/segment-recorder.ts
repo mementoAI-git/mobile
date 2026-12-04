@@ -1,4 +1,4 @@
-import { canJoinSegments } from './recording-files';
+import { canJoinSegments, protectRecordingFolder } from './recording-files';
 import { segmentSubdirectory } from './recording-paths';
 
 /**
@@ -35,8 +35,11 @@ export interface SegmentRecorder {
   stop(): Promise<string[]>;
   /** Seconds recorded so far, pauses excluded. */
   seconds(): number;
-  /** Detaches listeners and lets the audio session go. Safe to call more than once. */
-  release(): void;
+  /**
+   * Detaches listeners and lets the audio session go. Safe to call more than once.
+   * `keepSession` leaves the session on, for a recorder that replaces this one mid-take.
+   */
+  release(options?: { keepSession?: boolean }): void;
 }
 
 /** 0–1 level from a buffer's RMS, on the -60…0 dB scale the waveform used before. */
@@ -61,6 +64,7 @@ export function createSegmentRecorder(takeId: string, events: SegmentRecorderEve
   const { AudioManager, AudioRecorder, BitDepth, FileDirectory, FileFormat, FlacCompressionLevel, IOSAudioQuality } = api;
 
   const recorder = new AudioRecorder();
+  protectRecordingFolder(segmentSubdirectory(takeId));
   const file = recorder.enableFileOutput({
     format: FileFormat.M4A,
     channelCount: 1,
@@ -83,14 +87,14 @@ export function createSegmentRecorder(takeId: string, events: SegmentRecorderEve
   let ownsSession = false;
   let interruptions: { remove(): void } | undefined;
 
-  const release = () => {
+  const release = (options?: { keepSession?: boolean }) => {
     if (released) return;
     released = true;
     try { recorder.clearOnAudioReady(); } catch { /* Already cleared. */ }
     try { recorder.clearOnError(); } catch { /* Already cleared. */ }
     interruptions?.remove();
     // Never touch a session this recorder didn't set up: it may be a voice call's.
-    if (!ownsSession) return;
+    if (!ownsSession || options?.keepSession) return;
     try { AudioManager.observeAudioInterruptions(false); } catch { /* Not observing. */ }
     void AudioManager.setAudioSessionActivity(false).catch(() => {});
   };
@@ -134,6 +138,18 @@ export function createSegmentRecorder(takeId: string, events: SegmentRecorderEve
     },
     release,
   };
+}
+
+/**
+ * Switches the audio session off after a take whose recorder was replaced mid-take and
+ * couldn't be restarted (its predecessor kept the session on for it).
+ */
+export function releaseRecordingSession(): void {
+  try {
+    const { AudioManager } = require('react-native-audio-api') as typeof import('react-native-audio-api');
+    try { AudioManager.observeAudioInterruptions(false); } catch { /* Not observing. */ }
+    void AudioManager.setAudioSessionActivity(false).catch(() => {});
+  } catch { /* No audio module. */ }
 }
 
 /** True when RNAudioAPI still holds a recording session (another recorder, or a call). */

@@ -89,6 +89,14 @@ export interface SegmentIo {
 }
 const nativeIo: SegmentIo = { duration: segmentDuration, join: joinSegments };
 
+/**
+ * Where a take's finished recording is saved: one fixed name per take, so the journal
+ * alone finds it again if the app dies between joining the file and remembering it.
+ */
+export function finishedTakeFile(id: string): File {
+  return new File(Paths.document, RECORDINGS_FOLDER, `${id}.m4a`);
+}
+
 export async function finishTake(
   id: string,
   segments: string[] = listSegments(id),
@@ -100,11 +108,14 @@ export async function finishTake(
     if (!new File(uri).exists) continue;
     if ((await io.duration(uri)) >= MIN_SEGMENT_SECONDS) readable.push(uri);
   }
+  const output = finishedTakeFile(id);
   if (!readable.length) {
     deleteSegments(id);
-    return null;
+    // Already finished before the app closed: the segments are gone, the file is kept.
+    return output.exists ? output.uri : null;
   }
-  const output = new File(Paths.document, `story-recording-${Date.now()}.m4a`);
+  // A join cut off part-way: start it again from the segments.
+  if (output.exists) output.delete();
   if (readable.length === 1) {
     await new File(readable[0]).move(output);
   } else {

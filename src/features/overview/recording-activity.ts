@@ -131,10 +131,14 @@ export class RecordingActivityController {
  * Shows the recording on the lock screen while `live`, and routes the card's
  * Pause/Resume and Stop buttons to the given handlers. Ends the card on unmount.
  */
-export function useRecordingActivity({ live, isPaused, elapsedSeconds, onTogglePause, onStop }: {
+export function useRecordingActivity({ live, isPaused, getElapsed, onTogglePause, onStop }: {
   live: boolean;
   isPaused: boolean;
-  elapsedSeconds: number;
+  /**
+   * Seconds recorded, read when the card is sent. Exact (not rounded), so each refresh
+   * restates the same start time and the card's timer never jumps.
+   */
+  getElapsed: () => number;
   onTogglePause: () => void;
   onStop: () => void;
 }) {
@@ -142,20 +146,20 @@ export function useRecordingActivity({ live, isPaused, elapsedSeconds, onToggleP
   if (!controller.current) controller.current = new RecordingActivityController(getRecordingActivityAdapter());
   const handlers = useRef({ onTogglePause, onStop });
   handlers.current = { onTogglePause, onStop };
-  const elapsed = useRef(elapsedSeconds);
-  elapsed.current = elapsedSeconds;
+  const elapsed = useRef(getElapsed);
+  elapsed.current = getElapsed;
 
   const paused = useRef(isPaused);
   paused.current = isPaused;
 
   useEffect(() => {
-    controller.current?.sync(live, isPaused, elapsed.current);
+    controller.current?.sync(live, isPaused, elapsed.current());
   }, [isPaused, live]);
 
   // Heartbeat while the card is up, so it goes stale if the app dies.
   useEffect(() => {
     if (!live) return;
-    const timer = setInterval(() => controller.current?.heartbeat(paused.current, elapsed.current), RECORDING_ACTIVITY_HEARTBEAT_MS);
+    const timer = setInterval(() => controller.current?.heartbeat(paused.current, elapsed.current()), RECORDING_ACTIVITY_HEARTBEAT_MS);
     return () => clearInterval(timer);
   }, [live]);
 
