@@ -1,6 +1,6 @@
 import React from 'react';
-import { Platform } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { Platform, View } from 'react-native';
+import * as Haptics from '@/lib/haptics';
 import { Button, Host, Image } from '@expo/ui/swift-ui';
 import {
   accessibilityLabel as a11yLabel,
@@ -33,14 +33,18 @@ const HIT = contentShape(shapes.circle());
 const GLASS_BLEED = 8;
 const ROOM = padding({ all: GLASS_BLEED });
 const BLEED = { margin: -GLASS_BLEED } as const;
+const SLOT = { width: GLASS_ICON_BUTTON_SIZE, height: GLASS_ICON_BUTTON_SIZE, alignItems: 'center', justifyContent: 'center' } as const;
 
 /** A round Liquid Glass toolbar button with an SF Symbol, for screen headers on iOS 26. */
 export function GlassIconButton(props: GlassIconButtonProps) {
   const colors = useThemeColors();
   const scheme = useResolvedAppearance() === 'light' ? 'light' : 'dark';
   if (!HAS_LIQUID_GLASS) return <FallbackGlassIconButton {...props} />;
-  const { symbol, onPress, accessibilityLabel, disabled = false, color, tint } = props;
+  const { symbol, onPress, accessibilityLabel, disabled = false, dimmed = false, color, tint } = props;
+  // A fixed 44pt slot: the Host sizes itself after layout, and rows around it must not
+  // collapse (and let the button spill out) before it does.
   return (
+    <View style={SLOT}>
     <Host matchContents colorScheme={scheme} style={BLEED}>
       <Button
         onPress={() => {
@@ -54,12 +58,13 @@ export function GlassIconButton(props: GlassIconButtonProps) {
           glassEffect({ glass: { variant: 'regular', interactive: true, ...(tint ? { tint } : {}) }, shape: 'circle' }),
           a11yLabel(accessibilityLabel),
           disabledModifier(disabled),
-          opacity(disabled ? 0.4 : 1),
+          opacity(disabled || dimmed ? 0.4 : 1),
           ROOM,
         ]}
       >
         <Image systemName={symbol} modifiers={[GLYPH, foregroundStyle(color ?? colors.textStrong)]} />
       </Button>
     </Host>
+    </View>
   );
 }

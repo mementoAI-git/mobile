@@ -7,6 +7,9 @@ import { buildRuledPaperCSS } from './ruled-paper';
  * `ruled` draws notebook rules (mobile story editor); see ruled-paper.ts.
  * `autoHeight` sizes the WebView to its text; the native page then draws the rules.
  */
+/** The story body is never shorter than this, so there is always somewhere to tap and type. */
+export const STORY_BODY_MIN_HEIGHT = 160;
+
 export function buildEditorThemeCSS(
   colors: ThemeColors,
   {
@@ -52,8 +55,11 @@ export function buildEditorThemeCSS(
         .tiptap a, .ProseMirror a { color: ${colors.brand}; }
         /* No placeholder: people just type, as in Notes. */
         .tiptap p.is-editor-empty:first-child::before, .ProseMirror p.is-editor-empty:first-child::before { content: none !important; display: none !important; }
-        /* The editable area fills the page, so a tap anywhere below the title starts typing. */
-        .tiptap, .ProseMirror { min-height: 100vh; }
+        /* The editable area fills the page, so a tap anywhere below the title starts typing.
+           Auto-height sizes the WebView from this element, so it gets a fixed floor instead
+           of 100vh (which would follow the WebView's own height and never let it shrink, or
+           stay at nothing while the story is empty). */
+        .tiptap, .ProseMirror { min-height: ${autoHeight ? `${STORY_BODY_MIN_HEIGHT}px` : '100vh'}; }
 ${ruled ? buildRuledPaperCSS(colors, { withMargin: !transparent && !autoHeight, paintRules: !autoHeight }) : ''}
 
   `;

@@ -763,6 +763,9 @@ function RootLayout() {
                               presentation: 'formSheet',
                               sheetGrabberVisible: true,
                               sheetAllowedDetents: [0.92],
+                              // Pickers here are scrolling grids: scrolling them must not grow or
+                              // pull the sheet (it felt like it was trying to close).
+                              sheetExpandsWhenScrolledToEdge: false,
                               contentStyle: { backgroundColor: COLORS.sheet },
                             }}
                           />

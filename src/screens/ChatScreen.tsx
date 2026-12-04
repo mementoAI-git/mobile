@@ -35,7 +35,6 @@ import { MessageActionsProvider } from '@/components/chat/MessageActionsProvider
 import { TypingIndicator } from '@/components/chat/TypingIndicator';
 import { ThinkingOrb } from '@/components/effects/thinking-orb/ThinkingOrb';
 import { ChatInput, type ChatSendPayload } from '@/components/chat/ChatInput';
-import { MilestoneCard } from '@/components/chat/MilestoneCard';
 import { DeepDiveBanner } from '@/components/chat/DeepDiveBanner';
 import { PromptReflectionHeader } from '@/components/chat/PromptReflectionHeader';
 import { ChatSkeleton } from '@/components/ui';
@@ -52,7 +51,7 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useBackHandler } from '@/hooks/use-back-handler';
 import { queryClient } from '@/lib/query-client';
 import { queryKeys } from '@/constants/query-keys';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { savedCallVoice } from '@/features/chat/voice-call-voice';
 import { useVoiceCall } from '@/hooks/use-voice-call';
 import { useAuthStore, useUiStore, useUserStore } from '@/store';
@@ -78,6 +77,7 @@ import {
 import {
   getChatDayLabel,
   shouldShowChatDaySeparator,
+  continuesChatRun,
 } from '@/features/chat/chat-timeline';
 
 // The 52pt composer pill plus its top padding.
@@ -86,7 +86,8 @@ const COMPOSER_OVERLAY_GAP = responsiveSpace(8);
 const COMPOSER_OVERLAY_MIN_HEIGHT = vs(180);
 const DEFAULT_HEADER_HEIGHT = 70;
 /** How far the header's frosted backdrop fades out below the header row. */
-const HEADER_FADE_HEIGHT = 36;
+/** How far below the header the frosted blur fades out over the messages. */
+const HEADER_FADE_HEIGHT = 48;
 /** How far the composer's frosted backdrop fades in above the composer. */
 const COMPOSER_FADE_RISE = 44;
 const CHAT_VISIBLE_CONTENT_POSITION = Object.freeze({
@@ -140,6 +141,7 @@ function ChatDateSeparator({ label }: { label: string }) {
 const MemoMessageRow = React.memo(function MemoMessageRow({
   item,
   showDate,
+  continuesRun,
   isHighlighted,
   onReply,
   onScrollToOriginal,
@@ -147,6 +149,7 @@ const MemoMessageRow = React.memo(function MemoMessageRow({
 }: {
   item: any;
   showDate: boolean;
+  continuesRun: boolean;
   isHighlighted: boolean;
   onReply: (item: any) => void;
   onScrollToOriginal: (text: string) => void;
@@ -176,6 +179,7 @@ const MemoMessageRow = React.memo(function MemoMessageRow({
       {item.voice_boundary ? <VoiceSessionDivider active={item.voice_boundary === 'started'} /> : <MessageBubble
         message={item}
         highlighted={isHighlighted}
+        continuesRun={continuesRun}
         animated={Boolean(item.isLive)}
         onReply={handleReply}
         onScrollToOriginal={item.replyTo?.text ? handleScroll : undefined}
@@ -229,7 +233,6 @@ export default function ChatScreen() {
     chatMode,
     deepDiveDimension,
     handleExitDeepDive,
-    enrichmentStats,
     activeChatId,
     router,
   } = useChatLogic();
@@ -248,7 +251,7 @@ export default function ChatScreen() {
   // Intercept Android hardware back to prevent app exit when history is empty
   useBackHandler(handleBack);
 
-  const { voice: voiceCall, startCall: startVoiceCall } = useVoiceCall();
+  const { voice: voiceCall, startCall: startVoiceCall, callBlocked, requestCall } = useVoiceCall();
   const showInlineVoice = Boolean((voiceCall.isConnected || voiceCall.isConnecting || voiceCall.isEnding) && voiceCall.voiceTimeline?.memoryId === activeChatId);
   // The chat draws the beam behind its messages and input, so the app-wide one stands aside.
   const [isFocused, setIsFocused] = useState(false);
@@ -405,6 +408,9 @@ export default function ChatScreen() {
   }, [streaming, streamingText, narration.speak]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleVoiceCall = useCallback(() => {
+    // A call elsewhere (another chat, a reflection), one still ending, or a recording:
+    // say so, and don't prepare a second call.
+    if (!requestCall()) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     // Start preparing the call now, while the call screen opens, for the same
     // conversation and voice it will use (see voice-warm-start.ts). Without a
@@ -420,16 +426,14 @@ export default function ChatScreen() {
       // With a saved voice there is nothing to choose, so start the call here
       // rather than flashing the voice page open and shut. It carries on in the
       // floating call card; a plan without voice still opens the upgrade page.
-      if (!voiceCall.isConnected && !voiceCall.isConnecting) {
-        startVoiceCall({ memoryId, voiceName: voice.providerVoiceName });
-      }
+      startVoiceCall({ memoryId, voiceName: voice.providerVoiceName });
       return;
     }
     router.push({
       pathname: '/voice-call',
       params: { memoryId: activeChatId ?? '', returnToChat: 'true' },
     });
-  }, [activeChatId, router, voiceCall, startVoiceCall]);
+  }, [activeChatId, requestCall, router, voiceCall, startVoiceCall]);
 
   const allMessagesRef = useRef(allMessages);
   allMessagesRef.current = allMessages;
@@ -527,6 +531,23 @@ export default function ChatScreen() {
     return map;
   }, [allMessages]);
 
+  // Messages-style runs: a reply followed by another from the same sender soon after sits
+  // closer to it and leaves the time to the last of the run (fewer, tighter gaps).
+  const continuesRunByKey = useMemo(() => {
+    const visible = allMessages.filter((message) => {
+      const text = ((message?.text ?? message?.content ?? '') as string).trim();
+      const attachments = message?.attatchments ?? (message as any)?.attachments ?? [];
+      return Boolean(text || attachments.length || (message as any)?.voice_boundary);
+    });
+    const map = new Map<string, boolean>();
+    visible.forEach((message, index) => {
+      const next = visible[index + 1];
+      const nextStartsDay = next ? daySeparatorByKey.get(getChatMessageKey(next as any)) : false;
+      map.set(getChatMessageKey(message as any), !nextStartsDay && continuesChatRun(message as any, next as any));
+    });
+    return map;
+  }, [allMessages, daySeparatorByKey]);
+
   const renderMessage = useCallback(
     ({ item, index }: { item: any; index: number }) => {
       const itemText = ((item.text ?? item.content ?? '') as string).trim();
@@ -536,11 +557,13 @@ export default function ChatScreen() {
       }
 
       const showDate = daySeparatorByKey.get(getChatMessageKey(item)) ?? false;
+      const continuesRun = continuesRunByKey.get(getChatMessageKey(item)) ?? false;
 
       return (
         <MemoMessageRow
           item={item}
           showDate={showDate}
+          continuesRun={continuesRun}
           isHighlighted={item._id === highlightedMessageId}
           onReply={handleReplyMessage}
           onScrollToOriginal={handleScrollToOriginal}
@@ -548,7 +571,7 @@ export default function ChatScreen() {
         />
       );
     },
-    [handleReplyMessage, handleScrollToOriginal, handlePreviewAttachments, highlightedMessageId, daySeparatorByKey],
+    [handleReplyMessage, handleScrollToOriginal, handlePreviewAttachments, highlightedMessageId, daySeparatorByKey, continuesRunByKey],
   );
 
   const streamingFooterComponent = React.useMemo(() => {
@@ -591,10 +614,10 @@ export default function ChatScreen() {
   // A deep dive banner sits between them instead, and the list starts below it.
   const showDeepDiveBanner = !isPromptType && chatMode === 'deep_dive' && Boolean(deepDiveDimension);
   const listUnderHeader = showDeepDiveBanner ? 0 : headerHeight;
-  const showMilestone = enrichmentStats.deltaToday > 0 || Boolean(enrichmentStats.milestoneJustReached);
+  // No enrichment or milestone card over the chat: progress lives on Insights and Overview.
   const messagesContentStyle = React.useMemo(
-    () => [styles.messagesContent, { paddingBottom: messageBottomPadding, paddingTop: 8 + (showMilestone ? 0 : listUnderHeader) }],
-    [messageBottomPadding, showMilestone, listUnderHeader],
+    () => [styles.messagesContent, { paddingBottom: messageBottomPadding, paddingTop: 8 + listUnderHeader }],
+    [messageBottomPadding, listUnderHeader],
   );
 
   const handleSelectStarter = useCallback((prompt: string) => {
@@ -654,7 +677,7 @@ export default function ChatScreen() {
 
       {/* ── Header ───────────────────────────────────────────────────── */}
       <View style={styles.header} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
-        <FrostedHeaderBackdrop fade={HEADER_FADE_HEIGHT} />
+        <FrostedHeaderBackdrop fade={HEADER_FADE_HEIGHT} blur />
         {/* Messages layout: back on the left, the digital mind centred, settings on the right.
             The call button lives in the composer. */}
         <GlassIconButton
@@ -697,20 +720,8 @@ export default function ChatScreen() {
 
       {/* ── Messages ─────────────────────────────────────────────── */}
       <View style={[styles.messageList, { marginTop: -listUnderHeader }]}>
-        {showMilestone && (
-          <View style={{ paddingTop: listUnderHeader }}>
-          <MilestoneCard
-            enrichmentDelta={enrichmentStats.deltaToday}
-            milestoneLabel={
-              enrichmentStats.milestoneJustReached
-                ? enrichmentStats.stats?.milestone?.reached_label
-                : null
-            }
-          />
-          </View>
-        )}
         {isLoading && !allMessages.length ? (
-          <View style={{ flex: 1, paddingTop: showMilestone ? 0 : listUnderHeader }}>
+          <View style={{ flex: 1, paddingTop: listUnderHeader }}>
             <ChatSkeleton />
           </View>
         ) : (
@@ -797,6 +808,7 @@ export default function ChatScreen() {
           <ChatInput
             maxComposerHeight={composerOverlayMaxHeight}
             onVoiceCall={handleVoiceCall}
+            callUnavailable={Boolean(callBlocked)}
             parentOwnsBottomSafeArea
             voiceMode={showInlineVoice}
             initialAudioUri={initialAudioUri}

@@ -20,3 +20,17 @@ describe('chat timeline day separators', () => {
     expect(timeline!.shouldShowChatDaySeparator('2026-08-19T23:00:00.000Z', '2026-08-20T08:00:00.000Z')).toBe(true);
   });
 });
+
+describe('replies in a run sit together', () => {
+  test('same sender within three minutes continues the run; otherwise it ends', async () => {
+    const { continuesChatRun } = await import('./chat-timeline');
+    const at = (minute: number, role = 'assistant') => ({ role, created_at: `2026-12-04T07:${String(minute).padStart(2, '0')}:00.000Z` });
+    expect(continuesChatRun(at(44), at(44))).toBe(true);
+    expect(continuesChatRun(at(44), at(47))).toBe(true);
+    expect(continuesChatRun(at(44), at(48))).toBe(false);
+    expect(continuesChatRun(at(44), at(44, 'user'))).toBe(false);
+    expect(continuesChatRun(at(44, 'user'), at(45, 'user'))).toBe(true);
+    expect(continuesChatRun(at(44), { ...at(44), voice_boundary: 'ended' })).toBe(false);
+    expect(continuesChatRun(at(44), undefined)).toBe(false);
+  });
+});

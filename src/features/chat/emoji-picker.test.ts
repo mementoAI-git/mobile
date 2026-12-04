@@ -44,7 +44,7 @@ describe('emoji picker & data', () => {
 
     expect(chatInput).not.toContain('<EmojiPickerSheet');
     expect(chatInput).not.toContain('handleOpenEmojiPicker');
-    expect(chatInput).toContain('accessibilityLabel="Start voice call"');
+    expect(chatInput).toContain("'Start voice call'");
     expect(pickerSheet).toContain('export const EmojiPickerSheet');
   });
 });

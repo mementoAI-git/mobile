@@ -104,7 +104,7 @@ describe('edit profile form', () => {
     ).text();
     expect(editSheet).toContain('<ProfilePhotoPicker');
     expect(picker).toContain('useUploadProfilePicture');
-    expect(picker).toContain('ImagePicker.launchImageLibraryAsync');
+    expect(picker).toContain('launchLibraryPicker(');
     expect(mutation).toContain('export function useUploadProfilePicture');
     expect(mutation).toContain('endpoint.uploadPicture');
   });

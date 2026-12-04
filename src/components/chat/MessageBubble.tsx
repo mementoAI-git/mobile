@@ -79,6 +79,8 @@ interface MessageBubbleProps {
   onPreviewAttachments?: (request: ChatAttachmentPreviewRequest) => void;
   highlighted?: boolean;
   animated?: boolean;
+  /** The next message continues this sender's run: sit close to it and leave the time to it. */
+  continuesRun?: boolean;
 }
 
 // ─── Attachment helpers ────────────────────────────────────────────────────────
@@ -714,6 +716,7 @@ export const MessageBubble = React.memo(function MessageBubble({
   onPreviewAttachments,
   highlighted = false,
   animated = false,
+  continuesRun = false,
 }: MessageBubbleProps) {
   const COLORS = useThemeColors();
   const styles = useThemeStyles(createStyles);
@@ -781,6 +784,7 @@ export const MessageBubble = React.memo(function MessageBubble({
       {...containerProps}
       style={[
         styles.messageContainer,
+        continuesRun && styles.messageContainerInRun,
         highlighted && styles.messageContainerHighlighted,
         isUser ? styles.userMessageContainer : styles.assistantMessageContainer,
         isUser && rawAttachments.length > 0 && styles.userAttachmentContainer,
@@ -860,16 +864,20 @@ export const MessageBubble = React.memo(function MessageBubble({
           </Pressable>
         )}
 
-        {/* Meta row */}
-        <View style={[styles.metaRow, isUser ? styles.metaRowUser : styles.metaRowAssistant]}>
-          {responseTime && <Text style={styles.timeLabel}>{responseTime}</Text>}
-        </View>
+        {/* Meta row: the time, on the last message of a run. */}
+        {!continuesRun && (
+          <View style={[styles.metaRow, isUser ? styles.metaRowUser : styles.metaRowAssistant]}>
+            {responseTime && <Text style={styles.timeLabel}>{responseTime}</Text>}
+          </View>
+        )}
     </Container>
   );
 });
 
 const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
-  messageContainer: { marginBottom: 14 },
+  messageContainer: { marginBottom: 12 },
+  /** Inside a run of replies from one sender: close together, like Messages. */
+  messageContainerInRun: { marginBottom: 4 },
   messageContainerHighlighted: {
     backgroundColor: COLORS.brandSubtle,
     borderColor: COLORS.brandTint,
@@ -966,8 +974,8 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: 9,
-    marginTop: 6,
-    minHeight: 24,
+    marginTop: 4,
+    minHeight: 18,
   },
   metaRowUser: { justifyContent: 'flex-end' },
   metaRowAssistant: { justifyContent: 'flex-start' },

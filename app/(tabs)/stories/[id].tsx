@@ -27,8 +27,6 @@ import { StoryActionsButton } from '@/components/memory/StoryActionsButton';
 import { GlassIconButton } from '@/components/ui/GlassIconButton';
 import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
 import { StoryComposerBackdrop } from '@/components/editor/StoryComposerBackdrop';
-import { RuledPaper } from '@/components/editor/RuledPaper';
-import { RULED_RIGHT_INSET, RULED_TEXT_INSET, RULED_TITLE_GAP, RULED_TITLE_RULE_LIFT } from '@/features/editor/ruled-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Pencil from 'lucide-react-native/icons/pencil';
@@ -37,7 +35,7 @@ import MessageSquare from 'lucide-react-native/icons/message-square';
 import dayjs from 'dayjs';
 import Animated from 'react-native-reanimated';
 import * as WebBrowser from 'expo-web-browser';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { MemTag, Skeleton, EmptyState } from '@/components/ui';
 import { StoryHtmlBody } from '@/components/memory/StoryHtmlBody';
 import { storyBodyRepeatsTitle } from '@/features/editor/story-content';
@@ -225,6 +223,10 @@ function PromptReplySection({ memoryId }: { memoryId: string }) {
 
 // ─── Main screen ─────────────────────────────────────────────────────────────
 
+/** Title, date and story text line up with the editor's (20px from the edge). */
+const STORY_TEXT_INSET = 20;
+const STORY_TITLE_GAP = 12;
+
 export default function StoryDetailScreen() {
   const COLORS = useThemeColors();
   const styles = useThemeStyles(createStyles);
@@ -310,25 +312,6 @@ export default function StoryDetailScreen() {
   const row1 = useMemo(() => shownImgs.slice(0, 2), [shownImgs]);
   const row2 = useMemo(() => shownImgs.slice(2, 5), [shownImgs]);
 
-  // ── Ruled page: rules run from the top of the body to the end of the page ──
-  const [bodyTop, setBodyTop] = useState(0);
-  const [pageHeight, setPageHeight] = useState(0);
-  const viewportHeight = React.useRef(0);
-  const handleBodyLayout = useCallback((event: LayoutChangeEvent) => {
-    const { y } = event.nativeEvent.layout;
-    setBodyTop(y);
-  }, []);
-  const handlePageLayout = useCallback((event: LayoutChangeEvent) => {
-    // Read the height now: the event is gone by the time the state updater runs.
-    const { height } = event.nativeEvent.layout;
-    viewportHeight.current = height;
-    setPageHeight((current) => Math.max(current, height));
-  }, []);
-  const handlePageContentSize = useCallback((_width: number, height: number) => {
-    const page = Math.max(height, viewportHeight.current);
-    setPageHeight((current) => (Math.abs(current - page) < 1 ? current : page));
-  }, []);
-
   // ── Loading / not found ───────────────────────────────────────────────────
 
   if (isLoading) {
@@ -406,15 +389,12 @@ export default function StoryDetailScreen() {
         />
       </View>
 
-      {/* One sheet of ruled paper, as on Add story: media first, then the date and title on
-          their own rule, then the story on the ruled lines. Tags stay off this page. */}
+      {/* One page, as on Add story: media first, then the date and title, then the story.
+          Tags stay off this page. */}
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ flexGrow: 1, paddingBottom: 60 }}
-        onLayout={handlePageLayout}
-        onContentSizeChange={handlePageContentSize}
       >
-        <RuledPaper bodyTop={bodyTop - RULED_TITLE_GAP} pageHeight={pageHeight} />
 
         {/* ── Image mosaic ── */}
         {imgOnly.length > 0 && (
@@ -493,7 +473,6 @@ export default function StoryDetailScreen() {
           {memory.created_at ? (
             <Text style={styles.dateText}>{dayjs(memory.created_at).format('dddd, MMMM D, YYYY')}</Text>
           ) : null}
-          {/* The title sits on clear paper above the ruled lines, like the editor's. */}
           <View>
             <Animated.Text
               {...{ sharedTransitionTag: `memory-title-${memory._id}` } as any}
@@ -504,13 +483,12 @@ export default function StoryDetailScreen() {
           </View>
         </View>
 
-        {/* One empty ruled line between the title and the story. */}
-        <View style={{ height: RULED_TITLE_GAP }} />
+        <View style={{ height: STORY_TITLE_GAP }} />
 
-        {/* ── Body, on the rules ── */}
-        <View onLayout={handleBodyLayout}>
+        {/* ── Body ── */}
+        <View style={{ paddingHorizontal: STORY_TEXT_INSET }}>
           {/* A one-line note whose title is its own sentence shows it once, as the title. */}
-          {memory.body && !storyBodyRepeatsTitle(memory.title, memory.body) ? <StoryHtmlBody html={memory.body} ruled /> : null}
+          {memory.body && !storyBodyRepeatsTitle(memory.title, memory.body) ? <StoryHtmlBody html={memory.body} /> : null}
         </View>
 
         {/* ── Prompt reply thread (for conversation/prompt memories) ── */}
@@ -558,16 +536,14 @@ const createStyles = (COLORS: ThemeColors) => ({
     paddingBottom: 10,
     gap: 8,
   },
-  // The editor's title, on the ruled page's header band.
+  // The editor's title, lined up with the story text.
   title: {
     ...TYPE.editorTitle,
     color: COLORS.textStrong,
-    paddingLeft: RULED_TEXT_INSET,
-    paddingRight: RULED_RIGHT_INSET,
-    marginBottom: -RULED_TITLE_RULE_LIFT,
+    paddingHorizontal: STORY_TEXT_INSET,
     marginTop: 4,
   },
-  dateText: { ...TYPE.bodySmall, color: COLORS.textWeak, paddingLeft: RULED_TEXT_INSET, paddingRight: RULED_RIGHT_INSET },
+  dateText: { ...TYPE.bodySmall, color: COLORS.textWeak, paddingHorizontal: STORY_TEXT_INSET },
   body: {
     ...TYPE.body,
     color: COLORS.textStrong,

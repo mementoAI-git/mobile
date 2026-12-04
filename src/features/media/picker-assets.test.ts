@@ -88,7 +88,19 @@ describe('chat attachment sheet', () => {
 
   test('uses the system photo picker instead of reading the media library', () => {
     expect(sheet).not.toContain('expo-media-library');
-    expect(sheet).toContain('ImagePicker.launchImageLibraryAsync');
+    expect(sheet).toContain('launchLibraryPicker');
     expect(sheet).toContain('pickChatLibraryAssets(');
+  });
+});
+
+describe('the photo library opens full screen', () => {
+  test('nothing calls the image picker directly, so every library opens full screen on iOS', async () => {
+    const { execSync } = await import('node:child_process');
+    const direct = execSync("grep -rln 'launchImageLibraryAsync(' app src || true", { encoding: 'utf8' })
+      .split('\n')
+      .filter((file) => file && !file.endsWith('library-picker-access.ts') && !file.includes('.test.'));
+    expect(direct).toEqual([]);
+    const { readFileSync } = await import('node:fs');
+    expect(readFileSync('src/features/media/library-picker-access.ts', 'utf8')).toContain('UIImagePickerPresentationStyle.FULL_SCREEN');
   });
 });

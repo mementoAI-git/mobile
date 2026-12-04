@@ -1,6 +1,6 @@
 import React from 'react';
-import { Platform } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import { Platform, View } from 'react-native';
+import * as Haptics from '@/lib/haptics';
 import { Button, Circle, HStack, Host, Image, ProgressView, Text } from '@expo/ui/swift-ui';
 import {
   accessibilityLabel as a11yLabel,
@@ -26,6 +26,7 @@ export { TOOLBAR_BUTTON_HEIGHT, type ToolbarTextButtonProps };
 const HAS_LIQUID_GLASS = parseFloat(String(Platform.Version)) >= 26;
 // Room for the glass rim light and shadow, which draw just outside the capsule.
 const GLASS_BLEED = 8;
+const SLOT = { minHeight: TOOLBAR_BUTTON_HEIGHT, justifyContent: 'center' } as const;
 // BRAND_BUTTON_GRADIENT in SwiftUI: white at 34% across the top, clear by the bottom.
 const PROMINENT_HIGHLIGHT = {
   type: 'linearGradient' as const,
@@ -57,7 +58,10 @@ export function ToolbarTextButton(props: ToolbarTextButtonProps) {
   const tintColor = props.tint;
   const ink = prominent ? colors.textInverse : colors.textStrong;
   const blocked = disabled || loading;
+  // The Host sizes itself after layout; the 44pt slot keeps rows and cards from collapsing
+  // (and the button from spilling out of them) until it does.
   return (
+    <View style={SLOT}>
     <Host matchContents colorScheme={scheme} style={{ margin: -GLASS_BLEED }}>
       <Button
         onPress={() => {
@@ -97,5 +101,6 @@ export function ToolbarTextButton(props: ToolbarTextButtonProps) {
         </HStack>
       </Button>
     </Host>
+    </View>
   );
 }

@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import * as ImagePicker from 'expo-image-picker';
-import { requestLibraryPickerAccess } from '@/features/media/library-picker-access';
+import { requestLibraryPickerAccess, launchLibraryPicker } from '@/features/media/library-picker-access';
 
 export interface PickedAsset {
   uri: string;
@@ -17,7 +17,7 @@ export function useImagePicker() {
     const { status } = await requestLibraryPickerAccess();
     if (status !== 'granted') return [];
 
-    const result = await ImagePicker.launchImageLibraryAsync({
+    const result = await launchLibraryPicker({
       mediaTypes:
         options?.mediaTypes === 'images'
           ? ImagePicker.MediaTypeOptions.Images

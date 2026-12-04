@@ -4,7 +4,7 @@ description: "What changed in Memento, in plain words, newest first."
 status: live
 platforms: [ios, android, web]
 plan: mixed
-last_verified: 2026-12-03
+last_verified: 2026-12-04
 ---
 
 Changes people can see, grouped by month, newest first. Dates are when the change was made. App changes reach people when the next App Store or Google Play update goes out, so they can arrive a little later.
@@ -12,6 +12,18 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 "App" means iPhone and Android. "Web" means app.mymemento.io.
 
 ## December 2026
+
+### 2026-12-04
+
+- **Writing a story works again (app).** After typing a title, Return (or a tap below it) now moves you into the story so you can keep writing.
+- **Plain pages for stories (app).** Add story and the story page no longer show ruled lines or a margin line.
+- **Turn off haptics (app).** A new **Preferences** page in Settings has a **Haptics** switch, for anyone who'd rather not feel a tap on every button.
+- **Profile photos update everywhere (app).** A new profile photo now shows straight away across the app.
+- **Tidier chat (app).** Replies from the same sender sit closer together, with the time shown once at the end of each run, and the top of the chat is frosted as messages scroll under it.
+- **Steadier photo picker (app).** Choosing photos opens the photo library full screen, so scrolling it no longer tries to close it.
+- **One thing on the microphone at a time (app).** During a voice call, call buttons elsewhere (another chat, a reflection, Talk, Voice) are dimmed and say you're already on a call, instead of trying to start a second one. You can't start a recording or voice typing during a call, or a call while you're recording; the app tells you what to stop first.
+- **Quiet while you record (app).** Background music pauses, a story playing aloud stops, and replies aren't read aloud while you record, so none of it ends up in your recording.
+- **No wait when your free minutes are used up (app).** If you've used this month's free voice minutes, tapping a call button shows the Pro options straight away.
 
 ### 2026-12-03
 

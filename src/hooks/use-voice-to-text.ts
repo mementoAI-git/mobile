@@ -2,6 +2,7 @@ import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { logger } from '@/lib/logger';
 import { SpeechSession } from '@/features/editor/speech-session';
 import { isPermissionGranted, type PermissionLike } from '@/lib/permission-recovery';
+import { microphoneBusyMessage } from '@/features/chat/call-availability';
 
 // ─── Graceful Expo Go fallback ────────────────────────────────────────────────
 // expo-speech-recognition requires a native build (the pod must be compiled in).
@@ -149,6 +150,9 @@ export function useVoiceToText(options: UseVoiceToTextOptions): UseVoiceToTextRe
   const start = useCallback(async () => {
     if (session.active || pendingStart.current) return;
     if (!SpeechModule) { fail('Voice typing needs the latest app build.'); return; }
+    // A call or a story recording has the microphone: speech recognition would take it.
+    const busy = microphoneBusyMessage();
+    if (busy) { fail(busy); return; }
     pendingStart.current = true;
     setStatus('starting');
     try {

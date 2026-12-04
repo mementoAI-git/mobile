@@ -4,7 +4,7 @@ description: "Write, record and keep the stories of your life in My Stories."
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-02
+last_verified: 2026-12-04
 ---
 
 ## What it is
@@ -42,7 +42,7 @@ A story Memento is still naming (a quick note or a recording) shows a small spin
 
 ### Open a story
 
-Tap a story to open it. You'll see its photos and videos first, then any voice recordings, then the date, the title and your text on lined notebook paper. Documents are listed under **DOCUMENTS**. Tap a photo, video or recording to open it full screen. See [Photos, videos and recordings in a story](#photos-videos-and-recordings-in-a-story).
+Tap a story to open it. You'll see its photos and videos first, then any voice recordings, then the date, the title and your text. Documents are listed under **DOCUMENTS**. Tap a photo, video or recording to open it full screen. See [Photos, videos and recordings in a story](#photos-videos-and-recordings-in-a-story).
 
 The story page doesn't show tags. You can see and change them in **Story details**.
 

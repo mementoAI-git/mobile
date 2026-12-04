@@ -5,7 +5,7 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { StackedNativeSheet } from '@/components/sheets/StackedNativeSheet';
 import * as ImagePicker from 'expo-image-picker';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Camera from 'lucide-react-native/icons/camera';
 import FileText from 'lucide-react-native/icons/file-text';
 import Film from 'lucide-react-native/icons/film';
@@ -25,6 +25,7 @@ import {
   type ChatLibraryPick,
   type ChatPickerAsset,
 } from '@/features/media/picker-assets';
+import { launchLibraryPicker } from '@/features/media/library-picker-access';
 
 export type { ChatPickerAsset };
 
@@ -60,7 +61,7 @@ export const ChatAttachmentPickerSheet = forwardRef<BottomSheetModal, ChatAttach
       pickingRef.current = true;
       dismiss();
       try {
-        const { assets, oversizedCount } = await pickChatLibraryAssets(kind, ImagePicker.launchImageLibraryAsync);
+        const { assets, oversizedCount } = await pickChatLibraryAssets(kind, launchLibraryPicker);
         if (oversizedCount > 0) toast(`Videos must be ${MAX_ATTACHMENT_FILE_MB} MB or smaller.`, 'error');
         if (assets.length > 0) onConfirm(assets);
       } catch {

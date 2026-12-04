@@ -28,3 +28,18 @@ export async function requestLibraryPickerAccess(
   if (platform === 'android') return PICKER_NEEDS_NO_PERMISSION;
   return request();
 }
+
+/**
+ * Opens the system photo library. On iOS it covers the whole screen: as a page sheet
+ * (the default), often stacked over one of our own sheets, scrolling the photo grid
+ * pulled the sheet down as if to close it. Use this everywhere instead of calling
+ * `ImagePicker.launchImageLibraryAsync` directly.
+ */
+export function launchLibraryPicker(
+  options: ImagePicker.ImagePickerOptions = {},
+): Promise<ImagePicker.ImagePickerResult> {
+  return ImagePicker.launchImageLibraryAsync({
+    presentationStyle: ImagePicker.UIImagePickerPresentationStyle.FULL_SCREEN,
+    ...options,
+  });
+}

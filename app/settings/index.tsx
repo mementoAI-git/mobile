@@ -11,7 +11,7 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tabBarPillTop } from '@/components/TabBar';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import * as Clipboard from 'expo-clipboard';
 import { useToast } from '@/components/ui/Toast';
 import { appVersionDetails, appVersionLabel } from '@/features/app-info/app-version';
@@ -19,6 +19,7 @@ import { currentAppVersion } from '@/features/app-info/current-app-version';
 import { Avatar, ResponsiveScreen } from '@/components/ui';
 import { useUiStore } from '@/store';
 import CreditCard from 'lucide-react-native/icons/credit-card';
+import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import LockKeyhole from 'lucide-react-native/icons/lock-keyhole';
 import LogOut from 'lucide-react-native/icons/log-out';
 import MessageSquare from 'lucide-react-native/icons/message-square';
@@ -36,6 +37,7 @@ import { COLORS, FONTS } from '@/constants/tokens';
 import { useProfileSettingsLogic } from '@/hooks/use-profile-settings-logic';
 import { useVoiceScroll } from '@/features/voice-control/hooks';
 import Animated from 'react-native-reanimated';
+import { useVoiceCall } from '@/hooks/use-voice-call';
 
 
 export default function SettingsIndex() {
@@ -83,7 +85,7 @@ export default function SettingsIndex() {
   }, [toast, versionInfo]);
 
   // Voice starts a conversation, like Talk on Overview; Search opens the story search.
-  const handleVoice = useCallback(() => router.push('/voice-call'), [router]);
+  const { openCall: handleVoice } = useVoiceCall();
   const handleInsights = useCallback(() => router.push('/insights'), [router]);
   const handleSearch = useCallback(() => openSheet('search-memory'), [openSheet]);
 
@@ -173,6 +175,14 @@ export default function SettingsIndex() {
               label="Billing"
               icon={<CreditCard size={20} color={COLORS.textStrong} strokeWidth={1.75} />}
               onPress={() => push('/settings/billing')}
+            />
+          </SettingsGroupedList>
+
+          <SettingsGroupedList>
+            <SettingsHubRow
+              label="Preferences"
+              icon={<SlidersHorizontal size={20} color={COLORS.textStrong} strokeWidth={1.75} />}
+              onPress={() => push('/settings/preferences')}
             />
           </SettingsGroupedList>
 

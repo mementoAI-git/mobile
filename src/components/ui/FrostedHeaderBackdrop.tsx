@@ -9,9 +9,10 @@ import { useResolvedAppearance, useThemeColors } from '@/hooks/use-theme-colors'
 /**
  * Frosted fade behind a floating screen header: the chat composer backdrop, flipped.
  * Solid under the status bar, then fading progressively across the header to nothing
- * `fade` points below it. Place it as the first child of the header.
+ * `fade` points below it. Place it as the first child of the header. `blur` frosts what
+ * scrolls beneath on every appearance (iOS), not only the sky themes: the chat header.
  */
-export function FrostedHeaderBackdrop({ fade = 36, opacity = 0.98 }: { fade?: number; opacity?: number }) {
+export function FrostedHeaderBackdrop({ fade = 36, opacity = 0.98, blur = false }: { fade?: number; opacity?: number; blur?: boolean }) {
   const colors = useThemeColors();
   const dark = useResolvedAppearance() === 'dark';
   const insets = useSafeAreaInsets();
@@ -36,8 +37,9 @@ export function FrostedHeaderBackdrop({ fade = 36, opacity = 0.98 }: { fade?: nu
     >
       {/* The page colour, so the fade blends into the screen. Sky themes have a transparent
           page, so they frost the sky with a blur under their translucent fade instead. */}
-      {Platform.OS === 'ios' && colors.background === 'transparent' && <BlurView tint={dark ? 'dark' : 'light'} intensity={90} style={StyleSheet.absoluteFill} />}
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.pageFade }]} />
+      {Platform.OS === 'ios' && (blur || colors.background === 'transparent') && <BlurView tint={dark ? 'dark' : 'light'} intensity={blur ? 60 : 90} style={StyleSheet.absoluteFill} />}
+      {/* Over a blur the page colour is thinned, so the frost shows through it. */}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.pageFade, opacity: blur && Platform.OS === 'ios' ? 0.72 : 1 }]} />
     </MaskedView>
   );
 }

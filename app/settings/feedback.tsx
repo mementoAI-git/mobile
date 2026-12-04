@@ -14,9 +14,9 @@ import Check from 'lucide-react-native/icons/check';
 import Paperclip from 'lucide-react-native/icons/paperclip';
 import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
 import X from 'lucide-react-native/icons/x';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import * as ImagePicker from 'expo-image-picker';
-import { requestLibraryPickerAccess } from '@/features/media/library-picker-access';
+import { requestLibraryPickerAccess, launchLibraryPicker } from '@/features/media/library-picker-access';
 import { useRouter } from 'expo-router';
 import { Button, ResponsiveScreen, Select, Spinner, TextInput } from '@/components/ui';
 import type { SelectOption } from '@/components/ui/Select';
@@ -122,7 +122,7 @@ export default function FeedbackSettingsScreen() {
       return;
     }
 
-    const result = await ImagePicker.launchImageLibraryAsync({
+    const result = await launchLibraryPicker({
       mediaTypes: ['images'],
       allowsMultipleSelection: true,
       quality: 0.8,

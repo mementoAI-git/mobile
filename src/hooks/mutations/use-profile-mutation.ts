@@ -7,6 +7,7 @@ import { useAuthStore, useUserStore } from '@/store';
 import type { IUser } from '@/types';
 
 import client from '@/api/client';
+import { profilePictureFromUpload } from '@/features/account/profile-picture';
 
 export function useUpdateProfile() {
   const queryClient = useQueryClient();
@@ -81,32 +82,18 @@ export function useUploadProfilePicture() {
       return response.data;
     },
     onSuccess: (response) => {
-      const current = queryClient.getQueryData<IUser>(queryKeys.profile);
-      const data = response?.data;
-      const filename = (data as any)?.name ?? (data as any)?.picture;
-      const { resolveFileUrl } = require('@/features/account/profile-form');
-      const pictureUrl =
-        (data as any)?.picture_url ??
-        (data as any)?.url ??
-        (filename ? resolveFileUrl(filename) : undefined) ??
-        (typeof data === 'string' ? resolveFileUrl(data) : undefined);
-      const picture = filename ?? pictureUrl;
-
-      const updated = {
-        ...current,
-        ...(data && typeof data === 'object' ? data : {}),
-        ...(pictureUrl ? { picture_url: pictureUrl } : {}),
-        ...(picture ? { picture } : {}),
-      } as IUser;
-
-      queryClient.setQueryData(queryKeys.profile, updated);
-      const storedUser = useUserStore.getState().user;
-      if (storedUser) {
-        useUserStore.getState().setUser({ ...storedUser, ...updated });
+      const { picture, picture_url } = profilePictureFromUpload(response?.data);
+      if (picture) {
+        // Only the picture changes. The response is the uploaded file's record; spreading it
+        // into the profile overwrote the account's own _id and name with the file's.
+        const current = queryClient.getQueryData<IUser>(queryKeys.profile);
+        if (current) queryClient.setQueryData(queryKeys.profile, { ...current, picture, picture_url });
+        const storedUser = useUserStore.getState().user;
+        if (storedUser) useUserStore.getState().setUser({ ...storedUser, picture, picture_url });
+        const sessionUser = useAuthStore.getState().user;
+        if (sessionUser) useAuthStore.getState().updateUser({ ...sessionUser, picture, picture_url });
       }
-      const sessionUser = useAuthStore.getState().user;
-      if (sessionUser) useAuthStore.getState().updateUser({ ...sessionUser, ...updated });
-
+      // Confirm from the server either way.
       queryClient.invalidateQueries({ queryKey: queryKeys.profile });
     },
   });

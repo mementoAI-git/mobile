@@ -55,11 +55,11 @@ describe('Ceremony & Retention Features Registration', () => {
 });
 
 describe('celebration sheets', () => {
-  test('first story and Pro upgrade share the standard celebration layout', async () => {
+  test('Pro upgrade uses the standard celebration layout (first story has its own, with confetti)', async () => {
     const first = await Bun.file(new URL('../../components/sheets/FirstStoryMilestoneSheet.tsx', import.meta.url)).text();
     const upgrade = await Bun.file(new URL('../../components/sheets/UpgradeSuccessSheet.tsx', import.meta.url)).text();
     const layout = await Bun.file(new URL('../../components/sheets/CelebrationSheet.tsx', import.meta.url)).text();
-    expect(first).toContain('<CelebrationSheet');
+    expect(first).toContain('<Confetti />');
     expect(upgrade).toContain('<CelebrationSheet');
     expect(upgrade).toContain('PRO_FEATURES');
     expect(layout).toContain('SHEET_GROUP_GAP');

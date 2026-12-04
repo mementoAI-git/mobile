@@ -1,15 +1,15 @@
 ---
 title: "Story editor"
-description: "Write a story on lined notebook paper, add photos, videos, recordings and files, and let it save itself."
+description: "Write a story, add photos, videos, recordings and files, and let it save itself."
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-02
+last_verified: 2026-12-04
 ---
 
 ## What it is
 
-The story editor is where you write a full story. In the app it looks like a page of lined notebook paper: a title at the top, your story on the lines below, and a small toolbar at the bottom for formatting and adding photos, videos, recordings and files. There's no save button to remember and no drafts: the story saves itself when you finish.
+The story editor is where you write a full story. In the app it's a clean page: a title at the top, your story below it, and a small toolbar at the bottom for formatting and adding photos, videos, recordings and files. There's no save button to remember and no drafts: the story saves itself when you finish.
 
 ## Why it matters
 
@@ -28,7 +28,7 @@ Writing should feel like opening a journal, not filling in a form. You can start
 ### Write
 
 1. Type a title. It's optional, and there's no placeholder: the cursor is already waiting at the top.
-2. Tap **Return** (or the empty lines) to move to the story and keep writing. Each line of text sits on a ruled line.
+2. Tap **Return** (or the empty space below the title) to move to the story and keep writing.
 3. Format with the toolbar at the bottom: **Bold**, **Italic**, **Underline**, **Strikethrough**, **Bulleted list**, **Numbered list** and **Quote**. Tap a button again to turn it off.
 4. Swipe down on the page to put the keyboard away.
 
@@ -86,7 +86,7 @@ Open the story and tap **Edit**. The same editor opens with your title, text and
 | | App | Web |
 |---|---|---|
 | Opening it | **+** then **Write**, the Overview expand button, **New story** | **Write**, **Add story** on Overview, **Use as story** on the Overview card |
-| Look | Lined notebook paper | Plain page with "Give this story a title..." and "Write story here..." |
+| Look | A plain page with your title and story | Plain page with "Give this story a title..." and "Write story here..." |
 | Title | Optional; untitled stories are named by Memento | Required ("Title is required") |
 | Formatting | Bold, italic, underline, strikethrough, bulleted and numbered lists, quote | Bold, italic, strikethrough, underline, link and lists in the toolbar; type **/** for **Heading 1**, **Heading 2**, **Quote** and more; an emoji picker |
 | Adding media | **+**: **Gallery**, **Camera**, **Audio**, **Files** | **+**: **Photos**, **Videos**, **Audio**, **Documents**; **Record audio**; **Record video** (computer only); paste files into the text |

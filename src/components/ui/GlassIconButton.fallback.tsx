@@ -1,13 +1,13 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { HeaderButtonBlur } from '@/components/ui/FrostedHeaderBackdrop';
 import { useResolvedAppearance, useThemeColors } from '@/hooks/use-theme-colors';
 import { GLASS_ICON_BUTTON_SIZE, type GlassIconButtonProps } from './GlassIconButton.types';
 
 /** Android, web and iOS before 26: the app's round blurred header button at the toolbar size. */
-export function GlassIconButton({ fallbackIcon, onPress, accessibilityLabel, disabled, tint }: GlassIconButtonProps) {
+export function GlassIconButton({ fallbackIcon, onPress, accessibilityLabel, disabled, dimmed, tint }: GlassIconButtonProps) {
   const colors = useThemeColors();
   const dark = useResolvedAppearance() !== 'light';
   return (
@@ -21,7 +21,7 @@ export function GlassIconButton({ fallbackIcon, onPress, accessibilityLabel, dis
         void Haptics.selectionAsync();
         onPress();
       }}
-      style={[styles.button, { backgroundColor: tint ?? colors.fillWeak, opacity: disabled ? 0.4 : 1 }]}
+      style={[styles.button, { backgroundColor: tint ?? colors.fillWeak, opacity: disabled || dimmed ? 0.4 : 1 }]}
     >
       {tint ? null : <HeaderButtonBlur dark={dark} />}
       {fallbackIcon}

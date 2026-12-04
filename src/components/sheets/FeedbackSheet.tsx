@@ -9,7 +9,7 @@ import { BottomSheetTextInput, BottomSheetScrollView } from '@gorhom/bottom-shee
 import { useUiStore, useUserStore } from '@/store';
 import { useFileUpload } from '@/hooks/mutations/use-file-upload';
 import * as ImagePicker from 'expo-image-picker';
-import { requestLibraryPickerAccess } from '@/features/media/library-picker-access';
+import { requestLibraryPickerAccess, launchLibraryPicker } from '@/features/media/library-picker-access';
 import client from '@/api/client';
 import endpoint from '@/api/endpoint';
 import { useToast } from '@/components/ui/Toast';
@@ -55,7 +55,7 @@ export function FeedbackSheet() {
       return;
     }
 
-    const result = await ImagePicker.launchImageLibraryAsync({
+    const result = await launchLibraryPicker({
       mediaTypes: ['images'],
       allowsEditing: false,
       quality: 0.8,

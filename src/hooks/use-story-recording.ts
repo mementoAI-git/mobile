@@ -23,11 +23,14 @@ import {
 } from '@/features/recording/segment-recorder';
 import { isPermissionGranted, type PermissionLike } from '@/lib/permission-recovery';
 import { logger } from '@/lib/logger';
+import { MICROPHONE_IN_CALL_MESSAGE, microphoneBusyMessage, noteRecordingHolder } from '@/features/chat/call-availability';
+import { useFeedAudioPlaybackStore } from '@/store/audio-playback.store';
 
 type Phase = 'idle' | 'starting' | 'recording' | 'transcribing';
 
 export const START_FAILED_MESSAGE = 'The microphone didn’t start. Close other apps using audio, then try again.';
 export const MIC_BUSY_MESSAGE = 'The microphone is busy with a call. End the call, then record.';
+export const ALREADY_RECORDING_MESSAGE = 'You’re already recording. Stop that recording, then start this one.';
 export const LOW_STORAGE_MESSAGE = 'Your phone is almost out of space. Free up some room to record.';
 export const STORAGE_FULL_MESSAGE = 'Your phone ran out of space, so recording stopped. What was recorded is kept.';
 
@@ -148,6 +151,9 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
   useEffect(() => {
     mounted.current = true;
     let active = true;
+    // A take handed off by the cleanup below (the account changed, e.g. a logout) leaves
+    // this hook idle: show it so.
+    if (phaseRef.current === 'idle') { setPhase('idle'); setPausedState(false); setSeconds(0); }
     const kept = (recovered: boolean, startedAt?: number) => {
       const what = callbacks.current.onRecording ? 'add' : 'transcribe';
       return recovered
@@ -184,7 +190,15 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
       const id = takeId.current;
       const prior = priorPaths.current;
       engine.current = null;
-      if (id && (phaseRef.current === 'recording' || phaseRef.current === 'starting')) {
+      const wasTaking = phaseRef.current === 'recording' || phaseRef.current === 'starting';
+      // Nothing of this take stays live here: the watchdog must not restart it, and a new
+      // account starts clean. The take itself is finished below and kept for its owner.
+      if (wasTaking) {
+        phaseRef.current = 'idle'; takeId.current = null; priorPaths.current = []; eventsRef.current = null;
+        pausedRef.current = false; pausedBySystem.current = false; interrupted.current = false;
+        clock.current = { banked: 0, since: null };
+      }
+      if (id && wasTaking) {
         void (live ? live.stop() : Promise.resolve([] as string[]))
           .then(async (paths) => {
             if (live) live.release(); else if (prior.length) releaseRecordingSession();
@@ -199,6 +213,13 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
       }
     };
   }, [offer, owner, session, storageKey]);
+
+  // While recording, the microphone is this take's: calls, dictation and narration wait.
+  useEffect(() => {
+    if (phase !== 'recording') return;
+    noteRecordingHolder(true);
+    return () => noteRecordingHolder(false);
+  }, [phase]);
 
   // Recording clock, the watchdog, and a stop before the phone runs out of space.
   useEffect(() => {
@@ -389,6 +410,13 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
   const start = useCallback(async () => {
     // Wait for the launch check: a new take must not overwrite a recovered one.
     if (phaseRef.current !== 'idle' || session.uri || !readyRef.current) return false;
+    // A call (including a WebRTC one the audio library can't see) or another take has the
+    // microphone: taking it would cut that one off.
+    const busy = microphoneBusyMessage();
+    if (busy) {
+      if (mounted.current) setError(busy === MICROPHONE_IN_CALL_MESSAGE ? MIC_BUSY_MESSAGE : ALREADY_RECORDING_MESSAGE);
+      return false;
+    }
     transition('starting'); setError(null);
     try {
       const permission = await AudioModule.requestRecordingPermissionsAsync();
@@ -398,6 +426,8 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
         if (mounted.current) setError(LOW_STORAGE_MESSAGE);
         transition('idle'); return false;
       }
+      // A story playing aloud would be recorded too.
+      useFeedAudioPlaybackStore.getState().stop();
       const id = newRecordingId();
       // Journal first: if anything after this point dies, the next launch finds the take.
       await writeJournal(owner, { id, startedAt: Date.now() });
@@ -469,7 +499,9 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
       if (id) { deleteSegments(id); await clearJournal(owner).catch(() => {}); takeId.current = null; }
       engine.current?.release(); engine.current = null;
       if (mounted.current) {
-        setError(cause instanceof Error && cause.message === MICROPHONE_BUSY ? MIC_BUSY_MESSAGE : START_FAILED_MESSAGE);
+        // The audio library says another recorder is running: a Gemini call, or another take.
+        const busyMessage = microphoneBusyMessage() === MICROPHONE_IN_CALL_MESSAGE ? MIC_BUSY_MESSAGE : ALREADY_RECORDING_MESSAGE;
+        setError(cause instanceof Error && cause.message === MICROPHONE_BUSY ? busyMessage : START_FAILED_MESSAGE);
       }
       transition('idle'); return false;
     }
