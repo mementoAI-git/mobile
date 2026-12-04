@@ -169,6 +169,16 @@ const VOICE_AUDIO_POLICY = resolveVoiceAudioPolicy({
   iosVoiceProcessingRequested: process.env.EXPO_PUBLIC_VOICE_IOS_VOICE_PROCESSING === 'true',
 });
 const SPEAKER_FULL_DUPLEX = VOICE_AUDIO_POLICY.speakerFullDuplex;
+
+/** Keeps an OpenAI (WebRTC) call on the loudspeaker; see react-native-memento-voice. */
+function setCallSpeakerRouting(enabled: boolean): void {
+  try {
+    const voiceModule = require('react-native-memento-voice') as typeof import('react-native-memento-voice');
+    voiceModule.setCallSpeakerRouting(enabled);
+  } catch {
+    // Not in this build: the call stays on the default output.
+  }
+}
 // While the self-interruption fallback lasts, how often to check whether the
 // echo has dropped enough to listen while Memento talks again.
 const VOICE_FALLBACK_RECHECK_MS = 15_000;
@@ -899,6 +909,7 @@ export function useVoiceMode({
       // OpenAI: the server saves the turns and the recording and ends the
       // call when the session closes. There is no engine or transcript to settle.
       openAiCallRef.current = null;
+      setCallSpeakerRouting(false);
       openAiCaptionRoleRef.current = null;
       failureRef.current = null;
       connectStepRef.current = null;
@@ -1455,6 +1466,8 @@ export function useVoiceMode({
         connected: false,
       };
       openAiCallRef.current = entry;
+      // WebRTC sets the call up like a phone call, on the quiet earpiece.
+      setCallSpeakerRouting(true);
       openAiCaptionRoleRef.current = null;
       const isThisCall = () => openAiCallRef.current === entry;
 

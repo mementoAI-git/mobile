@@ -133,5 +133,26 @@ int main() {
     expect(std::fabs(out[ms(20)] - 0.5f) < 0.01f, "no ramp when it is off", out[ms(20)]);
     session.stop(1);
   }
+  {
+    // Output gain: quiet speech is lifted by the factor, loud speech is rounded
+    // off below full scale instead of clipping.
+    PlaybackOptions options = testOptions(0);
+    options.outputGain = 2.0f;
+    VoicePlaybackSession quiet(options);
+    quiet.start(1, 1);
+    quiet.pushPCM(pcm16Base64Constant(0.2f, 4800), 1, 1, 0);  // 200 ms
+    waitForBuffered(quiet, 190.0);
+    const auto lifted = render(quiet, ms(100));
+    expect(std::fabs(lifted[ms(20)] - 0.4f) < 0.01f, "gain lifts quiet speech", lifted[ms(20)]);
+    quiet.stop(1);
+
+    VoicePlaybackSession loud(options);
+    loud.start(1, 1);
+    loud.pushPCM(pcm16Base64Constant(0.9f, 4800), 1, 1, 0);  // 200 ms
+    waitForBuffered(loud, 190.0);
+    const auto limited = render(loud, ms(100));
+    expect(limited[ms(20)] > 0.9f && limited[ms(20)] < 1.0f, "loud speech is limited, not clipped", limited[ms(20)]);
+    loud.stop(1);
+  }
   return failures == 0 ? 0 : 1;
 }

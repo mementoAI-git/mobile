@@ -34,6 +34,10 @@ struct PlaybackOptions {
   // to full level over this long. Apple's echo canceller needs about 200 ms
   // to converge; a loud start before then leaks into the mic. 0 is off.
   uint32_t warmupRampMs = 0;
+  // Output level. iOS voice processing (the echo canceller) plays call audio
+  // noticeably quieter than media, so the reply is lifted by this factor; a
+  // soft limiter keeps the loud parts from clipping. 1 is unchanged.
+  float outputGain = 1.0f;
 };
 
 struct PlaybackSnapshot {
@@ -118,6 +122,7 @@ class VoicePlaybackSession : public std::enable_shared_from_this<VoicePlaybackSe
   void resetConverter() noexcept;
   void finishRender(float *output, size_t written, size_t frameCount, bool conceal) noexcept;
   void applyWarmupRamp(float *output, size_t written) noexcept;
+  void applyOutputGain(float *output, size_t frameCount) const noexcept;
   void pushHistory(const float *samples, size_t count) noexcept;
   bool startConcealment() noexcept;
   float nextConcealSample() noexcept;
