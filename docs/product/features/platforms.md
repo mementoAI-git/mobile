@@ -71,7 +71,7 @@ Light Sky and Deep Sky put your pages over a soft sky. Web has no plain Light op
 ### Only in the app
 
 - Sharing photos, videos, audio, PDFs or text into Memento from other apps, like Photos or WhatsApp. Memento opens with **Write a story about this**.
-- Recordings that keep going with the screen locked or the app in the background, with a lock-screen card. If the app closes mid-recording, Memento offers the recording back next time.
+- Recordings that keep going with the screen locked or the app in the background, with a lock-screen card. A phone call or Siri pauses the recording, and it carries on by itself afterwards. If the app closes mid-recording, the Overview recording is saved to Stories next time you open Memento.
 - Voice calls shown in the Dynamic Island and on the lock screen (iPhone) or as a call notification (Android).
 - Sign in with Apple (iPhone), and unlocking with Face ID or Touch ID.
 

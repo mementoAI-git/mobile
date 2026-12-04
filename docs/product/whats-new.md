@@ -16,6 +16,9 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 ### 2026-12-03
 
 - **Billing names the right store (app).** If you subscribed on Android and open Billing on an iPhone (or the other way round), **Payment details** now says where you subscribed and how to manage it, instead of pointing to a store your phone can't open.
+- **More dependable recordings (app).** A recording now carries on by itself after a phone call or Siri, even with the phone in your pocket. If the microphone stops for another reason, the recorder restarts it and keeps adding to the same recording. If Memento closes mid-recording, the Overview recording is saved to Stories automatically next time you open the app.
+- **A steady recording timer (app).** The timer in the recorder and on the lock screen counts up one second at a time.
+- **Louder voice calls (app).** Memento's voice is louder during voice calls, and calls play through the loudspeaker unless you use headphones or Bluetooth.
 
 ### 2026-12-02
 
