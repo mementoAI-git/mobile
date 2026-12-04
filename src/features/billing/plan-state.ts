@@ -50,6 +50,33 @@ export function billingProviderName(provider: SubscriptionSummary['provider']) {
   return 'the web';
 }
 
+/**
+ * Billing's payment-details copy for a store purchase. A subscription follows
+ * the account, so it can be shown on the other platform's device: an iPhone
+ * can't open Google Play, and Android can't open the App Store at all.
+ */
+export function storePaymentCopy(
+  provider: 'apple' | 'google',
+  os: string,
+): { body: string; buttonLabel: string | null } {
+  const name = billingProviderName(provider);
+  const sameStore = (provider === 'apple' && os === 'ios') || (provider === 'google' && os !== 'ios');
+  if (sameStore) {
+    const place = provider === 'apple' ? 'the App Store' : name;
+    return { body: `Your payment details are managed in ${place}.`, buttonLabel: `Open ${name}` };
+  }
+  if (provider === 'google') {
+    return {
+      body: 'You subscribed through Google Play on Android. Manage your payment details in the Play Store app or on the Google Play website.',
+      buttonLabel: 'Open Google Play website',
+    };
+  }
+  return {
+    body: 'You subscribed through the App Store on an iPhone or iPad. Manage your payment details there, in Settings.',
+    buttonLabel: null,
+  };
+}
+
 /** A cancelled subscription whose paid period is over: the member is back on free. */
 function hasEndedSubscription(summary: SubscriptionSummary, now: Date) {
   if (summary.status !== 'cancelled') return false;

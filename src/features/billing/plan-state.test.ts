@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { getPlanState, type PlanStateInput } from './plan-state';
+import { getPlanState, storePaymentCopy, type PlanStateInput } from './plan-state';
 import type { SubscriptionSummary } from '@/features/settings/billing-adapters';
 
 const FUTURE = '2099-01-15T12:00:00.000Z';
@@ -105,6 +105,33 @@ describe('App Store and Google Play subscriptions', () => {
       body: 'Pro ends on Jan 15, 2099. To keep it, turn auto-renew back on in Google Play.',
       action: 'store',
       buttonLabel: 'Open Google Play',
+    });
+  });
+});
+
+describe('Billing payment details', () => {
+  test('a purchase from this device\'s store links to it', () => {
+    expect(storePaymentCopy('apple', 'ios')).toEqual({
+      body: 'Your payment details are managed in the App Store.',
+      buttonLabel: 'Open App Store',
+    });
+    expect(storePaymentCopy('google', 'android')).toEqual({
+      body: 'Your payment details are managed in Google Play.',
+      buttonLabel: 'Open Google Play',
+    });
+  });
+
+  test('a Google Play purchase seen on an iPhone points to Android or the Play website', () => {
+    expect(storePaymentCopy('google', 'ios')).toEqual({
+      body: 'You subscribed through Google Play on Android. Manage your payment details in the Play Store app or on the Google Play website.',
+      buttonLabel: 'Open Google Play website',
+    });
+  });
+
+  test('an App Store purchase seen on Android points to the iPhone, with no button', () => {
+    expect(storePaymentCopy('apple', 'android')).toEqual({
+      body: 'You subscribed through the App Store on an iPhone or iPad. Manage your payment details there, in Settings.',
+      buttonLabel: null,
     });
   });
 });

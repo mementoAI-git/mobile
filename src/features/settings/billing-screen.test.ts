@@ -26,7 +26,9 @@ describe('tier-aware billing screen', () => {
   });
 
   test('store subscribers are sent to the store for payment details', () => {
-    expect(screen).toContain('Your payment details are managed in');
+    // The copy, including a purchase from the other platform's store, is tested in plan-state.test.ts.
+    expect(screen).toContain('storePaymentCopy(');
+    expect(screen).toContain('{payment.body}');
     expect(screen).toContain('onPress={openStoreManagement}');
   });
 
