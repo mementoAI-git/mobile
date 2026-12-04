@@ -12,7 +12,7 @@ import {
 import { FullWindowOverlay } from 'react-native-screens';
 import { usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Mic from 'lucide-react-native/icons/mic';
 import MicOff from 'lucide-react-native/icons/mic-off';
 import AudioLines from 'lucide-react-native/icons/audio-lines';

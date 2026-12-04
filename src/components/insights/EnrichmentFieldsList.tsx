@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from 'react';
 import { Text, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import type { EnrichmentCategory } from '@/constants/enrichment';

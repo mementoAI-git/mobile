@@ -2,7 +2,7 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import React from 'react';
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { Svg, Path } from 'react-native-svg';
 import dayjs from 'dayjs';
 import type { IMemory } from '@/types';

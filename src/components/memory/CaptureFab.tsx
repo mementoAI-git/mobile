@@ -3,7 +3,7 @@ import { Modal, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming, type AnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Mic from 'lucide-react-native/icons/mic';
 import SquarePen from 'lucide-react-native/icons/square-pen';
 import X from 'lucide-react-native/icons/x';

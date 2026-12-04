@@ -13,7 +13,7 @@ import { Image, Image as ExpoImage } from 'expo-image';
 import ExternalLink from 'lucide-react-native/icons/external-link';
 import X from 'lucide-react-native/icons/x';
 import Globe from 'lucide-react-native/icons/globe';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { COLORS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { iconSize, minTouchTarget, radius } from '@/constants/responsive';

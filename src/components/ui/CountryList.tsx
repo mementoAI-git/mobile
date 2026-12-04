@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Check from 'lucide-react-native/icons/check';
 import Search from 'lucide-react-native/icons/search';
 import type { CountryCode } from 'libphonenumber-js';

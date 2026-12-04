@@ -8,7 +8,7 @@ import { usePathname, useRouter, type Href } from 'expo-router';
 import Animated, { FadeIn, FadeOut, SlideInLeft, SlideOutLeft, ReduceMotion } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { scheduleOnRN } from 'react-native-worklets';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { TAB_ICONS } from '@/constants/tab-icons';
 import { iconSize } from '@/constants/responsive';
 import SunMoon from 'lucide-react-native/icons/sun-moon';

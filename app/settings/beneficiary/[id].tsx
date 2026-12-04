@@ -12,7 +12,7 @@ import Trash2 from 'lucide-react-native/icons/trash';
 import MailWarning from 'lucide-react-native/icons/mail-warning';
 import MailPlus from 'lucide-react-native/icons/mail-plus';
 import UserRound from 'lucide-react-native/icons/user-round';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { useUiStore } from '@/store';
 import { useBeneficiaries } from '@/hooks/queries/use-beneficiaries';
 import { useGroups } from '@/hooks/queries/use-groups';

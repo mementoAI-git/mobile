@@ -2,7 +2,7 @@ import { useThemeColors, useThemedStyles } from '@/hooks/use-theme-colors';
 import React from 'react';
 import { ImageBackground, View, ScrollView, ImageSourcePropType, StyleSheet, Platform } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import type { LucideIcon } from 'lucide-react-native';
 import { cn } from '@/lib/utils';
 import { COLORS } from '@/constants/tokens';

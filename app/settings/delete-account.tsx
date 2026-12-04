@@ -3,7 +3,7 @@ import React, { useCallback, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import Info from 'lucide-react-native/icons/info';
 import { TouchableOpacity } from '@/components/ui/Touchable';

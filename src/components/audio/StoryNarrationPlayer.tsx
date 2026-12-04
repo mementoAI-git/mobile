@@ -8,7 +8,7 @@ import Pause from 'lucide-react-native/icons/pause';
 import X from 'lucide-react-native/icons/x';
 import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
 import Volume2 from 'lucide-react-native/icons/volume-2';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { COLORS, FONTS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';

@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { useMemory } from '@/hooks/queries/use-memories';
 import { useBookmarkMemory, useDeleteMemory } from '@/hooks/mutations/use-memory-mutations';
 import { useUiStore, useUserStore } from '@/store';

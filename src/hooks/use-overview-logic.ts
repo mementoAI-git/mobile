@@ -1,7 +1,7 @@
 import { getGreeting } from '@/features/overview/greeting';
 import { useMemo, useCallback } from 'react';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { useUiStore, useUserStore } from '@/store';
 import { useUserStats, useMemoriesStats, useCapsuleStats } from '@/hooks/queries/use-overview';
 import { useOverviewPrompts, useDailyPrompts } from '@/hooks/queries/use-prompts';

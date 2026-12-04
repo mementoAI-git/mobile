@@ -2,7 +2,7 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import React from 'react';
 import { View, Text, type ViewProps } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { COLORS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';

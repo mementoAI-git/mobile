@@ -2,7 +2,7 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import React from 'react';
 import {Text, View} from 'react-native';
 import {useRouter, type Href} from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import {AlertTriangleIcon, Button} from '@/components/ui';
 
 import {COLORS} from '@/constants/tokens';

@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import dayjs from 'dayjs';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import MoreHorizontal from 'lucide-react-native/icons/ellipsis';
 import Mic from 'lucide-react-native/icons/mic';

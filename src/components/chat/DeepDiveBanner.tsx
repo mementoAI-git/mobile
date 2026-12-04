@@ -3,7 +3,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Layers from 'lucide-react-native/icons/layers';
 import X from 'lucide-react-native/icons/x';
 import { COLORS } from '@/constants/tokens';

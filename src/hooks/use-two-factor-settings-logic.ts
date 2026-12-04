@@ -6,7 +6,7 @@ import { get, post, del } from '@/api/mutations';
 import { normalizeTwoFactorSetup, sanitizeTotpCode, type TwoFactorSetupData } from '@/features/security/two-factor-setup';
 import endpoint from '@/api/endpoint';
 import { queryKeys } from '@/constants/query-keys';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { useUiStore } from '@/store';
 
 export function useTwoFactorSettingsLogic() {

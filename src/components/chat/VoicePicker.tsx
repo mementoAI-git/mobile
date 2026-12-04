@@ -8,7 +8,7 @@ import { TYPE } from '@/constants/typography';
 import { VOICE_CATALOG, type VoiceDefinition, type VoiceId } from '@/features/chat/voice-catalog';
 import { getVoicePageIndex, VOICE_PICKER_DOT_GAP, VOICE_PICKER_DOT_SIZE, VOICE_PICKER_ORB_SIZE } from '@/features/chat/voice-preview-playback';
 import { VoiceArtwork } from './VoiceArtwork';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 
 export function VoicePicker({ selectedId, onSelect }: { selectedId: VoiceId; onSelect: (id: VoiceId) => void }) {
   const { width } = useWindowDimensions();

@@ -8,7 +8,7 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
 } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { BRAND_BUTTON_GRADIENT, GLASS_BUTTON_HIGHLIGHT } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';

@@ -12,7 +12,7 @@ import React, { useCallback } from 'react';
 import { View } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { Svg, Path } from 'react-native-svg';
 import { ZapIconWarm } from '@/components/ui';
 import Animated from 'react-native-reanimated';

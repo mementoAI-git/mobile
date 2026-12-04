@@ -5,7 +5,7 @@ import { Pressable } from '@/components/ui/Touchable';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useRouter} from 'expo-router';
 import {useQueryClient} from '@tanstack/react-query';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import {Button, TextInput} from '@/components/ui';
 import {TYPE} from '@/constants/typography';
 import {COLORS} from '@/constants/tokens';

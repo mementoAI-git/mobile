@@ -39,7 +39,7 @@ import { type ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, usePathname, type Href } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { resolveTabSwipeTarget } from '@/lib/tab-swipe';
 import { getTabEntryParams } from '@/features/navigation/tab-reset-policy';
 import { iconSize, minTouchTarget } from '@/constants/responsive';

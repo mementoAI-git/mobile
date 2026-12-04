@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import { Image } from 'expo-image';
 import { SheetActions, SHEET_FILL } from './SheetActions';
 import { SheetCloseButton } from '@/components/ui/SheetBarButton';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import dayjs from 'dayjs';
 import { COLORS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';

@@ -6,7 +6,7 @@ import {BottomSheetScrollView} from '@gorhom/bottom-sheet';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import CreditCard from 'lucide-react-native/icons/credit-card';
 import Svg, {Path} from 'react-native-svg';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Button} from '@/components/ui';
 

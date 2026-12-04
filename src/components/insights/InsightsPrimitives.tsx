@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { Spinner } from '@/components/ui';
 import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
 import { Pressable } from '@/components/ui/Touchable';

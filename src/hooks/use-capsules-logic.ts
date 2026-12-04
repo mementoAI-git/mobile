@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { useUiStore } from '@/store';
 import { useCapsules, useCapsuleStats } from '@/hooks/queries/use-capsules';
 import { useSubscription } from '@/hooks/queries/use-subscription';

@@ -3,7 +3,7 @@ import React, { useCallback } from 'react';
 import { View, Text, useWindowDimensions, type ImageSourcePropType } from 'react-native';
 import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Check from 'lucide-react-native/icons/check';
 import Animated, { useSharedValue, useAnimatedStyle, useReducedMotion, withSpring } from 'react-native-reanimated';
 import { cn } from '@/lib/utils';

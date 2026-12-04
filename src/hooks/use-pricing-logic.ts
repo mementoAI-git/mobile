@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { useQueryClient } from '@tanstack/react-query';
 import { launchBillingCheckout, restoreBillingPurchases } from '@/features/settings/billing-flow';
 import { useIAP } from '@/features/billing/use-iap';

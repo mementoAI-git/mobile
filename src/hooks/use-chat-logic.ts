@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { FlashListRef } from '@shopify/flash-list';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import dayjs from 'dayjs';
 import { useQueryClient } from '@tanstack/react-query';
 import { useConversationMessages, useMemories, useMemory } from '@/hooks/queries/use-memories';

@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { put } from '@/api/mutations';
 import endpoint from '@/api/endpoint';
 import { useAuthStore, useUserStore } from '@/store';

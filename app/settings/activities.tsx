@@ -5,7 +5,7 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { useRouter } from 'expo-router';
 import dayjs from 'dayjs';
 import { useInfiniteActivities, type Activity } from '@/hooks/queries/use-activities';

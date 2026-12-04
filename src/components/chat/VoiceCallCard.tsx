@@ -12,7 +12,7 @@ import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import Copy from 'lucide-react-native/icons/copy';
 import CornerDownRight from 'lucide-react-native/icons/corner-down-right';
 import PhoneCall from 'lucide-react-native/icons/phone-call';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import * as Clipboard from 'expo-clipboard';
 import dayjs from 'dayjs';
 import { COLORS, FONTS } from '@/constants/tokens';

@@ -15,7 +15,7 @@ import { TYPE } from '@/constants/typography';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { SHEET_GROUP_GAP } from '@/features/layout/sheet-safe-area';
 import { SheetHeader } from './SheetHeader';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 
 interface CapsuleActionsSheetProps {
   capsule: ICapsule;

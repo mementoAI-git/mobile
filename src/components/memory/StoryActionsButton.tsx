@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import MoreHorizontal from 'lucide-react-native/icons/ellipsis';
 import MoreVertical from 'lucide-react-native/icons/ellipsis-vertical';
 import { TouchableOpacity } from '@/components/ui/Touchable';

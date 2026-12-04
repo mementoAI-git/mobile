@@ -13,7 +13,7 @@ import { useVoicePreferenceStore } from '@/store/voice-preference.store';
 import type { LiveServerMessage, Session } from '@google/genai/web';
 import NetInfo from '@react-native-community/netinfo';
 import * as Device from 'expo-device';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { Platform } from 'react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 

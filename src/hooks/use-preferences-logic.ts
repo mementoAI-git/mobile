@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback } from 'react';
 import { ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { post } from '@/api/mutations';
 import endpoint from '@/api/endpoint';
 import { useUserStore } from '@/store';

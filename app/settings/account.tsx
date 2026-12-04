@@ -13,7 +13,7 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Fingerprint from 'lucide-react-native/icons/fingerprint-pattern';
 import { Passkey } from 'react-native-passkey';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import * as SecureStore from 'expo-secure-store';
 import { useRouter } from 'expo-router';
 import { Button, ResponsiveScreen } from '@/components/ui';

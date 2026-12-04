@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import { Platform, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { Button, GlassEffectContainer, HStack, Host, Namespace, ScrollView, Text } from '@expo/ui/swift-ui';
 import { useReducedMotion } from 'react-native-reanimated';
 import {

@@ -9,7 +9,7 @@ import Repeat from 'lucide-react-native/icons/repeat';
 import PauseCircle from 'lucide-react-native/icons/circle-pause';
 import Eye from 'lucide-react-native/icons/eye';
 import EyeOff from 'lucide-react-native/icons/eye-off';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 
 import { AnimatedSplash } from '@/components/system/AnimatedSplash';
 import { COLORS } from '@/constants/tokens';

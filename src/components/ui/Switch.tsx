@@ -5,7 +5,7 @@ import {
   type SwitchProps as RNSwitchProps,
   Platform,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { COLORS } from '@/constants/tokens';
 import { useVoicePressTarget } from '@/features/voice-control/hooks';
 

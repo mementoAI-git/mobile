@@ -17,7 +17,7 @@ import ImageIcon from 'lucide-react-native/icons/image';
 import Camera from 'lucide-react-native/icons/camera';
 import AudioLines from 'lucide-react-native/icons/audio-lines';
 import Paperclip from 'lucide-react-native/icons/paperclip';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import type { ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { iconSize, radius } from '@/constants/responsive';

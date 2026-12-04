@@ -26,7 +26,7 @@ import { Image } from 'expo-image';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { LinearGradient } from 'expo-linear-gradient';
 import MaskedView from '@react-native-masked-view/masked-view';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Mic from 'lucide-react-native/icons/mic';
 import Music from 'lucide-react-native/icons/music';
 import Pause from 'lucide-react-native/icons/pause';

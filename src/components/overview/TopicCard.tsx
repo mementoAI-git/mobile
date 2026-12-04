@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { View, Text, type ImageSourcePropType } from 'react-native';
 import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { TYPE } from '@/constants/typography';
 import { COLORS } from '@/constants/tokens';
 import { cn } from '@/lib/utils';

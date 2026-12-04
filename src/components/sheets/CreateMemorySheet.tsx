@@ -20,7 +20,7 @@ import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { SheetScrollView, SheetTextInput } from './SheetScrollView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SelectFromMediaModal } from './SelectFromMediaModal';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { SheetHeader } from './SheetHeader';
 import { SHEET_GROUP_GAP, SHEET_SECTION_GAP, getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
 import { useUiStore, useUserStore } from '@/store';

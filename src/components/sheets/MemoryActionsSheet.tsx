@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Share2 from 'lucide-react-native/icons/share-2';
 import Link2 from 'lucide-react-native/icons/link-2';
 import Bookmark from 'lucide-react-native/icons/bookmark';

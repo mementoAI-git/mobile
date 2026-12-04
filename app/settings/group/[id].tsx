@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Settings2 from 'lucide-react-native/icons/settings-2';
 import Users from 'lucide-react-native/icons/users';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { useUiStore } from '@/store';
 import { useGroups } from '@/hooks/queries/use-groups';
 import { useBeneficiaries } from '@/hooks/queries/use-beneficiaries';

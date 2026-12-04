@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { Share } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { toast } from '@/components/ui/Toast';
 import { useBookmarkMemory, useDeleteMemory, usePermanentlyDeleteMemory, useRestoreMemory } from '@/hooks/mutations/use-memory-mutations';
 import { isInDeleted, STORY_RECOVERY_DAYS } from '@/features/memories/story-recovery';

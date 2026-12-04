@@ -47,7 +47,7 @@ import {
   shouldMountPreviewVideo,
 } from '@/features/media/media-runtime-policy';
 import { useVideoPlayer } from '@/hooks/use-video-player';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import Share2 from 'lucide-react-native/icons/share-2';
 import X from 'lucide-react-native/icons/x';

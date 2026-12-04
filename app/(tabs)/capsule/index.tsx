@@ -12,7 +12,7 @@ import { CapsuleCard } from '@/components/capsule/CapsuleCard';
 import { StatCard, DashboardHeader, CapsuleSkeleton, EmptyState, Spinner, Button, TextInput, TimerFillIcon, ZapIcon, UnpdfIcon, PauseIcon } from '@/components/ui';
 import { COLORS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useCapsulesLogic } from '@/hooks/use-capsules-logic';
 import { useUiStore } from '@/store';

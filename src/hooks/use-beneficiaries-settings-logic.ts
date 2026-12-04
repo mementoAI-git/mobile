@@ -4,7 +4,7 @@ import { useGroups } from '@/hooks/queries/use-groups';
 import { useRemoveBeneficiary, useResendInvite } from '@/hooks/mutations/use-beneficiary-mutations';
 import { normalizeCollection } from '@/features/beneficiaries/collections';
 import { useUiStore } from '@/store';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import type { IBeneficiary, IGroup } from '@/types';
 
 export function useBeneficiariesSettingsLogic() {

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Platform, ScrollView, View, type LayoutChangeEvent } from 'react-native';
 import { GlassTabs } from '@/components/ui/GlassTabs';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Animated, {
   FadeIn,
   FadeOut,

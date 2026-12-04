@@ -12,7 +12,7 @@ import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import X from 'lucide-react-native/icons/x';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { Button } from '@/components/ui';
 import { OtpCodeInput } from '@/components/auth/OtpCodeInput';
 import { useVerifyEmailLogic } from '@/hooks/use-verify-email-logic';

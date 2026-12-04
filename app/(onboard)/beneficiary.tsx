@@ -14,7 +14,7 @@ import { Button, TextInput, Logo } from '@/components/ui';
 import { COLORS, FONTS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { useBeneficiaryLogic } from '@/hooks/use-beneficiary-logic';
 
 export default function BeneficiaryOnboardScreen() {

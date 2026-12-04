@@ -29,7 +29,7 @@ import Strikethrough from 'lucide-react-native/icons/strikethrough';
 import List from 'lucide-react-native/icons/list';
 import ListOrdered from 'lucide-react-native/icons/list-ordered';
 import Quote from 'lucide-react-native/icons/quote';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import type { ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { iconSize, radius } from '@/constants/responsive';

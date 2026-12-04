@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Platform, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { Button, ConfirmationDialog, Host, Image, Menu, Section, Text } from '@expo/ui/swift-ui';
 import { accessibilityLabel as a11yLabel, background as backgroundModifier, font, foregroundStyle, frame, glassEffect, padding, shapes } from '@expo/ui/swift-ui/modifiers';
 import { useResolvedAppearance } from '@/hooks/use-theme-colors';

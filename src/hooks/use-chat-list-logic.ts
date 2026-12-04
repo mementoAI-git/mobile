@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo } from 'react';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { useConversations } from '@/hooks/queries/use-memories';
 import { useStartConversation } from '@/hooks/mutations/use-memory-mutations';
 import { useUserStore } from '@/store';

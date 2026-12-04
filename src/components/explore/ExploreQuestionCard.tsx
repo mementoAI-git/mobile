@@ -10,7 +10,7 @@ import { TYPE } from '@/constants/typography';
 import { useUiStore } from '@/store';
 import { useExploreFeedback } from '@/hooks/mutations/use-explore-feedback';
 import { getQuestionIdenticonUrl, getQuestionSourceLabel } from '@/features/explore/question-presentation';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import type { IPrompt } from '@/types';
 import Animated, { useSharedValue, useAnimatedStyle, useReducedMotion, withSpring } from 'react-native-reanimated';
 
