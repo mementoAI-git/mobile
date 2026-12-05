@@ -28,7 +28,7 @@ import Play from 'lucide-react-native/icons/play';
 import Phone from 'lucide-react-native/icons/phone';
 import { MediaPreviewModal, type PreviewAttachment } from '@/components/ui/MediaPreviewModal';
 import { AudioAttachmentCard } from '@/components/media/AudioAttachmentCard';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -91,6 +91,8 @@ import {
   shouldUseExpandedTextComposer,
 } from '@/features/chat/composer-layout';
 import type { IFile, IMessageAttachment } from '@/types';
+import { MICROPHONE_IN_CALL_MESSAGE, MICROPHONE_RECORDING_MESSAGE } from '@/features/chat/call-availability';
+import { launchLibraryPicker } from '@/features/media/library-picker-access';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -204,6 +206,11 @@ interface ChatInputProps {
   voiceMode?: boolean;
   /** Starts a voice call. Shown as the green call button while the composer is empty. */
   onVoiceCall?: () => void;
+  /**
+   * A call can't start now (one is live in another chat or still ending, or a recording
+   * is running): the call button is dimmed and says why when tapped.
+   */
+  callUnavailable?: boolean;
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -252,6 +259,7 @@ export function ChatInput({
   parentOwnsBottomSafeArea = false,
   initialAudioUri,
   onVoiceCall,
+  callUnavailable = false,
 }: ChatInputProps) {
   const COLORS = useThemeColors();
   const styles = useThemeStyles(createStyles);
@@ -326,7 +334,10 @@ export function ChatInput({
 
   const handleVoiceError = useCallback((err: Error) => {
     const lower = err.message.toLowerCase();
-    if (lower.includes('permission')) {
+    // A call or a recording has the microphone: say which.
+    if (err.message === MICROPHONE_IN_CALL_MESSAGE || err.message === MICROPHONE_RECORDING_MESSAGE) {
+      toast(err.message, 'info');
+    } else if (lower.includes('permission')) {
       toast('Allow microphone and speech recognition access to dictate.', 'info');
     } else if (!Device.isDevice || lower.includes('speech') || lower.includes('recognition') || lower.includes('1700')) {
       toast('Live speech dictation requires a physical device with Siri/Dictation enabled.', 'info');
@@ -443,7 +454,7 @@ export function ChatInput({
     Haptics.selectionAsync();
     Keyboard.dismiss();
     try {
-      const result = await ImagePicker.launchImageLibraryAsync({
+      const result = await launchLibraryPicker({
         mediaTypes: ['images', 'videos'],
         allowsMultipleSelection: true,
         quality: 0.85,
@@ -1140,7 +1151,8 @@ export function ChatInput({
                       fallbackIcon={<Phone size={iconSize(20)} color={COLORS.textInverse} fill={COLORS.textInverse} strokeWidth={0} />}
                       onPress={handleVoiceCallPress}
                       disabled={disabled}
-                      accessibilityLabel="Start voice call"
+                      dimmed={callUnavailable}
+                      accessibilityLabel={callUnavailable ? 'Voice call unavailable right now' : 'Start voice call'}
                     />
                   )}
                   {controls.showSend && (
@@ -1222,7 +1234,8 @@ export function ChatInput({
                     fallbackIcon={<Phone size={iconSize(20)} color={COLORS.textInverse} fill={COLORS.textInverse} strokeWidth={0} />}
                     onPress={handleVoiceCallPress}
                     disabled={disabled}
-                    accessibilityLabel="Start voice call"
+                    dimmed={callUnavailable}
+                    accessibilityLabel={callUnavailable ? 'Voice call unavailable right now' : 'Start voice call'}
                   />
                 )}
                 {controls.showSend && (

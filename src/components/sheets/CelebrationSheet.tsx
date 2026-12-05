@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Text, View, type ImageSourcePropType } from 'react-native';
 import { Image } from 'expo-image';
 import { SheetActions, SHEET_FILL } from './SheetActions';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { TYPE } from '@/constants/typography';
 import { SheetCloseButton } from '@/components/ui/SheetBarButton';
 import { SHEET_GROUP_GAP, SHEET_SECTION_GAP } from '@/features/layout/sheet-safe-area';

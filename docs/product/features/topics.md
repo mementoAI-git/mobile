@@ -111,15 +111,6 @@ The shuffle allowance runs on UTC time. The daily questions themselves follow yo
 **Where do "Just for you" questions come from?**
 Memento writes them from what you've already shared, and avoids topics you've marked **Not relevant to me**.
 
-## Don't say
-
-- Don't call this tab "Explore". People see **Topics**.
-- Don't say shuffle gives you new questions. It reorders today's.
-- Don't say other people can read your answers.
-- Don't promise an exact number of personalised questions.
-- Don't quote the number of people who answered a question as a real figure. Low counts are rounded up for display, so small numbers aren't exact.
-- Don't say **From your history** questions come from your own past activity.
-
 ## Related
 
 - [Answer a reflection question](/how-to/answer-a-reflection-prompt)

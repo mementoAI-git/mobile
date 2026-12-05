@@ -11,7 +11,7 @@ import { COLORS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import Animated from 'react-native-reanimated';
 import { useCategoryPromptsLogic } from '@/hooks/use-category-prompts-logic';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { useFocusEffect } from 'expo-router';
 import { ExploreQuestionCard } from '@/components/explore/ExploreQuestionCard';
 import type { IPrompt } from '@/types';

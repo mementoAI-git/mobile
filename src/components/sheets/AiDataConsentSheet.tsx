@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import { Text, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import * as WebBrowser from 'expo-web-browser';
 import { Button } from '@/components/ui/Button';
 import { TYPE } from '@/constants/typography';

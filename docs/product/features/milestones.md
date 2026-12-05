@@ -101,14 +101,6 @@ Time capsules are paused, so the app hides that goal.
 **Do I get anything for reaching a milestone?**
 No rewards beyond the milestone itself. Don't promise prizes, badges elsewhere, or discounts.
 
-## Don't say
-
-- Don't present **Future Messenger** or time capsules as available.
-- Don't say milestones are permanent achievements or badges you keep forever.
-- Don't say every milestone has a celebration. Only the first story and the Pro upgrade do, and only in the app.
-- Don't confuse these goals with the score levels that can appear in chat (**Memory Keeper**, **Life Chronicler** and so on). See [Enrichment score](/features/enrichment-score).
-- Don't invent milestones that aren't in the table above.
-
 ## Related
 
 - [Insights](/features/insights)

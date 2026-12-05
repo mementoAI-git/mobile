@@ -13,7 +13,7 @@ import { queryKeys } from '@/constants/query-keys';
 import { publishedPostUrl } from '@/lib/env';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { useReducedMotion } from 'react-native-reanimated';
 import { COLORS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';

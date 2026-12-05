@@ -1,6 +1,6 @@
 import React from 'react';
 import { Platform } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { useBridgeState, type EditorBridge } from '@10play/tentap-editor';
 import { Button, Divider, HStack, Host, Image, Menu, ScrollView } from '@expo/ui/swift-ui';
 import {

@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRegister } from '@/hooks/mutations/use-auth-mutations';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { normalizeAuthCompletion } from '@/api/contract-adapter';
 import { toast } from '@/components/ui/Toast';
 

@@ -66,13 +66,6 @@ Not today.
 **What's the difference between Reflections and Stories?**
 Reflections counts the prompts you've answered. Stories counts the stories you've saved.
 
-## Don't say
-
-- Don't promise streak restores, freezes or repairs. The web shows "Streak restore coming soon"; it isn't available.
-- Don't say streaks unlock rewards, badges or paid features. For milestones, see [Insights](/features/insights).
-- Don't say opening the app is enough to keep a streak. You need to save, answer or talk.
-- Don't say the streak follows your local midnight until that's confirmed.
-
 ## Related
 
 - [Overview](/features/overview)

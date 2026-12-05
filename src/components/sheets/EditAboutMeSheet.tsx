@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSheetInputComponent } from './SheetScrollView';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { Button, TextInput } from '@/components/ui';
 import { toast } from '@/components/ui/Toast';
 import { normalizeAboutMe, toAboutMeUpdatePayload } from '@/features/account/profile-form';

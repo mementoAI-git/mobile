@@ -37,8 +37,8 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import { useSafeAreaInsets, SafeAreaProvider } from 'react-native-safe-area-context';
 import { CameraView, Camera as ExpoCamera } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import { requestLibraryPickerAccess } from '@/features/media/library-picker-access';
-import * as Haptics from 'expo-haptics';
+import { requestLibraryPickerAccess, launchLibraryPicker } from '@/features/media/library-picker-access';
+import * as Haptics from '@/lib/haptics';
 import { PermissionRecoveryState } from '@/components/ui/PermissionRecoveryState';
 import X from 'lucide-react-native/icons/x';
 import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
@@ -332,7 +332,7 @@ export function CameraCaptureModal({
       });
       return;
     }
-    const result = await ImagePicker.launchImageLibraryAsync({
+    const result = await launchLibraryPicker({
       mediaTypes: ['images', 'videos'],
       allowsMultipleSelection: false,
       quality: 0.85,

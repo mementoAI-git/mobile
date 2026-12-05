@@ -18,7 +18,7 @@ import {
   BridgeExtension,
   type EditorBridge,
 } from '@10play/tentap-editor';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Bold from 'lucide-react-native/icons/bold';
 import Italic from 'lucide-react-native/icons/italic';
 import UnderlineIcon from 'lucide-react-native/icons/underline';
@@ -30,7 +30,7 @@ import ListOrdered from 'lucide-react-native/icons/list-ordered';
 import Quote from 'lucide-react-native/icons/quote';
 import type { ThemeColors } from '@/constants/tokens';
 import { BEGIN_DICTATION_BOOKMARK, insertDictationScript } from '@/features/editor/dictation-insertion';
-import { buildEditorThemeCSS } from '@/features/editor/editor-theme';
+import { STORY_BODY_MIN_HEIGHT, buildEditorThemeCSS } from '@/features/editor/editor-theme';
 import { SWIPE_DISMISS_MESSAGE, SWIPE_DISMISS_SCRIPT } from '@/features/editor/swipe-dismiss';
 // Typography metrics are resolved centrally by buildEditorThemeCSS.
 import { minTouchTarget, radius, iconSize } from '@/constants/responsive';
@@ -229,8 +229,10 @@ export const StoryRichEditor = forwardRef<StoryRichEditorRef, Props>(
     const pageColor = seeThrough ? 'transparent' : colors.background;
     const editorTheme = React.useMemo(() => ({
       webview: { backgroundColor: pageColor },
-      webviewContainer: { backgroundColor: pageColor },
-    }), [pageColor]);
+      // Auto-height starts at 0 until the page reports its height: never let the story
+      // collapse to nothing, or there is nowhere to tap and focus can't land.
+      webviewContainer: { backgroundColor: pageColor, ...(autoHeight ? { minHeight: STORY_BODY_MIN_HEIGHT } : {}) },
+    }), [autoHeight, pageColor]);
     const editor = useEditorBridge({
       theme: editorTheme,
       autofocus: false,
@@ -247,6 +249,16 @@ export const StoryRichEditor = forwardRef<StoryRichEditorRef, Props>(
     const { isReady } = useBridgeState(editor);
     const editorRef = useRef(editor);
     editorRef.current = editor;
+    // A focus asked for before the page has loaded (Return in the title, a tap right after
+    // opening) would be dropped: hold it until the editor is ready.
+    const pendingFocus = useRef(false);
+    const isReadyRef = useRef(isReady);
+    isReadyRef.current = isReady;
+    React.useEffect(() => {
+      if (!isReady || !pendingFocus.current) return;
+      pendingFocus.current = false;
+      editorRef.current.focus('end');
+    }, [isReady]);
     React.useEffect(() => {
       if (isReady) editorRef.current.injectCSS(themeCSS, 'memento-theme');
     }, [isReady, themeCSS]);
@@ -277,7 +289,10 @@ export const StoryRichEditor = forwardRef<StoryRichEditorRef, Props>(
         pendingInsertions.current.set(requestId, { resolve, reject, timer });
         editor.injectJS(insertDictationScript(text, requestId));
       }),
-      focus: () => editor.focus('end'),
+      focus: () => {
+        if (isReadyRef.current) editor.focus('end');
+        else pendingFocus.current = true;
+      },
       setContent: (html: string) => editor.setContent(html),
       getEditorBridge: () => editor,
     }));

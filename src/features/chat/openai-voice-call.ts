@@ -9,6 +9,7 @@
 import endpoint from '@/api/endpoint';
 
 import { createOpenAiLiveSession, type OpenAiLiveSessionOptions } from './openai-live-session';
+import { TaskTimeline, type TaskReport } from './openai-task-timeline';
 import type { OpenAIVoiceLiveToken } from './voice-live-config';
 import type {
   VoiceProviderCloseReason,
@@ -62,6 +63,9 @@ export type OpenAiCallLogEvent =
       replyAfterMs?: number;
     }
   | { type: 'tool'; name: string; runsOn: 'phone' | 'server'; ok: boolean }
+  /** A delegated task, once Memento spoke after its answer (or the call ended). */
+  | ({ type: 'task' } & TaskReport)
+  | { type: 'provider-error'; code?: string; message?: string }
   | {
       type: 'summary';
       /** 'app' when the app hung up (goodbye, end_call, the hang-up button). */
@@ -76,6 +80,9 @@ export type OpenAiCallLogEvent =
       replyAfterMs: number[];
       tools: string[];
       reconnects: number;
+      tasks: TaskReport[];
+      /** Codes of the errors GPT-Live sent during the call. */
+      providerErrors: string[];
     };
 
 export type OpenAiVoiceCallOptions = {
@@ -122,11 +129,20 @@ function createCallLog(log: ((event: OpenAiCallLogEvent) => void) | undefined, n
   const totals = { userTurns: 0, aiTurns: 0, userChars: 0, aiChars: 0, reconnects: 0 };
   const replyAfterMs: number[] = [];
   const tools: string[] = [];
+  const timeline = new TaskTimeline(now);
+  const tasks: TaskReport[] = [];
+  const providerErrors: string[] = [];
   const emit = (event: OpenAiCallLogEvent) => {
     try {
       log?.(event);
     } catch {
       // Logging never breaks the call.
+    }
+  };
+  const reportTasks = (reports: TaskReport[]) => {
+    for (const report of reports) {
+      tasks.push(report);
+      emit({ type: 'task', ...report });
     }
   };
 
@@ -169,6 +185,7 @@ function createCallLog(log: ((event: OpenAiCallLogEvent) => void) | undefined, n
       emit({ type: 'reconnecting' });
     },
     caption(role: 'user' | 'ai', delta: string) {
+      if (delta.trim()) reportTasks(timeline.speech(role));
       const at = now();
       if (turn && turn.role !== role) flushTurn();
       if (turn) {
@@ -184,8 +201,22 @@ function createCallLog(log: ((event: OpenAiCallLogEvent) => void) | undefined, n
     tool(name: string, runsOn: 'phone' | 'server', ok: boolean) {
       emit({ type: 'tool', name, runsOn, ok });
     },
+    taskStarted(id: string, offsetMs?: number) {
+      timeline.started(id, offsetMs);
+    },
+    taskTool(id: string, name: string) {
+      timeline.tool(id, name);
+    },
+    taskAnswered(id: string) {
+      timeline.answered(id);
+    },
+    providerError(code: string | undefined, message: string | undefined) {
+      providerErrors.push(code ?? 'unknown');
+      emit({ type: 'provider-error', code, message });
+    },
     summary(endedBy: 'app' | 'provider', reason: VoiceProviderCloseReason) {
       flushTurn();
+      reportTasks(timeline.flush());
       emit({
         type: 'summary',
         endedBy,
@@ -195,6 +226,8 @@ function createCallLog(log: ((event: OpenAiCallLogEvent) => void) | undefined, n
         ...totals,
         replyAfterMs: [...replyAfterMs],
         tools: [...tools],
+        tasks: [...tasks],
+        providerErrors: [...providerErrors],
       });
     },
   };
@@ -321,6 +354,18 @@ export function startOpenAiVoiceCall(o: OpenAiVoiceCallOptions): OpenAiVoiceCall
         case 'tool-call':
           callLog.toolCalled(effect.name);
           void runTool(session, effect);
+          return;
+        case 'task-started':
+          callLog.taskStarted(effect.id, effect.offsetMs);
+          return;
+        case 'task-tool':
+          callLog.taskTool(effect.id, effect.name);
+          return;
+        case 'task-answered':
+          callLog.taskAnswered(effect.id);
+          return;
+        case 'provider-error':
+          callLog.providerError(effect.code, effect.message);
           return;
         case 'closed':
           void onClosed(effect.reason);

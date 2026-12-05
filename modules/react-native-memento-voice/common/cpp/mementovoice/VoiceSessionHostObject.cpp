@@ -238,6 +238,10 @@ void installVoicePlaybackBindings(jsi::Runtime &runtime) {
         if (warmupRampMs.isNumber()) {
           options.warmupRampMs = static_cast<uint32_t>(warmupRampMs.getNumber());
         }
+        auto outputGain = optionsObject.getProperty(rt, "outputGain");
+        if (outputGain.isNumber()) {
+          options.outputGain = static_cast<float>(outputGain.getNumber());
+        }
         auto host = std::make_shared<VoiceSessionHostObject>(
             contextHost->getContext(), destinationHost, options);
         return jsi::Object::createFromHostObject(rt, host);

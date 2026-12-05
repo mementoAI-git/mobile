@@ -124,16 +124,6 @@ You get 2 shuffles a day. The count resets at midnight UTC.
 **Can I see a calendar on the web?**
 Not on Overview today. The calendar is in the app.
 
-## Don't say
-
-- Don't say Overview shows charts, graphs or "Your Journey" stats (all memories, beneficiaries, streak count tiles). They are hidden right now.
-- Don't quote the "people" count on a prompt card as the exact number of people who answered it.
-- Don't say quick notes are shared or visible to loved ones. They're saved as private.
-- Don't say the calendar is on the web.
-- Don't say there's a "Memory Spotlight" on Overview.
-- Don't promise unlimited shuffles, and don't say shuffling brings new prompts. It reorders today's.
-- Don't describe the web's **Discuss** or **Use as story** buttons as app features.
-
 ## Related
 
 - [Getting started](/features/getting-started)

@@ -13,7 +13,7 @@ import { useVoicePreferenceStore } from '@/store/voice-preference.store';
 import type { LiveServerMessage, Session } from '@google/genai/web';
 import NetInfo from '@react-native-community/netinfo';
 import * as Device from 'expo-device';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { Platform } from 'react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -80,6 +80,7 @@ import { saveGateCapture, VoiceGateCapture } from '@/features/chat/voice-gate-ca
 import { formatVoiceCallDuration } from '@/features/chat/voice-call-flow';
 import { VoiceLatencyTracker } from '@/features/chat/voice-latency';
 import { reportVoiceCall, type VoiceCallFailure } from '@/features/chat/voice-telemetry';
+import { reportOpenAiCall } from '@/features/chat/openai-call-telemetry';
 import { shouldRestore, VoiceSelfInterruptGuard } from '@/features/chat/voice-self-interrupt-guard';
 import { voiceControl } from '@/features/voice-control/registry';
 import {
@@ -168,6 +169,16 @@ const VOICE_AUDIO_POLICY = resolveVoiceAudioPolicy({
   iosVoiceProcessingRequested: process.env.EXPO_PUBLIC_VOICE_IOS_VOICE_PROCESSING === 'true',
 });
 const SPEAKER_FULL_DUPLEX = VOICE_AUDIO_POLICY.speakerFullDuplex;
+
+/** Keeps an OpenAI (WebRTC) call on the loudspeaker; see react-native-memento-voice. */
+function setCallSpeakerRouting(enabled: boolean): void {
+  try {
+    const voiceModule = require('react-native-memento-voice') as typeof import('react-native-memento-voice');
+    voiceModule.setCallSpeakerRouting(enabled);
+  } catch {
+    // Not in this build: the call stays on the default output.
+  }
+}
 // While the self-interruption fallback lasts, how often to check whether the
 // echo has dropped enough to listen while Memento talks again.
 const VOICE_FALLBACK_RECHECK_MS = 15_000;
@@ -898,6 +909,7 @@ export function useVoiceMode({
       // OpenAI: the server saves the turns and the recording and ends the
       // call when the session closes. There is no engine or transcript to settle.
       openAiCallRef.current = null;
+      setCallSpeakerRouting(false);
       openAiCaptionRoleRef.current = null;
       failureRef.current = null;
       connectStepRef.current = null;
@@ -1454,6 +1466,8 @@ export function useVoiceMode({
         connected: false,
       };
       openAiCallRef.current = entry;
+      // WebRTC sets the call up like a phone call, on the quiet earpiece.
+      setCallSpeakerRouting(true);
       openAiCaptionRoleRef.current = null;
       const isThisCall = () => openAiCallRef.current === entry;
 
@@ -1586,12 +1600,20 @@ export function useVoiceMode({
         onCaption,
         onConnected,
         onEnded,
-        // Transcript text stays out of release logs.
-        log: (event) =>
+        log: (event) => {
+          // Transcript text stays out of release logs.
           logger.runtime(
             `[VoiceMode] OpenAI ${event.type}`,
             event.type === 'turn' && !__DEV__ ? { ...event, text: undefined } : event,
-          ),
+          );
+          if (event.type === 'summary') {
+            reportOpenAiCall(event, {
+              endedAt: Date.now(),
+              platform: Platform.OS,
+              voice: token.voiceName,
+            });
+          }
+        },
       });
       if (isMutedRef.current) entry.call.setMuted(true);
     },

@@ -15,7 +15,7 @@ import { ActivityIndicator, Keyboard, StyleSheet, Text, View } from 'react-nativ
 import { SheetScrollView, SheetTextInput, SheetView } from './SheetScrollView';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import dayjs from 'dayjs';
 import Search from 'lucide-react-native/icons/search';
 import X from 'lucide-react-native/icons/x';

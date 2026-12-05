@@ -8,7 +8,7 @@ import { useToast } from '@/components/ui/Toast';
 import { useUiStore, useAuthStore } from '@/store';
 import client from '@/api/client';
 import endpoint from '@/api/endpoint';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import * as SecureStore from 'expo-secure-store';
 import { Passkey } from 'react-native-passkey';
 import { storageKeys } from '@/constants/storage-keys';

@@ -89,6 +89,16 @@ describe('crash-safe recording journal', () => {
     expect(files.get(uri!)).toBe(12);
   });
 
+  test('a take finished just before the app closed is found again from the journal alone', async () => {
+    files.set(`${folder('t')}/part_20261128_104412.m4a`, 30);
+    files.set(`${folder('t')}/part_20261128_104512.m4a`, 30);
+    const uri = await journal.finishTake('t', undefined, io);
+    expect(uri).toBe(`${DOC}/recordings/t.m4a`);
+    // The app dies before the file is remembered; the next launch runs the journal again.
+    expect(await journal.finishTake('t', undefined, io)).toBe(uri);
+    expect(files.get(uri!)).toBe(60);
+  });
+
   test('nothing readable: no file, and the empty folder is removed', async () => {
     files.set(`${folder('t')}/part_20261128_104412.m4a`, 0);
     expect(await journal.finishTake('t', undefined, io)).toBeNull();
@@ -108,11 +118,21 @@ describe('the story recorder keeps every take', () => {
   });
   test('recovers a cut-off take at launch and keeps a take when the recorder closes mid-recording', () => {
     expect(hook).toContain('const journal = await readJournal(owner);');
-    expect(hook).toContain('const finished = await finishTake(id, paths);');
+    expect(hook).toContain('const finished = await finishTake(id, [...prior, ...paths]);');
   });
   test('calls, Siri and alarms pause the take and resume it; recorder errors save what was recorded', () => {
-    expect(hook).toContain('pausedBySystem.current && shouldResume');
+    expect(hook).not.toContain('&& shouldResume');
+    expect(hook).toContain('} else if (pausedBySystem.current) {');
     expect(hook).toContain('void stopRef.current();');
+  });
+  test('a watchdog restarts a microphone that stopped, into the same take', () => {
+    expect(hook).toContain('now - w.lastProgressAt > STALL_MS');
+    expect(hook).toContain('priorPaths.current.push(...await old.stop())');
+    expect(hook).toContain('[...priorPaths.current, ...paths]');
+  });
+  test('a finished file is kept even when storage refuses to note it', () => {
+    const stop = hook.slice(hook.indexOf('const stop = useCallback'));
+    expect(stop.indexOf('session.retain(uri)')).toBeLessThan(stop.indexOf('await AsyncStorage.setItem(storageKey, uri)'));
   });
   test('checks free space before and during a take', () => {
     expect(hook).toContain('freeBytes() < MIN_FREE_BYTES_TO_START');

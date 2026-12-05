@@ -31,6 +31,7 @@ import { useStoriesLogic } from '@/hooks/use-stories-logic';
 import { useRouter } from 'expo-router';
 import type { IMemory } from '@/types';
 import { runtimeDiagnostics } from '@/lib/runtime-diagnostics';
+import { useVoiceCall } from '@/hooks/use-voice-call';
 
 
 const FILTERS = ['All', 'Bookmarked', 'Deleted'];
@@ -121,7 +122,7 @@ export default function StoriesScreen() {
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   // Talk opens a voice conversation; Record opens a new story already recording.
-  const handleTalk = useCallback(() => router.push('/voice-call'), [router]);
+  const { openCall: handleTalk } = useVoiceCall();
   const handleRecord = useCallback(
     () => router.push({ pathname: '/editor', params: { mode: 'story', lockMode: 'true', autoRecord: 'true' } }),
     [router],

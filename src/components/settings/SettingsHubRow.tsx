@@ -2,7 +2,7 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useCallback } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { TYPE } from '@/constants/typography';
 import { useVoicePressTarget } from '@/features/voice-control/hooks';
 

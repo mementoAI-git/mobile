@@ -1,6 +1,5 @@
 import { SheetCloseButton, SheetDoneButton } from '@/components/ui/SheetBarButton';
 import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
-import { RULED_PITCH, RULED_RIGHT_INSET, RULED_TEXT_INSET, RULED_TITLE_GAP, RULED_TITLE_RULE_LIFT } from '@/features/editor/ruled-paper';
 import { hasMeaningfulStoryBodyContent, storyBodyRepeatsTitle } from '@/features/editor/story-content';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 /**
@@ -36,9 +35,9 @@ import Play from 'lucide-react-native/icons/play';
 import Camera from 'lucide-react-native/icons/camera';
 import Mic from 'lucide-react-native/icons/mic';
 import Video from 'lucide-react-native/icons/video';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import * as ImagePicker from 'expo-image-picker';
-import { requestLibraryPickerAccess } from '@/features/media/library-picker-access';
+import { requestLibraryPickerAccess, launchLibraryPicker } from '@/features/media/library-picker-access';
 import * as ExpoCamera from 'expo-camera';
 import * as DocumentPicker from 'expo-document-picker';
 import Animated, { FadeIn, FadeOut, FadeInDown } from 'react-native-reanimated';
@@ -68,7 +67,6 @@ import { useVoiceTextField } from '@/features/voice-control/hooks';
 import { plainTextToStoryHtml, storyHtmlToPlainText } from '@/features/voice-control/story-text';
 import { StoryRichEditor, FormattingToolbar, type StoryRichEditorRef } from '@/components/ui/StoryRichEditor';
 import { StoryComposerBackdrop } from '@/components/editor/StoryComposerBackdrop';
-import { RuledPaper } from '@/components/editor/RuledPaper';
 import { LinkPreviews } from '@/components/ui/LinkPreview';
 import { AudioAttachmentCard } from '@/components/media/AudioAttachmentCard';
 import type { EditorBridge } from '@10play/tentap-editor';
@@ -91,6 +89,7 @@ import {
   type UploadAttachment,
 } from '@/features/media/attachment-upload-state';
 import { useAttachmentUploads } from '@/features/media/use-attachment-uploads';
+import { File } from 'expo-file-system';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -142,6 +141,12 @@ function VoiceRecordingCards({ attachments, title, onRemove }: {
   );
 }
 
+
+/** The title lines up with the story's text (the editor's 20px side padding). */
+const STORY_TEXT_INSET = 20;
+const STORY_TITLE_GAP = 12;
+/** Room kept between the caret and the keyboard or the top of the page. */
+const STORY_CARET_MARGIN = 32;
 
 export default function EditorScreen() {
   const COLORS = useThemeColors();
@@ -196,13 +201,11 @@ export default function EditorScreen() {
   const titleRef = useRef<TextInput>(null);
   const richEditorRef = useRef<StoryRichEditorRef>(null);
 
-  // ── Ruled page: the title and body scroll together in one ScrollView ──
+  // ── One page: the title and body scroll together in one ScrollView ──
   const storyScrollRef = useRef<ScrollView>(null);
   const storyScrollY = useRef(0);
   const storyViewportHeight = useRef(0);
   const storyCaret = useRef<{ top: number; bottom: number } | null>(null);
-  const [storyBodyY, setStoryBodyY] = useState(0);
-  const [storyPageHeight, setStoryPageHeight] = useState(0);
   /** Keep the caret between the top of the page and the keyboard while typing. */
   const keepStoryCaretInView = useCallback(() => {
     const caret = storyCaret.current;
@@ -210,7 +213,7 @@ export default function EditorScreen() {
     if (!caret || !viewport) return;
     const top = storyBodyYRef.current + caret.top;
     const bottom = storyBodyYRef.current + caret.bottom;
-    const margin = RULED_PITCH;
+    const margin = STORY_CARET_MARGIN;
     if (bottom > storyScrollY.current + viewport - margin) {
       storyScrollRef.current?.scrollTo({ y: bottom - viewport + margin * 2, animated: true });
     } else if (top < storyScrollY.current + margin) {
@@ -221,27 +224,18 @@ export default function EditorScreen() {
   const handleStoryBodyLayout = useCallback((event: LayoutChangeEvent) => {
     const { y } = event.nativeEvent.layout;
     storyBodyYRef.current = y;
-    setStoryBodyY(y);
   }, []);
   const handleStoryCaret = useCallback((caret: { top: number; bottom: number }) => {
     storyCaret.current = caret;
     keepStoryCaretInView();
   }, [keepStoryCaretInView]);
   const handleStoryScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-    storyScrollY.current = contentOffset.y;
-    const page = Math.max(contentSize.height, layoutMeasurement.height);
-    setStoryPageHeight((current) => (Math.abs(current - page) < 1 ? current : page));
-  }, []);
-  const handleStoryContentSize = useCallback((_width: number, height: number) => {
-    const page = Math.max(height, storyViewportHeight.current);
-    setStoryPageHeight((current) => (Math.abs(current - page) < 1 ? current : page));
+    storyScrollY.current = event.nativeEvent.contentOffset.y;
   }, []);
   // The keyboard (KeyboardAvoidingView) shrinks the page: keep the caret above it.
   const handleStoryViewport = useCallback((event: LayoutChangeEvent) => {
     const { height } = event.nativeEvent.layout;
     storyViewportHeight.current = height;
-    setStoryPageHeight((current) => Math.max(current, height));
     requestAnimationFrame(keepStoryCaretInView);
   }, [keepStoryCaretInView]);
   const isMountedRef = useRef(true);
@@ -295,8 +289,12 @@ export default function EditorScreen() {
     uploadFile: uploadFileMutation,
     insert: 'prepend',
     isMountedRef,
-    onUploadFailure: () => {
-      toast('Failed to upload attachment', 'error');
+    // The chip goes away, so say which file and what to do: storage full is its own case.
+    onUploadFailure: ({ name, reason }) => {
+      const full = /storage|quota|space|limit/i.test(reason ?? '');
+      toast(full
+        ? 'Your Memento storage is full, so this file wasn’t added. Free up space or upgrade to add it.'
+        : `${name || 'A file'} wasn’t added. Check your connection and add it again.`, 'error');
     },
   });
   // The previewer needs the saved File id to load a voice note's transcript.
@@ -423,12 +421,17 @@ export default function EditorScreen() {
       });
       return;
     }
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images', 'videos'], allowsMultipleSelection: true, quality: 0.85 });
+    const result = await launchLibraryPicker({ mediaTypes: ['images', 'videos'], allowsMultipleSelection: true, quality: 0.85 });
     if (!result.canceled) await Promise.all(result.assets.map((a) => {
       const upload = getMediaUploadInput(a);
+      // Too big to upload: say so now rather than after a long, failing upload.
+      if (isFileTooLarge(upload.fileSize)) {
+        toast(`${upload.name || 'This file'} is over the ${MAX_ATTACHMENT_FILE_MB}MB limit.`, 'error');
+        return Promise.resolve();
+      }
       return uploadAndAdd(upload.uri, upload.mimeType, upload.name);
     }));
-  }, [uploadAndAdd]);
+  }, [uploadAndAdd, toast]);
 
   // Camera button — opens the CameraCaptureModal which supports both photo
   // and video recording via expo-camera's CameraView. The modal handles its
@@ -440,8 +443,15 @@ export default function EditorScreen() {
 
   const handleCameraCapture = useCallback(async (uri: string, mimeType: string, fileName: string) => {
     setCameraVisible(false);
+    // A long camera video can pass the upload limit: say so before uploading.
+    let size: number | undefined;
+    try { size = new File(uri).size ?? undefined; } catch { size = undefined; }
+    if (isFileTooLarge(size)) {
+      toast(`That recording is over the ${MAX_ATTACHMENT_FILE_MB}MB limit. Try a shorter one.`, 'error');
+      return;
+    }
     await uploadAndAdd(uri, mimeType, fileName);
-  }, [uploadAndAdd]);
+  }, [uploadAndAdd, toast]);
 
   const handleAudioFile = useCallback(async () => {
     Haptics.selectionAsync();
@@ -572,6 +582,9 @@ export default function EditorScreen() {
       }
       const res: any = await createMemoryAsync(payload);
       const id: string = res?.data?._id ?? res?.data?.data?._id ?? '';
+      // Without an id the next save would create the story a second time: fail this one,
+      // so the editor stays open and Done tries again.
+      if (!id) throw new Error('The story was not created.');
       savedMemoryIdRef.current = id;
       lastSavedSignatureRef.current = signature;
       return { status: 'created', id };
@@ -609,6 +622,9 @@ export default function EditorScreen() {
     }
     const saved = isSavedStory(result);
     if (saved && !isEditing) emitHandedOff('published');
+    // Everything handed over from the Overview card was deleted here: the card lets go too,
+    // instead of bringing the deleted words back.
+    else if (result.status === 'empty' && !isEditing) emitHandedOff('cleared');
     if (result.status === 'created' || result.status === 'updated') {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       toast(isEditing ? 'Story updated.' : 'Story saved.', 'success');
@@ -626,7 +642,9 @@ export default function EditorScreen() {
   // Leaving the app saves too, so a story survives the app being closed in the background.
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
-      if (state !== 'background' || exitingRef.current || anyUploadingRef.current) return;
+      // Uploads still running don't hold it back: the text and the media already uploaded
+      // are saved now, and Done or close adds the rest.
+      if (state !== 'background' || exitingRef.current) return;
       // Offline, the close or Done save queues the story instead.
       void NetInfo.fetch()
         .then((net) => (net.isConnected ? saveStory() : undefined))
@@ -671,8 +689,7 @@ export default function EditorScreen() {
           </View>
 
           {/* ── Media uploads, then the title, then the body ──
-              One sheet of ruled paper: attachments, title and body scroll together, and the
-              margin and rules are drawn here behind them, so every line moves with the text. */}
+              One page: attachments, title and body scroll together. */}
             <ScrollView
               ref={storyScrollRef}
               style={{ flex: 1 }}
@@ -683,10 +700,7 @@ export default function EditorScreen() {
               scrollEventThrottle={16}
               onScroll={handleStoryScroll}
               onLayout={handleStoryViewport}
-              onContentSizeChange={handleStoryContentSize}
             >
-              {/* The margin and the body rules, shared with the story page. */}
-              <RuledPaper bodyTop={storyBodyY - RULED_TITLE_GAP} pageHeight={storyPageHeight} />
               {/* ── Attachment strip ── */}
               {mediaAttachments.length + documentAttachments.length > 0 && (
                 <ScrollView
@@ -749,7 +763,6 @@ export default function EditorScreen() {
               {/* Title */}
               {/* Multiline so long titles wrap. Return still moves to the body
                   instead of adding a line break, and pasted line breaks become spaces. */}
-              {/* The title sits on clear paper; the ruled lines start below it, after one blank line. */}
               <View style={{ zIndex: 1 }}>
               <TextInput
                 selectionColor={COLORS.brand}
@@ -759,7 +772,7 @@ export default function EditorScreen() {
                 onChangeText={handleTitleChange}
                 // No placeholder: the focused caret invites typing, as in Notes.
                 accessibilityLabel="Title"
-                style={{ ...TYPE.editorTitle, color: COLORS.textStrong, padding: 0, paddingLeft: RULED_TEXT_INSET, paddingRight: RULED_RIGHT_INSET, marginBottom: -RULED_TITLE_RULE_LIFT, marginTop: 4, textAlignVertical: 'top' }}
+                style={{ ...TYPE.editorTitle, color: COLORS.textStrong, padding: 0, paddingHorizontal: STORY_TEXT_INSET, marginTop: 4, textAlignVertical: 'top' }}
                 multiline
                 scrollEnabled={false}
                 submitBehavior="submit"
@@ -773,8 +786,8 @@ export default function EditorScreen() {
               {/* WYSIWYG body — takes all remaining vertical space. */}
               {isDraftLoaded ? (
                 <>
-                  {/* One empty ruled line between the title and the story. */}
-                  <Pressable accessible={false} onPress={() => richEditorRef.current?.focus()} style={{ height: RULED_TITLE_GAP }} />
+                  {/* The gap between the title and the story also starts typing in the story. */}
+                  <Pressable accessible={false} onPress={() => richEditorRef.current?.focus()} style={{ height: STORY_TITLE_GAP }} />
                   <View onLayout={handleStoryBodyLayout}>
                     <StoryRichEditor
                       ref={richEditorRef}
@@ -782,7 +795,6 @@ export default function EditorScreen() {
                       onChange={handleStoryBodyChange}
                       onBridgeReady={handleBridgeReady}
                       transparent={showComposerPaper}
-                      ruled
                       autoHeight
                       onCaret={handleStoryCaret}
                     />
@@ -795,11 +807,11 @@ export default function EditorScreen() {
                   <ActivityIndicator color={COLORS.brand} />
                 </View>
               )}
-              {/* The rest of the page: tapping the empty lines writes at the end of the story. */}
+              {/* The rest of the page: tapping below the story writes at the end of it. */}
               <Pressable
                 accessible={false}
                 onPress={() => richEditorRef.current?.focus()}
-                style={{ flexGrow: 1, minHeight: RULED_PITCH * 4 }}
+                style={{ flexGrow: 1, minHeight: STORY_CARET_MARGIN * 4 }}
               />
             </ScrollView>
 

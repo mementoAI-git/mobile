@@ -4,7 +4,7 @@ import { useAcceptInvite } from '@/hooks/mutations/use-beneficiary-mutations';
 import { get } from '@/api/mutations';
 import endpoint from '@/api/endpoint';
 import { useAuthStore } from '@/store';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 
 export function useAcceptInviteLogic() {
   const { id } = useLocalSearchParams<{ id: string }>();

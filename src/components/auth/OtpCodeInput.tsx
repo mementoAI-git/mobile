@@ -5,7 +5,7 @@ import {
   TextInput as RNTextInput,
   Platform,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { isCompleteOtp, normalizeOtpInput } from '@/features/auth/email-verification';
 import { TYPE } from '@/constants/typography';
 import { minTouchTarget, radius, responsiveSpace } from '@/constants/responsive';

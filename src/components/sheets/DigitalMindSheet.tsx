@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Keyboard, Text, View } from 'react-native';
 import { SheetTextInput } from '@/components/sheets/SheetScrollView';
 import Check from 'lucide-react-native/icons/check';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { TextInput } from '@/components/ui/TextInput';
 import { Pressable } from '@/components/ui/Touchable';
 import { DigitalMindAvatar } from '@/components/chat/DigitalMindAvatar';

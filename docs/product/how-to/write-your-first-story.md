@@ -4,14 +4,14 @@ description: "Write a story, add a photo, and let Memento save it for you."
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-02
+last_verified: 2026-12-04
 ---
 
 A story can be one sentence or ten pages. Here's how to write one in the app; it saves itself when you're done.
 
 1. Open **My Stories** and tap **Write your first story** (or tap the round **+** button, then **Write**).
 2. Type a title, or skip it. Memento will name untitled stories for you.
-3. Tap **Return** and write your story on the lines below.
+3. Tap **Return** and write your story below the title.
 4. Want a photo? Tap **+** in the toolbar, then **Gallery**, and pick one or more.
 5. Tap the round orange tick. You'll see "Story saved." and the story is in **My Stories**.
 

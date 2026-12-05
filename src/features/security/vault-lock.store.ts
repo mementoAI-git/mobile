@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import * as SecureStore from 'expo-secure-store';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { storageKeys } from '@/constants/storage-keys';
 
 interface VaultLockState {

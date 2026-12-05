@@ -147,16 +147,6 @@ No. Reactions stay on your device.
 **Why didn't Memento open my link?**
 Pages behind a login can't be read.
 
-## Don't say
-
-- Don't call Memento a therapist, counsellor or replacement for professional help.
-- Don't say Memento "knows everything about you" or "reads all your stories at once". It looks up what's relevant.
-- Don't promote **Deep Dive** or focused "go deeper" chats. They exist in the code but aren't shown to anyone.
-- Don't say reactions sync or that Memento responds to them.
-- Don't say you can name your companion on web.
-- Don't say chat history is end-to-end encrypted. Say it's encrypted in transit and at rest, and private to your account by default. See [Privacy and security](/features/privacy-and-security).
-- Don't say voice calls are free without the 60-minute monthly limit.
-
 ## Related
 
 - [Digital mind](/features/digital-mind)

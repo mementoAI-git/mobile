@@ -5,7 +5,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import X from 'lucide-react-native/icons/x';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { NativeModalSafeAreaBoundary } from '@/components/system/NativeModalSafeAreaBoundary';
 import { Button } from '@/components/ui/Button';
 import { VoiceIntro } from '@/components/chat/VoiceIntro';
@@ -102,8 +102,8 @@ export default function VoiceCallRoute() {
     if (decidedRef.current || isHydrating || hydratedForUser !== userKey) return;
     decidedRef.current = true;
     if (voice.connectionFailure?.kind === 'upgrade-required') return;
-    if (voice.isConnected || voice.isConnecting) {
-      // Already in a call: it is in the floating card.
+    if (voice.isConnected || voice.isConnecting || voice.isEnding) {
+      // Already in a call (or one is still ending): it is in the floating card.
       close();
       return;
     }
@@ -114,7 +114,7 @@ export default function VoiceCallRoute() {
       return;
     }
     void begin(savedVoice);
-  }, [begin, close, hydratedForUser, isHydrating, profile, selectedVoiceId, userKey, voice.connectionFailure, voice.isConnected, voice.isConnecting, voiceIntro]);
+  }, [begin, close, hydratedForUser, isHydrating, profile, selectedVoiceId, userKey, voice.connectionFailure, voice.isConnected, voice.isConnecting, voice.isEnding, voiceIntro]);
 
   const chooseVoice = useCallback((id: VoiceId) => {
     if (id === draftVoiceId) return;

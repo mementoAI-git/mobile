@@ -23,7 +23,7 @@ import { useUiStore, useUserStore } from '@/store';
 import { StylePicker } from '../capsule/StylePicker';
 import { useState } from 'react';
 import * as WebBrowser from 'expo-web-browser';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { useCapsuleThemeFonts } from '@/hooks/use-capsule-theme-fonts';
 import { getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
 

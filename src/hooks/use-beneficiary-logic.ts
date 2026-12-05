@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { useAddBeneficiary } from '@/hooks/mutations/use-beneficiary-mutations';
 import { post } from '@/api/mutations';
 import endpoint from '@/api/endpoint';

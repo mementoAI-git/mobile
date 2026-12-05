@@ -3,6 +3,8 @@ import { Platform } from 'react-native';
 type RecordingFilesNative = {
   audioDuration(path: string): Promise<number>;
   joinAudio(inputs: string[], output: string): Promise<number>;
+  /** Missing in builds from before it was added. */
+  protectFolder?(path: string): boolean;
 };
 
 /** iOS joins with AVFoundation (modules/memento-recording-files): the app's RNAudioAPI has no FFmpeg there. */
@@ -53,4 +55,20 @@ export async function joinSegments(inputs: string[], output: string): Promise<vo
   }
   const { concatAudioFiles } = require('react-native-audio-api') as typeof import('react-native-audio-api');
   await concatAudioFiles(inputs.map(toPath), toPath(output));
+}
+
+/**
+ * Creates `Documents/<subdirectory>` and keeps it writable while the phone is locked
+ * (iOS). A take recorded in a pocket writes its segments with the screen locked; under
+ * full data protection those writes would fail and the take would stop.
+ */
+export function protectRecordingFolder(subdirectory: string): void {
+  try {
+    const { Directory, Paths } = require('expo-file-system') as typeof import('expo-file-system');
+    const folder = new Directory(Paths.document, subdirectory);
+    if (!folder.exists) folder.create({ intermediates: true, idempotent: true });
+    iosNative()?.protectFolder?.(toPath(folder.uri));
+  } catch {
+    // Best effort: recording still works while the phone is unlocked.
+  }
 }

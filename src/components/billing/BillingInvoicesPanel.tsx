@@ -3,7 +3,7 @@ import React, {useCallback} from 'react';
 import { Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/Touchable';
 import * as WebBrowser from 'expo-web-browser';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 
 import {Skeleton} from '@/components/ui';
 import {CARD_PASTEL_SURFACES, COLORS} from '@/constants/tokens';

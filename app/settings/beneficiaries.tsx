@@ -6,7 +6,7 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import FolderPlus from 'lucide-react-native/icons/folder-plus';
 import UserPlus from 'lucide-react-native/icons/user-plus';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { Button, ResponsiveScreen, Skeleton } from '@/components/ui';
 import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
 import { BeneficiaryEmptyState } from '@/components/beneficiaries/BeneficiaryEmptyState';

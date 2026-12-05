@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { BottomSheet, Button, DatePicker, HStack, Host, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
   buttonStyle,

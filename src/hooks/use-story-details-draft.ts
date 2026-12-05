@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { toast } from '@/components/ui/Toast';
 import { useUpdateMemory } from '@/hooks/mutations/use-memory-mutations';
 import {

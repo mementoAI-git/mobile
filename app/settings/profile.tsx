@@ -10,7 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import dayjs from 'dayjs';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import * as Clipboard from 'expo-clipboard';
 import Copy from 'lucide-react-native/icons/copy';
 import { TouchableOpacity } from '@/components/ui/Touchable';

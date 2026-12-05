@@ -17,15 +17,20 @@ import {
   MICROPHONE_BUSY,
   createSegmentRecorder,
   isNativeRecordingOngoing,
+  releaseRecordingSession,
   type SegmentRecorder,
+  type SegmentRecorderEvents,
 } from '@/features/recording/segment-recorder';
 import { isPermissionGranted, type PermissionLike } from '@/lib/permission-recovery';
 import { logger } from '@/lib/logger';
+import { MICROPHONE_IN_CALL_MESSAGE, microphoneBusyMessage, noteRecordingHolder } from '@/features/chat/call-availability';
+import { useFeedAudioPlaybackStore } from '@/store/audio-playback.store';
 
 type Phase = 'idle' | 'starting' | 'recording' | 'transcribing';
 
 export const START_FAILED_MESSAGE = 'The microphone didn’t start. Close other apps using audio, then try again.';
 export const MIC_BUSY_MESSAGE = 'The microphone is busy with a call. End the call, then record.';
+export const ALREADY_RECORDING_MESSAGE = 'You’re already recording. Stop that recording, then start this one.';
 export const LOW_STORAGE_MESSAGE = 'Your phone is almost out of space. Free up some room to record.';
 export const STORAGE_FULL_MESSAGE = 'Your phone ran out of space, so recording stopped. What was recorded is kept.';
 
@@ -36,6 +41,10 @@ const LEVEL_BARS = 32;
 const DURATION_POLL_MS = 250;
 /** Free space is checked every this many duration polls (10 s). */
 const SPACE_CHECK_EVERY = 40;
+/** Recording, but no audio at all (not even silence) reached the file for this long: the microphone stopped. */
+const STALL_MS = 10_000;
+/** While the microphone is stopped by something else, try to get it back this often. */
+const RECOVERY_RETRY_MS = 3_000;
 
 function freeBytes(): number {
   try { return Paths.availableDiskSpace; } catch { return Number.POSITIVE_INFINITY; }
@@ -53,14 +62,18 @@ function timeOfDay(ms: number): string {
  * editor attaches it, the Overview recorder saves it); otherwise it is transcribed and the
  * text goes to `onTranscript`. Either way a failed hand-off keeps the file for retry.
  *
- * Phone calls, Siri and alarms pause the take and it resumes when they end. With
- * `background` the take carries on with the app in the background or the phone locked;
- * without it, leaving the app pauses the take (nothing is lost).
+ * Phone calls, Siri and alarms pause the take and it resumes when they end, whether or
+ * not iOS suggests resuming. A watchdog checks that audio keeps reaching the file; if the
+ * microphone stops for any other reason the take shows as paused and the recorder is
+ * restarted into the same take. Otherwise a take records until it is stopped: locking the
+ * phone, putting it in a pocket or switching apps never pauses it. People start a
+ * recording and put the phone away.
+ *
+ * The timer is the time spent recording by the clock, pauses excluded, so it counts up
+ * one second at a time; the file's own length can lag it by a fraction of a second.
  */
-export function useStoryRecording({ owner, onTranscript, onRecording, onPermissionDenied, background = false }: {
+export function useStoryRecording({ owner, onTranscript, onRecording, onPermissionDenied }: {
   owner: string;
-  /** Keep recording when the app goes to the background or the phone locks. */
-  background?: boolean;
   onTranscript?: (text: string) => Promise<void>;
   /** Receives the recording file and its length in seconds. Throw to keep it for retry. */
   onRecording?: (uri: string, seconds: number) => Promise<void>;
@@ -89,7 +102,38 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
   /** Paused by a call or Siri (resumes by itself), not by the person. */
   const pausedBySystem = useRef(false);
   const [paused, setPausedState] = useState(false);
-  const setPaused = useCallback((next: boolean) => { pausedRef.current = next; if (mounted.current) setPausedState(next); }, []);
+  /** Recording time by the clock: what ran before the last pause, and when it last resumed. */
+  const clock = useRef<{ banked: number; since: number | null }>({ banked: 0, since: null });
+  /** The watchdog's view: the file's length at its last growth, and recovery attempts. */
+  const watch = useRef({ lastNative: -1, lastProgressAt: 0, lastAttemptAt: 0, attempts: 0 });
+  /** A call or Siri holds the microphone (began, not yet ended): wait for it to end. */
+  const interrupted = useRef(false);
+  /** Segments of recorders replaced mid-take, oldest first. */
+  const priorPaths = useRef<string[]>([]);
+  const eventsRef = useRef<SegmentRecorderEvents | null>(null);
+  const restarting = useRef<Promise<void> | null>(null);
+  const recoverRef = useRef<(attempt: number) => Promise<void>>(async () => {});
+
+  const elapsed = useCallback(() => {
+    const { banked, since } = clock.current;
+    return (banked + (since === null ? 0 : Date.now() - since)) / 1000;
+  }, []);
+  const runClock = useCallback((running: boolean) => {
+    const c = clock.current;
+    if (running && c.since === null) {
+      c.since = Date.now();
+      // Paused time isn't a stall: the watchdog waits afresh.
+      watch.current.lastProgressAt = c.since;
+    } else if (!running && c.since !== null) {
+      c.banked += Date.now() - c.since;
+      c.since = null;
+    }
+  }, []);
+  const setPaused = useCallback((next: boolean) => {
+    pausedRef.current = next;
+    runClock(!next && phaseRef.current === 'recording');
+    if (mounted.current) setPausedState(next);
+  }, [runClock]);
   const storageKey = `story-recording:${owner}`;
   const transition = useCallback((next: Phase) => { phaseRef.current = next; if (mounted.current) setPhase(next); }, []);
   const stopRef = useRef<() => Promise<void>>(async () => {});
@@ -105,6 +149,9 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
   useEffect(() => {
     mounted.current = true;
     let active = true;
+    // A take handed off by the cleanup below (the account changed, e.g. a logout) leaves
+    // this hook idle: show it so.
+    if (phaseRef.current === 'idle') { setPhase('idle'); setPausedState(false); setSeconds(0); }
     const kept = (recovered: boolean, startedAt?: number) => {
       const what = callbacks.current.onRecording ? 'add' : 'transcribe';
       return recovered
@@ -139,48 +186,127 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
       // Closing mid-take keeps it: stop, rebuild the file and leave it for the next mount.
       const live = engine.current;
       const id = takeId.current;
+      const prior = priorPaths.current;
       engine.current = null;
-      if (live && id && (phaseRef.current === 'recording' || phaseRef.current === 'starting')) {
-        void live.stop()
+      const wasTaking = phaseRef.current === 'recording' || phaseRef.current === 'starting';
+      // Nothing of this take stays live here: the watchdog must not restart it, and a new
+      // account starts clean. The take itself is finished below and kept for its owner.
+      if (wasTaking) {
+        phaseRef.current = 'idle'; takeId.current = null; priorPaths.current = []; eventsRef.current = null;
+        pausedRef.current = false; pausedBySystem.current = false; interrupted.current = false;
+        clock.current = { banked: 0, since: null };
+      }
+      if (id && wasTaking) {
+        void (live ? live.stop() : Promise.resolve([] as string[]))
           .then(async (paths) => {
-            live.release();
-            const finished = await finishTake(id, paths);
+            if (live) live.release(); else if (prior.length) releaseRecordingSession();
+            const finished = await finishTake(id, [...prior, ...paths]);
             if (finished) await AsyncStorage.setItem(storageKey, finished);
             await clearJournal(owner);
           })
           // The journal stays, so the next launch rebuilds the take from its segments.
-          .catch((cause) => { live.release(); logger.handledError('Failed to keep a story recording on close', cause); });
+          .catch((cause) => { live?.release(); logger.handledError('Failed to keep a story recording on close', cause); });
       } else {
         live?.release();
       }
     };
   }, [offer, owner, session, storageKey]);
 
-  // Recording clock, and a stop before the phone runs out of space.
+  // While recording, the microphone is this take's: calls, dictation and narration wait.
+  useEffect(() => {
+    if (phase !== 'recording') return;
+    noteRecordingHolder(true);
+    return () => noteRecordingHolder(false);
+  }, [phase]);
+
+  // Recording clock, the watchdog, and a stop before the phone runs out of space.
   useEffect(() => {
     if (phase !== 'recording') return;
     let polls = 0;
+    const w = watch.current;
     const timer = setInterval(() => {
+      const now = Date.now();
+      setSeconds(elapsed());
       const live = engine.current;
-      if (!live) return;
-      setSeconds(live.seconds());
+      const native = live ? live.seconds() : -1;
+      if (live && native > w.lastNative + 0.05) {
+        w.lastNative = native; w.lastProgressAt = now; w.attempts = 0;
+        // Audio is reaching the file again after a call, Siri or a stall.
+        if (pausedBySystem.current) { pausedBySystem.current = false; interrupted.current = false; setPaused(false); }
+      } else if (!pausedRef.current && now - w.lastProgressAt > STALL_MS) {
+        logger.handledError('Story recording stalled', new Error(`No audio for ${STALL_MS} ms`));
+        pausedBySystem.current = true; setPaused(true);
+      }
+      if (pausedBySystem.current && !interrupted.current && now - w.lastAttemptAt > RECOVERY_RETRY_MS) {
+        w.lastAttemptAt = now; w.attempts += 1;
+        void recoverRef.current(w.attempts);
+      }
       polls += 1;
       if (polls % SPACE_CHECK_EVERY === 0 && freeBytes() < MIN_FREE_BYTES_WHILE_RECORDING) {
         void stopRef.current().then(() => { if (mounted.current) setError(STORAGE_FULL_MESSAGE); });
       }
     }, DURATION_POLL_MS);
     return () => clearInterval(timer);
-  }, [phase]);
+  }, [elapsed, phase, setPaused]);
 
-  // Without `background`, leaving the app pauses the take instead of recording on.
+  /** Replaces the recorder with a new one writing into the same take. */
+  const restartRecorder = useCallback(async () => {
+    const id = takeId.current;
+    const events = eventsRef.current;
+    if (!id || !events || restarting.current) return;
+    const run = (async () => {
+      const old = engine.current;
+      engine.current = null;
+      if (old) {
+        try { priorPaths.current.push(...await old.stop()); } catch (cause) {
+          logger.handledError('Failed to stop a stalled story recorder', cause);
+        }
+        old.release({ keepSession: true });
+      }
+      const next = createSegmentRecorder(id, events);
+      try {
+        await next.start();
+      } catch (cause) {
+        next.release({ keepSession: true });
+        logger.handledError('Failed to restart a stalled story recorder', cause);
+        return;
+      }
+      engine.current = next;
+      watch.current.lastNative = -1;
+      // The person paused while it restarted: hold the new recorder too.
+      if (pausedRef.current && !pausedBySystem.current) { try { next.pause(); } catch { /* Released. */ } }
+    })();
+    restarting.current = run;
+    try { await run; } finally { restarting.current = null; }
+  }, []);
+
+  /**
+   * Gets the microphone back while the take is paused by the system. Odd attempts (and any
+   * in the background, where iOS won't start a new recorder) restart the audio under the
+   * same recorder; even ones in the foreground replace the recorder.
+   */
+  recoverRef.current = async (attempt: number) => {
+    if (phaseRef.current !== 'recording' || !pausedBySystem.current || restarting.current) return;
+    const live = engine.current;
+    const foreground = AppState.currentState === 'active';
+    if (live && (attempt % 2 === 1 || !foreground)) {
+      try { live.resume(); } catch { /* Released. */ }
+      return;
+    }
+    if (foreground) await restartRecorder();
+  };
+
+  // Back in the app with the take held by the system: try to get the microphone back now.
   useEffect(() => {
-    if (background) return;
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active' || phaseRef.current !== 'recording' || pausedRef.current) return;
-      try { engine.current?.pause(); setPaused(true); } catch { /* Recorder already released. */ }
+      if (state !== 'active' || phaseRef.current !== 'recording' || !pausedBySystem.current) return;
+      interrupted.current = false;
+      const w = watch.current;
+      w.lastAttemptAt = Date.now(); w.attempts = 1;
+      void recoverRef.current(1);
     });
     return () => subscription.remove();
-  }, [background, setPaused]);
+  }, []);
 
   const retry = useCallback(async () => {
     if (phaseRef.current !== 'idle') return;
@@ -224,21 +350,37 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
   const stop = useCallback(async () => {
     if (phaseRef.current !== 'recording') return;
     transition('transcribing');
+    if (restarting.current) await restarting.current.catch(() => {});
     const live = engine.current;
     const id = takeId.current;
     try {
-      if (!live || !id) throw new Error('Could not find the recording. Please try again.');
-      recordedSeconds.current = Math.round(live.seconds());
-      const paths = await live.stop();
-      live.release(); engine.current = null;
-      setPaused(false); pausedBySystem.current = false;
-      const uri = await finishTake(id, paths);
+      if (!id) throw new Error('Could not find the recording. Please try again.');
+      runClock(false);
+      recordedSeconds.current = Math.round(elapsed());
+      // A recorder that won't stop cleanly still left its finished segments on disk.
+      let paths: string[] | null = [];
+      if (live) {
+        paths = await live.stop().catch((cause) => { logger.handledError('Story recorder did not stop cleanly', cause); return null; });
+        live.release();
+      } else if (priorPaths.current.length) {
+        releaseRecordingSession();
+      }
+      engine.current = null;
+      setPaused(false); pausedBySystem.current = false; interrupted.current = false;
+      const segments = paths === null ? [] : [...priorPaths.current, ...paths];
+      priorPaths.current = [];
+      const uri = await finishTake(id, segments.length ? segments : undefined);
       if (!uri) throw new Error('Nothing was recorded. Please try again.');
-      // Kept under storageKey before the journal goes, so a crash in between loses nothing.
-      await AsyncStorage.setItem(storageKey, uri);
-      await clearJournal(owner);
-      takeId.current = null;
       session.retain(uri);
+      takeId.current = null;
+      // Kept under storageKey before the journal goes, so a crash in between loses nothing.
+      // If storage refuses (a locked phone), the journal still leads to the finished file.
+      try {
+        await AsyncStorage.setItem(storageKey, uri);
+        await clearJournal(owner);
+      } catch (cause) {
+        logger.handledError('Could not note a finished story recording', cause);
+      }
     } catch (cause) {
       logger.handledError('Failed to finish story recording', cause);
       if (mounted.current) {
@@ -250,12 +392,19 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
     }
     transition('idle');
     if (mounted.current) await retry();
-  }, [owner, retry, session, setPaused, storageKey, transition]);
+  }, [elapsed, owner, retry, runClock, session, setPaused, storageKey, transition]);
   stopRef.current = stop;
 
   const start = useCallback(async () => {
     // Wait for the launch check: a new take must not overwrite a recovered one.
     if (phaseRef.current !== 'idle' || session.uri || !readyRef.current) return false;
+    // A call (including a WebRTC one the audio library can't see) or another take has the
+    // microphone: taking it would cut that one off.
+    const busy = microphoneBusyMessage();
+    if (busy) {
+      if (mounted.current) setError(busy === MICROPHONE_IN_CALL_MESSAGE ? MIC_BUSY_MESSAGE : ALREADY_RECORDING_MESSAGE);
+      return false;
+    }
     transition('starting'); setError(null);
     try {
       const permission = await AudioModule.requestRecordingPermissionsAsync();
@@ -265,11 +414,15 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
         if (mounted.current) setError(LOW_STORAGE_MESSAGE);
         transition('idle'); return false;
       }
+      // A story playing aloud would be recorded too.
+      useFeedAudioPlaybackStore.getState().stop();
       const id = newRecordingId();
       // Journal first: if anything after this point dies, the next launch finds the take.
       await writeJournal(owner, { id, startedAt: Date.now() });
       takeId.current = id;
-      const events = {
+      priorPaths.current = [];
+      interrupted.current = false;
+      const events: SegmentRecorderEvents = {
         onLevel: (level: number) => {
           if (!mounted.current || pausedRef.current) return;
           setLevels((previous) => [...previous.slice(1), level]);
@@ -279,16 +432,31 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
           // Keep what was recorded rather than lose it with the failing recorder.
           void stopRef.current();
         },
-        onInterruption: ({ began, shouldResume }: { began: boolean; shouldResume: boolean }) => {
+        onInterruption: ({ began }) => {
           if (phaseRef.current !== 'recording') return;
           if (began) {
-            if (pausedRef.current) return;
-            try { engine.current?.pause(); pausedBySystem.current = true; setPaused(true); } catch { /* Released. */ }
-          } else if (pausedBySystem.current && shouldResume) {
-            try { engine.current?.resume(); pausedBySystem.current = false; setPaused(false); } catch { /* Released. */ }
+            // Paused by the person: theirs to resume.
+            if (pausedRef.current && !pausedBySystem.current) return;
+            interrupted.current = true;
+            pausedBySystem.current = true; setPaused(true);
+            try { engine.current?.pause(); } catch { /* Released. */ }
+          } else if (pausedBySystem.current) {
+            // The call or Siri is over: carry on recording. iOS's `shouldResume` is about
+            // playback; a take someone left running should keep going. The watchdog
+            // un-pauses once audio arrives, and replaces the recorder if it doesn't.
+            interrupted.current = false;
+            const w = watch.current;
+            w.lastAttemptAt = Date.now(); w.attempts = 1;
+            try { engine.current?.resume(); } catch { /* Released. */ }
           }
         },
+        // Android notification Pause/Resume: the recorder has already done it, so only follow it.
+        onNotificationPause: (paused: boolean) => {
+          if (phaseRef.current !== 'recording') return;
+          pausedBySystem.current = false; setPaused(paused);
+        },
       };
+      eventsRef.current = events;
       // iOS can refuse the audio session for a moment (right after a sheet opens, a call
       // ends or other audio stops), so a failed start is retried once after a short pause.
       let recorder: SegmentRecorder | null = null;
@@ -312,8 +480,11 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
         deleteSegments(id); await clearJournal(owner); takeId.current = null;
         return false;
       }
-      setLevels(Array(LEVEL_BARS).fill(0)); setSeconds(0); setPaused(false); pausedBySystem.current = false;
+      setLevels(Array(LEVEL_BARS).fill(0)); setSeconds(0); pausedBySystem.current = false;
+      clock.current = { banked: 0, since: null };
+      watch.current = { lastNative: -1, lastProgressAt: Date.now(), lastAttemptAt: 0, attempts: 0 };
       transition('recording');
+      setPaused(false);
       return true;
     } catch (cause) {
       logger.handledError('Failed to start story recording', cause);
@@ -321,7 +492,9 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
       if (id) { deleteSegments(id); await clearJournal(owner).catch(() => {}); takeId.current = null; }
       engine.current?.release(); engine.current = null;
       if (mounted.current) {
-        setError(cause instanceof Error && cause.message === MICROPHONE_BUSY ? MIC_BUSY_MESSAGE : START_FAILED_MESSAGE);
+        // The audio library says another recorder is running: a Gemini call, or another take.
+        const busyMessage = microphoneBusyMessage() === MICROPHONE_IN_CALL_MESSAGE ? MIC_BUSY_MESSAGE : ALREADY_RECORDING_MESSAGE;
+        setError(cause instanceof Error && cause.message === MICROPHONE_BUSY ? busyMessage : START_FAILED_MESSAGE);
       }
       transition('idle'); return false;
     }
@@ -335,6 +508,15 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
 
   const resume = useCallback(() => {
     if (phaseRef.current !== 'recording' || !pausedRef.current) return;
+    if (pausedBySystem.current) {
+      // Held by the system: try to get the microphone back now. It shows as recording
+      // again once audio arrives.
+      interrupted.current = false;
+      const w = watch.current;
+      w.lastAttemptAt = Date.now(); w.attempts = 1;
+      void recoverRef.current(engine.current ? 1 : 2);
+      return;
+    }
     try { engine.current?.resume(); pausedBySystem.current = false; setPaused(false); } catch (cause) {
       if (mounted.current) setError(cause instanceof Error ? cause.message : 'Could not resume recording.');
     }
@@ -343,12 +525,15 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
   const cancel = useCallback(async () => {
     if (phaseRef.current === 'transcribing') { session.cancelRequest(); setCanRetry(Boolean(session.uri)); transition('idle'); return; }
     transition('idle');
+    if (restarting.current) await restarting.current.catch(() => {});
     const live = engine.current;
     const id = takeId.current;
     engine.current = null; takeId.current = null;
     try { await live?.stop(); } catch { /* Already stopped. */ }
-    live?.release();
-    setPaused(false); pausedBySystem.current = false;
+    if (live) live.release(); else if (priorPaths.current.length) releaseRecordingSession();
+    priorPaths.current = [];
+    setPaused(false); pausedBySystem.current = false; interrupted.current = false;
+    clock.current = { banked: 0, since: null };
     if (id) { deleteSegments(id); await clearJournal(owner).catch(() => {}); }
     if (mounted.current) setError(null);
   }, [owner, session, setPaused, transition]);
@@ -365,6 +550,6 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
   }, [owner, session, storageKey]);
 
   return { phase, isRecording: phase === 'recording', isStarting: phase === 'starting', isTranscribing: phase === 'transcribing',
-    ready, isPaused: paused, duration: Math.floor(seconds), levels, error, canRetry,
+    ready, isPaused: paused, duration: Math.floor(seconds), elapsed, levels, error, canRetry,
     start, stop, pause, resume, cancel, retry, discard };
 }

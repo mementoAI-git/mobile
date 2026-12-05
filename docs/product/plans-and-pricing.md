@@ -4,7 +4,7 @@ description: "What Free and Pro include, what Pro costs, trials, and how to upgr
 status: live
 platforms: [ios, android, web]
 plan: mixed
-last_verified: 2026-12-02
+last_verified: 2026-12-03
 ---
 
 ## What it is
@@ -85,7 +85,7 @@ On **My plan**, pick the other period. If you're monthly, the button reads **Upg
 
 **Settings** then **Billing** has two tabs:
 
-- **Overview**: your plan card, your **Storage** use, and (for App Store or Google Play subscriptions) **Payment details**, "Your payment details are managed in App Store" with an **Open App Store** button (or Google Play). On Android and web there's also a **Promo code** box with **Redeem**. Promo codes can't be used on iPhone.
+- **Overview**: your plan card, your **Storage** use, and (for App Store or Google Play subscriptions) **Payment details**, "Your payment details are managed in the App Store" with an **Open App Store** button (or Google Play). If you subscribed on the other kind of phone (Google Play, viewed on an iPhone, or the App Store, viewed on Android), the card says where you subscribed and how to manage it there; on an iPhone, **Open Google Play website** opens your Google Play subscriptions. On Android and web there's also a **Promo code** box with **Redeem**. Promo codes can't be used on iPhone.
 - **Invoices** (web: **Recent invoices**): past payments, marked **Paid**, **Failed** or **Pending**.
 
 On Free, the plan card reads **Unlock more with Pro** with **Upgrade**. On Pro it reads **You're on Memento Pro** with **Manage plan**, plus a status such as **Active**, **Trial**, **Cancels at period end** or **Past due**.
@@ -147,20 +147,6 @@ App Store and Google Play subscriptions must be cancelled at least 24 hours befo
 
 **Do you offer family or lifetime plans?**
 No, only Free and Pro (monthly or yearly).
-
-## Don't say
-
-- Don't say voice is Pro-only. Free includes 60 minutes a month.
-- Don't say Pro voice is "unlimited" or "unlimited forever". Say Pro gives more voice time, with no monthly limit at the moment.
-- Don't quote $79 or $95.90 a year. Pro is US$9.99 a month or US$94.99 a year on web and in the App Store.
-- Don't quote a Google Play price; it isn't fixed in these docs.
-- Don't promise a free trial in the app, or a trial length there. It depends on the store and the account.
-- Don't sell "Supermemory" or deeper memory recall as a Pro reason. Recall works the same on every plan.
-- Don't promote the Legacy plan; it can't be bought.
-- Don't say promo codes work on iPhone.
-- Don't say deleting your account cancels a store subscription.
-- Don't promote time capsules or longer capsule windows as a Pro reason; capsules are paused.
-- Don't mention HD or original-quality uploads as a Pro perk. It isn't enforced today.
 
 ## Related
 

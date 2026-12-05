@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/Touchable';
 import Check from 'lucide-react-native/icons/check';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { Button } from '@/components/ui/Button';
 import { Switch } from '@/components/ui/Switch';
 import { VoiceLanguageSelect } from '@/components/chat/VoiceLanguageSelect';

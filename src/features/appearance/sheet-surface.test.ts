@@ -11,9 +11,10 @@ const sources = [...new Glob('{app,src}/**/*.tsx').scanSync(root)]
   .map((path) => [path, readFileSync(join(root, path), 'utf8')] as const);
 
 describe('bottom sheet surface', () => {
-  test('fill matches web --bg-raised / --bg-sheet per theme', () => {
+  test('fill is the page in light, the raised surface in dark', () => {
     expect(COLORS.sheet).toBe('#ffffff');
-    expect(DARK_COLORS.sheet).toBe('#12131a');
+    // Dark sheets sit on the raised surface, lighter than the #12131a page.
+    expect(DARK_COLORS.sheet).toBe('#1d1e26');
     // Deep Sky sheets share the Dark mode sheet fill.
     expect(DEEP_SKY_COLORS.sheet).toBe(DARK_COLORS.sheet);
   });

@@ -90,17 +90,6 @@ The link may have expired or already been used. Ask the person who sent it to tr
 **When will time capsules come back?**
 There's no date yet. Don't give one.
 
-## Don't say
-
-- Don't say you can create, schedule, seal or send a time capsule today, on any platform.
-- Don't say "Coming soon" with a date, or promise when capsules return.
-- Don't say existing capsules were cancelled or deleted. They're kept, and scheduled ones are still delivered.
-- Don't say recipients can see photos, voice notes or videos inside a capsule. The recipient page only shows the title, the message and how many files are attached.
-- Don't list time capsules as a Pro benefit, or quote "6 months on Free" as a current limit.
-- Don't say capsules unlock "when you're gone" or after death. The feature was built around chosen dates, and nothing about legacy delivery is confirmed.
-- Don't show capsule screens from older builds or the website mockups in screenshots, ads or posts.
-- Don't call a recipient a "beneficiary". Say "connection" or "the person you send it to".
-
 ## Related
 
 - [Sharing stories](/features/sharing)

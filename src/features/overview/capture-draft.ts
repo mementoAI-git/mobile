@@ -12,12 +12,12 @@ export type CaptureVoiceNote = {
   duration?: number;
 };
 
-/** Emitted by the editor once a handed-off draft is saved as a story. */
+/** Emitted by the editor once a handed-off draft is saved as a story, or emptied and closed. */
 export const CAPTURE_HANDED_OFF_EVENT = 'memento:overview-draft-handed-off';
 
 export type CaptureHandedOffEvent = {
   handoffId: string;
-  outcome: 'published';
+  outcome: 'published' | 'cleared';
 };
 
 export function captureTextKey(userId: string) {

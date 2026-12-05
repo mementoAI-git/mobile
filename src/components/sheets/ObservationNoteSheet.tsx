@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { SheetActions, SHEET_FILL } from './SheetActions';
 import { SheetTextInput } from '@/components/sheets/SheetScrollView';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import ListTree from 'lucide-react-native/icons/list-tree';
 import Pencil from 'lucide-react-native/icons/pencil';
 import Trash2 from 'lucide-react-native/icons/trash';

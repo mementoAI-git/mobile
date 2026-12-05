@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { TYPE } from '@/constants/typography';
 
 type Props = { active: 'overview' | 'invoices'; onChange: (tab: 'overview' | 'invoices') => void };

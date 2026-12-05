@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import PhoneCall from 'lucide-react-native/icons/phone-call';
 import { TAB_ICONS } from '@/constants/tab-icons';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';

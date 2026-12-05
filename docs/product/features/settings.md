@@ -125,13 +125,6 @@ The email field is read-only in both the app and web. To change your sign-in ema
 **I can't find Billing on web.**
 The Memento team can switch Billing off on web for some accounts. It's on by default. In the app, **Billing** is always in Settings.
 
-## Don't say
-
-- Don't say you can change your email address in Settings.
-- Don't say web has an export button that works. It shows "Coming soon...".
-- Don't call the Profile page "Personal info". It was renamed to **Profile** on both platforms.
-- Don't promise daily reminder or notification settings. There are none in Settings today.
-
 ## Related
 
 - [Privacy and security](/features/privacy-and-security)

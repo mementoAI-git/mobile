@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { TYPE } from '@/constants/typography';
 import { useThemeColors } from '@/hooks/use-theme-colors';

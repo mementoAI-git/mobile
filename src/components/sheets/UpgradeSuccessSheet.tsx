@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Check from 'lucide-react-native/icons/check';
 import { Button } from '@/components/ui';
 import { TYPE } from '@/constants/typography';

@@ -30,7 +30,7 @@ import { COLORS, FONTS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { iconSize, minTouchTarget, radius, responsiveSpace } from '@/constants/responsive';
 import Svg, { Path } from 'react-native-svg';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import client from '@/api/client';
 import endpoint from '@/api/endpoint';
 import { PRIVACY_URL, TERMS_URL } from '@/lib/env';

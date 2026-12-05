@@ -1,12 +1,12 @@
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Camera from 'lucide-react-native/icons/camera';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { Avatar } from '@/components/ui';
 import { toast } from '@/components/ui/Toast';
-import { requestLibraryPickerAccess } from '@/features/media/library-picker-access';
+import { requestLibraryPickerAccess, launchLibraryPicker } from '@/features/media/library-picker-access';
 import { showPermissionRecoveryAlert } from '@/lib/show-permission-recovery-alert';
 import { useUploadProfilePicture } from '@/hooks/mutations/use-profile-mutation';
 import { useProfile } from '@/hooks/queries/use-profile';
@@ -30,7 +30,7 @@ export function useProfilePhotoPicker() {
       return;
     }
 
-    const result = await ImagePicker.launchImageLibraryAsync({
+    const result = await launchLibraryPicker({
       mediaTypes: ['images'],
       allowsEditing: true,
       aspect: [1, 1],

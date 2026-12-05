@@ -3,7 +3,7 @@ import { useProfile } from '@/hooks/queries/use-profile';
 import { useUserStats } from '@/hooks/queries/use-overview';
 import { useLogout } from '@/hooks/mutations/use-auth-mutations';
 import { useUiStore } from '@/store';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 
 export function useProfileSettingsLogic() {
   const router = useRouter();

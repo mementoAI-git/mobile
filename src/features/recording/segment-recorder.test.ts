@@ -30,5 +30,5 @@ test('never changes or switches off an audio session it did not set up (a voice 
   const source = readFileSync('src/features/recording/segment-recorder.ts', 'utf8');
   const start = source.slice(source.indexOf('async start()'));
   expect(start.indexOf('isRecordingOngoing()')).toBeLessThan(start.indexOf('setAudioSessionOptions'));
-  expect(source).toContain('if (!ownsSession) return;');
+  expect(source).toContain('if (!ownsSession || options?.keepSession) return;');
 });

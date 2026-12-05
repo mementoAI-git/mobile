@@ -13,8 +13,9 @@ export const DARK_COLORS: typeof COLORS = {
   // Deeper than the page, so photos stand out.
   mediaViewer: '#0b0c10',
   settingsCard: 'rgba(255,255,255,0.06)',
-  // Web .dark --bg-sheet: sheets share the page canvas; the backdrop separates them.
-  sheet: '#12131a',
+  // The raised surface (as popovers and menus), a step lighter than the page, so a sheet
+  // reads as lifted over it rather than a hole in it.
+  sheet: '#1d1e26',
   publishRayStart: '#3a4252',
   cardOverlay: 'rgba(29,30,38,0.85)',
   activeFill: '#FFFFFF',

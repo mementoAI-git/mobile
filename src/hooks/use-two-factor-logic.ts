@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useVerify2FA } from '@/hooks/mutations/use-auth-mutations';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { isCompleteOtp, normalizeOtpInput } from '@/features/auth/email-verification';
 import { normalizeAppHref } from '@/lib/navigation';
 import { useUiStore, useAuthStore } from '@/store';

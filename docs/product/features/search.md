@@ -88,13 +88,6 @@ No. Search only looks through your own stories and chats.
 **Why don't I see a story I just saved?**
 Give it a moment. A new story, especially a quick note, can take a short while to be named and ready for search.
 
-## Don't say
-
-- Don't promise that everyone can search by meaning or description. Most accounts get word search for now.
-- Don't say search finds what's inside photos or recordings until this is confirmed.
-- Don't say search covers deleted stories or other people's stories.
-- Don't call it "AI search" in marketing.
-
 ## Related
 
 - [Stories](/features/stories)

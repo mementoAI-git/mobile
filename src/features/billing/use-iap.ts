@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { queryKeys } from '@/constants/query-keys';
 import { toast } from '@/components/ui/Toast';
 import { logger } from '@/lib/logger';

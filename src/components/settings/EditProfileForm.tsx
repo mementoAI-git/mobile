@@ -27,7 +27,7 @@ import {
   splitPhone,
 } from '@/features/account/phone-country';
 import { Controller, useForm } from 'react-hook-form';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { TextInput } from '@/components/ui';
 import { toast } from '@/components/ui/Toast';
 import { TYPE } from '@/constants/typography';

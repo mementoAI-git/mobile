@@ -32,7 +32,7 @@ import X from 'lucide-react-native/icons/x';
 import FileText from 'lucide-react-native/icons/file-text';
 import Music from 'lucide-react-native/icons/music';
 import Video from 'lucide-react-native/icons/video';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { COLORS, FONTS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { minTouchTarget, radius, iconSize } from '@/constants/responsive';

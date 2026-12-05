@@ -6,7 +6,7 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { COLORS } from '@/constants/tokens';

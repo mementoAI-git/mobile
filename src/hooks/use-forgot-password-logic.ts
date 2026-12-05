@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useForgotPassword } from '@/hooks/mutations/use-auth-mutations';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 
 export function useForgotPasswordLogic() {
   const router = useRouter();

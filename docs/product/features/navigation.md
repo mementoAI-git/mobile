@@ -93,14 +93,6 @@ In the app, from [Settings](/features/settings). On the web, from the account me
 **Can I change the app's look?**
 Yes. Tap **Appearance** in the menu and pick System, Light, Light Sky, Dark or Deep Sky.
 
-## Don't say
-
-- Don't call Topics "Explore".
-- Don't mention a bottom tab bar.
-- Don't say the Account page or background music player is on the web.
-- Don't say Capsules is in the menu. It isn't shown right now.
-- Don't say the Account page has a "Quick tools" sheet.
-
 ## Related
 
 - [Overview](/features/overview)

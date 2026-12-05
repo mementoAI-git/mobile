@@ -18,6 +18,13 @@ interface Spec extends TurboModule {
    * iOS only: Android rejects with code E_UNSUPPORTED and leaves the WAV.
    */
   convertRecordingToM4A(wavPath: string): Promise<string>;
+  /**
+   * Keeps a WebRTC call on the loudspeaker. WebRTC sets up the audio for a
+   * phone call, which plays through the quiet earpiece. While enabled, the
+   * built-in earpiece is swapped for the loudspeaker (headphones, AirPods and
+   * car audio are left alone), and again after every route change.
+   */
+  setCallSpeakerRouting(enabled: boolean): void;
 }
 
 export default TurboModuleRegistry.get<Spec>('MementoVoiceAudio');

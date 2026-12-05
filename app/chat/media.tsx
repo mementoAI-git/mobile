@@ -11,7 +11,7 @@ import FileText from 'lucide-react-native/icons/file-text';
 import Link2 from 'lucide-react-native/icons/link-2';
 import Music2 from 'lucide-react-native/icons/music-2';
 import Play from 'lucide-react-native/icons/play';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { MediaPreviewModal, type PreviewAttachment } from '@/components/ui/MediaPreviewModal';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { COLORS } from '@/constants/tokens';

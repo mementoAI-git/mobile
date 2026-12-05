@@ -4,7 +4,7 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import { useRouter } from 'expo-router';
 import { getCategoryMeta } from '@/constants/categories';
 import { getExploreCategoryTitle } from '@/features/explore/question-presentation';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { TYPE } from '@/constants/typography';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useOverviewPrompts } from '@/hooks/queries/use-prompts';

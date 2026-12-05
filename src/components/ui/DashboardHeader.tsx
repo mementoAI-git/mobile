@@ -16,7 +16,7 @@ import { useProfile } from '@/hooks/queries/use-profile';
 import { TYPE } from '@/constants/typography';
 import { iconSize, responsiveSpace } from '@/constants/responsive';
 import { SCREEN_HEADER_ROW, SCREEN_HEADER_TITLE_GAP } from './screen-header-layout';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { ZapIconWarm } from './icons/CapsuleStatIcons';
 
 interface DashboardHeaderProps {

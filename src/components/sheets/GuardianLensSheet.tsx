@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { View, Text } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { TYPE } from '@/constants/typography';
 import { Button } from '@/components/ui';
 import { SheetActions, SHEET_FILL } from './SheetActions';

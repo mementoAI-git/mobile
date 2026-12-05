@@ -23,7 +23,7 @@ import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { getThumbnailAsync } from 'expo-video-thumbnails';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Play from 'lucide-react-native/icons/play';
 import { COLORS } from '@/constants/tokens';
 import { iconSize, radius } from '@/constants/responsive';

@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 import Maximize2 from 'lucide-react-native/icons/maximize-2';
 import PhoneCall from 'lucide-react-native/icons/phone-call';
@@ -36,6 +36,9 @@ import {
   type CaptureHandedOffEvent,
   type CaptureVoiceNote,
 } from '@/features/overview/capture-draft';
+import { useVoiceCall } from '@/hooks/use-voice-call';
+import { TOOLBAR_BUTTON_HEIGHT } from '@/components/ui/ToolbarTextButton.types';
+import { GLASS_ICON_BUTTON_SIZE } from '@/components/ui/GlassIconButton.types';
 
 /** Web caps the writing area at nine lines; past that it scrolls into Add story territory. */
 const MAX_INPUT_HEIGHT = 9 * 24;
@@ -189,10 +192,12 @@ export function OverviewCaptureCard({ userId, onAddStory, placeholder = 'Add som
     openRecorder();
   }, [openRecorder]);
 
+  // One call at a time: during a call (or a recording) Talk says so instead.
+  const { openCall } = useVoiceCall();
   const handleTalk = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    router.push('/voice-call');
-  }, [router]);
+    openCall();
+  }, [openCall]);
 
   const handleClear = useCallback(() => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
@@ -390,6 +395,10 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: responsiveSpace(12),
+    // The buttons are SwiftUI views sized after layout (with negative margins for their
+    // glass): until they report their size the row could collapse and they'd hang over the
+    // card's bottom edge. The row keeps the buttons' height from the first frame.
+    minHeight: Math.max(TOOLBAR_BUTTON_HEIGHT, GLASS_ICON_BUTTON_SIZE),
   },
   tools: {
     flexDirection: 'row',

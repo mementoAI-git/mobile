@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
+import * as Haptics from '@/lib/haptics';
 import { Platform } from 'react-native';
 
 import { CallActivityController, createCallActivityAdapter } from '@/features/chat/call-activity';
@@ -10,6 +11,12 @@ import { useAuthStore, useUiStore } from '@/store';
 import { toast } from '@/components/ui/Toast';
 import { voiceControl } from '@/features/voice-control/registry';
 import { isCurrentScreen, voiceScreenName } from '@/features/voice-control/screen-names';
+import { useRecordingSession } from '@/features/overview/recording-session';
+import { callBlockReason, freeVoiceUsedUp, setMicrophoneHolder, useMicrophoneStore } from '@/features/chat/call-availability';
+import { queryClient } from '@/lib/query-client';
+import { queryKeys } from '@/constants/query-keys';
+import type { VoiceUsage } from '@/features/chat/voice-usage';
+import { useVoiceUsage } from '@/hooks/queries/use-voice-usage';
 
 export const VOICE_CALL_PATH = '/voice-call';
 
@@ -29,6 +36,15 @@ type VoiceCallContextValue = {
    * provider, and shows as the floating call over every screen.
    */
   startCall(config: VoiceCallConfig): void;
+  /** Why a new call can't start now (see callBlockReason), or null. */
+  callBlocked: string | null;
+  /**
+   * For anything that offers a new call: true when one can start; otherwise says why
+   * (a toast) and returns false.
+   */
+  requestCall(): boolean;
+  /** Opens the call screen (Talk, Voice) unless a call can't start now. */
+  openCall(): void;
 };
 
 const VoiceCallContext = createContext<VoiceCallContextValue | null>(null);
@@ -83,6 +99,37 @@ export function VoiceCallProvider({ children }: { children: React.ReactNode }) {
   }, [voice.connectionFailure]);
 
   const active = voice.isConnected || voice.isConnecting;
+  // A story recording holds the microphone (any recorder: Overview, editor, onboarding),
+  // or the Overview recorder is starting one.
+  const recordingHolding = useMicrophoneStore((state) => state.recordings > 0);
+  const overviewRecorderPhase = useRecordingSession().phase;
+  const recordingBusy = recordingHolding || overviewRecorderPhase === 'starting';
+  const callBlocked = callBlockReason(voice, recordingBusy);
+  const callBlockedRef = useRef(callBlocked);
+  callBlockedRef.current = callBlocked;
+  const requestCall = useCallback(() => {
+    const reason = callBlockedRef.current;
+    if (reason) {
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      toast(reason, 'info');
+      return false;
+    }
+    // Free minutes used up this month: offer Pro now instead of a call that the server
+    // will refuse after a wait. Only from usage already fetched; the server still decides.
+    if (freeVoiceUsedUp(queryClient.getQueryData<VoiceUsage>(queryKeys.voiceUsage))) {
+      useUiStore.getState().openSheet('upgrade-prompt', { returnPath: '/(tabs)/chat' });
+      return false;
+    }
+    return true;
+  }, []);
+  // A call holds the microphone from connecting until it has hung up.
+  const callHoldsMicrophone = voice.isConnected || voice.isConnecting || voice.isEnding;
+  useEffect(() => {
+    setMicrophoneHolder('call', callHoldsMicrophone);
+  }, [callHoldsMicrophone]);
+  const openCall = useCallback(() => {
+    if (requestCall()) router.push(VOICE_CALL_PATH);
+  }, [requestCall]);
   const activeRef = useRef(active);
   activeRef.current = active;
 
@@ -94,12 +141,16 @@ export function VoiceCallProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const { pauseForVoice, resumeAfterVoice } = useBackgroundMusic();
+  // Music would be heard in the call or the recording.
+  const microphoneInUse = active || recordingHolding;
   useEffect(() => {
-    if (active) pauseForVoice();
+    if (microphoneInUse) pauseForVoice();
     else resumeAfterVoice();
-  }, [active, pauseForVoice, resumeAfterVoice]);
+  }, [microphoneInUse, pauseForVoice, resumeAfterVoice]);
 
   const token = useAuthStore((state) => state.token);
+  // Kept fresh while signed in (and after every call), so requestCall knows the free allowance.
+  useVoiceUsage({ enabled: Boolean(token) });
   const { disconnect } = voice;
   useEffect(() => {
     if (!token && active) void disconnect();
@@ -139,6 +190,9 @@ export function VoiceCallProvider({ children }: { children: React.ReactNode }) {
   // reads them from the render that applied them.
   const [pendingStart, setPendingStart] = useState(false);
   const startCall = useCallback((next: VoiceCallConfig) => {
+    // A call is connecting, live or ending (never swap its conversation or voice), or a
+    // recording holds the microphone. Entry points say why first (requestCall).
+    if (callBlockedRef.current) return;
     setConfig((current) =>
       current.memoryId === next.memoryId && current.voiceName === next.voiceName ? current : next,
     );
@@ -162,8 +216,8 @@ export function VoiceCallProvider({ children }: { children: React.ReactNode }) {
   }, [failureKind]);
 
   const value = useMemo(
-    () => ({ voice, configure, config, startCall }),
-    [voice, configure, config, startCall],
+    () => ({ voice, configure, config, startCall, callBlocked, requestCall, openCall }),
+    [voice, configure, config, startCall, callBlocked, requestCall, openCall],
   );
   return <VoiceCallContext.Provider value={value}>{children}</VoiceCallContext.Provider>;
 }

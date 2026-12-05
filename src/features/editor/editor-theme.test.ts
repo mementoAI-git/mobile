@@ -60,25 +60,19 @@ describe('ruled notebook paper (mobile story editor)', () => {
     expect(buildEditorThemeCSS(COLORS, { ruled: true, transparent: true })).not.toContain('to right');
     expect(buildEditorThemeCSS(COLORS)).not.toContain('repeat-y');
   });
-  test('the story editor turns it on and lines the title up with the margin', () => {
+  test('Add story and the story page are plain pages: no rules or margin line', () => {
     const editor = readFileSync('app/editor.tsx', 'utf8');
-    expect(editor).toContain('ruled\n');
-    expect(editor).toContain('paddingLeft: RULED_TEXT_INSET');
-    expect(editor).toContain('<RuledPaper bodyTop={storyBodyY - RULED_TITLE_GAP} pageHeight={storyPageHeight} />');
-    const paper = readFileSync('src/components/editor/RuledPaper.tsx', 'utf8');
-    expect(paper).toContain('left: RULED_MARGIN_X');
-  });
-
-  test('the story page uses the same ruled paper and lays the body on the rules', () => {
     const page = readFileSync('app/(tabs)/stories/[id].tsx', 'utf8');
-    expect(page).toContain('<RuledPaper bodyTop={bodyTop - RULED_TITLE_GAP} pageHeight={pageHeight} />');
-    // The title sits on clear paper: no rule of its own.
-    expect(page).not.toContain('borderBottomColor: ruledLineColor');
-    expect(page).toContain('<StoryHtmlBody html={memory.body} ruled />');
+    for (const source of [editor, page]) {
+      expect(source).not.toContain('<RuledPaper');
+      expect(source).not.toContain('RULED_');
+    }
+    expect(editor).not.toMatch(/\n\s+ruled\n/);
+    expect(page).toContain('<StoryHtmlBody html={memory.body} />');
   });
 });
 
-describe('the ruled story page scrolls as one sheet', () => {
+describe('the story page scrolls as one sheet', () => {
   test('auto-height paints no rules or min-heights in the WebView, so the native page owns them', async () => {
     const { buildRuledPaperCSS } = await import('./ruled-paper');
     const { COLORS } = await import('@/constants/tokens');
@@ -88,13 +82,27 @@ describe('the ruled story page scrolls as one sheet', () => {
     expect(css).not.toContain('min-height: 100%');
   });
 
-  test('the editor scrolls title and body together with native rules and follows the caret', () => {
+  test('the editor scrolls title and body together and follows the caret', () => {
     const editor = readFileSync('app/editor.tsx', 'utf8');
     expect(editor).toContain('autoHeight');
     expect(editor).toContain('onCaret={handleStoryCaret}');
-    expect(editor).toContain('<RuledPaper bodyTop={storyBodyY - RULED_TITLE_GAP}');
     const rich = readFileSync('src/components/ui/StoryRichEditor.tsx', 'utf8');
     expect(rich).toContain('dynamicHeight: autoHeight');
     expect(rich).toContain('bounces={!autoHeight}');
+  });
+});
+
+describe('the story body can always be tapped and focused', () => {
+  test('auto-height has a fixed floor instead of 100vh, natively and in the page', async () => {
+    const { STORY_BODY_MIN_HEIGHT } = await import('./editor-theme');
+    const css = buildEditorThemeCSS(COLORS, { autoHeight: true, transparent: true });
+    expect(css).toContain(`min-height: ${STORY_BODY_MIN_HEIGHT}px`);
+    expect(css).not.toContain('min-height: 100vh');
+    const rich = readFileSync('src/components/ui/StoryRichEditor.tsx', 'utf8');
+    expect(rich).toContain('minHeight: STORY_BODY_MIN_HEIGHT');
+  });
+  test('a focus asked for before the editor is ready is kept, not dropped', () => {
+    const rich = readFileSync('src/components/ui/StoryRichEditor.tsx', 'utf8');
+    expect(rich).toContain('else pendingFocus.current = true;');
   });
 });

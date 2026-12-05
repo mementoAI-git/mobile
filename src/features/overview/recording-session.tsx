@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { toast } from '@/components/ui/Toast';
 import { useFileUpload } from '@/hooks/mutations/use-file-upload';
 import { useQuickCapture } from '@/hooks/mutations/use-quick-capture';
@@ -103,9 +104,8 @@ export function RecordingSessionProvider({ children }: { children: React.ReactNo
     owner: `overview-recorder:${owner}`,
     onRecording: saveRecording,
     onPermissionDenied: handlePermissionDenied,
-    background: true,
   });
-  const { ready, canRetry, phase, isPaused, duration, levels, error, start, stop, pause, resume, cancel, retry } = recording;
+  const { ready, canRetry, phase, isPaused, duration, elapsed, levels, error, start, stop, pause, resume, cancel, retry } = recording;
 
   const saving = phase === 'transcribing';
   const recordingLive = phase === 'recording';
@@ -144,7 +144,26 @@ export function RecordingSessionProvider({ children }: { children: React.ReactNo
   }, [isPaused, pause, resume]);
 
   // Lock screen and Dynamic Island: timer, Pause/Resume and Stop (Stop saves, like Done).
-  useRecordingActivity({ live: recordingLive, isPaused, elapsedSeconds: duration, onTogglePause: togglePause, onStop: done });
+  useRecordingActivity({ live: recordingLive, isPaused, getElapsed: elapsed, onTogglePause: togglePause, onStop: done });
+
+  // A take kept on the phone (the app closed mid-take, or a save failed) is saved without
+  // waiting to be asked: once at launch, then each time the app comes back.
+  const pendingRef = useRef(false);
+  pendingRef.current = pending;
+  const retryRef = useRef(retry);
+  retryRef.current = retry;
+  const triedAtLaunch = useRef(false);
+  useEffect(() => {
+    if (!ready || !pending || triedAtLaunch.current) return;
+    triedAtLaunch.current = true;
+    void retryRef.current();
+  }, [pending, ready]);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && pendingRef.current) void retryRef.current();
+    });
+    return () => subscription.remove();
+  }, []);
 
   // A save that fails while the recorder is minimized has no sheet to show it in.
   const expandedRef = useRef(expanded);

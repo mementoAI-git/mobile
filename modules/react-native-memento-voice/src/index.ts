@@ -19,6 +19,8 @@ export type NativeVoicePlaybackOptions = {
   maxBufferedMs?: number;
   /** The session's first audio rises from silence over this long (0: off). */
   warmupRampMs?: number;
+  /** Lifts the reply's level (1: unchanged); a soft limiter stops clipping. */
+  outputGain?: number;
 };
 
 export type NativeVoicePlaybackSnapshot = {
@@ -102,6 +104,8 @@ const DEFAULT_OPTIONS: Required<NativeVoicePlaybackOptions> = {
   recoveryBufferMs: 240,
   maxBufferedMs: 5_000,
   warmupRampMs: 0,
+  // About +7.6 dB: the echo canceller plays call audio well below media level.
+  outputGain: 2.4,
 };
 
 let installationAttempted = false;
@@ -119,6 +123,17 @@ function ensureInstalled(): boolean {
  * mic. Undefined off iOS, or on native builds that predate this method, so
  * callers keep their requested policy when the answer is unknown.
  */
+/** See the spec: keeps a WebRTC call off the earpiece. Missing in older builds (no-op). */
+export function setCallSpeakerRouting(enabled: boolean): void {
+  const module = NativeMementoVoiceAudio as { setCallSpeakerRouting?: (on: boolean) => void } | null;
+  if (typeof module?.setCallSpeakerRouting !== 'function') return;
+  try {
+    module.setCallSpeakerRouting(enabled);
+  } catch {
+    // Best effort: the call carries on on the default output.
+  }
+}
+
 export function readVoiceProcessingActive(): boolean | undefined {
   if (Platform.OS !== 'ios') return undefined;
   const module = NativeMementoVoiceAudio as { isVoiceProcessingActive?: () => boolean } | null;

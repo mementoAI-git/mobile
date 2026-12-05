@@ -7,15 +7,20 @@ import { useFeedAudioPlaybackStore } from '@/store/audio-playback.store';
 import { useSpokenRepliesStore } from '@/store/spoken-replies.store';
 import { requestSpokenAudio, spokenReplyChunks, spokenReplyErrorMessage, type SpokenAudio } from '@/features/speech/spoken-audio';
 import { toast } from '@/components/ui/Toast';
+import { microphoneBusyMessage, useMicrophoneStore } from '@/features/chat/call-availability';
 
 type Session = { cancelled: boolean; player?: AudioPlayer; file?: File };
 
 /**
  * Voice narration: reads a finished reply aloud, clip by clip, fetching one
- * clip ahead (web `use-spoken-replies.ts`). Off while a voice call is live.
+ * clip ahead (web `use-spoken-replies.ts`). Off while a voice call is live or a story
+ * is being recorded (it would be heard in the recording, and switching the audio mode
+ * to playback would stop the recorder).
  */
-export function useSpokenReplies(voiceActive = false) {
+export function useSpokenReplies(callActive = false) {
   const enabled = useSpokenRepliesStore((s) => s.enabled);
+  const microphoneHeld = useMicrophoneStore((s) => s.call || s.recordings > 0);
+  const voiceActive = callActive || microphoneHeld;
   const music = useBackgroundMusic();
   const musicRef = useRef(music);
   musicRef.current = music;
@@ -28,7 +33,8 @@ export function useSpokenReplies(voiceActive = false) {
     session.cancelled = true;
     try { session.player?.pause(); session.player?.remove(); } catch { /* already released */ }
     try { session.file?.delete(); } catch { /* temp file */ }
-    musicRef.current.resumeAfterVoice();
+    // A call or recording that interrupted the reply keeps the music paused itself.
+    if (!microphoneBusyMessage()) musicRef.current.resumeAfterVoice();
   }, []);
 
   useEffect(() => { if (!enabled || voiceActive) stop(); }, [enabled, voiceActive, stop]);
@@ -78,7 +84,7 @@ export function useSpokenReplies(voiceActive = false) {
     } finally {
       if (sessionRef.current === session) {
         sessionRef.current = null;
-        musicRef.current.resumeAfterVoice();
+        if (!microphoneBusyMessage()) musicRef.current.resumeAfterVoice();
       }
     }
   }, [playClip, stop, voiceActive]);

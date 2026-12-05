@@ -5,7 +5,7 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SheetHeader } from './SheetHeader';
 import { SHEET_GROUP_GAP, SHEET_SECTION_GAP, getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
 import { SheetScrollView, SheetTextInput } from './SheetScrollView';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Check from 'lucide-react-native/icons/check';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';

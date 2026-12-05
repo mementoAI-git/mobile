@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { Pressable } from '@/components/ui/Touchable';

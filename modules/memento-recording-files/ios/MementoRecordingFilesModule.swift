@@ -18,6 +18,12 @@ public class MementoRecordingFilesModule: Module {
     AsyncFunction("joinAudio") { (inputs: [String], output: String) async throws -> Double in
       try await RecordingFiles.join(inputs.map(RecordingFiles.fileURL), to: RecordingFiles.fileURL(output))
     }
+
+    /// Keeps a recording folder (and the files created in it, which inherit the class)
+    /// writable while the phone is locked, so a take in a pocket keeps writing.
+    Function("protectFolder") { (path: String) -> Bool in
+      RecordingFiles.protectFolder(RecordingFiles.fileURL(path))
+    }
   }
 }
 
@@ -39,6 +45,20 @@ enum RecordingFiles {
   static func fileURL(_ path: String) -> URL {
     if path.hasPrefix("file://"), let url = URL(string: path) { return url }
     return URL(fileURLWithPath: path)
+  }
+
+  static func protectFolder(_ url: URL) -> Bool {
+    let manager = FileManager.default
+    let protection = [FileAttributeKey.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
+    do {
+      try manager.createDirectory(at: url, withIntermediateDirectories: true, attributes: protection)
+      try manager.setAttributes(protection, ofItemAtPath: url.path)
+      // The parent too: the finished recording is saved beside the take folders.
+      try? manager.setAttributes(protection, ofItemAtPath: url.deletingLastPathComponent().path)
+      return true
+    } catch {
+      return false
+    }
   }
 
   static func duration(of url: URL) async -> Double {

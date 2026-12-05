@@ -4,7 +4,7 @@ description: "Tell a story out loud. Memento keeps your recording, names it, and
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-02
+last_verified: 2026-12-05
 ---
 
 ## What it is
@@ -36,7 +36,7 @@ To stop without saving, tap **×**. The recording is thrown away.
 You don't have to stay on the sheet:
 
 - Swipe the sheet down and recording carries on in a small floating card. Tap it to open the recorder again; it has pause and **Done** buttons too.
-- Lock your phone or switch apps and it keeps recording. On iPhone, the lock screen and Dynamic Island show a **Memento recording** card with the timer, pause and stop. Stop saves, like **Done**.
+- Lock your phone or switch apps and it keeps recording. On iPhone, the lock screen and Dynamic Island show a **Memento recording** card with the timer, pause and stop. Stop saves, like **Done**. On Android, a **Recording** notification with an orange microphone shows the timer and **Pause** while you record.
 
 ### Record inside a story
 
@@ -84,7 +84,7 @@ See [Recover a recording](/how-to/recover-a-recording).
 | | App | Web |
 |---|---|---|
 | Overview recorder | **New recording** sheet with pause, **Done** and **×**; keeps recording when minimised, locked or in the background | Records right on the Overview card; saves when you stop. Recordings up to 15 MB ("That recording is too large. The limit is 15MB.") |
-| Recording in a story | Microphone in the toolbar, or **+** then **Audio** | **Record audio** in the editor, with pause, resume and cancel. "No sound detected…" warns of silence. **Record video** on a computer. |
+| Recording in a story | Microphone in the toolbar, or **+** then **Audio**; keeps recording when locked or in the background | **Record audio** in the editor, with pause, resume and cancel. "No sound detected…" warns of silence. **Record video** on a computer. |
 | Lock screen card | iPhone only | No |
 | Survives the app or browser closing | Yes, the next launch offers it back | No |
 | Transcript while playing | Yes | Yes |
@@ -114,22 +114,13 @@ Only you, unless you share the story. Overview recordings are always saved as pr
 Probably not. Open Memento and go back to where you were recording: the Overview microphone or the story editor. Memento offers the recording back. See [Recover a recording](/how-to/recover-a-recording).
 
 **Can I keep recording with my screen locked?**
-With the Overview recorder, yes. When recording inside a story, leaving the app pauses the recording.
+Yes. Wherever you record (the Overview recorder, inside a story, or during onboarding), it keeps recording when you lock your phone, put it in your pocket or switch apps, until you stop it. Only a phone call, Siri or an alarm pauses it, and it picks up again when they finish. On Android, a **Recording** notification stays up until you stop.
 
 **How long can a recording be?**
 There's no time limit while you record. Each file can be up to 15 MB, so very long recordings may not upload or get a transcript. If a recording is too big to transcribe, the audio is still saved.
 
 **What if Memento can't understand what I said?**
 The recording is still saved. If nothing could be heard, the story gets a plain name such as "Voice recording from 3 March".
-
-## Don't say
-
-- Don't say recordings are transcribed into the story text. The audio stays; the transcript is for reading along and naming.
-- Don't say the web recorder survives closing the browser.
-- Don't say the lock-screen card works on Android. It's iPhone only.
-- Don't say recordings are deleted after transcription. They're kept.
-- Don't confuse recording with **Talk**, which is a conversation with Memento. See [Voice calls](/features/voice-calls).
-- Don't call it "dictation".
 
 ## Related
 

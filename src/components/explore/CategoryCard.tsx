@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { Text, View, type ImageSourcePropType } from 'react-native';
 import { Image } from 'expo-image';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import MessageCircle from 'lucide-react-native/icons/message-circle';
 import { TouchableOpacity } from '@/components/ui/Touchable';

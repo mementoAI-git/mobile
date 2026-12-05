@@ -4,7 +4,7 @@ description: "What changed in Memento, in plain words, newest first."
 status: live
 platforms: [ios, android, web]
 plan: mixed
-last_verified: 2026-12-02
+last_verified: 2026-12-05
 ---
 
 Changes people can see, grouped by month, newest first. Dates are when the change was made. App changes reach people when the next App Store or Google Play update goes out, so they can arrive a little later.
@@ -12,6 +12,30 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 "App" means iPhone and Android. "Web" means app.mymemento.io.
 
 ## December 2026
+
+### 2026-12-05
+
+- **Clearer recording notification (Android).** While you record, the **Recording** notification now shows an orange microphone instead of a plain grey one, and says **Recording paused** when you pause from it.
+
+### 2026-12-04
+
+- **Recordings keep going with the screen off (app).** Start a recording, lock your phone or put it in your pocket, and it keeps recording until you stop it. Before, recording inside a story paused when you locked your iPhone, and on Android the microphone went quiet once the screen turned off. On Android, a **Recording** notification now shows while you record.
+- **Writing a story works again (app).** After typing a title, Return (or a tap below it) now moves you into the story so you can keep writing.
+- **Plain pages for stories (app).** Add story and the story page no longer show ruled lines or a margin line.
+- **Turn off haptics (app).** A new **Preferences** page in Settings has a **Haptics** switch, for anyone who'd rather not feel a tap on every button.
+- **Profile photos update everywhere (app).** A new profile photo now shows straight away across the app.
+- **Tidier chat (app).** Replies from the same sender sit closer together, with the time shown once at the end of each run, and the top of the chat is frosted as messages scroll under it.
+- **Steadier photo picker (app).** Choosing photos opens the photo library full screen, so scrolling it no longer tries to close it.
+- **One thing on the microphone at a time (app).** During a voice call, call buttons elsewhere (another chat, a reflection, Talk, Voice) are dimmed and say you're already on a call, instead of trying to start a second one. You can't start a recording or voice typing during a call, or a call while you're recording; the app tells you what to stop first.
+- **Quiet while you record (app).** Background music pauses, a story playing aloud stops, and replies aren't read aloud while you record, so none of it ends up in your recording.
+- **No wait when your free minutes are used up (app).** If you've used this month's free voice minutes, tapping a call button shows the Pro options straight away.
+
+### 2026-12-03
+
+- **Billing names the right store (app).** If you subscribed on Android and open Billing on an iPhone (or the other way round), **Payment details** now says where you subscribed and how to manage it, instead of pointing to a store your phone can't open.
+- **More dependable recordings (app).** A recording now carries on by itself after a phone call or Siri, even with the phone in your pocket. If the microphone stops for another reason, the recorder restarts it and keeps adding to the same recording. If Memento closes mid-recording, the Overview recording is saved to Stories automatically next time you open the app.
+- **A steady recording timer (app).** The timer in the recorder and on the lock screen counts up one second at a time.
+- **Louder voice calls (app).** Memento's voice is louder during voice calls, and calls play through the loudspeaker unless you use headphones or Bluetooth.
 
 ### 2026-12-02
 

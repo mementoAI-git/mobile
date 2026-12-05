@@ -4,7 +4,7 @@ description: "Write, record and keep the stories of your life in My Stories."
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-02
+last_verified: 2026-12-04
 ---
 
 ## What it is
@@ -42,7 +42,7 @@ A story Memento is still naming (a quick note or a recording) shows a small spin
 
 ### Open a story
 
-Tap a story to open it. You'll see its photos and videos first, then any voice recordings, then the date, the title and your text on lined notebook paper. Documents are listed under **DOCUMENTS**. Tap a photo, video or recording to open it full screen. See [Photos, videos and recordings in a story](#photos-videos-and-recordings-in-a-story).
+Tap a story to open it. You'll see its photos and videos first, then any voice recordings, then the date, the title and your text. Documents are listed under **DOCUMENTS**. Tap a photo, video or recording to open it full screen. See [Photos, videos and recordings in a story](#photos-videos-and-recordings-in-a-story).
 
 The story page doesn't show tags. You can see and change them in **Story details**.
 
@@ -143,16 +143,6 @@ Not as mentions. To let someone see a story, choose them under **Who can see thi
 
 **Does Memento show an AI summary on my stories?**
 No. My Stories shows only your own words, titles and tags.
-
-## Don't say
-
-- Don't say deleted stories are gone instantly. They sit in **Deleted** for 14 days and can be restored in the app or on web.
-- Don't say 30 days. Deleted stories are kept for 14 days.
-- Don't say the app has drafts or a **Publish** step. App stories save themselves.
-- Don't say stories are shared with family by default. They're private by default.
-- Don't promise people can be tagged or mentioned in a story.
-- Don't say Memento rewrites your story. It only adds a title (when you didn't write one) and tags.
-- Don't call a story a "post", "entry" or "note", except "quick note" for the Overview card.
 
 ## Related
 

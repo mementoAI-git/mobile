@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import Check from 'lucide-react-native/icons/check';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { Pressable } from '@/components/ui/Touchable';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { TYPE } from '@/constants/typography';

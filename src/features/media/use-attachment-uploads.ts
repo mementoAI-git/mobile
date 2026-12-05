@@ -24,7 +24,8 @@ type UseAttachmentUploadsOptions<TFile extends UploadedAttachmentFile> = {
   isMountedRef?: RefObject<boolean>;
   createClientId?: () => string;
   onFileTooLarge?: (maxFileMb: number) => void;
-  onUploadFailure?: () => void;
+  /** The file that didn't upload, and why (the server's message when it gave one). */
+  onUploadFailure?: (failure: { name: string; reason?: string }) => void;
 };
 
 function defaultCreateClientId() {
@@ -87,12 +88,13 @@ export function useAttachmentUploads<TFile extends UploadedAttachmentFile>({
       }
 
       setAttachments(prev => removeAttachmentByClientId(prev, clientId));
-      onUploadFailure?.();
+      onUploadFailure?.({ name });
       return null;
-    } catch {
+    } catch (error) {
       if (isStillMounted(isMountedRef)) {
         setAttachments(prev => removeAttachmentByClientId(prev, clientId));
-        onUploadFailure?.();
+        const reason = (error as { response?: { data?: { message?: unknown } } })?.response?.data?.message;
+        onUploadFailure?.({ name, reason: typeof reason === 'string' ? reason : undefined });
       }
       return null;
     }

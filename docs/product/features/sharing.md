@@ -119,17 +119,6 @@ For a public link, no. To read a story shared with them specifically, they sign 
 **Someone shared a story that shouldn't be there. What can I do?**
 Tap **Report this story** under it, or email support@mymemento.io.
 
-## Don't say
-
-- Don't say a link can be shared while the story stays private. Copying or sending a link makes the story public, after a confirmation.
-- Don't say "only the people you send the link to can see it". Anyone who has the link can read a public story.
-- Don't say making a story private again deletes copies. It stops the link. It can't undo screenshots or copies.
-- Don't promise that shared people get a notification or email when you share a story. Only invites send an email.
-- Don't say story links open in the app. They open in the browser.
-- Don't say people can comment on, like or reply to a shared story. The page is read-only.
-- Don't say "beneficiary". Say "connection" or "the people you choose".
-- Don't describe sharing a time capsule. Capsules are paused, see [Time capsules](/features/capsules).
-
 ## Related
 
 - [Stories](/features/stories)

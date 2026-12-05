@@ -5,7 +5,7 @@ import { SheetScrollView, SheetTextInput } from './SheetScrollView';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import { Controller, useForm } from 'react-hook-form';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { Button, PasswordInput, TextInput } from '@/components/ui';
 import { TYPE } from '@/constants/typography';
 import { useChangePassword } from '@/hooks/mutations/use-auth-mutations';

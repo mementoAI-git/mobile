@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
 import { Text, View } from 'react-native';
 import dayjs from 'dayjs';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import MoreVertical from 'lucide-react-native/icons/ellipsis-vertical';
 import Mic from 'lucide-react-native/icons/mic';

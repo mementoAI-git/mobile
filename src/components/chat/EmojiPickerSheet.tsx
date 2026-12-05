@@ -11,7 +11,7 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { StackedNativeSheet } from '@/components/sheets/StackedNativeSheet';
 import { SheetScrollView } from '@/components/sheets/SheetScrollView';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import type { ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';

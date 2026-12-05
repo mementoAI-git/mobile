@@ -4,7 +4,7 @@ import { View, Text, StyleSheet, Dimensions, PanResponder, GestureResponderEvent
 import Svg, { Path, Defs, LinearGradient, Stop, Circle, Line, Text as SvgText } from 'react-native-svg';
 import { COLORS, FONTS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { scale, verticalScale, moderateScale } from 'react-native-size-matters';
 
 interface ChartPoint {

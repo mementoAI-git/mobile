@@ -8,7 +8,7 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SheetScrollView, SheetTextInput } from './SheetScrollView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { Button, TextInput } from '@/components/ui';
 import { TYPE } from '@/constants/typography';
 import { COLORS as LIGHT_COLORS } from '@/constants/tokens';

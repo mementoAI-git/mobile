@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
-import { Controller } from 'react-hook-form';
+import { Controller, useWatch } from 'react-hook-form';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Button, TextInput, PasswordInput } from '@/components/ui';
@@ -59,6 +59,10 @@ export function AppleSvgIcon({ size = 20, color }: { size?: number; color?: stri
   );
 }
 
+/** Social and passkey sign-in: the plain raised pill, not Liquid Glass. */
+const SOCIAL_BUTTON_CLASS =
+  'flex-row items-center justify-center gap-3 rounded-full min-h-[52px] px-4 bg-card-raised border border-stroke-weak';
+
 export default function LoginScreen() {
   const COLORS = useThemeColors();
   const styles = useThemedStyles(stylesBase);
@@ -76,6 +80,9 @@ export default function LoginScreen() {
     handlePasskeyLogin,
     router,
   } = useLoginLogic();
+  // Sign in stays off until both fields have something in them.
+  const [email, password] = useWatch({ control, name: ['email', 'password'] });
+  const detailsEntered = Boolean(email?.trim()) && Boolean(password);
   const appearance = useAppearanceStore((s) => s.preference);
   const openAppearance = useCallback(() => useUiStore.getState().openSheet('appearance'), []);
 
@@ -126,13 +133,11 @@ export default function LoginScreen() {
             <Animated.View entering={FadeInDown.delay(100).duration(400)} className="gap-3">
               {/* Passkey button */}
               {isSecurityLoginAvailable && (
-                <Button
-                  variant="outline"
-                  rounded="full"
-                  iconOnly
+                <TouchableOpacity
                   onPress={handlePasskeyLogin}
                   disabled={googleLoading || appleLoading || passkeyLoading || isPending}
-                  style={{ minHeight: 52, paddingHorizontal: 16, gap: 12 }}
+                  activeOpacity={0.8}
+                  className={SOCIAL_BUTTON_CLASS}
                 >
                   {passkeyLoading ? (
                     <ActivityIndicator size="small" color={COLORS.brand} />
@@ -140,17 +145,15 @@ export default function LoginScreen() {
                     <Fingerprint size={20} color={COLORS.textStrong} strokeWidth={2} />
                   )}
                   <Text style={styles.authButtonText}>{securityLoginLabel}</Text>
-                </Button>
+                </TouchableOpacity>
               )}
 
               {/* Google button */}
-              <Button
-                variant="outline"
-                rounded="full"
-                iconOnly
+              <TouchableOpacity
                 onPress={handleGoogleLogin}
                 disabled={googleLoading || appleLoading || passkeyLoading || isPending}
-                style={{ minHeight: 52, paddingHorizontal: 16, gap: 12 }}
+                activeOpacity={0.8}
+                className={SOCIAL_BUTTON_CLASS}
               >
                 {googleLoading ? (
                   <ActivityIndicator size="small" color={COLORS.brand} />
@@ -158,17 +161,15 @@ export default function LoginScreen() {
                   <GoogleSvgIcon size={20} />
                 )}
                 <Text style={styles.authButtonText}>Sign in with Google</Text>
-              </Button>
+              </TouchableOpacity>
 
               {/* Apple button: iOS only */}
               {appleSignInShown() && (
-              <Button
-                variant="outline"
-                rounded="full"
-                iconOnly
+              <TouchableOpacity
                 onPress={handleAppleLogin}
                 disabled={googleLoading || appleLoading || passkeyLoading || isPending}
-                style={{ minHeight: 52, paddingHorizontal: 16, gap: 12 }}
+                activeOpacity={0.8}
+                className={SOCIAL_BUTTON_CLASS}
               >
                 {appleLoading ? (
                   <ActivityIndicator size="small" color={COLORS.brand} />
@@ -176,7 +177,7 @@ export default function LoginScreen() {
                   <AppleSvgIcon size={20} />
                 )}
                 <Text style={styles.authButtonText}>Sign in with Apple</Text>
-              </Button>
+              </TouchableOpacity>
               )}
             </Animated.View>
 
@@ -248,6 +249,7 @@ export default function LoginScreen() {
               <Button
                 onPress={onSubmit}
                 loading={isPending}
+                disabled={!detailsEntered}
                 fullWidth
                 size="lg"
                 rounded="full"

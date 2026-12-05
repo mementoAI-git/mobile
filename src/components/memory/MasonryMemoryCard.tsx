@@ -11,7 +11,7 @@ import { useWarmStory } from '@/hooks/use-warm-story';
 /** The white-tinted ••• pill on photo, video and recording covers (white at 20%). */
 const OVERLAY_WHITE = 'rgba(255,255,255,0.2)';
 import { router } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,

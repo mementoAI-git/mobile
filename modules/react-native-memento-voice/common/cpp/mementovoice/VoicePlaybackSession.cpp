@@ -144,6 +144,7 @@ size_t VoicePlaybackSession::render(
     float *output,
     size_t frameCount) noexcept {
   const size_t written = renderOutput(output, frameCount);
+  applyOutputGain(output, frameCount);
   if (frameCount > 0 &&
       renderSourceId_ == gLatestRenderSourceId.load(std::memory_order_acquire)) {
     if (RenderTap tap = gRenderTap.load(std::memory_order_acquire)) {
@@ -256,6 +257,23 @@ void VoicePlaybackSession::applyWarmupRamp(float *output, size_t written) noexce
     output[i] *= static_cast<float>(warmupFramesDone_ + i) / static_cast<float>(total);
   }
   warmupFramesDone_ += ramped;
+}
+
+static float softLimit(float sample) noexcept {
+  // Linear up to the knee, then eased towards full scale so peaks round off
+  // instead of clipping. Continuous in level and slope at the knee.
+  constexpr float knee = 0.7f;
+  constexpr float headroom = 1.0f - knee;
+  const float magnitude = std::fabs(sample);
+  if (magnitude <= knee) return sample;
+  const float limited = knee + headroom * std::tanh((magnitude - knee) / headroom);
+  return sample < 0.0f ? -limited : limited;
+}
+
+void VoicePlaybackSession::applyOutputGain(float *output, size_t frameCount) const noexcept {
+  const float gain = options_.outputGain;
+  if (!(gain > 0.0f) || gain == 1.0f) return;
+  for (size_t i = 0; i < frameCount; ++i) output[i] = softLimit(output[i] * gain);
 }
 
 void VoicePlaybackSession::finishRender(

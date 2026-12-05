@@ -9,7 +9,7 @@ import Copy from 'lucide-react-native/icons/copy';
 import ShareIcon from 'lucide-react-native/icons/share';
 import Plus from 'lucide-react-native/icons/plus';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { COLORS, FONTS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { Button, toast } from '@/components/ui';

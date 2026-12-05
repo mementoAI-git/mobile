@@ -36,7 +36,7 @@ import { DailyPromptSection } from '@/components/overview/DailyPromptSection';
 import { useCalendarStories } from '@/hooks/queries/use-calendar-stories';
 import { storyDaysInMonth } from '@/features/overview/story-calendar';
 import { BrowseTopicsSection } from '@/components/overview/BrowseTopicsSection';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import Animated, {
   FadeInDown,
   useSharedValue, useAnimatedStyle, withSpring,
@@ -46,6 +46,7 @@ import { OverviewCaptureCard } from '@/components/overview/OverviewCaptureCard';
 import { EnrichmentSummaryCard } from '@/components/overview/EnrichmentSummaryCard';
 import { CalendarCard } from '@/components/overview/CalendarCard';
 import { useVoiceScroll } from '@/features/voice-control/hooks';
+import { useVoiceCall } from '@/hooks/use-voice-call';
 
 /** All memories / Beneficiaries / Streak count cards are hidden on Overview for now. */
 const SHOW_JOURNEY_STATS = false;
@@ -154,7 +155,7 @@ export default function OverviewScreen() {
     router.push({ pathname: '/editor', params: { mode: 'story' } });
   }, [router]);
   // Talk matches the Stories capture button; Record opens the recorder sheet, like the capture card's mic.
-  const handleTalk = useCallback(() => router.push('/voice-call'), [router]);
+  const { openCall: handleTalk } = useVoiceCall();
   const { open: openRecorder } = useRecordingSession();
   const handleRecord = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

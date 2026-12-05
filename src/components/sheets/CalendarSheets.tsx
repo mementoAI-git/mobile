@@ -9,7 +9,7 @@ import { Platform, Text, View } from 'react-native';
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { SheetScrollView } from './SheetScrollView';
 import { useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { Button, EmptyState, Spinner } from '@/components/ui';
 import { TYPE } from '@/constants/typography';
 import { useThemeColors, useResolvedAppearance } from '@/hooks/use-theme-colors';

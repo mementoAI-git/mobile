@@ -63,13 +63,6 @@ Memento adds the first item you share. Add the rest from the editor with **+** t
 **Is the shared item private?**
 Yes. New stories are private until you change who can see them.
 
-## Don't say
-
-- Don't say you can share several photos into one story in one go. Only the first item is added.
-- Don't say links and web pages can be shared from iPhone.
-- Don't say sharing into Memento works on the web.
-- Don't say a shared item is saved without opening the editor. It opens a new story first.
-
 ## Related
 
 - [Story editor](/features/story-editor)

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Linking, Platform } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import {
   useVerifyRegistrationEmail,
   useResendRegistrationCode,

@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useSetPassword } from '@/hooks/mutations/use-auth-mutations';
 import { buildSetPasswordPayload } from '@/features/auth/set-password-payload';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 
 const schema = z.object({
   password: z.string().min(8, 'Password must be at least 8 characters'),

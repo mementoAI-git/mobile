@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useChangePassword } from '@/hooks/mutations/use-auth-mutations';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 
 const schema = z.object({
   current_password: z.string().min(1, 'Required'),
