@@ -104,7 +104,6 @@ export function RecordingSessionProvider({ children }: { children: React.ReactNo
     owner: `overview-recorder:${owner}`,
     onRecording: saveRecording,
     onPermissionDenied: handlePermissionDenied,
-    background: true,
   });
   const { ready, canRetry, phase, isPaused, duration, elapsed, levels, error, start, stop, pause, resume, cancel, retry } = recording;
 

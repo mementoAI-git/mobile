@@ -65,17 +65,15 @@ function timeOfDay(ms: number): string {
  * Phone calls, Siri and alarms pause the take and it resumes when they end, whether or
  * not iOS suggests resuming. A watchdog checks that audio keeps reaching the file; if the
  * microphone stops for any other reason the take shows as paused and the recorder is
- * restarted into the same take. With `background` the take carries on with the app in the
- * background or the phone locked; without it, leaving the app pauses the take (nothing is
- * lost).
+ * restarted into the same take. Otherwise a take records until it is stopped: locking the
+ * phone, putting it in a pocket or switching apps never pauses it. People start a
+ * recording and put the phone away.
  *
  * The timer is the time spent recording by the clock, pauses excluded, so it counts up
  * one second at a time; the file's own length can lag it by a fraction of a second.
  */
-export function useStoryRecording({ owner, onTranscript, onRecording, onPermissionDenied, background = false }: {
+export function useStoryRecording({ owner, onTranscript, onRecording, onPermissionDenied }: {
   owner: string;
-  /** Keep recording when the app goes to the background or the phone locks. */
-  background?: boolean;
   onTranscript?: (text: string) => Promise<void>;
   /** Receives the recording file and its length in seconds. Throw to keep it for retry. */
   onRecording?: (uri: string, seconds: number) => Promise<void>;
@@ -310,16 +308,6 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
     return () => subscription.remove();
   }, []);
 
-  // Without `background`, leaving the app pauses the take instead of recording on.
-  useEffect(() => {
-    if (background) return;
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active' || phaseRef.current !== 'recording' || pausedRef.current) return;
-      try { engine.current?.pause(); setPaused(true); } catch { /* Recorder already released. */ }
-    });
-    return () => subscription.remove();
-  }, [background, setPaused]);
-
   const retry = useCallback(async () => {
     if (phaseRef.current !== 'idle') return;
     transition('transcribing'); setError(null); setCanRetry(false);
@@ -461,6 +449,11 @@ export function useStoryRecording({ owner, onTranscript, onRecording, onPermissi
             w.lastAttemptAt = Date.now(); w.attempts = 1;
             try { engine.current?.resume(); } catch { /* Released. */ }
           }
+        },
+        // Android notification Pause/Resume: the recorder has already done it, so only follow it.
+        onNotificationPause: (paused: boolean) => {
+          if (phaseRef.current !== 'recording') return;
+          pausedBySystem.current = false; setPaused(paused);
         },
       };
       eventsRef.current = events;

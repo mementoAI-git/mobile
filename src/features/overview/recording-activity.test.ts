@@ -60,7 +60,6 @@ test('does nothing without a native module', async () => {
 
 test('the recording lives at app level: background, lock-screen card, floating when minimized', () => {
   const session = readFileSync('src/features/overview/recording-session.tsx', 'utf8');
-  expect(session).toContain('background: true');
   expect(session).toContain('onStop: done');
   expect(session).toContain('beginBackgroundTask()');
   const layout = readFileSync('app/_layout.tsx', 'utf8');

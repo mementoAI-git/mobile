@@ -15,6 +15,7 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 
 ### 2026-12-04
 
+- **Recordings keep going with the screen off (app).** Start a recording, lock your phone or put it in your pocket, and it keeps recording until you stop it. Before, recording inside a story paused when you locked your iPhone, and on Android the microphone went quiet once the screen turned off. On Android, a **Recording** notification now shows while you record.
 - **Writing a story works again (app).** After typing a title, Return (or a tap below it) now moves you into the story so you can keep writing.
 - **Plain pages for stories (app).** Add story and the story page no longer show ruled lines or a margin line.
 - **Turn off haptics (app).** A new **Preferences** page in Settings has a **Haptics** switch, for anyone who'd rather not feel a tap on every button.
