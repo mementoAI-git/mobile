@@ -114,6 +114,7 @@
       "./plugins/with-extension-react-native-path",
       "./plugins/with-storekit-config",
       "./plugins/with-audio-api-ffmpeg-disabled",
+      "./plugins/with-recording-notification-icon",
       [
         "expo-build-properties",
         {

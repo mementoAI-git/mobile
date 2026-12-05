@@ -28,7 +28,12 @@ test('on Android a take runs a microphone foreground service through its notific
   // Shown once recording, while the app is still on screen.
   expect(start.indexOf('recorder.start()')).toBeLessThan(start.indexOf('showNotification(false)'));
   expect(source).toContain('RecordingNotificationManager.hide()');
-  expect(source).toContain("addEventListener('recordingNotificationPause'");
+  expect(source).toContain("addEventListener('recordingNotificationPause', fromNotification(true))");
+  expect(source).toContain("addEventListener('recordingNotificationResume', fromNotification(false))");
+  // Pausing from the notification also switches its title to "Recording paused" (and back).
+  const at = source.indexOf('const fromNotification');
+  const fromNotification = source.slice(at, source.indexOf('notificationActions = [', at));
+  expect(fromNotification).toContain('showNotification(paused)');
   expect(readFileSync('src/hooks/use-story-recording.ts', 'utf8')).toContain('onNotificationPause:');
 
   const app = JSON.parse(readFileSync('app.json', 'utf8'));
@@ -36,4 +41,17 @@ test('on Android a take runs a microphone foreground service through its notific
   expect(audio[1].androidForegroundService).toBe(true);
   expect(audio[1].androidFSTypes).toContain('microphone');
   expect(audio[1].androidPermissions).toContain('android.permission.FOREGROUND_SERVICE_MICROPHONE');
+});
+
+test('Android: the recording notification has its own mic icon in brand orange', async () => {
+  const { recordingNotificationInfo, argbColor } = await import('./segment-recorder');
+  expect(argbColor('#E98246')).toBe(-1473978); // 0xFFE98246 as a signed int.
+  const info = recordingNotificationInfo(false);
+  const plugin = require('../../../plugins/with-recording-notification-icon.js');
+  expect(info.smallIconResourceName).toBe(plugin.ICON_NAME);
+  expect(info.color).toBe(argbColor('#E98246'));
+  // A status bar icon is a mask: white on transparent, nothing else.
+  expect(plugin.ICON_XML).toContain('android:fillColor="#FFFFFFFF"');
+  const app = JSON.parse(readFileSync('app.json', 'utf8'));
+  expect(app.expo.plugins).toContain('./plugins/with-recording-notification-icon');
 });

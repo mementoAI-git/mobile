@@ -4,7 +4,7 @@ description: "Tell a story out loud. Memento keeps your recording, names it, and
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-04
+last_verified: 2026-12-05
 ---
 
 ## What it is
@@ -36,7 +36,7 @@ To stop without saving, tap **×**. The recording is thrown away.
 You don't have to stay on the sheet:
 
 - Swipe the sheet down and recording carries on in a small floating card. Tap it to open the recorder again; it has pause and **Done** buttons too.
-- Lock your phone or switch apps and it keeps recording. On iPhone, the lock screen and Dynamic Island show a **Memento recording** card with the timer, pause and stop. Stop saves, like **Done**. On Android, a **Recording** notification shows the timer and **Pause** while you record.
+- Lock your phone or switch apps and it keeps recording. On iPhone, the lock screen and Dynamic Island show a **Memento recording** card with the timer, pause and stop. Stop saves, like **Done**. On Android, a **Recording** notification with an orange microphone shows the timer and **Pause** while you record.
 
 ### Record inside a story
 
