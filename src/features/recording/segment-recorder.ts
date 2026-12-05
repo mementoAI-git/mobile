@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { COLORS } from '@/constants/tokens';
 import { canJoinSegments, protectRecordingFolder } from './recording-files';
 import { segmentSubdirectory } from './recording-paths';
 
@@ -54,6 +55,9 @@ export interface SegmentRecorder {
  */
 export function recordingNotificationInfo(paused: boolean) {
   return {
+    // White mic drawn by plugins/with-recording-notification-icon.js, tinted brand orange.
+    smallIconResourceName: 'ic_stat_recording',
+    color: argbColor(COLORS.brand),
     title: paused ? 'Recording paused' : 'Recording',
     contentText: paused ? 'Resume when you’re ready.' : 'Memento keeps recording until you stop.',
     paused,
@@ -61,6 +65,11 @@ export function recordingNotificationInfo(paused: boolean) {
     showStopAction: false,
     dismissible: false,
   };
+}
+
+/** An opaque `#RRGGBB` as the signed ARGB int Android notifications take. */
+export function argbColor(hex: string): number {
+  return (0xff000000 | parseInt(hex.slice(1, 7), 16)) | 0;
 }
 
 /** 0–1 level from a buffer's RMS, on the -60…0 dB scale the waveform used before. */
@@ -165,9 +174,15 @@ export function createSegmentRecorder(takeId: string, events: SegmentRecorderEve
       // foreground service from the background.
       if (Platform.OS === 'android') {
         await showNotification(false);
+        // The notification's own Pause/Resume already pause the recorder and flip its button;
+        // its title and text are ours, so they are shown again to match.
+        const fromNotification = (paused: boolean) => () => {
+          void showNotification(paused);
+          events.onNotificationPause?.(paused);
+        };
         notificationActions = [
-          RecordingNotificationManager.addEventListener('recordingNotificationPause', () => events.onNotificationPause?.(true)),
-          RecordingNotificationManager.addEventListener('recordingNotificationResume', () => events.onNotificationPause?.(false)),
+          RecordingNotificationManager.addEventListener('recordingNotificationPause', fromNotification(true)),
+          RecordingNotificationManager.addEventListener('recordingNotificationResume', fromNotification(false)),
         ];
       }
     },
