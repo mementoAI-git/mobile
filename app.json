@@ -2,7 +2,7 @@
   "expo": {
     "name": "Memento",
     "slug": "memento",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "scheme": "memento",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
