@@ -115,6 +115,7 @@
       "./plugins/with-storekit-config",
       "./plugins/with-audio-api-ffmpeg-disabled",
       "./plugins/with-recording-notification-icon",
+      "./plugins/with-optional-bluetooth",
       [
         "expo-build-properties",
         {
