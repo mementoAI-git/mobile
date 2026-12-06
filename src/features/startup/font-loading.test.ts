@@ -16,11 +16,13 @@ describe('startup font loading', () => {
       'Inter_700Bold',
       'EBGaramond_400Regular',
       'EBGaramond_500Medium',
-      'EBGaramond_700Bold',
       'AzeretMono_400Regular',
     ]) {
       expect(layout).toContain(core);
     }
+    // No role uses bold Garamond; loading it shipped 481 KB for nothing.
+    expect(layout).not.toContain('EBGaramond_700Bold');
+    expect(tokens).not.toContain('serifBold');
     expect(tokens).toContain('sans: BODY_FONT');
     expect(tokens).toContain('chatBody: BODY_FONT');
     const iosBodyFont = await Bun.file(new URL('../../constants/body-font.ios.ts', import.meta.url)).text();

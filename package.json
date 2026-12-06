@@ -146,6 +146,13 @@
         "expo-observe",
         "expo-updates"
       ]
+    },
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-camera"
+        ]
+      }
     }
   },
   "private": true,
