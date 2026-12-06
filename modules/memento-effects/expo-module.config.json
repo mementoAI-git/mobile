@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["MementoOrbModule", "MementoVoiceBeamModule"]
+  },
+  "android": {
+    "modules": ["io.mymemento.effects.MementoOrbModule", "io.mymemento.effects.MementoVoiceBeamModule"]
+  }
+}
