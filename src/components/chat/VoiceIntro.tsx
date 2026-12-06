@@ -11,7 +11,7 @@ import type { ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 
-const PHONE_ARTWORK = require('../../../assets/images/voices/voicemode-phone.png');
+const PHONE_ARTWORK = require('../../../assets/images/voices/voicemode-phone.webp');
 
 /** Web's smile speech bubble (Voiceinput.tsx `SmileBubbleIcon`). */
 function SmileBubbleIcon({ size, color }: { size: number; color: string }) {
