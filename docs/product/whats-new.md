@@ -4,7 +4,7 @@ description: "What changed in Memento, in plain words, newest first."
 status: live
 platforms: [ios, android, web]
 plan: mixed
-last_verified: 2026-12-05
+last_verified: 2026-12-07
 ---
 
 Changes people can see, grouped by month, newest first. Dates are when the change was made. App changes reach people when the next App Store or Google Play update goes out, so they can arrive a little later.
@@ -12,6 +12,14 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 "App" means iPhone and Android. "Web" means app.mymemento.io.
 
 ## December 2026
+
+### 2026-12-07
+
+- **A smaller app (app).** Memento takes up less space and downloads faster, with nothing removed that you use.
+  - **Android:** 78.8 MB, down from 100.6 MB (about 22% smaller).
+  - **iPhone:** 108.5 MB once installed, down from 124.3 MB (about 13% smaller), and about 36 MB to download, down from 42 MB.
+
+  These sizes come from our own builds. The App Store and Google Play may show slightly different numbers for your phone.
 
 ### 2026-12-05
 
