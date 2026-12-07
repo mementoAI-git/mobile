@@ -116,13 +116,19 @@
       "./plugins/with-audio-api-ffmpeg-disabled",
       "./plugins/with-recording-notification-icon",
       "./plugins/with-optional-bluetooth",
+      "./plugins/with-english-only-resources",
       [
         "expo-build-properties",
         {
           "android": {
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "extraProguardRules": "-keep class org.webrtc.** { *; }\n-keep class com.oney.WebRTCModule.** { *; }\n-dontwarn org.webrtc.**\n-dontwarn com.google.mlkit.vision.barcode.**\n-dontwarn com.google.mlkit.vision.codescanner.**\n-dontwarn com.google.mlkit.vision.common.InputImage"
+            "extraProguardRules": "-keep class org.webrtc.** { *; }\n-keep class com.oney.WebRTCModule.** { *; }\n-dontwarn org.webrtc.**\n-dontwarn com.google.mlkit.vision.barcode.**\n-dontwarn com.google.mlkit.vision.codescanner.**\n-dontwarn com.google.mlkit.vision.common.InputImage",
+            "packagingOptions": {
+              "exclude": [
+                "org/bouncycastle/pqc/crypto/picnic/**"
+              ]
+            }
           }
         }
       ],
