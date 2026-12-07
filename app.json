@@ -116,13 +116,19 @@
       "./plugins/with-audio-api-ffmpeg-disabled",
       "./plugins/with-recording-notification-icon",
       "./plugins/with-optional-bluetooth",
+      "./plugins/with-english-only-resources",
       [
         "expo-build-properties",
         {
           "android": {
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "extraProguardRules": "-keep class org.webrtc.** { *; }\n-keep class com.oney.WebRTCModule.** { *; }\n-dontwarn org.webrtc.**"
+            "extraProguardRules": "-keep class org.webrtc.** { *; }\n-keep class com.oney.WebRTCModule.** { *; }\n-dontwarn org.webrtc.**\n-dontwarn com.google.mlkit.vision.barcode.**\n-dontwarn com.google.mlkit.vision.codescanner.**\n-dontwarn com.google.mlkit.vision.common.InputImage",
+            "packagingOptions": {
+              "exclude": [
+                "org/bouncycastle/pqc/crypto/picnic/**"
+              ]
+            }
           }
         }
       ],
@@ -146,7 +152,8 @@
         "expo-camera",
         {
           "cameraPermission": "Allow Memento to access your camera to capture photos and videos for your memories.",
-          "microphonePermission": "Memento uses the microphone for voice calls with your AI companion and for recording stories."
+          "microphonePermission": "Memento uses the microphone for voice calls with your AI companion and for recording stories.",
+          "barcodeScannerEnabled": false
         }
       ],
       [

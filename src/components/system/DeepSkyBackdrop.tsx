@@ -5,7 +5,7 @@ import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, 
 import { SKY_BACKDROPS } from '@/constants/appearance';
 import type { SkyAppearance } from '@/features/appearance/appearance';
 
-const CLOUDS = require('../../../assets/images/backgrounds/deep-sky-clouds.png');
+const CLOUDS = require('../../../assets/images/backgrounds/deep-sky-clouds.webp');
 
 /** Native rendering of the web sky artwork (Deep Sky or Light Sky), with a UI-thread-only drift. */
 export function DeepSkyBackdrop({ sky = 'deep-sky' }: { sky?: SkyAppearance }) {

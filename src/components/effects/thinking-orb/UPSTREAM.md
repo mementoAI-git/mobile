@@ -4,4 +4,8 @@ packages/thinking-orbs/ports/react-native/thinking-orbs-native/src
 Uses the published thinking-orbs/engine for the original geometry and animation.
 App theme is passed explicitly by TypingIndicator. See LICENSE for attribution.
 
-Local adaptation: pause on inactive as well as background app states.
+Local adaptations:
+- pause on inactive as well as background app states;
+- frames are drawn by the app's own native view (modules/memento-effects) instead of
+  react-native-skia, so the app does not ship Skia for this one effect. The geometry and
+  the grey quantisation are unchanged.

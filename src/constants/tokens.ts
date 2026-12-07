@@ -247,7 +247,6 @@ export const FONTS = {
   sansBold: 'Inter_700Bold',
   serif: 'EBGaramond_400Regular',
   serifMedium: 'EBGaramond_500Medium',
-  serifBold: 'EBGaramond_700Bold',
   serifItalic: 'EBGaramond_400Regular_Italic',
   serifMediumItalic: 'EBGaramond_500Medium_Italic',
   mono: 'AzeretMono_400Regular',
