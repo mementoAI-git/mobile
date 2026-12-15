@@ -1,0 +1,90 @@
+diff --git a/lib/commonjs/RichText/RichText.js b/lib/commonjs/RichText/RichText.js
+index f1412dfb5526f8cbe2a943b13bb6ed908766f180..dedeea7ed94740f250620125bf42595b77ebe7f4 100644
+--- a/lib/commonjs/RichText/RichText.js
++++ b/lib/commonjs/RichText/RichText.js
+@@ -8,6 +8,16 @@ var _react = _interopRequireWildcard(require("react"));
+ var _reactNative = require("react-native");
+ var _reactNativeWebview = require("react-native-webview");
+ var _editorHtml = require("../simpleWebEditor/build/editorHtml");
++
++// Memento patch: the page can run before tiptap has put .ProseMirror in the DOM (seen on
++// iOS 27). The dynamic-height observer then threw on null, React unmounted the editor and
++// the story body could not be typed in. Wait a frame for the element instead.
++const fixEditorHtml = (html) =>
++  html.replace(
++    'connect(e,n){this.connected=!0,',
++    "connect(e,n,r){if(!e){(r=r||0)<600&&requestAnimationFrame(()=>this.connect(document.querySelector('.ProseMirror'),n,r+1));return}this.connected=!0,"
++  );
++const patchedEditorHtml = fixEditorHtml(_editorHtml.editorHtml);
+ var _utils = require("../utils");
+ var _utils2 = require("./utils");
+ var _misc = require("../utils/misc");
+@@ -46,7 +56,7 @@ const RichText = ({
+   const source = editor.DEV ? {
+     uri: editor.DEV_SERVER_URL || DEV_SERVER_URL
+   } : {
+-    html: editor.customSource || _editorHtml.editorHtml,
++    html: editor.customSource || patchedEditorHtml,
+     baseUrl: editor.webviewBaseURL
+   };
+   const onWebviewMessage = event => {
+diff --git a/lib/module/RichText/RichText.js b/lib/module/RichText/RichText.js
+index 482260a81fed9adb7485496894648c0dd23b92e0..580d42cfda2590fb9038dbb42e0d9c5a8e74100e 100644
+--- a/lib/module/RichText/RichText.js
++++ b/lib/module/RichText/RichText.js
+@@ -3,6 +3,16 @@ import React, { useEffect, useMemo, useState } from 'react';
+ import { Platform, StyleSheet, TextInput } from 'react-native';
+ import { WebView } from 'react-native-webview';
+ import { editorHtml } from '../simpleWebEditor/build/editorHtml';
++
++// Memento patch: the page can run before tiptap has put .ProseMirror in the DOM (seen on
++// iOS 27). The dynamic-height observer then threw on null, React unmounted the editor and
++// the story body could not be typed in. Wait a frame for the element instead.
++const fixEditorHtml = (html) =>
++  html.replace(
++    'connect(e,n){this.connected=!0,',
++    "connect(e,n,r){if(!e){(r=r||0)<600&&requestAnimationFrame(()=>this.connect(document.querySelector('.ProseMirror'),n,r+1));return}this.connected=!0,"
++  );
++const patchedEditorHtml = fixEditorHtml(editorHtml);
+ import { useKeyboard } from '../utils';
+ import { getInjectedJS, getInjectedJSBeforeContentLoad } from './utils';
+ import { isFabric } from '../utils/misc';
+@@ -38,7 +48,7 @@ export const RichText = ({
+   const source = editor.DEV ? {
+     uri: editor.DEV_SERVER_URL || DEV_SERVER_URL
+   } : {
+-    html: editor.customSource || editorHtml,
++    html: editor.customSource || patchedEditorHtml,
+     baseUrl: editor.webviewBaseURL
+   };
+   const onWebviewMessage = event => {
+diff --git a/src/RichText/RichText.tsx b/src/RichText/RichText.tsx
+index 88867f95bcd0f6804e97f4958647ff334a17a42b..0a0a530bddb0bd796637d040c7edf04f25397c93 100644
+--- a/src/RichText/RichText.tsx
++++ b/src/RichText/RichText.tsx
+@@ -8,6 +8,16 @@ import {
+ 
+ import { editorHtml } from '../simpleWebEditor/build/editorHtml';
+ 
++// Memento patch: the page can run before tiptap has put .ProseMirror in the DOM (seen on
++// iOS 27). The dynamic-height observer then threw on null, React unmounted the editor and
++// the story body could not be typed in. Wait a frame for the element instead.
++const fixEditorHtml = (html: string) =>
++  html.replace(
++    'connect(e,n){this.connected=!0,',
++    "connect(e,n,r){if(!e){(r=r||0)<600&&requestAnimationFrame(()=>this.connect(document.querySelector('.ProseMirror'),n,r+1));return}this.connected=!0,"
++  );
++const patchedEditorHtml = fixEditorHtml(editorHtml);
++
+ import { type EditorMessage } from '../types/Messaging';
+ import { useKeyboard } from '../utils';
+ import type { EditorBridge } from '../types';
+@@ -54,7 +64,7 @@ export const RichText = ({
+   const source: WebViewProps['source'] = editor.DEV
+     ? { uri: editor.DEV_SERVER_URL || DEV_SERVER_URL }
+     : {
+-        html: editor.customSource || editorHtml,
++        html: editor.customSource || patchedEditorHtml,
+         baseUrl: editor.webviewBaseURL,
+       };
+ 
