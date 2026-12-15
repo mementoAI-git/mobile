@@ -158,13 +158,14 @@ struct VoiceBeamCanvas: View {
 
   /// Skia's sweep starts at 3 o'clock and turns clockwise; so does SwiftUI's conic gradient.
   private func sweepShading(_ w: Double) -> GraphicsContext.Shading {
-    let c: [Double] = model.sweepColors
-    let n: Int = c.count / 4
-    // A plain loop with typed steps: as one map expression, Xcode 26's type checker gives up.
+    let c = model.sweepColors
+    let n = c.count / 4
+    // Spelled out step by step: as one closure expression, Xcode 26's type
+    // checker gives up on it and the app fails to compile.
     var stops: [Gradient.Stop] = []
     stops.reserveCapacity(n)
     for i in 0..<n {
-      let base: Int = i * 4
+      let base = i * 4
       let color = Color(.sRGB, red: c[base], green: c[base + 1], blue: c[base + 2], opacity: c[base + 3])
       let location: Double = n > 1 ? Double(i) / Double(n - 1) : 0
       stops.append(Gradient.Stop(color: color, location: location))
