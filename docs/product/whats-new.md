@@ -4,7 +4,7 @@ description: "What changed in Memento, in plain words, newest first."
 status: live
 platforms: [ios, android, web]
 plan: mixed
-last_verified: 2026-12-05
+last_verified: 2026-12-15
 ---
 
 Changes people can see, grouped by month, newest first. Dates are when the change was made. App changes reach people when the next App Store or Google Play update goes out, so they can arrive a little later.
@@ -12,6 +12,19 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 "App" means iPhone and Android. "Web" means app.mymemento.io.
 
 ## December 2026
+
+### 2026-12-15
+
+- **Typing in a new story works again (app).** On iPhones running iOS 27 you could type a title, but not the story itself: Return and tapping below the title did nothing. Now Return moves you into the story, and tapping anywhere below the title starts typing there. On Android, Return in the title now also moves you into the story.
+- **Lock-screen cards on one line (iPhone).** The lock-screen cards now read **Memento recording** and **Memento call** on one line, instead of splitting the name over two lines.
+
+### 2026-12-07
+
+- **A smaller app (app).** Memento takes up less space and downloads faster, with nothing removed that you use.
+  - **Android:** 78.8 MB, down from 100.6 MB (about 22% smaller).
+  - **iPhone:** 108.5 MB once installed, down from 124.3 MB (about 13% smaller), and about 36 MB to download, down from 42 MB.
+
+  These sizes come from our own builds. The App Store and Google Play may show slightly different numbers for your phone.
 
 ### 2026-12-05
 
