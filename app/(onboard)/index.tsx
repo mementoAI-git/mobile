@@ -65,7 +65,7 @@ export default function OnboardWelcomeScreen() {
           <Text style={[TYPE.onboardingTitle, { color: colors.textStrong, marginTop: 20, marginBottom: 12 }]}>
             Hey there,{' '}
             <Text style={[TYPE.onboardingTitleAccent, { color: colors.brand }]}>welcome</Text>
-            {' '}to Memento AI
+            {' '}to Memento
           </Text>
           <Text style={[TYPE.body, { color: colors.textStrong }]}>
             I’m your personal interactive companion for self-reflection, memory and legacy.

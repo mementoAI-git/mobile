@@ -11,7 +11,7 @@ last_verified: 2026-12-02
 
 Your **digital mind** is how Memento appears to you in chat: a companion that grows as a picture of you, from what you choose to share. In the app, its avatar and name sit at the top of the chat. You can rename it and pick how its avatar looks.
 
-Until you name it, it's called **My Digital mind**.
+Until you name it, it's called **My Memento**.
 
 ## Why it matters
 
@@ -23,7 +23,7 @@ Until you name it, it's called **My Digital mind**.
 
 1. Open **Chat**.
 2. Tap the avatar and name at the top of the chat.
-3. The **Your digital mind** sheet opens with a large preview.
+3. The **Customize your Memento** sheet opens with a large preview.
 4. Type a name in **Name** (up to 32 characters).
 5. Under **Avatar style**, choose your profile photo or one of four shapes: star, square, triangle or diamond.
 6. Under **Colour**, choose **Orange**, **Blue**, **Green**, **Yellow** or **Pink**.
@@ -47,7 +47,7 @@ The name, avatar style and colour are saved on this device only. They don't carr
 
 ## Tips
 
-- Leave the name empty to go back to **My Digital mind**.
+- Leave the name empty to go back to **My Memento**.
 - Choosing your profile photo makes the chat feel like a conversation with yourself.
 
 ## FAQ

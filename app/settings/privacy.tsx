@@ -52,7 +52,7 @@ export default function PrivacySettingsScreen() {
             contentContainerStyle={{ paddingTop: 16, paddingBottom: 48 }}
           >
           <Text style={{ ...TYPE.body, color: COLORS.textWeak }}>
-            Memento AI believes in transparent data practices. Learn how your information is protected when using our products, and visit our{' '}
+            Memento believes in transparent data practices. Learn how your information is protected when using our products, and visit our{' '}
             <Text
               onPress={() => openLegalUrl(PRIVACY_URL)}
               style={{ ...TYPE.body, color: COLORS.brand }}
@@ -79,20 +79,20 @@ export default function PrivacySettingsScreen() {
               </Text>
             </View>
             <Text className="mt-3.5" style={{ ...TYPE.bodySmall, color: COLORS.textWeak, lineHeight: 20 }}>
-              Memento AI employs industry-standard security measures to protect your data.
+              Memento employs industry-standard security measures to protect your data.
             </Text>
             <View className="mt-4 gap-2.5 pl-1">
               <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak, lineHeight: 20 }}>
-                •  Memento AI encrypts your information and shared data in transit and at rest.
+                •  Memento encrypts your information and shared data in transit and at rest.
               </Text>
               <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak, lineHeight: 20 }}>
                 •  You control your conversations and data, and can change your sharing preferences at any time.
               </Text>
               <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak, lineHeight: 20 }}>
-                •  Memento AI deletes your account data when requested, subject to legal and safety obligations.
+                •  Memento deletes your account data when requested, subject to legal and safety obligations.
               </Text>
               <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak, lineHeight: 20 }}>
-                •  Memento AI doesn’t sell your personal data to third parties.
+                •  Memento doesn’t sell your personal data to third parties.
               </Text>
             </View>
           </View>

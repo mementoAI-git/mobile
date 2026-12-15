@@ -124,7 +124,7 @@ export function DashboardHeader({
               symbolColor={COLORS.brand}
               fallbackIcon={<ZapIconWarm size={iconSize(20)} />}
               onPress={handleStreakPress}
-              accessibilityLabel={`Current streak: ${streakCount} days`}
+              accessibilityLabel={`Current streak: ${streakCount} ${streakCount === 1 ? 'day' : 'days'}`}
             />
           )}
           <TouchableOpacity

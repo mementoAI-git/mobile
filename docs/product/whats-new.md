@@ -17,6 +17,8 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 
 - **Typing in a new story works again (app).** On iPhones running iOS 27 you could type a title, but not the story itself: Return and tapping below the title did nothing. Now Return moves you into the story, and tapping anywhere below the title starts typing there. On Android, Return in the title now also moves you into the story.
 - **Lock-screen cards on one line (iPhone).** The lock-screen cards now read **Memento recording** and **Memento call** on one line, instead of splitting the name over two lines.
+- **Rename or delete a conversation.** In the app, open Chat settings and use the new **Conversation** section. On web, open the menu next to **My Memento** at the top of Chat. Deleting removes the conversation and all its messages permanently.
+- **Product language update (app).** The default companion name is now **My Memento**, and the customisation sheet is titled **Customize your Memento**.
 
 ### 2026-12-07
 

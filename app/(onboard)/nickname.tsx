@@ -67,7 +67,7 @@ export default function NicknameScreen() {
             How should we address <Text style={styles.brandItalic}>you?</Text>
           </Text>
           <Text style={styles.subtitleText}>
-            We’ll use your name to personalize your experience and how Memento AI talks to you.
+            We’ll use your name to personalize your experience and how your Memento talks to you.
           </Text>
         </Animated.View>
 

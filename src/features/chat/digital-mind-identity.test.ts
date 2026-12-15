@@ -3,7 +3,7 @@ import { configuredDigitalMindName, digitalMindNameHeaders, digitalMindVoiceIden
 
 test('the default UI title is not treated as a chosen personal name', () => {
   expect(configuredDigitalMindName()).toBeUndefined();
-  expect(configuredDigitalMindName({ name: 'My Digital mind' })).toBeUndefined();
+  expect(configuredDigitalMindName({ name: 'My Memento' })).toBeUndefined();
   expect(configuredDigitalMindName({ name: '  Ada  ' })).toBe('Ada');
 });
 test('chosen names are sent as header-safe labels, including non-English names', () => {

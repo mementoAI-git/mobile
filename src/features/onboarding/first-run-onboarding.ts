@@ -17,7 +17,7 @@ export type OnboardingStep = 1 | 2 | 3 | 4;
 
 export interface FirstRunOnboardingDraft {
   preferredName: string;
-  /** Every reason chosen for “What brings you to Memento AI?”, in list order. */
+  /** Every reason chosen for “What brings you to Memento?”, in list order. */
   motivations: OnboardingMotivation[];
   about: string;
   lifeAreas: EnrichmentCategory[];

@@ -232,7 +232,7 @@ export default function PreferencesScreen() {
             <Animated.Text entering={FadeInDown.delay(100).duration(400)} style={styles.titleText}>
               Okay <Text style={styles.brandItalic}>{preferredName || 'Jane'}</Text>, let’s get started
             </Animated.Text>
-            <Text style={styles.leadStrong}>First off, what brings you to Memento AI?</Text>
+            <Text style={styles.leadStrong}>First off, what brings you to Memento?</Text>
             <Text style={styles.hint}>Choose all that apply.</Text>
 
             <View style={styles.optionList}>

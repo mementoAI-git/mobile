@@ -92,7 +92,7 @@ describe('Settings typography', () => {
     expect(pricing).not.toContain('TYPE.bodyLarge');
     expect(cancelPlan).not.toContain('TYPE.bodyLarge');
     expect(pricing).toContain('...TYPE.body');
-    expect(cancelPlan).toContain('style={TYPE.body}>Your feedback helps us make Memento AI better');
+    expect(cancelPlan).toContain('style={TYPE.body}>Your feedback helps us make Memento better');
   });
 
   test('normalizes form values and member lists in Settings subpages', () => {

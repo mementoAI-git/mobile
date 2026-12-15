@@ -4,7 +4,7 @@ import { avatarBadgeOffset, DEFAULT_DIGITAL_MIND, DIGITAL_MIND_COLOURS, DIGITAL_
 describe('digital mind identity', () => {
   test('defaults to the user avatar and the requested name', () => {
     expect(normalizeDigitalMind(undefined)).toEqual(DEFAULT_DIGITAL_MIND);
-    expect(DEFAULT_DIGITAL_MIND).toEqual({ name: 'My Digital mind', style: 'identicon', colour: 'orange' });
+    expect(DEFAULT_DIGITAL_MIND).toEqual({ name: 'My Memento', style: 'identicon', colour: 'orange' });
   });
   test('offers four geometric styles and five colour presets', () => {
     expect(DIGITAL_MIND_SHAPES).toEqual(['star', 'square', 'triangle', 'diamond']);
@@ -15,7 +15,7 @@ describe('digital mind identity', () => {
   });
   test('trims names, limits length, and rejects corrupted stored choices', () => {
     expect(normalizeDigitalMind({ name: '  Aurora\n  ', style: 'triangle', colour: 'pink' }).name).toBe('Aurora');
-    expect(normalizeDigitalMind({ name: ' '.repeat(5) }).name).toBe('My Digital mind');
+    expect(normalizeDigitalMind({ name: ' '.repeat(5) }).name).toBe('My Memento');
     expect(normalizeDigitalMind({ name: 'x'.repeat(100) }).name).toHaveLength(32);
     expect(normalizeDigitalMind({ style: 'missing', colour: 'missing' } as never)).toEqual(DEFAULT_DIGITAL_MIND);
   });

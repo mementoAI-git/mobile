@@ -330,7 +330,7 @@ const BrandPromise = memo(function BrandPromise({ clock, stageHeight }: ClockPro
           <AnimatedWord key={word.text} {...word} clock={clock} />
         ))}
       </View>
-      <Animated.Text style={[styles.lede, ledeStyle]}>Get started on Memento AI</Animated.Text>
+      <Animated.Text style={[styles.lede, ledeStyle]}>Get started on Memento</Animated.Text>
       <Animated.View style={[styles.faces, facesStyle]}>
         {[AVATAR_ONE, AVATAR_TWO, AVATAR_THREE].map((source, index) => (
           <Animated.Image

@@ -34,7 +34,7 @@ export function DigitalMindHeader() {
     void Haptics.selectionAsync();
     useUiStore.getState().openSheet('digital-mind', { userId });
   }, [userId]);
-  return <Pressable onPress={customize} accessibilityRole="button" accessibilityLabel={`Customize ${profile.name}`}
+  return <Pressable onPress={customize} accessibilityRole="button" accessibilityLabel={`Customize your Memento`}
     style={styles.root}>
     <DigitalMindAvatar profile={profile} size={HEADER_AVATAR_SIZE} badge={false} userImage={account?.picture_url || account?.picture} userName={account?.fullname || account?.first_name} userId={userId} userSeed={account?.email} />
     <View style={[styles.capsule, !USE_LIQUID_GLASS && { backgroundColor: colors.fillWeak }]}>
