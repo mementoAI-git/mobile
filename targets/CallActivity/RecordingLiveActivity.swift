@@ -100,9 +100,13 @@ private struct LockScreenRecordingView: View {
         .frame(width: 40, height: 40)
         .background(Circle().fill(brand.opacity(0.18)))
       VStack(alignment: .leading, spacing: 2) {
+        // One line: beside the icon and two 44pt buttons there is little room, and a
+        // wrapped "Memento / recording" reads as two labels. Shrink a little instead.
         Text("Memento recording")
           .font(.headline)
           .foregroundStyle(.white)
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
         HStack(spacing: 6) {
           Circle().fill(statusColor(context.state)).frame(width: 7, height: 7)
           RecordingTimer(state: context.state)
@@ -112,7 +116,9 @@ private struct LockScreenRecordingView: View {
         }
         .font(.subheadline)
         .foregroundStyle(.white.opacity(0.7))
+        .lineLimit(1)
       }
+      .layoutPriority(1)
       Spacer(minLength: 8)
       PauseButton(isPaused: context.state.isPaused)
       StopButton()
@@ -125,6 +131,8 @@ struct RecordingLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: MementoRecordingAttributes.self) { context in
       LockScreenRecordingView(context: context)
+        // The card has a fixed height beside two 44pt buttons: past this size the title is cut off.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .activityBackgroundTint(Color.black.opacity(0.82))
         .activitySystemActionForegroundColor(.white)
         .widgetURL(recorderURL)

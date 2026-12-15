@@ -16,6 +16,7 @@ import {
   useBridgeState,
   TenTapStartKit,
   BridgeExtension,
+  CoreEditorActionType,
   type EditorBridge,
 } from '@10play/tentap-editor';
 import * as Haptics from '@/lib/haptics';
@@ -195,9 +196,11 @@ export const StoryRichEditor = forwardRef<StoryRichEditorRef, Props>(
     const seeThrough = transparent || autoHeight;
     const insertionSequence = useRef(0);
     const pendingInsertions = useRef(new Map<string, { resolve: (html: string) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }>());
+    const [editorReady, setEditorReady] = React.useState(false);
     const handleEditorMessage = React.useCallback((event: WebViewMessageEvent) => {
       let message: { type?: string; requestId?: string; html?: string; error?: string; top?: number; bottom?: number };
       try { message = JSON.parse(event.nativeEvent.data); } catch { return; }
+      if (message.type === CoreEditorActionType.EditorReady) { setEditorReady(true); return; }
       if (message.type === CARET_MESSAGE) {
         if (typeof message.top === 'number' && typeof message.bottom === 'number') onCaretRef.current?.({ top: message.top, bottom: message.bottom });
         return;
@@ -246,7 +249,11 @@ export const StoryRichEditor = forwardRef<StoryRichEditorRef, Props>(
       },
     });
 
-    const { isReady } = useBridgeState(editor);
+    // Ready once the page says the editor exists. tentap's isReady only turns on after the
+    // first state update (an edit or a selection), which on Android doesn't come until the
+    // person types, so a focus held for it (Return in the title) never happened.
+    const { isReady: bridgeStateReady } = useBridgeState(editor);
+    const isReady = editorReady || Boolean(bridgeStateReady);
     const editorRef = useRef(editor);
     editorRef.current = editor;
     // A focus asked for before the page has loaded (Return in the title, a tap right after
@@ -306,6 +313,8 @@ export const StoryRichEditor = forwardRef<StoryRichEditorRef, Props>(
           style={[autoHeight ? styles.richTextAuto : scrollEnabled ? styles.richText : styles.richTextExpand, seeThrough && styles.transparent]}
           scrollEnabled={autoHeight ? false : scrollEnabled}
           bounces={!autoHeight}
+          // tentap reloads the page once on iOS: wait for the new page's editor, not the old one's.
+          onLoadStart={() => setEditorReady(false)}
         />
       </View>
     );
