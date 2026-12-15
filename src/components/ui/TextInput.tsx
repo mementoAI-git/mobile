@@ -1,5 +1,5 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, forwardRef } from 'react';
 import { TextInput as RNTextInput, View, Text, TextInputProps, Animated, Platform } from 'react-native';
 import { cn } from '@/lib/utils';
 import { COLORS } from '@/constants/tokens';
@@ -31,7 +31,7 @@ interface InputProps extends TextInputProps {
   voiceLabel?: string | false;
 }
 
-export function TextInput({
+export const TextInput = forwardRef<RNTextInput, InputProps>(function TextInput({
   label,
   error,
   hint,
@@ -48,7 +48,7 @@ export function TextInput({
   onBlur,
   voiceLabel,
   ...props
-}: InputProps) {
+}, ref) {
   const COLORS = useThemeColors();
   const [focused, setFocused] = useState(false);
   // Voice can read and type here ("change my nickname to …") so the host
@@ -160,6 +160,7 @@ export function TextInput({
           />
         ) : (
           <RNTextInput
+            ref={ref}
             className={cn('flex-1 text-text-strong', inputClassName)}
             style={{
               ...inputTextStyle,
@@ -202,4 +203,4 @@ export function TextInput({
       )}
     </View>
   );
-}
+});

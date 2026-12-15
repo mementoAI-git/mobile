@@ -1,6 +1,6 @@
 import { useThemeColors, useThemedStyles } from '@/hooks/use-theme-colors';
 import { appleSignInShown } from '@/features/auth/apple-auth';
-import React, { useCallback } from 'react';
+import React, { useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   Platform,
   ActivityIndicator,
   StyleSheet,
+  TextInput as RNTextInput,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
@@ -80,6 +81,7 @@ export default function LoginScreen() {
     handlePasskeyLogin,
     router,
   } = useLoginLogic();
+  const passwordRef = useRef<RNTextInput>(null);
   // Sign in stays off until both fields have something in them.
   const [email, password] = useWatch({ control, name: ['email', 'password'] });
   const detailsEntered = Boolean(email?.trim()) && Boolean(password);
@@ -206,6 +208,8 @@ export default function LoginScreen() {
                     error={errors.email?.message}
                     placeholder="janedoe@mail.com"
                     variant="rounded"
+                    returnKeyType="next"
+                    onSubmitEditing={() => passwordRef.current?.focus()}
                   />
                 )}
               />
@@ -216,6 +220,7 @@ export default function LoginScreen() {
                 name="password"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <PasswordInput
+                    ref={passwordRef}
                     label="Password"
                     value={value}
                     onChangeText={onChange}
@@ -224,6 +229,8 @@ export default function LoginScreen() {
                     error={errors.password?.message}
                     placeholder="••••••••"
                     variant="rounded"
+                    returnKeyType="done"
+                    onSubmitEditing={onSubmit}
                   />
                 )}
               />
