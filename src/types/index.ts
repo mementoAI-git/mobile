@@ -86,6 +86,8 @@ export interface IUser {
     secret: string;
     enabled: boolean;
   };
+  /** Sent by the API; the password itself never is. */
+  has_password?: boolean;
   location?: string;
   picture: string;
   picture_url?: string;

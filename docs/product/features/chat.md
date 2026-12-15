@@ -104,6 +104,7 @@ Tap the settings button (top right) to open **Chat settings**:
   - **Record conversations**: "Save voice conversations to Stories with their audio." On until you turn it off. See [Voice calls](/features/voice-calls).
   - Six voices: **Denver**, **Sue**, **Josef**, **Hannah**, **Maya** and **Leo**. Tap one to hear a sample and choose it. See [Change Memento's voice](/how-to/change-the-ai-voice).
 - **Background Ambience:** a **Volume** slider and five choices: **None**, **Moonlight**, **Sea Waves**, **Arkansas** and **A love for life**. Tap a tune to play it; tap it again to pause. Music keeps playing while you use the app, and pauses while Memento reads a reply aloud. It never starts by itself when you open the app.
+- **Conversation:** **Rename conversation** to give the conversation a new name, or **Delete conversation** to remove it permanently with all its messages.
 
 ## App and web differences
 
@@ -134,6 +135,9 @@ Voice calls started from chat include 60 minutes a month on Free. Pro gives more
 
 **Is my chat private?**
 Yes. Your conversation with Memento is yours. It's not shared with your connections. To create replies, your messages and relevant memories are sent to an AI service. See [How Memento's AI works](/features/how-memento-ai-works).
+
+**Can I rename or delete a conversation?**
+Yes. Open **Chat settings** and scroll to **Conversation**. Tap **Rename conversation** to give it a new name, or **Delete conversation** to remove it and all its messages permanently.
 
 **Can I start a new conversation?**
 In the app there's one ongoing conversation. Reflections from Topics each get their own conversation.

@@ -28,7 +28,7 @@ describe('Security confirmations', () => {
     expect(sheet).toContain("'logout-current-device'");
     expect(sheet).toContain('Session revocation is not available yet');
     expect(sheet).toContain('Keep the sheet open when an async confirmation fails');
-    expect(twoFactorLogic).toContain("kind: 'disable-two-factor'");
+    expect(twoFactorLogic).toContain("openSheet('disable-two-factor'");
     expect(twoFactorLogic).not.toContain('Alert.alert(');
     // Account deletion has its own flow (app/settings/delete-account.tsx), not a one-tap confirmation.
     expect(accountLogic).not.toContain("kind: 'delete-account'");

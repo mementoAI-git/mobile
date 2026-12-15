@@ -1,10 +1,11 @@
 import { toast } from '@/components/ui/Toast';
 import { patchStoryEverywhere, restoreStoryCaches, snapshotStoryCaches } from '@/features/memories/optimistic';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { post, put, del } from '@/api/mutations';
+import { post, put, del, patch } from '@/api/mutations';
 import endpoint from '@/api/endpoint';
 import { invalidateMemoryQueries } from '@/features/memories/cache';
 import { queryKeys } from '@/constants/query-keys';
+import { useAuthStore, useUserStore } from '@/store';
 import type { IMemory } from '@/types';
 import {
   serializeMemoryMutationPayload,
@@ -239,6 +240,42 @@ export function useStartConversation() {
       post<any>(endpoint.startConversation, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [queryKeys.conversations()[0]] });
+    },
+  });
+}
+
+export function useRenameConversation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, title }: { id: string; title: string }) =>
+      patch(endpoint.renameConversation.replace(':id', id), { title }),
+    onSuccess: (_data, { id }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.memory(id) });
+      queryClient.invalidateQueries({ queryKey: [queryKeys.conversations()[0]] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile });
+    },
+  });
+}
+
+export function useDeleteConversation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      del(endpoint.deleteConversation.replace(':id', id)),
+    onSuccess: (_data, id) => {
+      // The API clears the primary conversation when it is deleted; clear the
+      // cached user too, so Chat starts fresh instead of reopening it.
+      for (const store of [useUserStore.getState(), useAuthStore.getState()]) {
+        const user = store.user;
+        if (user?.primary_conversation_id === id) {
+          const next = { ...user, primary_conversation_id: null };
+          if ('setUser' in store) store.setUser(next);
+          else store.updateUser(next);
+        }
+      }
+      queryClient.removeQueries({ queryKey: queryKeys.memory(id) });
+      queryClient.invalidateQueries({ queryKey: [queryKeys.conversations()[0]] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile });
     },
   });
 }

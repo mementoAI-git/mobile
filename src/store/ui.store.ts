@@ -29,6 +29,8 @@ export type SheetName =
   | 'cancel-subscription-confirmation'
   | 'change-password'
   | 'setup-two-factor'
+  | 'disable-two-factor'
+  | 'rename-conversation'
   | 'security-confirmation'
   | 'digital-mind'
   | 'voice-call-settings'

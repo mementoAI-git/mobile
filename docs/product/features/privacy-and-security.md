@@ -45,7 +45,7 @@ Tap **Agree and continue** to go ahead. If you close the sheet instead, nothing 
 Adds a code from an authenticator app when you sign in on a new device. See [Turn on two-factor authentication](/how-to/turn-on-two-factor).
 
 - It shows **On** or **Off** next to **Two-factor authentication** (app) or **2-Factor Authentication** (web).
-- To turn it off, tap **Turn off 2FA** and confirm **Remove** on "Remove two-factor authentication?".
+- To turn it off, tap **Turn off 2FA**, enter your authenticator code (or your account password), then confirm. This prevents someone who only has your session from turning off 2FA without proof.
 
 ### Passkeys and Face ID
 

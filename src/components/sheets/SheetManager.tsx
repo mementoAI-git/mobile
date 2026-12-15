@@ -31,6 +31,8 @@ import { StreakSheet } from './StreakSheet';
 import { EditAboutMeSheet } from './EditAboutMeSheet';
 import { ChangePasswordSheet } from './ChangePasswordSheet';
 import { SetupTwoFactorSheet } from './SetupTwoFactorSheet';
+import { DisableTwoFactorSheet } from './DisableTwoFactorSheet';
+import { RenameConversationSheet } from './RenameConversationSheet';
 import { SecurityConfirmationSheet } from './SecurityConfirmationSheet';
 import { DigitalMindSheet } from './DigitalMindSheet';
 import { VoiceCallSettingsSheet } from './VoiceCallSettingsSheet';
@@ -96,6 +98,8 @@ export const SHEET_CONFIGS: Record<string, {
   'cancel-subscription-confirmation': { component: CancelSubscriptionConfirmationSheet, native: true, horizontalPadding: 0, dynamic: true, compact: true },
   'change-password': { component: ChangePasswordSheet, native: true, snapPoints: ['100%'], dynamic: true, keyboardBehavior: 'interactive', keyboardBlurBehavior: 'restore', androidKeyboardInputMode: 'adjustResize' },
   'setup-two-factor': { component: SetupTwoFactorSheet, native: true, snapPoints: ['92%'], dynamic: false, keyboardBehavior: 'fillParent' },
+  'disable-two-factor': { component: DisableTwoFactorSheet, native: true, dynamic: true, keyboardBehavior: 'interactive', androidKeyboardInputMode: 'adjustResize' },
+  'rename-conversation': { component: RenameConversationSheet, native: true, dynamic: true, keyboardBehavior: 'interactive', androidKeyboardInputMode: 'adjustResize' },
   'security-confirmation': { component: SecurityConfirmationSheet, native: true, horizontalPadding: 0, dynamic: true, compact: true },
   'digital-mind': { component: DigitalMindSheet, native: true, dynamic: true },
   // Taller than one screen with every voice listed: it scrolls inside a full-height sheet.
