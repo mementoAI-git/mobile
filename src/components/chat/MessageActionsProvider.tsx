@@ -11,14 +11,20 @@ import { Pressable, TouchableOpacity } from '@/components/ui/Touchable';
 import { useUiStore } from '@/store/ui.store';
 import { useResolvedAppearance, useThemeColors } from '@/hooks/use-theme-colors';
 import { TYPE } from '@/constants/typography';
-import { getMessageMenuLayout, MESSAGE_TAPBACK_GAP, MESSAGE_TAPBACK_HEIGHT, QUICK_MESSAGE_REACTIONS } from '@/features/chat/message-actions';
-import { useMessageReactionsStore } from '@/store/message-reactions.store';
+import { getMessageMenuLayout, isSavedMessageId, MESSAGE_TAPBACK_GAP, MESSAGE_TAPBACK_HEIGHT, QUICK_MESSAGE_REACTIONS, toggleMessageReaction } from '@/features/chat/message-actions';
+import { displayedReaction, useMessageReactionsStore } from '@/store/message-reactions.store';
+import { put } from '@/api/mutations';
+import endpoint from '@/api/endpoint';
 import { toast } from '@/components/ui/Toast';
 
 interface MessageActionTarget {
   view: View;
   text: string;
   reactionKey: string;
+  /** The saved message, when the server has it; reactions sync through it. */
+  messageId?: string;
+  /** What the server has for the member's reaction. */
+  savedReaction?: string;
   onReply?: () => void;
 }
 
@@ -49,8 +55,20 @@ export function MessageActionsProvider({ children, bottomInset = 0 }: PropsWithC
   const [menu, setMenu] = useState<(MessageActionTarget & { x: number; y: number; width: number; height: number; viewport: { width: number; height: number } }) | null>(null);
   // The actions card alone (Reply, Copy); the tapback has a fixed height.
   const [menuHeight, setMenuHeight] = useState(ROW_HEIGHT * 2 + 1);
-  const react = useMessageReactionsStore((state) => state.react);
-  const selectedReaction = useMessageReactionsStore((state) => menu ? state.reactions[menu.reactionKey] : undefined);
+  const localReaction = useMessageReactionsStore((state) => menu ? state.reactions[menu.reactionKey] : undefined);
+  const selectedReaction = menu ? displayedReaction(localReaction, menu.savedReaction) : undefined;
+  const react = useCallback((target: MessageActionTarget, emoji: string) => {
+    const store = useMessageReactionsStore.getState();
+    const current = displayedReaction(store.reactions[target.reactionKey], target.savedReaction);
+    const next = toggleMessageReaction(current, emoji) ?? null;
+    store.setReaction(target.reactionKey, next);
+    if (!isSavedMessageId(target.messageId)) return;
+    put(endpoint.messageReaction.replace(':id', target.messageId), { emoji: next }).catch(() => {
+      // Back to what was there, so the badge never shows a reaction that wasn't saved.
+      useMessageReactionsStore.getState().setReaction(target.reactionKey, current ?? null);
+      toast('Couldn’t save your reaction. Please try again.', 'error');
+    });
+  }, []);
 
   useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
   const closeMenu = useCallback(() => {
@@ -105,12 +123,12 @@ export function MessageActionsProvider({ children, bottomInset = 0 }: PropsWithC
     closeMenu();
   }, [closeMenu, menu]);
   const handleReaction = useCallback((emoji: string) => {
-    if (menu) react(menu.reactionKey, emoji);
+    if (menu) react(menu, emoji);
     closeMenu();
   }, [closeMenu, menu, react]);
   const handleSelectEmoji = useCallback((emoji: string) => {
     const target = emojiTargetRef.current;
-    if (target) react(target.reactionKey, emoji);
+    if (target) react(target, emoji);
     emojiTargetRef.current = null;
   }, [react]);
   const handleMoreEmoji = useCallback(() => {

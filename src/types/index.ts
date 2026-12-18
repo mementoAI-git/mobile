@@ -103,6 +103,10 @@ export interface IUser {
   onboarding_step_reached?: number;
   /** The single unified Host Chat thread for this user (mirrors web primary_conversation_id). */
   primary_conversation_id?: string | null;
+  /** Your Memento's name and look, saved on the account. */
+  digital_mind?: { name: string; style: 'identicon' | 'star' | 'square' | 'triangle' | 'diamond'; colour: 'orange' | 'blue' | 'green' | 'yellow' | 'pink' } | null;
+  /** The AI data consent version the member agreed to. */
+  ai_consent?: { version: number; accepted_at: string } | null;
 }
 
 export interface IMemoryAccessItem {
@@ -291,6 +295,8 @@ export interface IMessage {
   created_at: string;
   /** Matches web's `attatchments` field (intentional typo preserved for API parity) */
   attatchments?: IMessageAttachment[];
+  /** Saved reactions: the member's own, and your Memento's on the member's messages. */
+  reactions?: { member?: string; memento?: string } | null;
 }
 
 export interface IOnUploadPayload {

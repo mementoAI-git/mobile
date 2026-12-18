@@ -22,7 +22,7 @@ import { useMessageActions } from './MessageActionsProvider';
 import { MESSAGE_LONG_PRESS_MS, getMessageReactionKey } from '@/features/chat/message-actions';
 import { getChatMessageKey } from '@/features/chat/message-list';
 import { useAuthStore } from '@/store/auth.store';
-import { useMessageReactionsStore } from '@/store/message-reactions.store';
+import { displayedReaction, useMessageReactionsStore } from '@/store/message-reactions.store';
 import type { PreviewAttachment } from '@/components/ui/MediaPreviewModal';
 import { VideoThumbnail } from '@/components/ui/VideoThumbnail';
 import { SignedAttachmentImage } from '@/components/ui/SignedAttachmentImage';
@@ -73,6 +73,7 @@ interface MessageBubbleProps {
     _id?: string;
     replyTo?: { role: string; text: string };
     attatchments?: ChatAttachment[];
+    reactions?: { member?: string; memento?: string } | null;
   };
   onReply?: () => void;
   onScrollToOriginal?: () => void;
@@ -736,11 +737,14 @@ export const MessageBubble = React.memo(function MessageBubble({
   const openActions = useMessageActions();
   const userId = useAuthStore((state) => state.user?._id ?? 'guest');
   const reactionKey = getMessageReactionKey(userId, getChatMessageKey({ ...message, text: rawContent }));
-  const reaction = useMessageReactionsStore((state) => state.reactions[reactionKey]);
+  const savedReactions = message.reactions ?? undefined;
+  const localReaction = useMessageReactionsStore((state) => state.reactions[reactionKey]);
+  const reaction = displayedReaction(localReaction, savedReactions?.member);
+  const mementoReaction = isUser ? savedReactions?.memento : undefined;
   const handleOpenActions = useCallback(() => {
     if (!surfaceRef.current) return;
-    openActions?.({ view: surfaceRef.current, text: content, reactionKey, onReply });
-  }, [content, onReply, openActions, reactionKey]);
+    openActions?.({ view: surfaceRef.current, text: content, reactionKey, messageId: message._id, savedReaction: savedReactions?.member, onReply });
+  }, [content, message._id, onReply, openActions, reactionKey, savedReactions?.member]);
   const handleAccessibilityAction = useCallback((event: { nativeEvent: { actionName: string } }) => {
     if (event.nativeEvent.actionName === 'activate' || event.nativeEvent.actionName === 'longpress') handleOpenActions();
   }, [handleOpenActions]);
@@ -852,6 +856,17 @@ export const MessageBubble = React.memo(function MessageBubble({
         </Pressable>
 
         {!isUser && content.trim().length > 0 && <ReplySources text={content} styles={styles} />}
+
+        {mementoReaction ? (
+          <View
+            accessible
+            accessibilityRole="image"
+            accessibilityLabel={`Your Memento reacted ${mementoReaction}`}
+            style={{ alignSelf: 'flex-end', minHeight: 32, minWidth: 32, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.fillWeak, borderRadius: 16, marginTop: 4 }}
+          >
+            <Text style={[TYPE.uiTitle, { transform: [{ scale: 0.8 }] }]}>{mementoReaction}</Text>
+          </View>
+        ) : null}
 
         {reaction && (
           <Pressable

@@ -305,6 +305,18 @@ export function useChatLogic() {
     prevMessagesLengthRef.current = messages.length;
   }, [id, isPromptType, messages, queryClient]);
 
+  // After a reply finishes, reload the saved messages a little later: that is
+  // when the server ids (needed to react) and your Memento's reaction arrive.
+  const wasStreamingRef = useRef(streaming);
+  useEffect(() => {
+    const finished = wasStreamingRef.current && !streaming;
+    wasStreamingRef.current = streaming;
+    if (!finished || !activeChatId) return;
+    const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.promptMessages(activeChatId) });
+    const timers = [setTimeout(refresh, 2_500), setTimeout(refresh, 9_000)];
+    return () => timers.forEach(clearTimeout);
+  }, [streaming, activeChatId, queryClient]);
+
   const handleEnterDeepDive = useCallback((dimension: LifeDimension) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     setChatMode('deep_dive');

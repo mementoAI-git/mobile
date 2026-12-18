@@ -17,6 +17,8 @@ export interface ChatListMessage {
   voice_boundary?: 'started' | 'ended';
   /** Call length in seconds, saved on every turn when the call ends. */
   duration?: number | null;
+  /** Saved reactions: the member's own, and your Memento's on the member's messages. */
+  reactions?: { member?: string; memento?: string } | null;
 }
 
 let sessionCounter = 0;

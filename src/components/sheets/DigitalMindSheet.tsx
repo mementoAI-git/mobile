@@ -7,6 +7,9 @@ import { TextInput } from '@/components/ui/TextInput';
 import { Pressable } from '@/components/ui/Touchable';
 import { DigitalMindAvatar } from '@/components/chat/DigitalMindAvatar';
 import { useDigitalMindStore } from '@/store/digital-mind.store';
+import { put } from '@/api/mutations';
+import endpoint from '@/api/endpoint';
+import { toast } from '@/components/ui/Toast';
 import { useAuthStore, useUserStore } from '@/store';
 import { DEFAULT_DIGITAL_MIND, DIGITAL_MIND_COLOURS, DIGITAL_MIND_NAME_LIMIT, DIGITAL_MIND_SHAPES, normalizeDigitalMind, type DigitalMindColour, type DigitalMindShape } from '@/features/chat/digital-mind';
 import { useThemeColors } from '@/hooks/use-theme-colors';
@@ -33,6 +36,10 @@ export function DigitalMindSheet({ userId, onClose }: { userId: string; onClose:
   const save = useCallback(() => {
     if (!userId) return;
     Keyboard.dismiss(); saveProfile(userId, preview); onClose();
+    // Saved on the account so it follows the member to the web app and other devices.
+    put(endpoint.userDigitalMind, preview).catch(() => {
+      toast('Couldn’t save your Memento to your account. Please try again.', 'error');
+    });
   }, [userId, saveProfile, preview, onClose]);
   // Like Edit profile: the ✓ in the header saves, the ✕ discards.
   return <View style={{ gap: SHEET_GROUP_GAP }}>
