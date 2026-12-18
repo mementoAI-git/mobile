@@ -4,7 +4,7 @@ description: "What's available today, on which platforms, and on which plan."
 status: live
 platforms: [ios, android, web]
 plan: mixed
-last_verified: 2026-12-02
+last_verified: 2026-12-18
 ---
 
 Check this page before mentioning any feature in content. "The app" means iOS and Android; "web" is app.mymemento.io.
@@ -29,7 +29,7 @@ Check this page before mentioning any feature in content. "The app" means iOS an
 | Onboarding (can be skipped and finished later) | Live | iOS, Android, web | Free |
 | [Overview](/features/overview) capture card (quick note, record, open in editor, Talk) | Live | iOS, Android, web | Free |
 | Continue reflecting cards (2 shuffles a day) | Live | iOS, Android, web | Free |
-| Overview calendar | Live | iOS, Android | Free |
+| Overview calendar | Live | iOS, Android, web | Free |
 | Overview Recent stories | Live | Web | Free |
 | Floating + button (Talk, Write, Record) | Live | iOS, Android | Free |
 | Account page | Live | iOS, Android | Free |
@@ -42,11 +42,11 @@ Check this page before mentioning any feature in content. "The app" means iOS an
 | Feature | Status | Platforms | Plan |
 |---|---|---|---|
 | [Stories](/features/stories), bookmarks, Deleted filter | Live | iOS, Android, web | Free |
-| [Story editor](/features/story-editor) with automatic saving | Live | iOS, Android | Free |
-| Web drafts and **Publish** step | Live | Web only | Free |
+| [Story editor](/features/story-editor) with automatic saving | Live | iOS, Android, web | Free |
+| Web **Publish** step (share after saving) | Live | Web only | Free |
 | Web editor **Assistant** | Coming soon | Web | — |
 | [Voice recording](/features/voice-recording) | Live | iOS, Android, web | Free |
-| Recording survives a crash and is offered back | Live | iOS, Android | Free |
+| Recording survives a crash and is offered back | Live | iOS, Android, web | Free |
 | Lock-screen recording card | Live | iOS only | Free |
 | [Search](/features/search) by words | Live | iOS, Android, web | Free |
 | Search by meaning ("describe a memory") | Beta (invite-only) | All | Free |

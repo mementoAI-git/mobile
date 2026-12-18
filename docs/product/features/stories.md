@@ -4,7 +4,7 @@ description: "Write, record and keep the stories of your life in My Stories."
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-04
+last_verified: 2026-12-18
 ---
 
 ## What it is
@@ -105,7 +105,7 @@ After 14 days in **Deleted**, a story is removed for good automatically.
 | Restore a deleted story | **Restore Story** (iPhone) or **Restore story** (Android) on a story in **Deleted** | **Restore** from the **Deleted** filter |
 | Delete for good | **Delete Permanently** (iPhone) or **Delete permanently** (Android) on a story in **Deleted** | **Delete permanently** from the **Deleted** filter |
 | Editing | **Edit** on the story page opens the story editor; closing it saves | **Edit story** in the viewer, then **Save changes**; leaving asks **Discard story changes?** |
-| Drafts | None. Stories save themselves. | Yes, kept in that browser. See [Story editor](/features/story-editor) |
+| Drafts | None. Stories save themselves. | None. Stories save themselves when you close the editor; only a story that couldn't be saved is kept in that browser. See [Story editor](/features/story-editor) |
 
 ## Plans and limits
 
@@ -134,7 +134,7 @@ For 14 days, yes. In the app, open **My Stories**, choose **Deleted**, open **â€
 Stories saved without a title, quick notes and recordings are named by Memento from what you wrote or said. If you type a title yourself, it stays.
 
 **Where are my drafts?**
-The app no longer has drafts: every story saves itself. Any drafts you had in the app were turned into private stories, and the app told you "Your draft is now in your stories." The web still keeps drafts in the browser you wrote them in.
+The app no longer has drafts: every story saves itself. Any drafts you had in the app were turned into private stories, and the app told you "Your draft is now in your stories." On the web, stories save themselves too; only a story that couldn't reach Memento is kept under **Drafts** in that browser.
 
 **Can I tag people in a story?**
 Not as mentions. To let someone see a story, choose them under **Who can see this**. See [People and groups](/features/people).

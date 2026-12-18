@@ -15,6 +15,10 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 
 ### 2026-12-18
 
+- **Stories save themselves on web.** Close the story editor and your story is saved, as in the app. You'll see "Story saved". **Drafts** only appears if Memento couldn't be reached.
+- **Calendar on web.** **Your calendar** on Overview marks the days you added stories. Click a day to see them.
+- **Recordings survive the browser closing (web).** If the tab closes mid-recording, Overview or the story editor offers the recording back next time.
+- **One recording at a time (web).** You can't record during a call, or start a call while you record.
 - **Memento reacts to your messages.** When you share something meaningful in chat, Memento may add a 💛, 👍 or ⚡ to your message.
 - **Reactions on web, saved everywhere.** On web, react with the smiley button under a message. Your reactions are now saved to your account, so they show in the app and on web.
 - **Your Memento follows you.** The name, avatar style and colour you choose are saved to your account and show in the app and on web. On web, click your Memento's name at the top of the chat and choose **Customize**.
