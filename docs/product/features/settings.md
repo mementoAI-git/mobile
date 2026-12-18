@@ -74,7 +74,7 @@ Tell the team about a bug or an idea.
 ### Logout
 
 - **In the app:** tap **Logout**, then confirm **Log out** on "Log out of this device?". You'll need to sign in again.
-- **On web:** click **Logout**. It signs you out straight away.
+- **On web:** click **Logout** (or **Log out** in the account menu), then confirm **Log out** on "Log out of this device?".
 
 ### Appearance
 
@@ -91,13 +91,8 @@ The **Activity** page lists what you've been doing in Memento (stories created a
 | Page title | **Settings** | **Settings & profile** |
 | Shortcuts (Voice, Insights, Search) | Yes | No |
 | Email shown at the top | No (it's on Profile, with a copy button) | Yes |
-| Profile name fields | **First Name** and **Last Name** | One **Name** field |
-| Country field | Yes | No |
 | Social profile links | No | Yes |
-| About me length | Up to 600 characters | Up to 500 characters |
 | Send Feedback | In Settings | **Feedback** in the sidebar |
-| Logout | Asks you to confirm | Signs out straight away |
-| Export your archive | Yes | Shows "Coming soon..." |
 | Restore Purchases | On **My plan** | Not needed |
 | Promo codes | Android only (not iPhone) | Yes |
 | Face ID lock (Vault Lock) | Yes | No |

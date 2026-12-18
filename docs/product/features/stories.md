@@ -101,13 +101,11 @@ After 14 days in **Deleted**, a story is removed for good automatically.
 | Add buttons | Round **+** button: **Talk**, **Write**, **Record** | **Write** and **Quick add** |
 | Default view | Grid | List (remembered in your browser) |
 | Search | Search button in the header, or **Search memories** in the menu | **Search** bar on the page, or ⌘K / Ctrl+K. See [Search](/features/search) |
-| Story options | **Share**, **Copy Link**, bookmark, **Edit Details…**, **Delete Story** | **Edit story**, **Share story**, **Details**, bookmark, **Delete** |
 | Deleting | Confirmation says "It moves to Deleted, where you can restore it for 14 days." | **Move memory to Deleted?** You get an **Undo** button |
 | Restore a deleted story | **Restore Story** (iPhone) or **Restore story** (Android) on a story in **Deleted** | **Restore** from the **Deleted** filter |
 | Delete for good | **Delete Permanently** (iPhone) or **Delete permanently** (Android) on a story in **Deleted** | **Delete permanently** from the **Deleted** filter |
 | Editing | **Edit** on the story page opens the story editor; closing it saves | **Edit story** in the viewer, then **Save changes**; leaving asks **Discard story changes?** |
 | Drafts | None. Stories save themselves. | Yes, kept in that browser. See [Story editor](/features/story-editor) |
-| Title | Optional | Required to publish a full story ("Title is required") |
 
 ## Plans and limits
 

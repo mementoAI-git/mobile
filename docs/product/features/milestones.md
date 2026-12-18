@@ -74,8 +74,6 @@ There is no celebration sheet yet when you reach the other milestones.
 | Milestones tab | Yes | Yes, same goals and wording |
 | **Future Messenger** | Hidden | Shown dimmed as **Coming soon** |
 | **Complete onboarding** | Tap to resume onboarding | Click to open onboarding |
-| First story celebration | Yes | No |
-| Pro upgrade celebration | Yes | No sheet. A message says "Payment confirmed. Welcome to Pro." |
 
 ## Plans and limits
 

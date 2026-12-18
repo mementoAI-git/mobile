@@ -62,8 +62,8 @@ The sheet names Gemini, but Memento also uses other outside AI services to write
 
 ### Your consent
 
-- **In the app:** the first time you send a chat message or start a voice call, the **Before you talk with Memento** sheet appears. Nothing is sent to the AI service until you tap **Agree and continue**. **Not now** keeps your message unsent. You're asked once per account on each device.
-- **On web:** there's no consent prompt. Messages and calls go to the AI service straight away.
+- **In the app:** the first time you send a chat message or start a voice call, the **Before you talk with Memento** sheet appears. Nothing is sent to the AI service until you tap **Agree and continue**. **Not now** keeps your message unsent. You're asked once per account: your answer is saved to your account.
+- **On web:** the same **Before you talk with Memento** dialog appears before your first message or call, unless you already agreed in the app.
 - **Taking it back:** there's no setting for this in the app or on web. The Privacy policy says you can withdraw consent at any time by emailing support@mymemento.io.
 - The consent sheet covers chat and calls only. Personal questions in Topics and **Continue reflecting** are written from what you've shared whether or not you've seen the sheet.
 
@@ -77,10 +77,7 @@ The sheet names Gemini, but Memento also uses other outside AI services to write
 
 ## App and web differences
 
-| | App | Web |
-|---|---|---|
-| AI consent sheet | Before your first message or call | Not shown |
-| Digital mind name | The AI answers to the name you set. See [Digital mind](/features/digital-mind). | Not available |
+None for your consent or your digital mind's name.
 
 ## Plans and limits
 

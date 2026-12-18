@@ -65,16 +65,20 @@ Each file can be up to 15 MB. Memento can look at what you attach and talk about
 
 Everything you've shared in the conversation collects in **Shared media & links** in [chat settings](#chat-settings).
 
-### Reply to, copy or react to a message (app)
+### Reply to, copy or react to a message
 
-Press and hold a message:
+In the app, press and hold a message. On web, use **Copy**, **Reply** and the smiley button under each message.
+
+In the app:
 
 - A row of quick reactions appears above it: 💛, 👍 and ⚡. Tap **+** for every emoji. Tap the same reaction again to remove it.
 - A card below it offers **Reply** and **Copy**.
 
 **Reply** shows the quoted message above the message box; tap the small **x** to drop it. Tap a quoted message in the conversation to jump back to the original.
 
-Reactions are kept on your device only. They don't sync to your other devices or to web, and Memento doesn't see them.
+Reactions on saved messages are saved to your account, so they show on your other devices and on web. Memento doesn't read them.
+
+**Memento reacts too.** When you share something meaningful, Memento may add a reaction (💛, 👍 or ⚡) to your message. It reacts at most once in a while, not to every message.
 
 ### When Memento offers to do something
 
@@ -110,11 +114,8 @@ Tap the settings button (top right) to open **Chat settings**:
 
 | | App | Web |
 |---|---|---|
-| Companion's name and avatar | Your [digital mind](/features/digital-mind), shown at the top of the chat | Not available. The chat is "My Memento". |
-| Empty chat | **What shall we talk about?** with three suggestions | **Chat with your Memento** with two starter cards: **Help me share my first memory**, and **What do you know about me so far?** (or **Ask me a question to get to know me** before onboarding is finished) |
-| Reactions | Press and hold a message | Not available |
+| Reactions | Press and hold a message | The smiley button under each message |
 | Reply and copy | Press and hold a message | **Copy** and **Reply** under each message |
-| AI consent sheet | Shown before your first message or call | Not shown. Web doesn't ask before your first message or call. |
 | Talking with a connection's Memento | Not available | The chat header lets you switch from **My Memento** to any connection who has accepted your invite. See [People and groups](/features/people). |
 | Voice narration | Available | Available in browsers that support it; otherwise "Not available in this browser." |
 
@@ -146,7 +147,7 @@ In the app there's one ongoing conversation. Reflections from Topics each get th
 Only if you ask it to and then tap **Confirm** on the card it shows.
 
 **Does Memento see my reactions?**
-No. Reactions stay on your device.
+No. Your reactions are saved to your account so they show everywhere you sign in, but Memento doesn't read them.
 
 **Why didn't Memento open my link?**
 Pages behind a login can't be read.

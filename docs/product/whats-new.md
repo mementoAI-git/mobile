@@ -4,7 +4,7 @@ description: "What changed in Memento, in plain words, newest first."
 status: live
 platforms: [ios, android, web]
 plan: mixed
-last_verified: 2026-12-15
+last_verified: 2026-12-18
 ---
 
 Changes people can see, grouped by month, newest first. Dates are when the change was made. App changes reach people when the next App Store or Google Play update goes out, so they can arrive a little later.
@@ -12,6 +12,21 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 "App" means iPhone and Android. "Web" means app.mymemento.io.
 
 ## December 2026
+
+### 2026-12-18
+
+- **Memento reacts to your messages.** When you share something meaningful in chat, Memento may add a 💛, 👍 or ⚡ to your message.
+- **Reactions on web, saved everywhere.** On web, react with the smiley button under a message. Your reactions are now saved to your account, so they show in the app and on web.
+- **Your Memento follows you.** The name, avatar style and colour you choose are saved to your account and show in the app and on web. On web, click your Memento's name at the top of the chat and choose **Customize**.
+- **Web now matches the app (web).**
+  - The **Before you talk with Memento** consent dialog appears before your first message or call. Agreeing once, in the app or on web, covers both.
+  - **Export your archive** works under **Privacy & account**.
+  - Story options are **Share**, **Copy link**, **Add bookmark**, **Edit details** and **Delete story**.
+  - A story's title is optional: Memento names an untitled story once it has read it.
+  - Your first story gets its own celebration, and so does upgrading to Pro.
+  - An empty chat asks **What shall we talk about?** with three suggestions.
+  - Profile has **First name**, **Last name** and **Country**, and **About me** takes up to 600 characters.
+  - **Logout** asks you to confirm, and **Log out of all devices** keeps you signed in on this one.
 
 ### 2026-12-15
 

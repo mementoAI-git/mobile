@@ -2,7 +2,7 @@
 title: "Your digital mind"
 description: "Give Memento, your companion in chat and calls, a name, an avatar style and a colour."
 status: live
-platforms: [ios, android]
+platforms: [ios, android, web]
 plan: free
 last_verified: 2026-12-02
 ---
@@ -35,15 +35,13 @@ You can also tell Memento a name in conversation ("I'll call you Sam"). It goes 
 
 ## App and web differences
 
-| | App | Web |
-|---|---|---|
-| Name, avatar style and colour | Set from the top of the chat | Not available |
+On web, click your Memento's name at the top of the chat and choose **Customize**.
 
 ## Plans and limits
 
 Free on every plan.
 
-The name, avatar style and colour are saved on this device only. They don't carry over to your other devices or to web, and they reset if you reinstall the app.
+The name, avatar style and colour are saved to your account, so they show on your other devices and on web.
 
 ## Tips
 
@@ -58,8 +56,8 @@ It changes the name Memento answers to, not its personality.
 **Can I give it my own name?**
 Yes. It goes by that name, but it won't rename you or claim to be you.
 
-**Why did my digital mind reset?**
-It's saved on the device, so a new phone, a reinstall or signing in on web shows the default.
+**Why did my digital mind change on another device?**
+It's saved to your account. The latest change you saved, in the app or on web, shows everywhere.
 
 ## Related
 

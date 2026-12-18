@@ -70,7 +70,7 @@ It's **Off** until you turn it on.
 ### Log out of all devices
 
 - **In the app:** **Settings** then **Security**, then **Log out** next to **Log out of all devices**, and confirm. You stay signed in on this device; every other device is signed out.
-- **On web:** **Settings** then **Privacy & Account**, then **Log out** next to **Log out of all devices**. This signs you out everywhere, including the browser you're using.
+- **On web:** **Settings** then **Privacy & Account**, then **Log out** next to **Log out of all devices**, and confirm. You stay signed in on this browser; every other device is signed out.
 
 ### Export your archive (app only)
 
@@ -79,7 +79,7 @@ It's **Off** until you turn it on.
 3. Tap **Create & Share Archive**. Memento prepares "a complete ZIP with every story, capsule, and readable attachment in your vault". You can leave the sheet open to watch progress.
 4. When it's ready, the share sheet opens so you can save the ZIP to Files, email it, or send it elsewhere.
 
-On web, **Export your information** shows "Coming soon...". See [Export your archive](/how-to/export-your-archive).
+On web, use **Export your archive** under **Privacy & account**. See [Export your archive](/how-to/export-your-archive).
 
 ### Delete your account
 
@@ -103,12 +103,10 @@ These are the claims backed by the Privacy Policy. Use only these.
 | | App | Web |
 |---|---|---|
 | Privacy page title | **Privacy** (the Settings row says **Privacy & Account**) | **Privacy & account** |
-| Log out of all devices | Under **Security**; keeps this device signed in | Under **Privacy & Account**; signs out every device, including this one |
+| Log out of all devices | Under **Security**; keeps this device signed in | Under **Privacy & Account**; also keeps this device signed in |
 | Face ID / passkey label | **Face ID** (iPhone), **Passkeys** (Android) | **Passkeys** |
 | Two-factor button | **Set up authenticator** | **Setup 2FA** |
 | Vault Lock | Yes | No |
-| Export your archive | Yes | "Coming soon..." |
-| AI permission before first chat or call | Yes | No |
 
 ## Plans and limits
 

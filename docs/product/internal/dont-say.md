@@ -132,7 +132,6 @@ Moved out of the public pages so the help center doesn't show them. Read the sec
 ## Settings (`features/settings.md`)
 
 - Don't say you can change your email address in Settings.
-- Don't say web has an export button that works. It shows "Coming soon...".
 - Don't call the Profile page "Personal info". It was renamed to **Profile** on both platforms.
 - Don't promise daily reminder or notification settings. There are none in Settings today.
 

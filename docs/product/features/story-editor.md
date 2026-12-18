@@ -87,7 +87,6 @@ Open the story and tap **Edit**. The same editor opens with your title, text and
 |---|---|---|
 | Opening it | **+** then **Write**, the Overview expand button, **New story** | **Write**, **Add story** on Overview, **Use as story** on the Overview card |
 | Look | A plain page with your title and story | Plain page with "Give this story a title..." and "Write story here..." |
-| Title | Optional; untitled stories are named by Memento | Required ("Title is required") |
 | Formatting | Bold, italic, underline, strikethrough, bulleted and numbered lists, quote | Bold, italic, strikethrough, underline, link and lists in the toolbar; type **/** for **Heading 1**, **Heading 2**, **Quote** and more; an emoji picker |
 | Adding media | **+**: **Gallery**, **Camera**, **Audio**, **Files** | **+**: **Photos**, **Videos**, **Audio**, **Documents**; **Record audio**; **Record video** (computer only); paste files into the text |
 | Who can see and tags | After saving, in **Story details** | In the editor: **Details** panel on a computer, the **Publish post** sheet on a phone (**Auto tag** / **Autotag** available) |

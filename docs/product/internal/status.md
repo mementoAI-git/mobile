@@ -72,14 +72,14 @@ Check this page before mentioning any feature in content. "The app" means iOS an
 | Feature | Status | Platforms | Plan |
 |---|---|---|---|
 | [Chat](/features/chat) | Live | iOS, Android, web | Free |
-| [Digital mind](/features/digital-mind) name and look | Live (saved on the device only) | iOS, Android | Free |
-| Message reactions | Live (saved on the device only) | iOS, Android | Free |
+| [Digital mind](/features/digital-mind) name and look | Live (saved to the account) | iOS, Android, Web | Free |
+| Message reactions, including Memento's own | Live (saved to the account) | iOS, Android, Web | Free |
 | [Voice calls](/features/voice-calls) | Live | iOS, Android, web | Mixed: 60 minutes a month on Free; more on Pro, with no monthly limit at the moment |
 | Recording voice calls to Stories (on by default) | Live | iOS, Android, web | Free |
 | Voice narration (replies read aloud, off by default) | Live | iOS, Android, web | Free |
 | AI Voice picker (6 voices) and Background Ambience | Live | iOS, Android, web | Free |
 | [Topics](/features/topics) | Live | iOS, Android, web | Free |
-| AI consent sheet | Live | iOS, Android | — |
+| AI consent sheet | Live (saved to the account) | iOS, Android, Web | — |
 | Deep Dive | Hidden | None | — |
 
 ## Insights
@@ -100,7 +100,7 @@ Check this page before mentioning any feature in content. "The app" means iOS an
 |---|---|---|---|
 | [Settings](/features/settings), Profile, About me | Live | iOS, Android, web | Free |
 | [Appearance](/features/appearance): System, Light, Light Sky, Dark, Deep Sky | Live (web has no plain Light) | iOS, Android, web | Free |
-| [Export your archive](/how-to/export-your-archive) | Live in the app; web shows "Coming soon" | iOS, Android | Free |
+| [Export your archive](/how-to/export-your-archive) | Live | iOS, Android, Web | Free |
 | [Delete account](/how-to/delete-your-account) (14-day grace period) | Live | iOS, Android, web | Free |
 | [Pro](/plans-and-pricing): upgrade, My plan, Billing, cancel | Live | iOS, Android, web | Pro |
 | Restore Purchases | Live | iOS, Android | Pro |

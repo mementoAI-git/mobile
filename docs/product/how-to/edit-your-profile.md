@@ -19,9 +19,9 @@ Your profile tells Memento who you are. Your display name is what Memento calls 
 **On web:**
 
 1. Go to **Settings** then **Profile**.
-2. Edit **Name**, **Display name**, **Birthday**, **Phone number** or **Location**, then click **Save changes**.
+2. Edit **First name**, **Last name**, **Display name**, **Birthday**, **Phone number**, **Country** or **City/Location**, then click **Save changes** under that card.
 3. Click your photo on the Settings page to change it.
-4. Use **Edit About me** to update your introduction (up to 500 characters).
+4. Use **Edit About me** to update your introduction (up to 600 characters).
 5. Add links to your social profiles if you like.
 
 ## If it doesn't work

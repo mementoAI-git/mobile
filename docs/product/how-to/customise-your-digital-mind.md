@@ -2,7 +2,7 @@
 title: "Customise your digital mind"
 description: "Give Memento a name, an avatar style and a colour in the app."
 status: live
-platforms: [ios, android]
+platforms: [ios, android, web]
 plan: free
 last_verified: 2026-12-02
 ---
@@ -21,8 +21,8 @@ Your digital mind is how Memento appears in chat. Naming it makes your conversat
 ## If it doesn't work
 
 - **My changes disappeared:** tapping the **x** closes without saving. Use the tick.
-- **It's back to "My Digital mind" on my new phone:** the name and look are saved on each device, so set them again there.
-- **I can't find it on web:** the digital mind is in the app only.
+- **It looks different on another device:** the name and look are saved to your account, and the latest change you saved shows everywhere. Pull to refresh, or open the chat again.
+- **On web:** click your Memento's name at the top of the chat and choose **Customize**.
 
 ## Related
 
