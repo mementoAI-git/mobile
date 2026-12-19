@@ -8,3 +8,19 @@ test('keeps the canonical audio MIME and exact recording bytes in multipart form
   expect(bytes.slice(header.length, header.length + audio.length)).toEqual(audio);
   expect(new TextDecoder().decode(bytes.slice(header.length + audio.length))).toBe('\r\n--test-boundary--\r\n');
 });
+
+test('labels dictation recordings with their own format', () => {
+  const body = new TextDecoder().decode(
+    new Uint8Array(buildRecordingUpload(new Uint8Array([1]), 'b', { filename: 'dictation.wav', type: 'audio/wav' })),
+  );
+  expect(body).toContain('filename="dictation.wav"');
+  expect(body).toContain('Content-Type: audio/wav');
+});
+
+test('sends extra form fields before the file', () => {
+  const body = new TextDecoder().decode(
+    new Uint8Array(buildRecordingUpload(new Uint8Array([1]), 'b', { fields: { cleanup: 'true' } })),
+  );
+  expect(body.startsWith('--b\r\nContent-Disposition: form-data; name="cleanup"\r\n\r\ntrue\r\n--b\r\n')).toBe(true);
+  expect(body).toContain('name="file"');
+});

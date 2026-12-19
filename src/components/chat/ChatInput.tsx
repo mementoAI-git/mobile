@@ -370,6 +370,7 @@ export function ChatInput({
 
   const {
     isRecording,
+    isTranscribing,
     isUnavailable: micUnavailable,
     start: startRecording,
     stop: stopRecording,
@@ -578,7 +579,7 @@ export function ChatInput({
   }, [text, attachments, disabled, onSend, resetComposer]);
 
   const handleMicPress = useCallback(async () => {
-    if (disabled) return;
+    if (disabled || isTranscribing) return;
     if (micUnavailable) {
       Haptics.selectionAsync();
       toast('Voice dictation is not available in this build.', 'info');
@@ -592,10 +593,10 @@ export function ChatInput({
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       await startRecording();
     }
-  }, [disabled, isRecording, micUnavailable, text, stopRecording, startRecording, toast]);
+  }, [disabled, isRecording, isTranscribing, micUnavailable, text, stopRecording, startRecording, toast]);
 
   const handleCancelRecording = useCallback(() => {
-    if (!isRecording) return;
+    if (!isRecording && !isTranscribing) return;
     Haptics.selectionAsync();
     cancelRecording();
     const previousText = textBeforeDictationRef.current;
@@ -610,7 +611,7 @@ export function ChatInput({
       setIsTextComposerExpanded(false);
     }
     textBeforeDictationRef.current = '';
-  }, [cancelRecording, isRecording]);
+  }, [cancelRecording, isRecording, isTranscribing]);
 
   const handleStop = useCallback(() => {
     if (!onStop) return;
@@ -658,7 +659,8 @@ export function ChatInput({
     anyUploading,
     disabled: Boolean(disabled),
     hasContent,
-    isRecording,
+    // The server is still turning the dictation into text: hold sending until it lands.
+    isRecording: isRecording || isTranscribing,
     loading: Boolean(loading),
     isFocused,
   });
@@ -1010,7 +1012,7 @@ export function ChatInput({
 
           {/* Plus / attach button (compact mode: inline on left) */}
           {!useExpandedComposer && (
-            isRecording ? cancelDictationButton : HAS_NATIVE_MEDIA_MENU ? (
+            isRecording || isTranscribing ? cancelDictationButton : HAS_NATIVE_MEDIA_MENU ? (
               <View style={styles.plusButton}>
                 <NativeMediaMenu
                   size={SECONDARY_ACTION_SIZE}
@@ -1074,7 +1076,7 @@ export function ChatInput({
               exiting={FadeOut.duration(120)}
               style={styles.expandedBottomToolbar}
             >
-              {isRecording ? cancelDictationButton : HAS_NATIVE_MEDIA_MENU ? (
+              {isRecording || isTranscribing ? cancelDictationButton : HAS_NATIVE_MEDIA_MENU ? (
                 <View style={styles.plusButton}>
                   <NativeMediaMenu
                     size={SECONDARY_ACTION_SIZE}
@@ -1129,10 +1131,12 @@ export function ChatInput({
                         onPress={handleMicPress}
                         disabled={disabled}
                         muted={micUnavailable}
-                        accessibilityLabel={isRecording ? 'Stop dictation' : 'Dictate a message'}
+                        accessibilityLabel={isTranscribing ? 'Transcribing dictation' : isRecording ? 'Stop dictation' : 'Dictate a message'}
                         style={[styles.compactMicButton, isRecording && styles.dictationStopButton]}
                       >
-                        {isRecording ? (
+                        {isTranscribing ? (
+                          <ActivityIndicator size="small" color={COLORS.textBase} />
+                        ) : isRecording ? (
                           <Square size={iconSize(12)} color={COLORS.activeText} fill={COLORS.activeText} strokeWidth={0} />
                         ) : <Mic
                           size={18}
@@ -1212,10 +1216,12 @@ export function ChatInput({
                       onPress={handleMicPress}
                       disabled={disabled}
                       muted={micUnavailable}
-                      accessibilityLabel={isRecording ? 'Stop dictation' : 'Dictate a message'}
+                      accessibilityLabel={isTranscribing ? 'Transcribing dictation' : isRecording ? 'Stop dictation' : 'Dictate a message'}
                       style={[styles.compactMicButton, isRecording && styles.dictationStopButton]}
                     >
-                      {isRecording ? (
+                      {isTranscribing ? (
+                        <ActivityIndicator size="small" color={COLORS.textBase} />
+                      ) : isRecording ? (
                         <Square size={iconSize(12)} color={COLORS.activeText} fill={COLORS.activeText} strokeWidth={0} />
                       ) : <Mic
                         size={iconSize(18)}
