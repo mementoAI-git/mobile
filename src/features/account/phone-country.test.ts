@@ -38,6 +38,11 @@ describe('phone and country helpers', () => {
     expect(composePhone('NG', '')).toBe('');
   });
 
+  test('a saved number that matches no country is shown as saved, not emptied', () => {
+    expect(splitPhone('+1234567890', 'NG')).toEqual({ country: 'NG', national: '+1234567890' });
+    expect(composePhone('NG', '+1234567890')).toBe('+1 234567890');
+  });
+
   test('switching country keeps the typed digits under the new dial code', () => {
     expect(composePhone('GB', '8031234567').startsWith('+44')).toBe(true);
   });

@@ -105,6 +105,8 @@ export function EditProfileForm({ onClose }: EditProfileFormProps) {
 
   const handleNationalChange = useCallback((text: string) => {
     setNational((current) => {
+      // A full international number (pasted or typed with +) is kept as written.
+      if (text.trim().startsWith('+')) return text;
       let digits = text.replace(/\D/g, '');
       // Backspacing over a formatting space removes the digit before it.
       if (digits === current.replace(/\D/g, '') && text.length < current.length) digits = digits.slice(0, -1);
