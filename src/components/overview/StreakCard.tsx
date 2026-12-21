@@ -65,14 +65,14 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   // A small inset: round shapes flush with the page edge look wider than the cards around them.
   card: { gap: 12, paddingHorizontal: responsiveSpace(8) },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  lead: { ...TYPE.bodySmall, flexShrink: 1, color: colors.textBase },
+  lead: { ...TYPE.bodySmall, flexShrink: 1, color: colors.textStrong },
   count: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 },
   countText: { ...TYPE.label, color: colors.textStrong, fontVariant: ['tabular-nums'] },
   // Columns are as wide as their ring, so the first and last line up with the text above.
   days: { flexDirection: 'row', justifyContent: 'space-between' },
   day: { width: 30, alignItems: 'center', gap: 6 },
   // Wider than the column so a day name is never cut short.
-  label: { ...TYPE.chipLabel, width: 40, textAlign: 'center', color: colors.textWeak },
+  label: { ...TYPE.chipLabel, width: 40, textAlign: 'center', color: colors.textBase },
   labelToday: { color: colors.textStrong },
   ring: {
     width: 30,
@@ -85,5 +85,5 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   ringActive: { borderColor: activeRing(colors) },
   ringToday: { borderColor: colors.brand },
-  date: { ...TYPE.chipLabel, color: colors.textWeak, fontVariant: ['tabular-nums'] },
+  date: { ...TYPE.chipLabel, color: colors.textBase, fontVariant: ['tabular-nums'] },
 });
