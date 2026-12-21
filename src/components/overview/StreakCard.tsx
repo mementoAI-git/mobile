@@ -12,8 +12,8 @@ import type { AccountWeekDay } from '@/features/account/account-overview';
 import { streakCardCopy } from '@/features/overview/streak-card';
 import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 
-/** Ticks and active rings: dark ink is too heavy on the blue Light Sky page, so they are white there. */
-const activeMark = (colors: ThemeColors) => (colors === LIGHT_SKY_COLORS ? colors.mediaText : colors.textStrong);
+/** Active rings: strong ink is too heavy on the blue Light Sky page, so there the dark tick alone marks the day. */
+const activeRing = (colors: ThemeColors) => (colors === LIGHT_SKY_COLORS ? colors.strokeWeak : colors.textStrong);
 
 /** The streak on Overview, under the greeting: the count, then the last seven days, today last. Opens the streak sheet. */
 export const StreakCard = React.memo(function StreakCard({ streak, days, onPress }: {
@@ -49,7 +49,7 @@ export const StreakCard = React.memo(function StreakCard({ streak, days, onPress
               {/* Active days are ticked in a strong outline, the rest keep their date in a faint ring; today's ring is the brand colour. */}
               <View style={[styles.ring, day.isCompleted && styles.ringActive, day.isToday && styles.ringToday]}>
                 {day.isCompleted
-                  ? <Check size={15} color={activeMark(colors)} strokeWidth={2.5} />
+                  ? <Check size={15} color={colors.textStrong} strokeWidth={2.5} />
                   : <Text maxFontSizeMultiplier={1.1} style={[styles.date, day.isToday && styles.labelToday]}>{day.date}</Text>}
               </View>
             </View>
@@ -83,7 +83,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.strokeWeak,
   },
-  ringActive: { borderColor: activeMark(colors) },
+  ringActive: { borderColor: activeRing(colors) },
   ringToday: { borderColor: colors.brand },
   date: { ...TYPE.chipLabel, color: colors.textWeak, fontVariant: ['tabular-nums'] },
 });
