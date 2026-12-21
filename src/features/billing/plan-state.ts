@@ -260,3 +260,14 @@ export const PRO_FEATURES = [
   'More voice mode time',
   'Bigger storage (10 GB)',
 ] as const;
+
+/**
+ * One line under the plan's name: its date ("Renews Jan 1, 2027"), after the status when
+ * that needs attention. An active plan says nothing extra, and a trial or a cancelled
+ * plan already says so in its date.
+ */
+export function planStatusLine(status: SubscriptionSummary['status'] | undefined, periodLabel: string | null | undefined): string {
+  const attention = status === 'past_due' ? 'Past due' : status === 'paused' ? 'Paused' : '';
+  const fallback = periodLabel ? '' : status === 'trialing' ? 'Trial' : status === 'cancelled' ? 'Cancelled' : '';
+  return [attention || fallback, periodLabel].filter(Boolean).join(' · ');
+}

@@ -674,12 +674,13 @@ export default function EditorScreen() {
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0}>
 
           {/* ── Header ── */}
-          {/* iOS compose bar: close X left, the round orange Done tick right, both 44pt glass. Both save the story. */}
+          {/* iOS compose bar: close X left, the round Done tick right, in neutral ink like the plus, both 44pt glass. Both save the story. */}
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 }}>
             <SheetCloseButton onPress={handleCancel} accessibilityLabel="Close and save story" />
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <SheetDoneButton
+                tone="neutral"
                 accessibilityLabel="Save story"
                 loading={isSaving || anyUploading}
                 disabled={!storyCanContinue || isRecording || isTranscribing}

@@ -70,6 +70,10 @@ export const TYPE = StyleSheet.create({
   /** Editorial greeting variant (web's welcome section): EB Garamond 24/32, name in serif italic. */
   greetingEditorial: {fontFamily: FONTS.serif, ...TYPE_METRICS.greetingEditorial},
   greetingEditorialName: {fontFamily: FONTS.serifItalic, ...TYPE_METRICS.greetingEditorial},
+  /** "memento." and the italic plan name after it, 28px as on web; small for tight headers. */
+  wordmark: {fontFamily: FONTS.serifMedium, letterSpacing: -0.7, ...TYPE_METRICS.screenTitle},
+  wordmarkSmall: {fontFamily: FONTS.serifMedium, letterSpacing: -0.55, ...TYPE_METRICS.sectionTitle},
+  wordmarkAccent: {fontFamily: FONTS.serifItalic, letterSpacing: -0.7, ...TYPE_METRICS.screenTitle},
   sectionTitle: {fontFamily: FONTS.serif, ...TYPE_METRICS.sectionTitle},
   sectionTitleWeak: {fontFamily: FONTS.serifItalic, ...TYPE_METRICS.sectionTitle},
   cardTitle: {fontFamily: FONTS.serifMedium, ...TYPE_METRICS.cardTitle},

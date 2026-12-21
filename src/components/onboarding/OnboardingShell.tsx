@@ -121,7 +121,7 @@ export function OnboardingShell({
                 accessibilityLabel="Go back"
               />
             ) : showLogo ? (
-              <Logo size="md" />
+              <Logo size="sm" />
             ) : null}
           </View>
 

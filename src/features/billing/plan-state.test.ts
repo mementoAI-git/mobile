@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { getPlanState, storePaymentCopy, type PlanStateInput } from './plan-state';
+import { getPlanState, planStatusLine, storePaymentCopy, type PlanStateInput } from './plan-state';
 import type { SubscriptionSummary } from '@/features/settings/billing-adapters';
 
 const FUTURE = '2099-01-15T12:00:00.000Z';
@@ -164,4 +164,12 @@ describe('plans screen', () => {
     expect(screen).toContain('Terms of Use');
     expect(screen).toContain('Privacy Policy');
   });
+});
+
+test('the plan card shows the date, and the status only when it needs attention', () => {
+  expect(planStatusLine('active', 'Renews Jan 1, 2027')).toBe('Renews Jan 1, 2027');
+  expect(planStatusLine('trialing', 'Trial ends Jan 1, 2027')).toBe('Trial ends Jan 1, 2027');
+  expect(planStatusLine('past_due', 'Renews Jan 1, 2027')).toBe('Past due · Renews Jan 1, 2027');
+  expect(planStatusLine('cancelled', null)).toBe('Cancelled');
+  expect(planStatusLine('active', null)).toBe('');
 });

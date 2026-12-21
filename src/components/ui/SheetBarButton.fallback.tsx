@@ -43,11 +43,13 @@ export function SheetCloseButton({ onPress, accessibilityLabel = 'Close', disabl
   );
 }
 
-export function SheetDoneButton({ onPress, accessibilityLabel = 'Done', disabled, loading }: SheetBarButtonProps) {
+export function SheetDoneButton({ onPress, accessibilityLabel = 'Done', disabled, loading, tone = 'brand' }: SheetBarButtonProps) {
   const colors = useThemeColors();
+  const ink = tone === 'neutral' ? colors.activeText : colors.textInverse;
   return (
     <Button
       iconOnly
+      variant={tone === 'neutral' ? 'active' : 'primary'}
       rounded="full"
       accessibilityLabel={accessibilityLabel}
       disabled={disabled || loading}
@@ -57,7 +59,7 @@ export function SheetDoneButton({ onPress, accessibilityLabel = 'Done', disabled
         onPress();
       }}
     >
-      {loading ? <ActivityIndicator color={colors.textInverse} /> : <Check size={20} color={colors.textInverse} strokeWidth={2.4} />}
+      {loading ? <ActivityIndicator color={ink} /> : <Check size={20} color={ink} strokeWidth={2.4} />}
     </Button>
   );
 }
