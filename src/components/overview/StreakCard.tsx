@@ -42,10 +42,10 @@ export const StreakCard = React.memo(function StreakCard({ streak, days, onPress
           {days.map((day) => (
             <View key={day.key} style={styles.day}>
               <Text numberOfLines={1} maxFontSizeMultiplier={1.1} style={[styles.label, day.isToday && styles.labelToday]}>{day.label}</Text>
-              {/* Active days are a solid tick; the rest keep their date in an empty ring. */}
-              <View style={[styles.ring, day.isToday && styles.ringToday, day.isCompleted && styles.ringActive]}>
+              {/* Active days are ticked in a strong outline, solid only for today; the rest keep their date in a faint ring. */}
+              <View style={[styles.ring, (day.isToday || day.isCompleted) && styles.ringStrong, day.isToday && day.isCompleted && styles.ringTodayActive]}>
                 {day.isCompleted
-                  ? <Check size={15} color={colors.activeText} strokeWidth={3} />
+                  ? <Check size={15} color={day.isToday ? colors.activeText : colors.textStrong} strokeWidth={day.isToday ? 3 : 2.5} />
                   : <Text maxFontSizeMultiplier={1.1} style={[styles.date, day.isToday && styles.labelToday]}>{day.date}</Text>}
               </View>
             </View>
@@ -70,9 +70,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   lead: { ...TYPE.bodySmall, flexShrink: 1, color: colors.textBase },
   count: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 },
   countText: { ...TYPE.bodySmallStrong, color: colors.textStrong, fontVariant: ['tabular-nums'] },
-  days: { flexDirection: 'row' },
-  day: { flex: 1, minWidth: 0, alignItems: 'center', gap: 6 },
-  label: { ...TYPE.chipLabel, color: colors.textWeak },
+  // Columns are as wide as their ring, so the first and last line up with the text above.
+  days: { flexDirection: 'row', justifyContent: 'space-between' },
+  day: { width: 30, alignItems: 'center', gap: 6 },
+  // Wider than the column so a day name is never cut short.
+  label: { ...TYPE.chipLabel, width: 40, textAlign: 'center', color: colors.textWeak },
   labelToday: { color: colors.textStrong },
   ring: {
     width: 30,
@@ -83,7 +85,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.strokeWeak,
   },
-  ringToday: { borderColor: colors.textStrong },
-  ringActive: { backgroundColor: colors.activeFill, borderColor: 'transparent' },
+  ringStrong: { borderColor: colors.textStrong },
+  ringTodayActive: { backgroundColor: colors.activeFill, borderColor: colors.activeFill },
   date: { ...TYPE.chipLabel, color: colors.textWeak, fontVariant: ['tabular-nums'] },
 });
