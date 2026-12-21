@@ -13,7 +13,7 @@ describe('chat composer backdrop', () => {
     expect(source).toContain(blur);
     expect(overviewDock).toContain(blur);
     // Both docks soften the same way on Light Sky.
-    expect(source).toContain('const fade = dockFade({ dark, background: COLORS.background });');
+    expect(source).toContain('const fade = dockFade({ dark, background: COLORS.background, blur: showInlineVoice });');
     expect(overviewDock).toContain('const fade = dockFade({ dark, background: COLORS.background });');
     expect(source).toContain("const dark = useResolvedAppearance() === 'dark'");
     expect(source).toContain("colors={['transparent', COLORS.textInverse]}");

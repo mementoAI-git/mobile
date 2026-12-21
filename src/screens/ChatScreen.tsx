@@ -194,7 +194,6 @@ export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   const styles = useThemeStyles(createStyles);
   const dark = useResolvedAppearance() === 'dark';
-  const fade = dockFade({ dark, background: COLORS.background });
   React.useEffect(() => {
     runtimeDiagnostics.record('screen', 'mount', { screen: 'chat' });
     return () => runtimeDiagnostics.record('screen', 'unmount', { screen: 'chat' });
@@ -253,6 +252,7 @@ export default function ChatScreen() {
 
   const { voice: voiceCall, startCall: startVoiceCall, callBlocked, requestCall } = useVoiceCall();
   const showInlineVoice = Boolean((voiceCall.isConnected || voiceCall.isConnecting || voiceCall.isEnding) && voiceCall.voiceTimeline?.memoryId === activeChatId);
+  const fade = dockFade({ dark, background: COLORS.background, blur: showInlineVoice });
   // The chat draws the beam behind its messages and input, so the app-wide one stands aside.
   const [isFocused, setIsFocused] = useState(false);
   useFocusEffect(useCallback(() => { setIsFocused(true); return () => setIsFocused(false); }, []));
@@ -767,13 +767,12 @@ export default function ChatScreen() {
           }
         >
           {/* The page colour, so the fade blends into the screen. Sky themes blur the sky under
-              it; in voice mode iOS keeps only the blur, so the beam glows through behind the input. */}
-          {Platform.OS === 'ios' && (COLORS.background === 'transparent' || showInlineVoice) && (
+              it; in voice mode iOS shows only the blur, so the beam glows through behind the input.
+              Both layers stay mounted and only change strength, as in FrostedHeaderBackdrop. */}
+          {Platform.OS === 'ios' && (
             <BlurView tint={dark ? 'dark' : 'light'} intensity={fade.blurIntensity} style={StyleSheet.absoluteFill} />
           )}
-          {!(showInlineVoice && Platform.OS === 'ios') && (
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: COLORS.pageFade }]} />
-          )}
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: COLORS.pageFade, opacity: showInlineVoice && Platform.OS === 'ios' ? 0 : 1 }]} />
         </MaskedView>
         {/* ── Reply Quote Preview Panel ────────────────────────────── */}
         {replyQuote && (

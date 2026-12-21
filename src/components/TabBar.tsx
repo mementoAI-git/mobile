@@ -278,8 +278,9 @@ export function TabBar({ state, navigation }: TabBarProps) {
           />
         }
       >
-        {/* The page colour, so the fade blends into the screen; sky themes blur the sky under it. */}
-        {Platform.OS === 'ios' && COLORS.background === 'transparent' && (
+        {/* The page colour, so the fade blends into the screen; sky themes blur the sky under it.
+            The blur stays mounted at 0 elsewhere, as in FrostedHeaderBackdrop. */}
+        {Platform.OS === 'ios' && (
           <BlurView tint={dark ? 'dark' : 'light'} intensity={fade.blurIntensity} style={StyleSheet.absoluteFill} />
         )}
         <View style={[StyleSheet.absoluteFill, { backgroundColor: COLORS.pageFade }]} />
