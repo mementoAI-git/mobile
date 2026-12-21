@@ -175,10 +175,10 @@ function AppMenu() {
               </View>
             </View>
           </ScrollView>
-          <Button variant="outline" size="menu" className="mb-3 justify-start" leftIcon={<SunMoon size={21} color={COLORS.textBase} />} onPress={openAppearance} accessibilityLabel={`Appearance: ${appearanceLabel(preference)}`}>
+          <Button variant="ghost" size="menu" className="mb-2 justify-start" textClassName="text-text-strong" leftIcon={<SunMoon size={iconSize(22)} color={COLORS.textBase} strokeWidth={1.75} />} onPress={openAppearance} accessibilityLabel={`Appearance: ${appearanceLabel(preference)}`}>
             {`Appearance · ${appearanceLabel(preference)}`}
           </Button>
-          <Button variant="outline" size="menu-settings" className="rounded-[100px]" leftIcon={<Settings size={21} color={COLORS.textBase} />} onPress={openSettings}>Settings</Button>
+          <Button variant="outline" size="menu-settings" rounded="full" leftIcon={<Settings size={iconSize(22)} color={COLORS.textBase} strokeWidth={1.75} />} onPress={openSettings}>Settings</Button>
         </View>
       </Animated.View>
     </View>
