@@ -9,7 +9,7 @@ export function OverviewSkeleton() {
       contentContainerClassName="px-4 pt-6 pb-32 gap-10"
     >
       <View className="gap-6">
-        {/* Greeting, then the streak and capture cards as one group. */}
+        {/* Greeting, streak week, then the capture card. */}
         <View className="flex-row items-start gap-4">
           <Skeleton className="size-10 rounded-full" />
           <View className="flex-1 gap-2">
@@ -17,10 +17,8 @@ export function OverviewSkeleton() {
             <Skeleton className="h-7 w-32 rounded-lg" />
           </View>
         </View>
-        <View className="gap-4">
-          <Skeleton className="h-[120px] w-full rounded-[24px]" />
-          <Skeleton className="h-[178px] w-full rounded-[24px]" />
-        </View>
+        <Skeleton className="h-[84px] w-full rounded-[16px]" />
+        <Skeleton className="h-[178px] w-full rounded-[24px]" />
       </View>
 
       <Skeleton className="h-[230px] w-full rounded-[24px]" />

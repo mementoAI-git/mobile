@@ -4,7 +4,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import Check from 'lucide-react-native/icons/check';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { ZapIconWarm } from '@/components/ui/icons/CapsuleStatIcons';
-import { iconSize, radius, responsiveSpace } from '@/constants/responsive';
+import { iconSize } from '@/constants/responsive';
 import type { ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import type { AccountWeekDay } from '@/features/account/account-overview';
@@ -57,15 +57,8 @@ export const StreakCard = React.memo(function StreakCard({ streak, days, onPress
 });
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  // Same corners and side padding as the capture card below it, but no fill: that card stays the main thing on the page.
-  card: {
-    gap: 12,
-    borderRadius: radius(24),
-    borderWidth: 1,
-    borderColor: colors.strokeWeak,
-    paddingHorizontal: responsiveSpace(20),
-    paddingVertical: responsiveSpace(16),
-  },
+  // No box: it reads as part of the greeting, and the capture card below is the first card on the page.
+  card: { gap: 12 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   lead: { ...TYPE.bodySmall, flexShrink: 1, color: colors.textBase },
   count: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 },

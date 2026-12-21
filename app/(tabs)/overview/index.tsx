@@ -346,13 +346,10 @@ export default function OverviewScreen() {
               {/* Greeting style A (sun/moon + serif line); style B is the two-line greeting. */}
               <View className="gap-6">
                 <OverviewGreeting name={displayName} variant={GREETING_STYLE} />
-                {/* The streak and capture cards read as one group. */}
-                <View className="gap-4">
-                  <StreakCard streak={streakCount} days={streakDays} onPress={openStreakSheet} />
-                  <Animated.View entering={FadeInDown.delay(100)}>
-                    <OverviewCaptureCard key={user?._id ?? 'guest'} userId={user?._id} onAddStory={handleAddStory} placeholder={GREETING_CAPTURE_PLACEHOLDER[GREETING_STYLE]} />
-                  </Animated.View>
-                </View>
+                <StreakCard streak={streakCount} days={streakDays} onPress={openStreakSheet} />
+                <Animated.View entering={FadeInDown.delay(100)}>
+                  <OverviewCaptureCard key={user?._id ?? 'guest'} userId={user?._id} onAddStory={handleAddStory} placeholder={GREETING_CAPTURE_PLACEHOLDER[GREETING_STYLE]} />
+                </Animated.View>
               </View>
 
               {/* ── Quick-Capture Status ─────────────────────────────── */}

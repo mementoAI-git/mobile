@@ -12,7 +12,7 @@ export function streakCardCopy(streak: number, days: Pick<AccountWeekDay, 'isCom
   const count = `${streak.toLocaleString('en-US')} ${streak === 1 ? 'day' : 'days in a row'}`;
   const active = days.filter((day) => day.isCompleted).length;
   return {
-    lead: 'Your last seven days',
+    lead: 'This week',
     count,
     accessibilityLabel: `Your streak: ${count}. Active on ${active} ${active === 1 ? 'day' : 'days'} of the last seven.`,
   };

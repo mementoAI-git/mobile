@@ -9,7 +9,7 @@ last_verified: 2026-12-02
 
 ## What it is
 
-Your streak is the number of days in a row you've done something with Memento: saved a story or quick note, answered a reflection prompt, or talked with Memento. In the app it's a card at the top of Overview, and a lightning bolt with a number in the header of the other main pages. On the web it's in the header.
+Your streak is the number of days in a row you've done something with Memento: saved a story or quick note, answered a reflection prompt, or talked with Memento. In the app it's at the top of Overview, and a lightning bolt with a number in the header of the other main pages. On the web it's in the header.
 
 ## Why it matters
 
@@ -29,7 +29,7 @@ Doing more than one thing on the same day still counts as one day. If a whole da
 
 ### See your streak
 
-1. In the app, look under the greeting on [Overview](/features/overview): the card shows your days in a row and the last seven days, with your active days ticked. Tap it, or the lightning bolt in the header elsewhere, for more.
+1. In the app, look under the greeting on [Overview](/features/overview): **This week** shows your days in a row and the last seven days, ending today, with your active days ticked. Tap it, or the lightning bolt in the header elsewhere, for more.
 2. In the app, this opens your streak in days with a short note of encouragement ("Great start", "Great rhythm", "You are on a roll"), this week from Monday to Sunday with your active days ticked and today highlighted, and **Your Reflection Habit**: your **Day Streak**, **Reflections** and **Stories** totals.
 3. On the web, the streak button opens **Weekly streak** with the same week view and your **Days**, **Reflections** and **Stories** totals.
 
@@ -39,7 +39,7 @@ In the app you can also see your streak on the **Weekly streak** card on your Ac
 
 | | App (iOS and Android) | Web |
 |---|---|---|
-| Streak card on Overview | Yes | No |
+| Streak under the greeting on Overview | Yes | No |
 | Streak in the header | On **My Stories** and **Topics** | Yes |
 | Streak details | Opens a sheet with your week and **Your Reflection Habit** | Opens **Weekly streak** with your week and totals |
 | Weekly streak card on the Account page | Yes | No Account page |
