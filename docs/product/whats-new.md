@@ -20,6 +20,7 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 - **See yourself recording in chat (app).** Dictating a message shows a moving waveform, the time and a red stop button, all on one line.
 - **Reactions sit on the message (app).** They're now on the message's top corner, not underneath it.
 - **Discuss a story (app).** Open a story's **•••** menu and tap **Discuss in Chat** to talk about it with your Memento.
+- **Your streak on Overview (app).** Your days in a row now have their own card under the greeting, with the last seven days. Tap it for more.
 - **Tidier cards (app).** Every story in the grid shows its title inside the card, the voice minutes cards are down to two lines, and the Pro plan card reads **memento. pro** with your renewal date.
 - **A thank-you note on My plan.** A few words from Memento's co-founder now sit under the plans, in the app and on web.
 

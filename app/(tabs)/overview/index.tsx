@@ -44,6 +44,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { OverviewCaptureCard } from '@/components/overview/OverviewCaptureCard';
 import { EnrichmentSummaryCard } from '@/components/overview/EnrichmentSummaryCard';
+import { StreakCard } from '@/components/overview/StreakCard';
+import { deriveStreakWeek } from '@/features/account/account-overview';
 import { CalendarCard } from '@/components/overview/CalendarCard';
 import { useVoiceScroll } from '@/features/voice-control/hooks';
 import { useVoiceCall } from '@/hooks/use-voice-call';
@@ -256,6 +258,8 @@ export default function OverviewScreen() {
 
   const stats = statsData ?? {};
   const streakCount = Number(user?.streak) || Number(stats.streak_count) || 0;
+  const lastActive = profile?.last_task_date;
+  const streakDays = useMemo(() => deriveStreakWeek(new Date(), streakCount, lastActive, 'last-seven'), [streakCount, lastActive]);
   const rawEnrichmentScore = Number(stats.enrichment_score);
   const enrichmentScore = statsData && Number.isFinite(rawEnrichmentScore) ? rawEnrichmentScore : undefined;
   const memoriesCount = memoriesStats?.stories_count ?? 0;
@@ -315,7 +319,7 @@ export default function OverviewScreen() {
       <DashboardHeader
         floating
         title="Overview"
-        onStreakPress={openStreakSheet}
+        showStreak={false}
         onLayout={handleHeaderLayout}
       />
 
@@ -340,7 +344,10 @@ export default function OverviewScreen() {
           >
             <View className="gap-10">
               {/* Greeting style A (sun/moon + serif line); style B is the two-line greeting. */}
-              <OverviewGreeting name={displayName} variant={GREETING_STYLE} />
+              <View className="gap-6">
+                <OverviewGreeting name={displayName} variant={GREETING_STYLE} />
+                <StreakCard streak={streakCount} days={streakDays} onPress={openStreakSheet} />
+              </View>
 
               <Animated.View entering={FadeInDown.delay(100)}>
                 <OverviewCaptureCard key={user?._id ?? 'guest'} userId={user?._id} onAddStory={handleAddStory} placeholder={GREETING_CAPTURE_PLACEHOLDER[GREETING_STYLE]} />

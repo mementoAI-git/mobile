@@ -77,6 +77,8 @@ export function deriveStreakWeek(
   today: Date,
   streakCount: number,
   lastActive?: string | null,
+  /** This week Monday to Sunday, or the seven days ending today (so a streak never looks cut off on a Monday). */
+  span: 'this-week' | 'last-seven' = 'this-week',
 ): AccountWeekDay[] {
   const startOfToday = startOfDay(today);
   const todayIndex = toMondayFirstIndex(startOfToday.getDay());
@@ -86,13 +88,15 @@ export function deriveStreakWeek(
     : new Date(startOfToday.getFullYear(), startOfToday.getMonth(), startOfToday.getDate() - 1);
   const start = new Date(end.getFullYear(), end.getMonth(), end.getDate() - Math.max(0, streakCount - 1));
 
-  return WEEKDAY_LABELS.map((label, index) => {
-    const day = new Date(startOfToday.getFullYear(), startOfToday.getMonth(), startOfToday.getDate() + index - todayIndex);
+  return WEEKDAY_LABELS.map((_, index) => {
+    const offset = span === 'last-seven' ? index - 6 : index - todayIndex;
+    const day = new Date(startOfToday.getFullYear(), startOfToday.getMonth(), startOfToday.getDate() + offset);
+    const label = WEEKDAY_LABELS[toMondayFirstIndex(day.getDay())];
     return {
       key: `${day.getFullYear()}-${day.getMonth() + 1}-${day.getDate()}`,
       label,
       date: day.getDate(),
-      isToday: index === todayIndex,
+      isToday: offset === 0,
       isCompleted: streakCount > 0 && day.getTime() <= end.getTime() && day.getTime() >= start.getTime(),
       fullDate: `${MONTH_NAMES[day.getMonth()]} ${day.getDate()}`,
     };

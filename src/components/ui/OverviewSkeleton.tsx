@@ -17,6 +17,8 @@ export function OverviewSkeleton() {
             <Skeleton className="h-7 w-32 rounded-lg" />
           </View>
         </View>
+        {/* Streak card */}
+        <Skeleton className="h-[164px] w-full rounded-[20px]" />
         <Skeleton className="h-[178px] w-full rounded-[24px]" />
       </View>
 

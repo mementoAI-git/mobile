@@ -45,7 +45,7 @@ Each main page header has, from left to right:
 
 - The menu button and the page title.
 - **Search**: the magnifying glass searches your memories.
-- **Streak**: a lightning bolt with your current streak in days. Tap it to see your week. See [Streaks](/features/streaks).
+- **Streak**: a lightning bolt with your current streak in days. In the app's Overview it's a card on the page instead. Tap it to see your week. See [Streaks](/features/streaks).
 - **Your profile picture**: opens your Account page.
 
 ### The Account page (app)
@@ -81,7 +81,7 @@ Navigation and the Account page are the same on every plan.
 
 - On a phone, the quickest way to the menu is a swipe from the left edge on any main page.
 - Want a calmer writing session? Start a track from **Music** on the Account page, then go write.
-- The streak button is on every main page, so you can check your week from anywhere.
+- Your streak is a card on Overview in the app, and a button in the header of the other main pages.
 
 ## FAQ
 

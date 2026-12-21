@@ -68,7 +68,7 @@ At the bottom, swipe through topic cards. Tap one to start reflecting on it, or 
 
 ### The header
 
-Across the top of Overview you'll find the menu button, a search button, your streak count and your profile picture. See [How the app is organised](/features/navigation) and [Streaks](/features/streaks).
+Across the top of Overview you'll find the menu button, a search button and your profile picture. In the app, your streak is a card under the greeting; on the web it's a count in the header. See [How the app is organised](/features/navigation) and [Streaks](/features/streaks).
 
 ### The + button (app only)
 
