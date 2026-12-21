@@ -9,7 +9,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, G, Mask, Path, Rect } from 'react-native-svg';
 import House from 'lucide-react-native/icons/house';
-import MessageCircle from 'lucide-react-native/icons/message-circle';
 import ScrollText from 'lucide-react-native/icons/scroll-text';
 import Compass from 'lucide-react-native/icons/compass';
 import Lightbulb from 'lucide-react-native/icons/lightbulb';
@@ -19,9 +18,27 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 
 export type NavIconName = 'overview' | 'chat' | 'stories' | 'explore' | 'insights' | 'settings';
 
-const OUTLINE: Record<NavIconName, LucideIcon> = {
+const CHAT_BUBBLE = 'M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719';
+const CHAT_LINES = 'M8 10h8M8 14h5';
+
+/** Chat: a round speech bubble with two lines of text, as in the web sidebar. Lucide has no such icon. */
+function ChatOutline({ size, color, strokeWidth }: { size: number; color: string; strokeWidth: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d={`${CHAT_BUBBLE}${CHAT_LINES}`}
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+const OUTLINE: Record<NavIconName, LucideIcon | typeof ChatOutline> = {
   overview: House,
-  chat: MessageCircle,
+  chat: ChatOutline,
   stories: ScrollText,
   explore: Compass,
   insights: Lightbulb,
@@ -38,7 +55,8 @@ const SOLID: Record<NavIconName, { shape: React.ReactNode; cutout?: React.ReactN
     cutout: <Path d="M9 22v-8a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v8z" fill="black" stroke="none" />,
   },
   chat: {
-    shape: <Path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />,
+    shape: <Path d={CHAT_BUBBLE} />,
+    cutout: <Path d={CHAT_LINES} fill="none" />,
   },
   stories: {
     shape: (
