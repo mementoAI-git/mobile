@@ -72,7 +72,7 @@ See [Upgrade to Pro](/how-to/upgrade-to-pro).
 
 ### My plan
 
-**My plan** shows **Plans that grow with your memories** with a **Free** card ("Capture and reflect at your own pace.") and a **Pro** card ("For users who want to benefit more."), each with its features. The Pro card has a **Monthly** / **Annual** switch.
+**My plan** shows **Plans that grow with your memories** with a **Free** card ("Capture and reflect at your own pace.") and a **Pro** card ("For users who want to benefit more."), each with its features. The Pro card has a **Monthly** / **Annual** switch. Under the plans is a short thank-you note from Memento's co-founder, on web and in the app.
 
 - **In the app:** tap your plan card in **Settings**. The Pro button reads **Subscribe to Pro** on Free and **Current plan** once you're Pro. **Restore Purchases** is at the bottom.
 - **On web:** click **Upgrade plan** in the sidebar, or open **Billing**. You check out with Memento's payment provider, Polar.

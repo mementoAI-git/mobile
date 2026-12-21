@@ -21,6 +21,7 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 - **Reactions sit on the message (app).** They're now on the message's top corner, not underneath it.
 - **Discuss a story (app).** Open a story's **•••** menu and tap **Discuss in Chat** to talk about it with your Memento.
 - **Tidier cards (app).** Every story in the grid shows its title inside the card, the voice minutes cards are down to two lines, and the Pro plan card reads **memento. pro** with your renewal date.
+- **A thank-you note on My plan.** A few words from Memento's co-founder now sit under the plans, in the app and on web.
 
 ### 2026-12-18
 
