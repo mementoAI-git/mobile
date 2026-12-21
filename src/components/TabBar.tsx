@@ -8,12 +8,13 @@ import { useThemeColors, useThemeStyles, useResolvedAppearance } from '@/hooks/u
  * • Main pill: rounded-full, frosted glass surface, absolute positioned bottom-center
  * • All tabs: content-sized icon + label stacks; active tab gets a semantic fill
  * • Inactive tab: transparent surface, persistent label, at least 44px touch target
+ * • Icons and labels are neutral ink, solid on the active tab; each icon moves when pressed
  * • Search: detached 56×56 circle, same glass surface, opens search-memory sheet
  * • Haptics on every press
  * • Tab bar hidden on chat/[id], stories/[id] and Settings child screens
  */
 
-import React, { useCallback, memo, useRef } from 'react';
+import React, { useCallback, memo, useRef, useState } from 'react';
 import { BlurView } from 'expo-blur';
 import MaskedView from '@react-native-masked-view/masked-view';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -26,15 +27,8 @@ import {
   PanResponder,
   useWindowDimensions,
 } from 'react-native';
-import { Image } from 'expo-image';
 import { Pressable } from '@/components/ui/Touchable';
-import Timer from 'lucide-react-native/icons/timer';
-import Settings from 'lucide-react-native/icons/settings';
-import Home from 'lucide-react-native/icons/house';
-import MessageCircle from 'lucide-react-native/icons/message-circle';
-import BookOpen from 'lucide-react-native/icons/book-open';
-import Compass from 'lucide-react-native/icons/compass';
-import { TAB_ICONS as ICONS } from '@/constants/tab-icons';
+import { NavIcon, type NavIconName } from '@/components/navigation/NavIcon';
 import { type ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -143,13 +137,12 @@ const TabItem = memo(function TabItem({
   const styles = useThemeStyles(createStyles);
 
   // ── Handlers ──────────────────────────────────────────────────────────────
+  const [plays, setPlays] = useState(0);
   const handlePress = useCallback(() => {
     Haptics.selectionAsync();
+    setPlays((count) => count + 1);
     onPress(routeName, routeKey, isFocused);
   }, [onPress, routeName, routeKey, isFocused]);
-
-  // ── Icon source ───────────────────────────────────────────────────────────
-  const iconSource = ICONS[tabKey as keyof typeof ICONS] ?? null;
 
   return (
     <View style={styles.tabWrapper}>
@@ -159,46 +152,9 @@ const TabItem = memo(function TabItem({
         accessibilityState={isFocused ? { selected: true } : {}}
         accessibilityLabel={label}
         style={[styles.tabPressable, isFocused && styles.tabPressableActive]}
-        android_ripple={{ color: COLORS.brandSubtle, borderless: true, radius: 28 }}
+        android_ripple={{ color: COLORS.fillWeak, borderless: true, radius: 28 }}
       >
-        {/* Icon */}
-        {iconSource ? (
-          <Image
-            source={iconSource}
-            style={styles.tabIcon}
-            contentFit="contain"
-          />
-        ) : tabKey === 'capsule' ? (
-          <Timer
-            size={ICON_SIZE}
-            color={isFocused ? COLORS.brand : COLORS.textBase}
-            strokeWidth={isFocused ? 2.2 : 1.8}
-          />
-        ) : tabKey === 'stories' ? (
-          <BookOpen
-            size={ICON_SIZE}
-            color={isFocused ? COLORS.brand : COLORS.textBase}
-            strokeWidth={isFocused ? 2.2 : 1.8}
-          />
-        ) : tabKey === 'chat' ? (
-          <MessageCircle
-            size={ICON_SIZE}
-            color={isFocused ? COLORS.brand : COLORS.textBase}
-            strokeWidth={isFocused ? 2.2 : 1.8}
-          />
-        ) : tabKey === 'explore' ? (
-          <Compass
-            size={ICON_SIZE}
-            color={isFocused ? COLORS.brand : COLORS.textBase}
-            strokeWidth={isFocused ? 2.2 : 1.8}
-          />
-        ) : (
-          <Home
-            size={ICON_SIZE}
-            color={isFocused ? COLORS.brand : COLORS.textBase}
-            strokeWidth={isFocused ? 2.2 : 1.8}
-          />
-        )}
+        <NavIcon name={tabKey as NavIconName} selected={isFocused} size={ICON_SIZE} plays={plays} />
 
         <Text
           style={[styles.tabLabel, { color: isFocused ? COLORS.textStrong : COLORS.textBase }]}
@@ -278,8 +234,10 @@ export function TabBar({ state, navigation }: TabBarProps) {
     navigation.navigate(routeName, getTabEntryParams(routeName));
   }, [navigation]);
 
+  const [settingsPlays, setSettingsPlays] = useState(0);
   const handleSettingsPress = useCallback(() => {
     Haptics.selectionAsync();
+    setSettingsPlays((count) => count + 1);
     if (!settingsSelected) router.navigate('/settings');
   }, [router, settingsSelected]);
 
@@ -355,13 +313,13 @@ export function TabBar({ state, navigation }: TabBarProps) {
         accessibilityLabel="Settings"
         accessibilityState={{ selected: settingsSelected }}
         style={[styles.searchCircle, { width: settingsCircleSize(screenWidth), height: settingsCircleSize(screenWidth), backgroundColor: COLORS.popover, borderColor: COLORS.strokeWeak, borderWidth: 1 }]}
-        android_ripple={{ color: COLORS.brandSubtle, borderless: true, radius: 28 }}
+        android_ripple={{ color: COLORS.fillWeak, borderless: true, radius: 28 }}
       >
         {/* Selected: the same fill the active tab uses inside the pill. */}
         {settingsSelected ? (
           <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 999, margin: 4, backgroundColor: COLORS.fillWeak }]} />
         ) : null}
-        <Settings size={iconSize(22)} color={settingsSelected ? COLORS.textStrong : COLORS.textBase} strokeWidth={1.8} />
+        <NavIcon name="settings" selected={settingsSelected} size={iconSize(22)} plays={settingsPlays} />
       </Pressable>
     </Animated.View>
   );
@@ -467,12 +425,6 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   tabPressableActive: {
     backgroundColor: COLORS.fillWeak,
     paddingHorizontal: 10,
-  },
-
-  // Tab icon
-  tabIcon: {
-    width: ICON_SIZE,
-    height: ICON_SIZE,
   },
 
   // Active label
