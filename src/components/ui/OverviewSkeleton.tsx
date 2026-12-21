@@ -8,8 +8,8 @@ export function OverviewSkeleton() {
       showsVerticalScrollIndicator={false}
       contentContainerClassName="px-4 pt-6 pb-32 gap-10"
     >
-      <View className="gap-10">
-        {/* Greeting and primary action are separate sections. */}
+      <View className="gap-6">
+        {/* Greeting, then the streak and capture cards as one group. */}
         <View className="flex-row items-start gap-4">
           <Skeleton className="size-10 rounded-full" />
           <View className="flex-1 gap-2">
@@ -17,9 +17,10 @@ export function OverviewSkeleton() {
             <Skeleton className="h-7 w-32 rounded-lg" />
           </View>
         </View>
-        {/* Streak card */}
-        <Skeleton className="h-[112px] w-full rounded-[20px]" />
-        <Skeleton className="h-[178px] w-full rounded-[24px]" />
+        <View className="gap-4">
+          <Skeleton className="h-[120px] w-full rounded-[24px]" />
+          <Skeleton className="h-[178px] w-full rounded-[24px]" />
+        </View>
       </View>
 
       <Skeleton className="h-[230px] w-full rounded-[24px]" />
