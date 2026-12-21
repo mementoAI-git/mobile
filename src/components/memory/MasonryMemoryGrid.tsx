@@ -33,7 +33,6 @@ const MEDIA_ASPECT_RATIOS = [4 / 5, 5 / 6, 3 / 4, 1] as const;
 const ESTIMATED_TEXT_CARD_HEIGHT = 84;
 const ESTIMATED_BODY_LINE_HEIGHT = 20;
 const ESTIMATED_CHARS_PER_LINE = 20;
-const ESTIMATED_TITLE_HEIGHT = 42;
 
 interface MasonryMemoryGridProps {
   memories: IMemory[];
@@ -366,7 +365,7 @@ function estimateMasonryMemoryHeight(memory: IMemory, columnWidth: number) {
   // Recorded conversations render as recording cards even with a transcript.
   if (bannerMedia || (audioMedia && (!bodyText || isCallRecordingStory(memory, audioMedia)))) {
     const aspectRatio = MEDIA_ASPECT_RATIOS[seed % MEDIA_ASPECT_RATIOS.length];
-    return columnWidth / aspectRatio + ESTIMATED_TITLE_HEIGHT;
+    return columnWidth / aspectRatio;
   }
 
   const bodyLines = Math.min(TEXT_CARD_BODY_LINES, Math.ceil(bodyText.length / ESTIMATED_CHARS_PER_LINE));

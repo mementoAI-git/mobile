@@ -4,6 +4,7 @@ import React, { useCallback, useMemo, useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
 import dayjs from 'dayjs';
+import { LinearGradient } from 'expo-linear-gradient';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { StoryActionsButton } from './StoryActionsButton';
 import { useWarmStory } from '@/hooks/use-warm-story';
@@ -157,9 +158,10 @@ function formatRecordingClock(secs: number) {
   return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
 }
 
-/** Voice recording story card: weak fill, a waveform and the time in a chip. */
-function VoiceRecordingCardVisual({ memory, seconds, aspectRatio, onOpenPlayer }: {
+/** Voice recording story card, laid out like a text card: title, waveform and length, date. */
+function VoiceRecordingCardVisual({ memory, title, seconds, aspectRatio, onOpenPlayer }: {
   memory: IMemory;
+  title: string;
   seconds: number;
   /** The grid's seeded masonry ratio, so recordings vary in height like other cards. */
   aspectRatio: number;
@@ -178,26 +180,57 @@ function VoiceRecordingCardVisual({ memory, seconds, aspectRatio, onOpenPlayer }
       // Same shape as the other grid cards: 14px corners, no border.
       className="w-full rounded-[14px] relative"
     >
-      <InProgressBadge memory={memory} overlay />
       <TouchableOpacity
         onPress={onOpenPlayer}
         activeOpacity={0.8}
         accessibilityRole="button"
-        accessibilityLabel={`Open recording, ${clock}`}
-        className="absolute inset-0 items-center justify-center"
-        style={{ gap: 12 }}
+        accessibilityLabel={`Open recording: ${title}, ${clock}`}
+        className="absolute inset-0"
+        style={{ padding: 14, gap: 8 }}
       >
-        <View className="flex-row items-center" style={{ height: 32, gap: 3.62 }}>
-          {VOICE_WAVEFORM.map((h, i) => (
-            <View key={i} style={{ width: 2.17, height: h, borderRadius: 1.085, backgroundColor: waveformColor }} />
-          ))}
+        <Text style={[TYPE.bodySmallStrong, { color: colors.textStrong, paddingRight: 28 }]} numberOfLines={2}>
+          {title}
+        </Text>
+        <InProgressBadge memory={memory} />
+        <View className="flex-1 items-center justify-center" style={{ gap: 8 }}>
+          <View className="flex-row items-center" style={{ height: 32, gap: 3.62 }}>
+            {VOICE_WAVEFORM.map((h, i) => (
+              <View key={i} style={{ width: 2.17, height: h, borderRadius: 1.085, backgroundColor: waveformColor }} />
+            ))}
+          </View>
+          <View style={{ height: 22, minWidth: 58, paddingHorizontal: 8, borderRadius: 11, backgroundColor: colors.strokeWeak, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ ...TYPE.metadata, color: colors.textStrong, fontVariant: ['tabular-nums'] }}>{clock}</Text>
+          </View>
         </View>
-        <View style={{ height: 22, minWidth: 58, paddingHorizontal: 8, borderRadius: 11, backgroundColor: colors.strokeWeak, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ ...TYPE.metadata, color: colors.textStrong, fontVariant: ['tabular-nums'] }}>{clock}</Text>
-        </View>
+        <CardDate memory={memory} />
       </TouchableOpacity>
-      <StoryActionsButton memory={memory} accessibilityLabel="Story options" size={28} iconSize={12} iconColor={colors.textBase} background={colors.fillWeak} className="absolute top-2 right-2" />
+      <StoryActionsButton memory={memory} accessibilityLabel={`Options for ${title}`} size={28} iconSize={12} iconColor={colors.textWeak} background={colors.fillWeak} className="absolute top-2 right-2" />
     </View>
+  );
+}
+
+function CardDate({ memory }: { memory: IMemory }) {
+  const colors = useThemeColors();
+  if (!memory.created_at) return null;
+  return (
+    <Text style={[TYPE.metadata, { color: colors.textWeak }]} numberOfLines={1}>
+      {dayjs(memory.created_at).format('MMM D, YYYY')}
+    </Text>
+  );
+}
+
+/** A photo or video's title, on the picture itself over a shade that keeps it readable. */
+function CoverTitle({ title }: { title: string }) {
+  const colors = useThemeColors();
+  return (
+    <LinearGradient
+      pointerEvents="none"
+      colors={['transparent', colors.mediaScrim, colors.mediaScrim]}
+      locations={[0, 0.55, 1]}
+      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 36, paddingBottom: 12, paddingHorizontal: 14 }}
+    >
+      <Text style={[TYPE.bodySmallStrong, { color: COLORS.textInverse }]} numberOfLines={2}>{title}</Text>
+    </LinearGradient>
   );
 }
 
@@ -309,6 +342,7 @@ function MasonryAudioCardVisual({
     <>
       <VoiceRecordingCardVisual
         memory={memory}
+        title={memory.title || 'Untitled Memory'}
         seconds={totalSecs}
         aspectRatio={aspectRatio}
         onOpenPlayer={handleOpenPlayer}
@@ -330,14 +364,11 @@ function MasonryAudioCardVisual({
 interface MasonryMemoryCardProps {
   memory: IMemory;
   onPress?: () => void;
-  /** 'grid' = masonry column card (default), 'list' = full-width editorial card */
-  variant?: 'grid' | 'list';
 }
 
 export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
   memory,
   onPress,
-  variant = 'grid',
 }: MasonryMemoryCardProps) {
   const COLORS = useThemeColors();
   // Default press: navigate to detail. Stable regardless of whether onPress is provided.
@@ -357,7 +388,7 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
 
   // Seeded display properties — deterministic per memory._id
   const seed = stableHash(memory._id || memory.title || '');
-  const aspectRatio = variant === 'list' ? 3 / 2 : MEDIA_ASPECT_RATIOS[seed % MEDIA_ASPECT_RATIOS.length];
+  const aspectRatio = MEDIA_ASPECT_RATIOS[seed % MEDIA_ASPECT_RATIOS.length];
   const storyTitle = memory.title || 'Untitled Memory';
 
   // Memoized attachment lookups
@@ -379,8 +410,6 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
   );
   // Recorded conversations look like recordings: the audio card, not the transcript.
   const isCallRecording = isCallRecordingStory(memory, audioMedia);
-  const isAudioCard = Boolean(audioMedia) && (!bodyText || isCallRecording);
-  const isTextCard = !bannerMedia && !isAudioCard;
 
   const cardScale = useSharedValue(1);
   const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: cardScale.value }] }));
@@ -404,6 +433,7 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
               borderRadius={14}
               onPress={handleVideoPress}
             />
+            <CoverTitle title={storyTitle} />
             <InProgressBadge memory={memory} overlay />
             <AttachmentCount memory={memory} />
             <StoryActionsButton memory={memory} accessibilityLabel={`Options for ${storyTitle}`} size={32} iconSize={14} iconColor={COLORS.textInverse} background={OVERLAY_WHITE} className="absolute top-2 right-2" />
@@ -431,6 +461,7 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
               });
             }}
           />
+          <CoverTitle title={storyTitle} />
           <InProgressBadge memory={memory} overlay />
           <AttachmentCount memory={memory} />
           <StoryActionsButton memory={memory} accessibilityLabel={`Options for ${storyTitle}`} size={32} iconSize={14} iconColor={COLORS.textBase} background={COLORS.cardOverlay} className="absolute top-2 right-2" />
@@ -449,7 +480,7 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
       );
     }
 
-    // Text card: the title leads, then the words, then the date. No caption below.
+    // Text card: the title leads, then the words, then the date.
     return (
       <View
         style={{ backgroundColor: COLORS.fillWeak, padding: 14, gap: 8 }}
@@ -464,65 +495,13 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
             {bodyText}
           </Text>
         ) : null}
-        {memory.created_at ? (
-          <Text style={[TYPE.metadata, { color: COLORS.textWeak }]} numberOfLines={1}>
-            {dayjs(memory.created_at).format('MMM D, YYYY')}
-          </Text>
-        ) : null}
+        <CardDate memory={memory} />
         <StoryActionsButton memory={memory} accessibilityLabel={`Options for ${storyTitle}`} size={28} iconSize={12} iconColor={COLORS.textWeak} background={COLORS.fillWeak} className="absolute top-2 right-2" />
       </View>
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [COLORS, bannerMedia, audioMedia, bodyText, isCallRecording, aspectRatio, memory, storyTitle, handleVideoPress]);
 
-
-  if (variant === 'list') {
-    const hasMedia = !!(bannerMedia || audioMedia);
-    return (
-      <Animated.View
-        style={[animStyle]}
-        className="w-full mb-2 bg-card rounded-[14px] overflow-hidden border border-stroke-weak"
-      >
-        <TouchableOpacity
-          onPress={handlePress}
-          onPressIn={handlePressIn}
-          onPressOut={handlePressOut}
-          activeOpacity={0.95}
-          accessible={true}
-          accessibilityRole="button"
-          accessibilityLabel={`Memory: ${storyTitle}`}
-        >
-          {hasMedia && (
-            <View className="overflow-hidden rounded-t-[14px]">
-              {visual}
-            </View>
-          )}
-          <View className="px-5 pt-4 pb-5 gap-3">
-            {!hasMedia && <InProgressBadge memory={memory} />}
-            <Text
-              className="text-text-strong"
-              style={TYPE.cardTitle}
-              numberOfLines={2}
-            >
-              {storyTitle}
-            </Text>
-            {bodyText ? (
-              <Text
-                className="leading-relaxed"
-                style={{ ...TYPE.body, color: COLORS.previewText }}
-                numberOfLines={2}
-              >
-                {bodyText}
-              </Text>
-            ) : null}
-          </View>
-        </TouchableOpacity>
-        <StoryActionsButton memory={memory} accessibilityLabel={`Options for ${storyTitle}`} size={32} iconSize={14} iconColor={COLORS.textBase} background={COLORS.fillWeak} className="absolute top-3 right-3" />
-      </Animated.View>
-    );
-  }
-
-  // ── Grid variant (default) ────────────────────────────────────────────────
   return (
     <Animated.View style={animStyle} className="w-full">
       <TouchableOpacity
@@ -535,17 +514,6 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
         accessibilityLabel={`Memory: ${storyTitle}`}
       >
         {visual}
-
-        {/* Photos, videos and recordings are the picture, so their title sits below (Pinterest-style). */}
-        {isTextCard ? null : (
-          <Text
-            className="mt-2 px-0.5 text-center text-text-strong leading-snug"
-            style={TYPE.bodySmall}
-            numberOfLines={2}
-          >
-            {storyTitle}
-          </Text>
-        )}
       </TouchableOpacity>
     </Animated.View>
   );
