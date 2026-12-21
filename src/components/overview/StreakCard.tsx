@@ -42,10 +42,10 @@ export const StreakCard = React.memo(function StreakCard({ streak, days, onPress
           {days.map((day) => (
             <View key={day.key} style={styles.day}>
               <Text numberOfLines={1} maxFontSizeMultiplier={1.1} style={[styles.label, day.isToday && styles.labelToday]}>{day.label}</Text>
-              {/* Active days are ticked in a strong outline, solid only for today; the rest keep their date in a faint ring. */}
-              <View style={[styles.ring, (day.isToday || day.isCompleted) && styles.ringStrong, day.isToday && day.isCompleted && styles.ringTodayActive]}>
+              {/* Active days are ticked in a strong outline, the rest keep their date in a faint ring; today's ring is the brand colour. */}
+              <View style={[styles.ring, day.isCompleted && styles.ringActive, day.isToday && styles.ringToday]}>
                 {day.isCompleted
-                  ? <Check size={15} color={day.isToday ? colors.activeText : colors.textStrong} strokeWidth={day.isToday ? 3 : 2.5} />
+                  ? <Check size={15} color={colors.textStrong} strokeWidth={2.5} />
                   : <Text maxFontSizeMultiplier={1.1} style={[styles.date, day.isToday && styles.labelToday]}>{day.date}</Text>}
               </View>
             </View>
@@ -78,7 +78,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.strokeWeak,
   },
-  ringStrong: { borderColor: colors.textStrong },
-  ringTodayActive: { backgroundColor: colors.activeFill, borderColor: colors.activeFill },
+  ringActive: { borderColor: colors.textStrong },
+  ringToday: { borderColor: colors.brand },
   date: { ...TYPE.chipLabel, color: colors.textWeak, fontVariant: ['tabular-nums'] },
 });
