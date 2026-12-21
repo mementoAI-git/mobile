@@ -330,7 +330,8 @@ export function speakerLabel(speaker?: TranscriptSpeaker): string | null {
   return null;
 }
 
-const VOICE_FILE_NAME = /^voice_.*\.m4a$/i;
+/** App voice notes and calls (voice_….m4a or .wav) and the server's call recordings (voice-call-….wav). */
+const VOICE_FILE_NAME = /^voice(?:_|-call-).*\.(?:m4a|wav)$/i;
 
 /** Voice notes and recorded conversations get a transcript; music does not. */
 export function isVoiceRecording(attachment: { isVoice?: boolean; name?: string | null }): boolean {

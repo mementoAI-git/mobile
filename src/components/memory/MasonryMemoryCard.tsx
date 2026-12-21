@@ -3,7 +3,7 @@ import React, { useCallback, useMemo, useEffect, useState } from 'react';
 
 import { View, Text, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
-import Svg, { Circle } from 'react-native-svg';
+import dayjs from 'dayjs';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { StoryActionsButton } from './StoryActionsButton';
 import { useWarmStory } from '@/hooks/use-warm-story';
@@ -27,11 +27,12 @@ import Pause from 'lucide-react-native/icons/pause';
 import { VideoThumbnail } from '@/components/ui/VideoThumbnail';
 import { MediaPreviewModal, type PreviewAttachment } from '@/components/ui/MediaPreviewModal';
 import { SignedAttachmentImage } from '@/components/ui/SignedAttachmentImage';
-import { isCallRecordingAttachment } from '@/features/memories/call-recording-story';
+import { isCallRecordingStory } from '@/features/memories/call-recording-story';
 import { useUiStore, useFeedAudioPlaybackStore } from '@/store';
 import { COLORS } from '@/constants/tokens';
 import { recordingWaveformColor } from '@/features/media/recording-waveform';
 import { TYPE } from '@/constants/typography';
+import { isVoiceRecording } from '@/features/audio/transcript-player';
 import type { IMemory } from '@/types';
 import { getMediaCategory } from '@/features/media/media-type';
 import { runtimeDiagnostics, sanitizeMediaUri } from '@/lib/runtime-diagnostics';
@@ -70,10 +71,8 @@ function AttachmentCount({ memory }: { memory: IMemory }) {
 // ─── Seeding helpers (mirrors web grid.tsx) ──────────────────────────────────
 
 const MEDIA_ASPECT_RATIOS = [4 / 5, 5 / 6, 3 / 4, 1] as const;
-/** Seeded min-heights for text cards — mirrors web TEXT_CARD_MIN_HEIGHTS */
-const TEXT_CARD_MIN_HEIGHTS = [206, 232, 264] as const;
-/** Seeded body line clamps — mirrors web TEXT_BODY_CLAMPS */
-const TEXT_BODY_CLAMPS = [5, 7, 9] as const;
+/** Text cards are as tall as what they hold: the title, up to this many lines, then the date. */
+export const TEXT_CARD_BODY_LINES = 6;
 
 function stableHash(s: string): number {
   let h = 0;
@@ -150,7 +149,6 @@ function formatAudioSeconds(secs: number) {
 
 /** Designer waveform for voice recording cards: bar heights in px, centred on one line. */
 const VOICE_WAVEFORM = [12.99, 12.99, 20.41, 24.12, 20.41, 31.54, 20.41, 12.99, 24.12, 20.41, 8.04] as const;
-const VOICE_CARD_SIZE = { width: 174.5, height: 237 } as const;
 
 /** 00:32:24 — hours, minutes and seconds, as in the recording card design. */
 function formatRecordingClock(secs: number) {
@@ -159,7 +157,7 @@ function formatRecordingClock(secs: number) {
   return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
 }
 
-/** Voice recording story card: weak fill, two faint rings, a white waveform and the time in a chip. */
+/** Voice recording story card: weak fill, a waveform and the time in a chip. */
 function VoiceRecordingCardVisual({ memory, seconds, aspectRatio, onOpenPlayer }: {
   memory: IMemory;
   seconds: number;
@@ -180,17 +178,6 @@ function VoiceRecordingCardVisual({ memory, seconds, aspectRatio, onOpenPlayer }
       // Same shape as the other grid cards: 14px corners, no border.
       className="w-full rounded-[14px] relative"
     >
-      <Svg
-        pointerEvents="none"
-        width="100%"
-        height="100%"
-        viewBox={`0 0 ${VOICE_CARD_SIZE.width} ${VOICE_CARD_SIZE.height}`}
-        preserveAspectRatio="xMidYMid slice"
-        style={{ position: 'absolute' }}
-      >
-        <Circle cx={229.787} cy={250.518} r={134.787} stroke={colors.strokeWeak} fill="none" />
-        <Circle cx={30.084} cy={142.631} r={153.869} stroke={colors.strokeWeak} fill="none" />
-      </Svg>
       <InProgressBadge memory={memory} overlay />
       <TouchableOpacity
         onPress={onOpenPlayer}
@@ -272,11 +259,11 @@ function MasonryAudioCardVisual({
     name: fileName,
     mimeType: audioMedia.type ?? 'audio/m4a',
     duration: audioMedia.duration,
-    isVoice: audioMedia.name?.startsWith('voice_') && audioMedia.type === 'audio/m4a',
+    isVoice: isVoiceRecording(audioMedia) || isCallRecordingStory(memory, audioMedia),
     thumbnailUrl: audioMedia.thumbnail ?? null,
     persistedFileId: audioMedia._id,
     access: audioMedia.access,
-  }], [audioMedia, fileName, memory._id]);
+  }], [audioMedia, fileName, memory]);
 
   if (albumArt) {
     return (
@@ -372,8 +359,6 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
   const seed = stableHash(memory._id || memory.title || '');
   const aspectRatio = variant === 'list' ? 3 / 2 : MEDIA_ASPECT_RATIOS[seed % MEDIA_ASPECT_RATIOS.length];
   const storyTitle = memory.title || 'Untitled Memory';
-  const textCardMinHeight = TEXT_CARD_MIN_HEIGHTS[seed % TEXT_CARD_MIN_HEIGHTS.length];
-  const textBodyLines = TEXT_BODY_CLAMPS[seed % TEXT_BODY_CLAMPS.length];
 
   // Memoized attachment lookups
   const bannerMedia = useMemo(() =>
@@ -393,7 +378,9 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
     [memory.body],
   );
   // Recorded conversations look like recordings: the audio card, not the transcript.
-  const isCallRecording = isCallRecordingAttachment(audioMedia);
+  const isCallRecording = isCallRecordingStory(memory, audioMedia);
+  const isAudioCard = Boolean(audioMedia) && (!bodyText || isCallRecording);
+  const isTextCard = !bannerMedia && !isAudioCard;
 
   const cardScale = useSharedValue(1);
   const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: cardScale.value }] }));
@@ -462,32 +449,31 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
       );
     }
 
-    // Text-only card
+    // Text card: the title leads, then the words, then the date. No caption below.
     return (
       <View
-        style={{
-          backgroundColor: COLORS.fillWeak,
-          minHeight: textCardMinHeight,
-        }}
-        className="w-full rounded-[14px] p-4 gap-3 relative overflow-hidden"
+        style={{ backgroundColor: COLORS.fillWeak, padding: 14, gap: 8 }}
+        className="w-full rounded-[14px] relative overflow-hidden"
       >
-        <View className='flex-row'>
-          <InProgressBadge memory={memory} />
-        </View>
+        <Text style={[TYPE.bodySmallStrong, { color: COLORS.textStrong, paddingRight: 28 }]} numberOfLines={3}>
+          {storyTitle}
+        </Text>
+        <InProgressBadge memory={memory} />
         {bodyText ? (
-          <Text
-            className="text-text-base leading-relaxed"
-            style={TYPE.bodySmall}
-            numberOfLines={textBodyLines}
-          >
+          <Text style={[TYPE.bodySmall, { color: COLORS.textBase }]} numberOfLines={TEXT_CARD_BODY_LINES}>
             {bodyText}
+          </Text>
+        ) : null}
+        {memory.created_at ? (
+          <Text style={[TYPE.metadata, { color: COLORS.textWeak }]} numberOfLines={1}>
+            {dayjs(memory.created_at).format('MMM D, YYYY')}
           </Text>
         ) : null}
         <StoryActionsButton memory={memory} accessibilityLabel={`Options for ${storyTitle}`} size={28} iconSize={12} iconColor={COLORS.textWeak} background={COLORS.fillWeak} className="absolute top-2 right-2" />
       </View>
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [COLORS, bannerMedia, audioMedia, bodyText, isCallRecording, aspectRatio, textCardMinHeight, textBodyLines, memory, handleVideoPress]);
+  }, [COLORS, bannerMedia, audioMedia, bodyText, isCallRecording, aspectRatio, memory, storyTitle, handleVideoPress]);
 
 
   if (variant === 'list') {
@@ -550,14 +536,16 @@ export const MasonryMemoryCard = React.memo(function MasonryMemoryCard({
       >
         {visual}
 
-        {/* Title below the card (Pinterest-style) */}
-        <Text
-          className="mt-2 px-0.5 text-center text-text-strong leading-snug"
-          style={TYPE.bodySmall}
-          numberOfLines={2}
-        >
-          {storyTitle}
-        </Text>
+        {/* Photos, videos and recordings are the picture, so their title sits below (Pinterest-style). */}
+        {isTextCard ? null : (
+          <Text
+            className="mt-2 px-0.5 text-center text-text-strong leading-snug"
+            style={TYPE.bodySmall}
+            numberOfLines={2}
+          >
+            {storyTitle}
+          </Text>
+        )}
       </TouchableOpacity>
     </Animated.View>
   );

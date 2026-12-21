@@ -140,7 +140,7 @@ export interface IMemory {
   /** Quick capture / daily-prompt enrichment state — mirrors web enrichment_status */
   enrichment_status?: 'pending' | 'completed' | 'failed';
   /** Source of capture — 'quick' for voice/quick-capture memories */
-  capture_source?: 'quick' | 'standard' | 'manual' | 'prompt';
+  capture_source?: 'quick' | 'standard' | 'manual' | 'prompt' | 'voice_call';
   /** Prompt type for daily-prompt reflections */
   prompt_type?: 'static' | 'ai-generated';
 }
