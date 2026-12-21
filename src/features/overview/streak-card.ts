@@ -6,16 +6,14 @@ export function streakCardCopy(streak: number, days: Pick<AccountWeekDay, 'isCom
     return {
       lead: 'Save, answer or talk today',
       count: 'Start a streak',
-      unit: '',
       accessibilityLabel: 'No streak yet. Save a story, answer a prompt or talk with Memento today to start one.',
     };
   }
-  const unit = streak === 1 ? 'day' : 'days in a row';
+  const count = `${streak.toLocaleString('en-US')} ${streak === 1 ? 'day' : 'days in a row'}`;
   const active = days.filter((day) => day.isCompleted).length;
   return {
-    lead: 'You’ve shown up for',
-    count: streak.toLocaleString('en-US'),
-    unit,
-    accessibilityLabel: `Your streak: ${streak} ${unit}. Active on ${active} ${active === 1 ? 'day' : 'days'} of the last seven.`,
+    lead: 'Your last seven days',
+    count,
+    accessibilityLabel: `Your streak: ${count}. Active on ${active} ${active === 1 ? 'day' : 'days'} of the last seven.`,
   };
 }

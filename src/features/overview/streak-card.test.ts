@@ -6,10 +6,10 @@ import { streakCardCopy } from './streak-card';
 const week = (active: number) => Array.from({ length: 7 }, (_, index) => ({ isCompleted: index < active }));
 
 test('counts the days in a row, and invites a first one', () => {
-  expect(streakCardCopy(3, week(3))).toMatchObject({ count: '3', unit: 'days in a row', accessibilityLabel: 'Your streak: 3 days in a row. Active on 3 days of the last seven.' });
-  expect(streakCardCopy(1, week(1))).toMatchObject({ count: '1', unit: 'day' });
-  expect(streakCardCopy(1200, week(7)).count).toBe('1,200');
-  expect(streakCardCopy(0, week(0))).toMatchObject({ count: 'Start a streak', unit: '' });
+  expect(streakCardCopy(3, week(3))).toMatchObject({ count: '3 days in a row', accessibilityLabel: 'Your streak: 3 days in a row. Active on 3 days of the last seven.' });
+  expect(streakCardCopy(1, week(1))).toMatchObject({ count: '1 day' });
+  expect(streakCardCopy(1200, week(7)).count).toBe('1,200 days in a row');
+  expect(streakCardCopy(0, week(0))).toMatchObject({ count: 'Start a streak' });
 });
 
 test('a streak that started last week still shows in full on a Monday', () => {

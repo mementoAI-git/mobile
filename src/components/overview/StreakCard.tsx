@@ -1,12 +1,15 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import Check from 'lucide-react-native/icons/check';
 import { TouchableOpacity } from '@/components/ui/Touchable';
+import { ZapIconWarm } from '@/components/ui/icons/CapsuleStatIcons';
+import { iconSize } from '@/constants/responsive';
 import type { ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import type { AccountWeekDay } from '@/features/account/account-overview';
 import { streakCardCopy } from '@/features/overview/streak-card';
-import { useThemeStyles } from '@/hooks/use-theme-colors';
+import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 
 /** The streak on Overview, under the greeting: the count, then the last seven days, today last. Opens the streak sheet. */
 export const StreakCard = React.memo(function StreakCard({ streak, days, onPress }: {
@@ -14,6 +17,7 @@ export const StreakCard = React.memo(function StreakCard({ streak, days, onPress
   days: AccountWeekDay[];
   onPress: () => void;
 }) {
+  const colors = useThemeColors();
   const styles = useThemeStyles(createStyles);
   const copy = streakCardCopy(streak, days);
 
@@ -27,18 +31,23 @@ export const StreakCard = React.memo(function StreakCard({ streak, days, onPress
         accessibilityHint="Opens your streak"
         style={styles.card}
       >
-        <View>
-          <Text style={styles.lead}>{copy.lead}</Text>
-          <Text numberOfLines={1} adjustsFontSizeToFit style={styles.count}>
-            {copy.count}
-            {copy.unit ? <Text style={styles.unit}> {copy.unit}</Text> : null}
-          </Text>
+        <View style={styles.top}>
+          <Text numberOfLines={1} style={styles.lead}>{copy.lead}</Text>
+          <View style={styles.count}>
+            <ZapIconWarm size={iconSize(16)} />
+            <Text numberOfLines={1} style={styles.countText}>{copy.count}</Text>
+          </View>
         </View>
-        <View style={styles.week}>
+        <View style={styles.days}>
           {days.map((day) => (
-            <View key={day.key} style={[styles.day, day.isCompleted && styles.dayActive, day.isToday && styles.dayToday]}>
-              <Text numberOfLines={1} maxFontSizeMultiplier={1.1} style={[styles.dayLabel, day.isCompleted && styles.onActive]}>{day.label}</Text>
-              <Text numberOfLines={1} maxFontSizeMultiplier={1.1} style={[styles.date, (day.isCompleted || day.isToday) && styles.onActive]}>{day.date}</Text>
+            <View key={day.key} style={styles.day}>
+              <Text numberOfLines={1} maxFontSizeMultiplier={1.1} style={[styles.label, day.isToday && styles.labelToday]}>{day.label}</Text>
+              {/* Active days are a solid tick; the rest keep their date in an empty ring. */}
+              <View style={[styles.ring, day.isToday && styles.ringToday, day.isCompleted && styles.ringActive]}>
+                {day.isCompleted
+                  ? <Check size={15} color={colors.activeText} strokeWidth={3} />
+                  : <Text maxFontSizeMultiplier={1.1} style={[styles.date, day.isToday && styles.labelToday]}>{day.date}</Text>}
+              </View>
             </View>
           ))}
         </View>
@@ -48,29 +57,33 @@ export const StreakCard = React.memo(function StreakCard({ streak, days, onPress
 });
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
+  // Lighter than the capture card below it, which stays the main thing on the page.
   card: {
-    gap: 14,
+    gap: 12,
     borderRadius: 20,
-    padding: 16,
-    backgroundColor: colors.fillWeak,
+    borderWidth: 1,
+    borderColor: colors.strokeWeak,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
   },
-  lead: { ...TYPE.bodySmall, color: colors.textBase },
-  count: { ...TYPE.streakCount, color: colors.brand },
-  unit: { ...TYPE.bodyLargeSemi, color: colors.brand },
-  week: { flexDirection: 'row', gap: 6 },
-  day: {
-    flex: 1,
-    minWidth: 0,
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  lead: { ...TYPE.bodySmall, flexShrink: 1, color: colors.textBase },
+  count: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 },
+  countText: { ...TYPE.bodySmallStrong, color: colors.textStrong, fontVariant: ['tabular-nums'] },
+  days: { flexDirection: 'row' },
+  day: { flex: 1, minWidth: 0, alignItems: 'center', gap: 6 },
+  label: { ...TYPE.chipLabel, color: colors.textWeak },
+  labelToday: { color: colors.textStrong },
+  ring: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
-    gap: 2,
-    paddingVertical: 8,
-    borderRadius: 999,
+    justifyContent: 'center',
     borderWidth: 1,
     borderColor: colors.strokeWeak,
   },
-  dayActive: { backgroundColor: colors.brandTint, borderColor: 'transparent' },
-  dayToday: { borderColor: colors.brand },
-  dayLabel: { ...TYPE.chipLabel, color: colors.textWeak },
-  date: { ...TYPE.bodySmallStrong, color: colors.textWeak, fontVariant: ['tabular-nums'] },
-  onActive: { color: colors.textStrong },
+  ringToday: { borderColor: colors.textStrong },
+  ringActive: { backgroundColor: colors.activeFill, borderColor: 'transparent' },
+  date: { ...TYPE.chipLabel, color: colors.textWeak, fontVariant: ['tabular-nums'] },
 });

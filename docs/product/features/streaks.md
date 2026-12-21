@@ -29,7 +29,7 @@ Doing more than one thing on the same day still counts as one day. If a whole da
 
 ### See your streak
 
-1. In the app, look under the greeting on [Overview](/features/overview): the card shows your days in a row and the last seven days, with your active days lit up. Tap it, or the lightning bolt in the header elsewhere, for more.
+1. In the app, look under the greeting on [Overview](/features/overview): the card shows your days in a row and the last seven days, with your active days ticked. Tap it, or the lightning bolt in the header elsewhere, for more.
 2. In the app, this opens your streak in days with a short note of encouragement ("Great start", "Great rhythm", "You are on a roll"), this week from Monday to Sunday with your active days ticked and today highlighted, and **Your Reflection Habit**: your **Day Streak**, **Reflections** and **Stories** totals.
 3. On the web, the streak button opens **Weekly streak** with the same week view and your **Days**, **Reflections** and **Stories** totals.
 
