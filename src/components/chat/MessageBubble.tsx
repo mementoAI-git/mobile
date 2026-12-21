@@ -741,6 +741,7 @@ export const MessageBubble = React.memo(function MessageBubble({
   const localReaction = useMessageReactionsStore((state) => state.reactions[reactionKey]);
   const reaction = displayedReaction(localReaction, savedReactions?.member);
   const mementoReaction = isUser ? savedReactions?.memento : undefined;
+  const hasReactions = Boolean(reaction || mementoReaction);
   const handleOpenActions = useCallback(() => {
     if (!surfaceRef.current) return;
     openActions?.({ view: surfaceRef.current, text: content, reactionKey, messageId: message._id, savedReaction: savedReactions?.member, onReply });
@@ -794,6 +795,7 @@ export const MessageBubble = React.memo(function MessageBubble({
         isUser && rawAttachments.length > 0 && styles.userAttachmentContainer,
       ]}
     >
+        <View style={hasReactions && styles.surfaceWithReactions}>
         <Pressable
           ref={surfaceRef}
           collapsable={false}
@@ -855,29 +857,35 @@ export const MessageBubble = React.memo(function MessageBubble({
           )}
         </Pressable>
 
-        {!isUser && content.trim().length > 0 && <ReplySources text={content} styles={styles} />}
-
-        {mementoReaction ? (
-          <View
-            accessible
-            accessibilityRole="image"
-            accessibilityLabel={`Your Memento reacted ${mementoReaction}`}
-            style={{ alignSelf: 'flex-end', minHeight: 32, minWidth: 32, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.fillWeak, borderRadius: 16, marginTop: 4 }}
-          >
-            <Text style={[TYPE.uiTitle, { transform: [{ scale: 0.8 }] }]}>{mementoReaction}</Text>
+        {/* Reactions sit on the bubble's top corner, on the side facing the other person. */}
+        {hasReactions && (
+          <View pointerEvents="box-none" style={[styles.reactions, isUser ? styles.reactionsUser : styles.reactionsAssistant]}>
+            {mementoReaction ? (
+              <View
+                accessible
+                accessibilityRole="image"
+                accessibilityLabel={`Your Memento reacted ${mementoReaction}`}
+                style={styles.reaction}
+              >
+                <Text maxFontSizeMultiplier={1.2} style={TYPE.bodySmall}>{mementoReaction}</Text>
+              </View>
+            ) : null}
+            {reaction ? (
+              <Pressable
+                onPress={handleOpenActions}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={`Your reaction ${reaction}. Change reaction`}
+                style={styles.reaction}
+              >
+                <Text maxFontSizeMultiplier={1.2} style={TYPE.bodySmall}>{reaction}</Text>
+              </Pressable>
+            ) : null}
           </View>
-        ) : null}
-
-        {reaction && (
-          <Pressable
-            onPress={handleOpenActions}
-            accessibilityRole="button"
-            accessibilityLabel={`Your reaction ${reaction}. Change reaction`}
-            style={{ alignSelf: isUser ? 'flex-end' : 'flex-start', minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.fillWeak, borderRadius: 10, marginTop: 4 }}
-          >
-            <Text style={[TYPE.uiTitle, { transform: [{ scale: 0.8 }] }]}>{reaction}</Text>
-          </Pressable>
         )}
+        </View>
+
+        {!isUser && content.trim().length > 0 && <ReplySources text={content} styles={styles} />}
 
         {/* Meta row: the time, on the last message of a run. */}
         {!continuesRun && (
@@ -904,6 +912,23 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   userAttachmentContainer: { maxWidth: '78%' },
   assistantMessageContainer: { alignSelf: 'flex-start', maxWidth: '88%' },
   messageSurface: { overflow: 'hidden' },
+  /** Room above the bubble for the badges, which rise 18pt over its top edge. */
+  surfaceWithReactions: { marginTop: 20 },
+  reactions: { position: 'absolute', top: -18, flexDirection: 'row', gap: 2 },
+  reactionsUser: { left: -10 },
+  reactionsAssistant: { right: -10 },
+  reaction: {
+    minWidth: 28,
+    height: 28,
+    paddingHorizontal: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: COLORS.strokeWeak,
+    // Opaque, so the bubble's edge doesn't show through the badge.
+    backgroundColor: COLORS.popover,
+  },
   stackSurface: { gap: 6 },
   stackSurfaceUser: { alignItems: 'flex-end' },
   stackSurfaceAssistant: { alignItems: 'flex-start' },
