@@ -28,7 +28,7 @@ Memento holds personal stories, so you should be able to see and change everythi
 
 1. Your profile photo, name and the month you joined (**Joined** Mon YYYY). Tap it to open **Profile**.
 2. Three shortcuts: **Voice** (start a voice conversation, see [Voice calls](/features/voice-calls)), **Insights** (see [Insights](/features/insights)) and **Search** (search your stories).
-3. Your plan card. On Free it reads **Unlock more with Pro** with an **Upgrade** button; on Pro it reads **You're on Memento Pro**. Tap it to open **My plan** (see [Plans and pricing](/plans-and-pricing)).
+3. Your plan card. On Free it reads **Unlock more with Pro** with an **Upgrade** button; on Pro it reads **memento. pro** with the date your plan renews and a **Manage plan** button. Tap the button to open **My plan** (see [Plans and pricing](/plans-and-pricing)).
 4. A reminder to finish onboarding, if you skipped it, with a **Start** button.
 5. The main list: **Profile**, **Security**, **People & Groups**, **Privacy & Account**, **Billing**.
 6. **Send Feedback** and **Logout**.

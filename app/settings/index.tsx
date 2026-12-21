@@ -29,6 +29,8 @@ import UsersRound from 'lucide-react-native/icons/users-round';
 import { SettingsGroupedList, SettingsHubRow } from '@/components/settings/SettingsHubRow';
 import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
 import { SettingsQuickActions } from '@/components/settings/SettingsQuickActions';
+import { ProPlanCard } from '@/components/subscription/ProPlanCard';
+import { planPeriodLabel } from '@/features/billing/plan-state';
 import { PlanSummaryBanner } from '@/components/subscription/PlanSummaryBanner';
 import { OnboardingReminderCard } from '@/components/onboarding/OnboardingReminderCard';
 import { useSubscription } from '@/hooks/queries/use-subscription';
@@ -52,7 +54,6 @@ export default function SettingsIndex() {
   const {
     isProOrAbove,
     summary,
-    isLoading: subscriptionLoading,
   } = useSubscription();
   const router = useRouter();
   const { toast } = useToast();
@@ -134,16 +135,17 @@ export default function SettingsIndex() {
         </View>
 
         <View style={styles.topCards}>
-          <PlanSummaryBanner
-            compact
-            isProOrAbove={isProOrAbove}
-            subscriptionKnown={Boolean(summary) && !subscriptionLoading}
-            onPress={handleManagePlan}
-            tier={summary?.tier}
-            status={summary?.status}
-            cancelAtPeriodEnd={summary?.cancel_at_period_end}
-            provider={summary?.provider}
-          />
+          {/* The same cards as Billing: the plan's name for paid plans, the upgrade banner for free. */}
+          {isProOrAbove ? (
+            <ProPlanCard
+              tier={summary?.tier}
+              status={summary?.status}
+              periodLabel={planPeriodLabel(summary)}
+              onManage={handleManagePlan}
+            />
+          ) : (
+            <PlanSummaryBanner compact onPress={handleManagePlan} />
+          )}
 
           <OnboardingReminderCard />
         </View>

@@ -15,7 +15,6 @@ describe('account overview components', () => {
 
     expect(banner).toContain("from '@/constants/tokens'");
     expect(banner).toContain('LinearGradient');
-    expect(banner).toContain('isProOrAbove');
     expect(score).toContain('clampEnrichmentScore');
     expect(score).toContain('accessibilityRole="progressbar"');
     expect(weekly).toContain('AccountWeekDay');

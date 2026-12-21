@@ -88,7 +88,7 @@ On **My plan**, pick the other period. If you're monthly, the button reads **Upg
 - **Overview**: your plan card, your **Storage** use, and (for App Store or Google Play subscriptions) **Payment details**, "Your payment details are managed in the App Store" with an **Open App Store** button (or Google Play). If you subscribed on the other kind of phone (Google Play, viewed on an iPhone, or the App Store, viewed on Android), the card says where you subscribed and how to manage it there; on an iPhone, **Open Google Play website** opens your Google Play subscriptions. On Android and web there's also a **Promo code** box with **Redeem**. Promo codes can't be used on iPhone.
 - **Invoices** (web: **Recent invoices**): past payments, marked **Paid**, **Failed** or **Pending**.
 
-On Free, the plan card reads **Unlock more with Pro** with **Upgrade**. On Pro, the card in **Billing** reads **memento. pro** with **Manage plan** and the date your plan renews, your trial ends or your access ends.
+On Free, the plan card reads **Unlock more with Pro** with **Upgrade**. On Pro, the card in **Settings** and **Billing** reads **memento. pro** with **Manage plan** and the date your plan renews, your trial ends or your access ends.
 
 When storage is nearly full you'll see "You're running low on storage. Clear some space before your next upload." When it's full, uploads stop until you free space or upgrade.
 

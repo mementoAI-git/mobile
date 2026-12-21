@@ -1,7 +1,7 @@
+import { planPeriodLabel } from '@/features/billing/plan-state';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import * as Haptics from '@/lib/haptics';
-import dayjs from 'dayjs';
 import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/components/ui/Toast';
 import { useUiStore } from '@/store';
@@ -52,19 +52,7 @@ export function useBillingSettingsLogic() {
     }
   };
 
-  /** Web billing: "Trial ends", "Access until" or "Renews", with the date. */
-  const periodLabel = (() => {
-    if (!summary || !isProOrAbove) return null;
-    const trialing = summary.status === 'trialing';
-    const end = dayjs(trialing ? summary.trial_ends_at : summary.current_period_end);
-    if (!end.isValid() || !(trialing ? summary.trial_ends_at : summary.current_period_end)) return null;
-    const prefix = trialing
-      ? 'Trial ends'
-      : summary.status === 'cancelled' || summary.cancel_at_period_end
-        ? 'Access until'
-        : 'Renews';
-    return `${prefix} ${end.format('MMM D, YYYY')}`;
-  })();
+  const periodLabel = isProOrAbove ? planPeriodLabel(summary) : null;
 
   const openStoreManagement = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

@@ -271,3 +271,15 @@ export function planStatusLine(status: SubscriptionSummary['status'] | undefined
   const fallback = periodLabel ? '' : status === 'trialing' ? 'Trial' : status === 'cancelled' ? 'Cancelled' : '';
   return [attention || fallback, periodLabel].filter(Boolean).join(' · ');
 }
+
+/** Web billing: "Trial ends", "Access until" or "Renews", with the date. */
+export function planPeriodLabel(summary: SubscriptionSummary | null | undefined): string | null {
+  if (!summary) return null;
+  const trialing = summary.status === 'trialing';
+  const date = trialing ? summary.trial_ends_at : summary.current_period_end;
+  if (!date || !dayjs(date).isValid()) return null;
+  const prefix = trialing
+    ? 'Trial ends'
+    : summary.status === 'cancelled' || summary.cancel_at_period_end ? 'Access until' : 'Renews';
+  return `${prefix} ${dayjs(date).format('MMM D, YYYY')}`;
+}

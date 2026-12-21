@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { getPlanState, planStatusLine, storePaymentCopy, type PlanStateInput } from './plan-state';
+import { getPlanState, planPeriodLabel, planStatusLine, storePaymentCopy, type PlanStateInput } from './plan-state';
 import type { SubscriptionSummary } from '@/features/settings/billing-adapters';
 
 const FUTURE = '2099-01-15T12:00:00.000Z';
@@ -172,4 +172,12 @@ test('the plan card shows the date, and the status only when it needs attention'
   expect(planStatusLine('past_due', 'Renews Jan 1, 2027')).toBe('Past due · Renews Jan 1, 2027');
   expect(planStatusLine('cancelled', null)).toBe('Cancelled');
   expect(planStatusLine('active', null)).toBe('');
+});
+
+test('the plan date says renews, trial ends or access until', () => {
+  const pro = { tier: 'pro', status: 'active', current_period_end: '2027-01-15T12:00:00.000Z' } as SubscriptionSummary;
+  expect(planPeriodLabel(pro)).toBe('Renews Jan 15, 2027');
+  expect(planPeriodLabel({ ...pro, cancel_at_period_end: true })).toBe('Access until Jan 15, 2027');
+  expect(planPeriodLabel({ ...pro, status: 'trialing', trial_ends_at: '2027-02-01T12:00:00.000Z' })).toBe('Trial ends Feb 1, 2027');
+  expect(planPeriodLabel({ ...pro, current_period_end: undefined })).toBeNull();
 });

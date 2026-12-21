@@ -12,6 +12,9 @@ describe('shared plan summary banner', () => {
     expect(account).not.toContain('PlanSummaryBanner');
     expect(billing).toContain('<PlanSummaryBanner');
     expect(settings).toContain('<PlanSummaryBanner');
+    // Paid plans show the same "memento. pro" card in both places.
+    expect(billing).toContain('<ProPlanCard');
+    expect(settings).toContain('<ProPlanCard');
     expect(existsSync('src/components/billing/BillingPlanBanner.tsx')).toBe(false);
   });
 

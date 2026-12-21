@@ -37,7 +37,7 @@ export default function BillingSettingsScreen() {
   const styles = useThemeStyles(createStyles);
   const router = useRouter();
   const {
-    summary, subLoading, isProOrAbove, invoices, invoicesLoading, usage,
+    summary, isProOrAbove, invoices, invoicesLoading, usage,
     handleRefresh, refreshing, activeTab, setActiveTab, handleUpgrade, handleManagePlan,
     periodLabel, openStoreManagement, storeBilled,
     promo, setPromo, promoBusy, handlePromo,
@@ -77,14 +77,7 @@ export default function BillingSettingsScreen() {
                 onManage={handleManagePlan}
               />
             ) : (
-              <PlanSummaryBanner
-                isProOrAbove={false}
-                subscriptionKnown={Boolean(summary) && !subLoading}
-                onPress={handleUpgrade}
-                tier={summary?.tier}
-                status={summary?.status}
-                provider={summary?.provider}
-              />
+              <PlanSummaryBanner onPress={handleUpgrade} />
             )}
             <BillingStorageCard storage={storage} />
 
