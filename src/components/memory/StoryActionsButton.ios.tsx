@@ -15,7 +15,7 @@ const GLASS_BLEED = 8;
 
 /**
  * iOS: the story's ••• is the system menu, as in Photos and Notes. Share, Copy Link and
- * Bookmark act in one tap; Edit Details… opens the Story details sheet; Delete Story
+ * Bookmark act in one tap; Discuss in Chat sends the story to your Memento; Edit Details… opens the Story details sheet; Delete Story
  * asks first in the system confirmation dialog, anchored to the button. A story in
  * Deleted offers Restore Story and Delete Permanently instead.
  */
@@ -95,6 +95,7 @@ export function StoryActionsButton({
                     />
                   </Section>
                   <Section>
+                    <Button label="Discuss in Chat" systemImage="bubble.left" onPress={actions.discuss} />
                     <Button label="Edit Details…" systemImage="slider.horizontal.3" onPress={actions.editDetails} />
                   </Section>
                   <Section>

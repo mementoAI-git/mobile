@@ -8,7 +8,7 @@ const read = (path: string) => readFileSync(path, 'utf8');
 describe('story ••• menu', () => {
   test('iOS uses the system menu: quick actions, Edit Details…, and a confirmed Delete', () => {
     const menu = read('src/components/memory/StoryActionsButton.ios.tsx');
-    for (const label of ['"Share"', '"Copy Link"', "'Add Bookmark'", '"Edit Details…"', '"Delete Story"']) expect(menu).toContain(label);
+    for (const label of ['"Share"', '"Copy Link"', "'Add Bookmark'", '"Discuss in Chat"', '"Edit Details…"', '"Delete Story"']) expect(menu).toContain(label);
     expect(menu).toContain('<Menu');
     expect(menu).toContain('<ConfirmationDialog');
     // Delete only asks; the confirmation's destructive button deletes.
@@ -53,6 +53,7 @@ describe('story ••• menu', () => {
     expect(form).toContain('onConfirm={() => draft.save(typed.current)}');
     const actions = read('src/components/sheets/MemoryActionsSheet.tsx');
     expect(actions).not.toContain('onDone=');
+    expect(actions).toContain('label="Discuss in chat"');
     expect(actions).toContain('label="Edit details"');
   });
 

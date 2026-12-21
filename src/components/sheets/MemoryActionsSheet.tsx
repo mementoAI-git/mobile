@@ -6,6 +6,7 @@ import Link2 from 'lucide-react-native/icons/link-2';
 import Bookmark from 'lucide-react-native/icons/bookmark';
 import BookmarkX from 'lucide-react-native/icons/bookmark-x';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
+import MessageCircle from 'lucide-react-native/icons/message-circle';
 import Trash2 from 'lucide-react-native/icons/trash';
 import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
 import type { LucideIcon } from 'lucide-react-native';
@@ -69,6 +70,7 @@ export function MemoryActionsSheet({ memory, onClose }: Props) {
     if ((await actions.copyLink()) !== 'confirm-public') close();
   }, [actions, close]);
   const bookmark = useCallback(() => { actions.bookmark(); close(); }, [actions, close]);
+  const discuss = useCallback(() => close(actions.discuss), [actions, close]);
   const editDetails = useCallback(() => close(actions.editDetails), [actions, close]);
 
   const tray = { borderRadius: 16, backgroundColor: colors.fillWeak, overflow: 'hidden' as const };
@@ -130,7 +132,8 @@ export function MemoryActionsSheet({ memory, onClose }: Props) {
           <Row icon={actions.bookmarked ? BookmarkX : Bookmark} label={actions.bookmarked ? 'Remove bookmark' : 'Add bookmark'} onPress={bookmark} divider />
         </View>
         <View style={tray}>
-          <Row icon={SlidersHorizontal} label="Edit details" onPress={editDetails} />
+          <Row icon={MessageCircle} label="Discuss in chat" onPress={discuss} />
+          <Row icon={SlidersHorizontal} label="Edit details" onPress={editDetails} divider />
         </View>
         <View style={tray}>
           <Row icon={Trash2} label="Delete story" destructive onPress={askToDelete} />
