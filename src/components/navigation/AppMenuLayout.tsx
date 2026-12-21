@@ -178,7 +178,8 @@ function AppMenu() {
           <Button variant="ghost" size="menu" className="mb-2 justify-start" textClassName="text-text-strong" leftIcon={<SunMoon size={iconSize(22)} color={COLORS.textBase} strokeWidth={1.75} />} onPress={openAppearance} accessibilityLabel={`Appearance: ${appearanceLabel(preference)}`}>
             {`Appearance · ${appearanceLabel(preference)}`}
           </Button>
-          <Button variant="outline" size="menu-settings" rounded="full" leftIcon={<Settings size={iconSize(22)} color={COLORS.textBase} strokeWidth={1.75} />} onPress={openSettings}>Settings</Button>
+          {/* Clear glass vanishes on the white drawer of the light themes, so it sits on a soft ink-tinted surface (white-tinted in the dark ones). */}
+          <Button variant="outline" size="menu-settings" rounded="full" style={{ backgroundColor: COLORS.strokeWeak }} leftIcon={<Settings size={iconSize(22)} color={COLORS.textStrong} strokeWidth={1.75} />} onPress={openSettings}>Settings</Button>
         </View>
       </Animated.View>
     </View>
