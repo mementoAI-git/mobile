@@ -50,7 +50,8 @@ export function HeaderMenuButton(_props: { blur?: boolean }) {
 
 export function DashboardHeader({
   title,
-  showStreak = true,
+  // Off for now: the streak lives on Overview, under the greeting.
+  showStreak = false,
   showSearch = true,
   rightElement,
   onStreakPress,

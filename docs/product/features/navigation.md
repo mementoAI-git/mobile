@@ -9,7 +9,7 @@ last_verified: 2026-12-21
 
 ## What it is
 
-Memento has five main places: **Overview** (home), **Chat**, **My Stories**, **Topics** and **Insights**. In the app you reach the first four from the bar at the bottom of the screen, and all five from the menu; on the web they're in the sidebar. Every main page also has a header with quick buttons for search, your streak and your account.
+Memento has five main places: **Overview** (home), **Chat**, **My Stories**, **Topics** and **Insights**. In the app you reach the first four from the bar at the bottom of the screen, and all five from the menu; on the web they're in the sidebar. Every main page also has a header with quick buttons for search and your account, and on the web your streak.
 
 The app also has an **Account** page: a personal snapshot with your profile, quick actions, background music, your weekly streak and your Enrichment score.
 
@@ -45,7 +45,7 @@ Each main page header has, from left to right:
 
 - The menu button and the page title.
 - **Search**: the magnifying glass searches your memories.
-- **Streak**: a lightning bolt with your current streak in days. In the app's Overview it's on the page, under the greeting, instead. Tap it to see your week. See [Streaks](/features/streaks).
+- **Streak** (web): a lightning bolt with your current streak in days. In the app it's on Overview, under the greeting, instead. Tap it to see your week. See [Streaks](/features/streaks).
 - **Your profile picture**: opens your Account page.
 
 ### The Account page (app)
@@ -81,7 +81,7 @@ Navigation and the Account page are the same on every plan.
 
 - On a phone, the quickest way to the menu is a swipe from the left edge on any main page.
 - Want a calmer writing session? Start a track from **Music** on the Account page, then go write.
-- Your streak is under the greeting on Overview in the app, and a button in the header of the other main pages.
+- Your streak is under the greeting on Overview in the app, and a button in the header on the web.
 
 ## FAQ
 
