@@ -83,7 +83,8 @@ Moved out of the public pages so the help center doesn't show them. Read the sec
 ## How the app is organised (`features/navigation.md`)
 
 - Don't call Topics "Explore".
-- Don't mention a bottom tab bar.
+- Don't say the web has a bottom tab bar. Only the app does.
+- Don't say Insights is in the app's bottom bar. It's in the menu.
 - Don't say the Account page or background music player is on the web.
 - Don't say Capsules is in the menu. It isn't shown right now.
 - Don't say the Account page has a "Quick tools" sheet.
@@ -96,7 +97,7 @@ Moved out of the public pages so the help center doesn't show them. Read the sec
 - Don't say the calendar is on the web.
 - Don't say there's a "Memory Spotlight" on Overview.
 - Don't promise unlimited shuffles, and don't say shuffling brings new prompts. It reorders today's.
-- Don't describe the web's **Discuss** or **Use as story** buttons as app features.
+- Don't describe the web's **Discuss** or **Use as story** buttons on the Overview card as app features. (Both have **Discuss in chat** in a story's **•••** menu.)
 
 ## People and groups (`features/people.md`)
 

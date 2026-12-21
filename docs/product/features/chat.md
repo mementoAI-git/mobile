@@ -4,7 +4,7 @@ description: "Talk with Memento in writing: share memories, ask what it knows ab
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-02
+last_verified: 2026-12-21
 ---
 
 ## What it is
@@ -52,7 +52,7 @@ While Memento is working on a reply you'll see **Thinking…**, or a line that s
 
 ### Dictate instead of typing
 
-Tap the microphone in the message box to speak, and your words are typed for you. Tap it again to stop. The first time, your phone asks for microphone and speech recognition access.
+Tap the microphone in the message box and speak. The message box shows a moving waveform and the time. Tap the red stop button and your words appear, ready to edit and send, or tap **×** to throw the recording away. The first time, your phone asks for microphone and speech recognition access.
 
 ### Add photos, videos, audio and files
 
@@ -76,7 +76,7 @@ In the app:
 
 **Reply** shows the quoted message above the message box; tap the small **x** to drop it. Tap a quoted message in the conversation to jump back to the original.
 
-Reactions on saved messages are saved to your account, so they show on your other devices and on web. Memento doesn't read them.
+Reactions sit on the top corner of the message. Reactions on saved messages are saved to your account, so they show on your other devices and on web. Memento doesn't read them.
 
 **Memento reacts too.** When you share something meaningful, Memento may add a reaction (💛, 👍 or ⚡) to your message. It reacts at most once in a while, not to every message.
 

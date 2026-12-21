@@ -4,7 +4,7 @@ description: "Goals you reach along the way, your voice mode minutes, and the mo
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-02
+last_verified: 2026-12-21
 ---
 
 ## What it is
@@ -54,8 +54,8 @@ The list puts what's next first: **Complete onboarding** if you haven't finished
 
 Two cards sit at the top of the tab:
 
-- **This month**: your voice mode time this month, and **Starts over** with the date it resets (the 1st of the month). On the Free plan it also shows a bar and how many free minutes are left, for example **42 of 60 free min left**, or **All of 60 free min used**. Free includes 60 minutes a month; see [Plans and pricing](/plans-and-pricing).
-- **All time**: your total time **of voice mode**.
+- **This month**: your voice mode time this month. It starts over on the 1st. On the Free plan it shows how much of the free time you've used, for example **18 of 60 min**. Free includes 60 minutes a month; see [Plans and pricing](/plans-and-pricing).
+- **All time**: your total voice mode time.
 
 See [Chat](/features/chat) for voice calls.
 

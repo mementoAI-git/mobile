@@ -4,7 +4,7 @@ description: "Change the title, text or attachments of a story you've saved."
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-02
+last_verified: 2026-12-21
 ---
 
 You can change any story at any time. In the app, your changes save as soon as you close the editor.
@@ -12,7 +12,7 @@ You can change any story at any time. In the app, your changes save as soon as y
 1. In **My Stories**, tap the story to open it.
 2. Tap **Edit** at the top.
 3. Change the title or text, add attachments with **+**, or remove one with its **×**.
-4. Tap the orange tick (or the **×** in the top left). You'll see "Story updated."
+4. Tap the tick at the top right (or the **×** in the top left). You'll see "Story updated."
 
 To change who can see the story or its tags, don't use **Edit**: tap **•••**, then **Edit Details…** (**Edit details** on Android). See [Change who can see a story](/how-to/change-who-can-see-a-story).
 

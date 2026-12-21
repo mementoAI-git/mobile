@@ -4,7 +4,7 @@ description: "What changed in Memento, in plain words, newest first."
 status: live
 platforms: [ios, android, web]
 plan: mixed
-last_verified: 2026-12-18
+last_verified: 2026-12-21
 ---
 
 Changes people can see, grouped by month, newest first. Dates are when the change was made. App changes reach people when the next App Store or Google Play update goes out, so they can arrive a little later.
@@ -12,6 +12,15 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 "App" means iPhone and Android. "Web" means app.mymemento.io.
 
 ## December 2026
+
+### 2026-12-21
+
+- **New icons at the bottom of the app.** Solid, neutral icons that move a little when you tap them: white in the dark looks, dark ink in the light ones. The side menu uses them too.
+- **Voice conversations look like recordings (app).** Every saved voice conversation now shows its waveform and length in **My Stories**, instead of looking like a written story.
+- **See yourself recording in chat (app).** Dictating a message shows a moving waveform, the time and a red stop button, all on one line.
+- **Reactions sit on the message (app).** They're now on the message's top corner, not underneath it.
+- **Discuss a story (app).** Open a story's **•••** menu and tap **Discuss in Chat** to talk about it with your Memento.
+- **Tidier cards (app).** Written stories show their title inside the card, the voice minutes cards are down to two lines, and the Pro plan card reads **memento. pro** with your renewal date.
 
 ### 2026-12-18
 

@@ -4,7 +4,7 @@ description: "Write, record and keep the stories of your life in My Stories."
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-18
+last_verified: 2026-12-21
 ---
 
 ## What it is
@@ -34,7 +34,7 @@ New stories are private: only you can see them until you decide otherwise.
 1. Open **My Stories** from the menu.
 2. Pick a filter at the top: **All**, **Bookmarked** or **Deleted**. The selected filter shows how many stories it holds.
 3. Tap the grid/list button beside the filters to switch between the grid and the list.
-   - The grid shows each story as a card: its photo, or a coloured card with your own words for text-only stories, and a waveform card for recordings.
+   - The grid shows each story as a card: its photo with the title below, a card with the title, your own words and the date for text-only stories, and a waveform card for recordings and voice conversations.
    - The list shows the title, the date, the length of any recording, and a small cover on the right.
 4. Pull down to refresh. Scroll to load more.
 
@@ -55,6 +55,7 @@ Every story has a **•••** button, on its card in My Stories and at the top
 | **Share** | **Share** | Sends a link to the story through your phone's share sheet. See [Sharing stories](/features/sharing). |
 | **Copy Link** | **Copy link** | Copies the story's link. |
 | **Add Bookmark** / **Remove Bookmark** | **Add bookmark** / **Remove bookmark** | Adds the story to, or removes it from, **Bookmarked**. |
+| **Discuss in Chat** | **Discuss in chat** | Opens Chat and sends the story to your Memento, so you can talk about it. |
 | **Edit Details…** | **Edit details** | Opens **Story details**: who can see the story, and its tags. |
 | **Delete Story** | **Delete story** | Deletes the story after you confirm. |
 

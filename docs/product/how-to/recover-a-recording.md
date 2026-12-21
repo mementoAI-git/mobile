@@ -4,7 +4,7 @@ description: "Get back a recording after Memento closed, crashed or couldn't sav
 status: live
 platforms: [ios, android]
 plan: free
-last_verified: 2026-12-02
+last_verified: 2026-12-21
 ---
 
 The app saves your voice as you speak, so a recording survives the app closing, a crash or a flat battery. You lose at most about the last minute. Here's how to get it back.
@@ -23,7 +23,7 @@ To throw it away instead, tap **×**.
 1. Open the story editor: in **My Stories**, tap **+** then **Write**.
 2. Above the toolbar you'll see "Memento closed while you were recording… Your recording is saved and ready to add."
 3. Tap **Retry adding recording**. The recording is added to the story.
-4. Tap the orange tick to save the story.
+4. Tap the tick at the top right to save the story.
 
 To throw it away instead, tap **Discard recording**.
 

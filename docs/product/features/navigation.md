@@ -4,12 +4,12 @@ description: "Find your way around Memento: the menu, the header buttons and you
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-02
+last_verified: 2026-12-21
 ---
 
 ## What it is
 
-Memento has five main places: **Overview** (home), **Chat**, **My Stories**, **Topics** and **Insights**. In the app you reach them from the menu; on the web they're in the sidebar. Every main page also has a header with quick buttons for search, your streak and your account.
+Memento has five main places: **Overview** (home), **Chat**, **My Stories**, **Topics** and **Insights**. In the app you reach the first four from the bar at the bottom of the screen, and all five from the menu; on the web they're in the sidebar. Every main page also has a header with quick buttons for search, your streak and your account.
 
 The app also has an **Account** page: a personal snapshot with your profile, quick actions, background music, your weekly streak and your Enrichment score.
 
@@ -18,6 +18,10 @@ The app also has an **Account** page: a personal snapshot with your profile, qui
 Memento keeps its screens few and calm so you spend your time on your stories, not on finding things. Knowing the five places, and that your profile picture leads to your Account page, is all you need.
 
 ## How to use it
+
+### The bar at the bottom (app)
+
+Tap **Overview**, **Chat**, **Stories** or **Topics** to go there. The page you're on has a solid icon. The round button beside the bar opens **Settings**. The bar hides while you're in a chat or reading a story.
 
 ### The menu (app)
 
@@ -63,7 +67,7 @@ The back arrow returns you to where you were, and the gear button opens Settings
 
 | | App (iOS and Android) | Web |
 |---|---|---|
-| Main navigation | Menu, opened from the top-left button or a swipe from the left edge | Sidebar, which you can collapse |
+| Main navigation | The bar at the bottom, and a menu opened from the top-left button or a swipe from the left edge | Sidebar, which you can collapse |
 | Places | Overview, Chat, My Stories, Topics, Insights | Overview, Chat, My Stories, Topics, Insights |
 | Extra links | **Search memories**, **Appearance**, **Settings** | **Invite friends**, **Feedback**, **Upgrade plan**, **Settings** |
 | Account | **Account** page (profile, quick actions, music, weekly streak, Enrichment score) | Account menu from your name: **Settings**, **Log out**, **Contact us**, **Follow Us**, **Join Community**, and Appearance |
@@ -82,7 +86,7 @@ Navigation and the Account page are the same on every plan.
 ## FAQ
 
 **Where's the tab bar?**
-There isn't one. Everything is in the menu (app) or sidebar (web).
+In the app, at the bottom of the main pages. It hides while you're in a chat or reading a story. The web uses a sidebar instead.
 
 **Where did "Explore" go?**
 It's called **Topics** now.

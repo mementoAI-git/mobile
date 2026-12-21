@@ -4,7 +4,7 @@ description: "Write a story, add photos, videos, recordings and files, and let i
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-18
+last_verified: 2026-12-21
 ---
 
 ## What it is
@@ -51,7 +51,7 @@ The first time, Memento asks to use your photos, camera or microphone. If you sa
 
 ### Finish and save
 
-- Tap the round orange tick to save and close. You'll see "Story saved." (or "Story updated." when you edit a story).
+- Tap the round tick at the top right to save and close. You'll see "Story saved." (or "Story updated." when you edit a story).
 - Tapping the **×** in the top left also saves and closes. There's no "discard" step.
 - On Android, the back button saves and closes too.
 - If you leave the app while writing, Memento saves the story in the background, so it's safe if your phone closes the app.
