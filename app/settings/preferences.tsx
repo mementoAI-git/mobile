@@ -19,6 +19,8 @@ export default function PreferencesSettingsScreen() {
   const setHaptics = useHapticsStore((state) => state.setEnabled);
   const boldCard = useReflectionCardStyleStore((state) => state.bold);
   const setBoldCard = useReflectionCardStyleStore((state) => state.setBold);
+  const heroPage = useReflectionCardStyleStore((state) => state.heroPage);
+  const setHeroPage = useReflectionCardStyleStore((state) => state.setHeroPage);
 
   const handleBack = useCallback(() => {
     Haptics.selectionAsync();
@@ -67,6 +69,21 @@ export default function PreferencesSettingsScreen() {
                   voiceLabel="Bold question card"
                   accessibilityLabel="Bold question card"
                   accessibilityHint="Switches the Topics reflection card between the current style and the bold one"
+                />
+              </View>
+              <View style={{ height: 1, marginLeft: 16, backgroundColor: colors.strokeWeaker }} />
+              {/* An experiment: option B for the reflection page, to compare with the current one. */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: 12 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={[TYPE.rowTitle, { color: colors.textStrong }]}>Big question on reflections</Text>
+                  <Text style={[TYPE.bodySmall, { color: colors.textWeak }]}>Show the question large at the top of a reflection, over its artwork.</Text>
+                </View>
+                <Switch
+                  value={heroPage}
+                  onValueChange={setHeroPage}
+                  voiceLabel="Big question on reflections"
+                  accessibilityLabel="Big question on reflections"
+                  accessibilityHint="Switches the reflection page between the current question card and the big one"
                 />
               </View>
             </View>

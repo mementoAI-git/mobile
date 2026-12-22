@@ -12,6 +12,7 @@ import { ContinueReflectingCard, REFLECTION_CARD_LINES } from '@/components/expl
 import { ReflectionDeck } from '@/components/explore/ReflectionDeck';
 import { SPOTLIGHT_CARD_HEIGHT, SpotlightBackground, SpotlightReflectionCard, type ReflectionCompose } from '@/components/explore/SpotlightReflectionCard';
 import { useReflectionCardStyleStore } from '@/store/reflection-card-style.store';
+import { questionArtworkSeed } from '@/features/explore/question-presentation';
 import type { GestureType } from 'react-native-gesture-handler';
 import { useDailyPrompts } from '@/hooks/queries/use-prompts';
 import { useReflectionShuffleUsage } from '@/hooks/queries/use-reflection-shuffle';
@@ -65,11 +66,10 @@ const DailyReflectionCard = React.memo(function DailyReflectionCard({ row, reply
 });
 
 /** Option B on Topics: the same reflection, opened the same way, on the bold card. */
-const SpotlightDailyReflectionCard = React.memo(function SpotlightDailyReflectionCard({ row, replyCount, avatars, onNext }: {
+const SpotlightDailyReflectionCard = React.memo(function SpotlightDailyReflectionCard({ row, replyCount, avatars }: {
   row: IDashboardPromptSlot;
   replyCount: number;
   avatars: ImageSourcePropType[];
-  onNext?: () => void;
 }) {
   const router = useRouter();
   const title = row.slot_kind === 'ai' ? row.ai_prompt_text : row.prompt.title;
@@ -83,12 +83,12 @@ const SpotlightDailyReflectionCard = React.memo(function SpotlightDailyReflectio
   return (
     <SpotlightReflectionCard
       title={title}
+      artworkSeed={questionArtworkSeed(reflectionRouteParams(row, categoryLabel).id, title)}
       categoryLabel={categoryLabel}
       answered={row.answered}
       replyCount={replyCount}
       avatars={avatars}
       onOpen={handleOpen}
-      onNext={onNext}
     />
   );
 });
@@ -193,7 +193,7 @@ export function DailyPromptSection({ compact = false, deck = false, deckGestureR
             key,
             label: props.row.slot_kind === 'ai' ? props.row.ai_prompt_text : props.row.prompt.title,
             content: bold
-              ? ({ next }) => <SpotlightDailyReflectionCard {...props} onNext={cards.length > 1 ? next : undefined} />
+              ? <SpotlightDailyReflectionCard {...props} />
               : <DailyReflectionCard {...props} compact={false} fill />,
           }))}
         />

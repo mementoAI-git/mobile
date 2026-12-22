@@ -9,8 +9,15 @@ export type ExploreQuestionStatus = 'unanswered' | 'answered' | 'skipped' | 'not
  * Same artwork seed and service as web. Always PNG: the native image view only
  * paints the disco SVG's background, leaving a flat coloured square.
  */
-export function getQuestionIdenticonUrl(seed: string): string {
-  return `https://api.dicebear.com/10.x/disco/png?seed=${encodeURIComponent(seed)}`;
+/** The identicon seed for a reflection: its question id, or the text for a personal one (routed as `new`). */
+export function questionArtworkSeed(questionId: string | undefined, title: string): string {
+  return questionId && questionId !== 'new' ? questionId : title;
+}
+
+/** `size` in pixels, for artwork shown large (the reflection page's option B). */
+export function getQuestionIdenticonUrl(seed: string, size?: number): string {
+  const url = `https://api.dicebear.com/10.x/disco/png?seed=${encodeURIComponent(seed)}`;
+  return size ? `${url}&size=${size}` : url;
 }
 
 export function getQuestionSourceLabel(source?: ExploreQuestionSource): string {

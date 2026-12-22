@@ -15,13 +15,7 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { nextDeckIndex } from '@/features/prompts/reflection-deck';
 
-/** `next` moves to the following reflection, back to the first after the last. */
-export type ReflectionDeckControls = { next: () => void };
-export type ReflectionDeckItem = {
-  key: string;
-  label: string;
-  content: ReactNode | ((controls: ReflectionDeckControls) => ReactNode);
-};
+export type ReflectionDeckItem = { key: string; label: string; content: ReactNode };
 
 /** Movement before the card decides between a sideways swipe and letting the page scroll. */
 const DECIDE_DISTANCE = 10;
@@ -124,12 +118,6 @@ export function ReflectionDeck({ items, height, gestureRef, onActiveChange, card
     report(index);
   }, [position, report, settle]);
 
-  const next = useCallback(() => {
-    if (count < 2) return;
-    goTo((active + 1) % count);
-  }, [active, count, goTo]);
-  const controls = useMemo(() => ({ next }), [next]);
-
   const onLayout = useCallback((event: LayoutChangeEvent) => {
     width.value = Math.max(1, event.nativeEvent.layout.width);
   }, [width]);
@@ -176,7 +164,7 @@ export function ReflectionDeck({ items, height, gestureRef, onActiveChange, card
           {count === 0 && placeholder}
           {items.map((item, index) => (
             <Slide key={item.key} index={index} active={index === active} position={position} width={width}>
-              {typeof item.content === 'function' ? item.content(controls) : item.content}
+              {item.content}
             </Slide>
           ))}
         </View>

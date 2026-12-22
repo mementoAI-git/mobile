@@ -37,6 +37,7 @@ import { ThinkingOrb } from '@/components/effects/thinking-orb/ThinkingOrb';
 import { ChatInput, type ChatSendPayload } from '@/components/chat/ChatInput';
 import { DeepDiveBanner } from '@/components/chat/DeepDiveBanner';
 import { PromptReflectionHeader } from '@/components/chat/PromptReflectionHeader';
+import { useReflectionCardStyleStore } from '@/store/reflection-card-style.store';
 import { ChatSkeleton } from '@/components/ui';
 import { type ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
@@ -586,6 +587,8 @@ export default function ChatScreen() {
     );
   }, [isActuallyStreaming, streamingText, replyStatus]);
 
+  // Settings › Preferences: option B shows the question large over its artwork at the top.
+  const heroPage = useReflectionCardStyleStore((state) => state.heroPage);
   const promptHeaderComponent = React.useMemo(() => {
     const displayTitle = promptTitle || promptMemory?.title || '';
     const showPrompt = isPromptType && Boolean(displayTitle);
@@ -606,11 +609,14 @@ export default function ChatScreen() {
             memoryId={promptMemory?._id}
             bookmarked={Boolean(promptMemory?.bookmarked)}
             category={promptLabel || promptMemory?.category}
+            // Reflections never show the deep-dive banner, so the list starts 8pt plus the
+            // header's height down, and 16pt in from each side.
+            hero={heroPage && !isFetchingOlderMessages ? { top: 8 + headerHeight, side: 16 } : undefined}
           />
         ) : null}
       </>
     );
-  }, [isFetchingOlderMessages, isPromptType, promptTitle, promptMemory?.title, promptMemory?.category, promptMemory?._id, promptMemory?.bookmarked, promptLabel, promptId]);
+  }, [isFetchingOlderMessages, isPromptType, promptTitle, promptMemory?.title, promptMemory?.category, promptMemory?._id, promptMemory?.bookmarked, promptLabel, promptId, heroPage, headerHeight]);
 
   // The message list runs under the transparent header, so bubbles scroll beneath it.
   // A deep dive banner sits between them instead, and the list starts below it.

@@ -9,13 +9,18 @@ interface ReflectionCardStyleState {
    */
   bold: boolean;
   setBold: (bold: boolean) => void;
+  /** Option B for the reflection page: the question large over its artwork at the top. Off by default. */
+  heroPage: boolean;
+  setHeroPage: (heroPage: boolean) => void;
 }
 
 export const useReflectionCardStyleStore = create<ReflectionCardStyleState>()(persist((set) => ({
   bold: false,
   setBold: (bold) => set({ bold }),
+  heroPage: false,
+  setHeroPage: (heroPage) => set({ heroPage }),
 }), {
   name: 'memento.reflection-card-style',
   storage: createJSONStorage(() => AsyncStorage),
-  partialize: (state) => ({ bold: state.bold }),
+  partialize: (state) => ({ bold: state.bold, heroPage: state.heroPage }),
 }));
