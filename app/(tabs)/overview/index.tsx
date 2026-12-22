@@ -44,7 +44,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { OverviewCaptureCard } from '@/components/overview/OverviewCaptureCard';
 import { EnrichmentSummaryCard } from '@/components/overview/EnrichmentSummaryCard';
-import { StreakCard } from '@/components/overview/StreakCard';
+import { StreakPill } from '@/components/overview/StreakCard';
 import { deriveStreakWeek } from '@/features/account/account-overview';
 import { CalendarCard } from '@/components/overview/CalendarCard';
 import { useVoiceScroll } from '@/features/voice-control/hooks';
@@ -346,7 +346,8 @@ export default function OverviewScreen() {
               {/* Greeting style A (sun/moon + serif line); style B is the two-line greeting. */}
               <View className="gap-6">
                 <OverviewGreeting name={displayName} variant={GREETING_STYLE} />
-                <StreakCard streak={streakCount} days={streakDays} onPress={openStreakSheet} />
+                {/* The streak as a pill; the seven-day strip lives in the Account page's streak card. */}
+                <StreakPill streak={streakCount} days={streakDays} onPress={openStreakSheet} />
                 <Animated.View entering={FadeInDown.delay(100)}>
                   <OverviewCaptureCard key={user?._id ?? 'guest'} userId={user?._id} onAddStory={handleAddStory} placeholder={GREETING_CAPTURE_PLACEHOLDER[GREETING_STYLE]} />
                 </Animated.View>

@@ -21,9 +21,11 @@ test('a streak that started last week still shows in full on a Monday', () => {
   expect(days[6].isToday).toBe(true);
 });
 
-test('Overview shows the streak under the greeting, not a count in the header', () => {
+test('Overview shows the streak as a pill under the greeting, not a count in the header', () => {
   const screen = readFileSync('app/(tabs)/overview/index.tsx', 'utf8');
   expect(screen).toContain('showStreak={false}');
-  expect(screen.indexOf('<StreakCard')).toBeGreaterThan(screen.indexOf('<OverviewGreeting'));
-  expect(screen.indexOf('<StreakCard')).toBeLessThan(screen.indexOf('<OverviewCaptureCard'));
+  expect(screen.indexOf('<StreakPill')).toBeGreaterThan(screen.indexOf('<OverviewGreeting'));
+  expect(screen.indexOf('<StreakPill')).toBeLessThan(screen.indexOf('<OverviewCaptureCard'));
+  // The seven-day strip moved into the Account page's streak card.
+  expect(readFileSync('src/components/account/WeeklyProgressCard.tsx', 'utf8')).toContain('<StreakDays days={weekDays} />');
 });

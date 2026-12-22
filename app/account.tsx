@@ -73,7 +73,8 @@ export default function AccountOverviewScreen() {
   const score = clampEnrichmentScore(stats?.enrichment_score);
   const streakCount = Number(profile?.streak) || Number(stats?.streak_count) || 0;
   const lastActive = profile?.last_task_date;
-  const weekDays = useMemo(() => deriveStreakWeek(new Date(), streakCount, lastActive), [streakCount, lastActive]);
+  // The seven days ending today, like Overview had, so a streak never looks cut off on a Monday.
+  const weekDays = useMemo(() => deriveStreakWeek(new Date(), streakCount, lastActive, 'last-seven'), [streakCount, lastActive]);
   const isLoading = profileLoading || statsLoading;
   const hasError = profileError || statsError;
 

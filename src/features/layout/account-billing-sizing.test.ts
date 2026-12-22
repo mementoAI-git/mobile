@@ -27,10 +27,11 @@ describe('account, overview, and billing sizing', () => {
     expect(captureSource).not.toContain('<TouchableOpacity');
   });
 
-  test('WeeklyProgressCard divides days using flex: 1 across available width', () => {
+  test('WeeklyProgressCard spreads the shared seven-day strip across its width', () => {
     const weeklySource = readFileSync('src/components/account/WeeklyProgressCard.tsx', 'utf8');
 
-    expect(weeklySource).toContain('flex: 1');
+    expect(weeklySource).toContain('<StreakDays days={weekDays} />');
+    expect(readFileSync('src/components/overview/StreakCard.tsx', 'utf8')).toContain("justifyContent: 'space-between'");
     expect(weeklySource).toContain("from '@/constants/responsive'");
   });
 

@@ -4,7 +4,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import Check from 'lucide-react-native/icons/check';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { ZapIconWarm } from '@/components/ui/icons/CapsuleStatIcons';
-import { iconSize, responsiveSpace } from '@/constants/responsive';
+import { iconSize } from '@/constants/responsive';
 import { LIGHT_SKY_COLORS } from '@/constants/appearance';
 import type { ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
@@ -15,59 +15,65 @@ import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 /** Active rings: strong ink is too heavy on the blue Light Sky page, so there the dark tick alone marks the day. */
 const activeRing = (colors: ThemeColors) => (colors === LIGHT_SKY_COLORS ? colors.strokeWeak : colors.textStrong);
 
-/** The streak on Overview, under the greeting: the count, then the last seven days, today last. Opens the streak sheet. */
-export const StreakCard = React.memo(function StreakCard({ streak, days, onPress }: {
+/**
+ * The last seven days, today last: active days ticked, the rest showing their date,
+ * today ringed in the brand colour. Lives inside the Account page's streak card.
+ */
+export const StreakDays = React.memo(function StreakDays({ days }: { days: AccountWeekDay[] }) {
+  const colors = useThemeColors();
+  const styles = useThemeStyles(createStyles);
+  return (
+    <View style={styles.days}>
+      {days.map((day) => (
+        <View key={day.key} style={styles.day} accessible accessibilityLabel={`${day.fullDate ?? day.date}: ${day.isCompleted ? 'active' : 'no activity'}`}>
+          <Text numberOfLines={1} maxFontSizeMultiplier={1.1} style={[styles.label, day.isToday && styles.labelToday]}>{day.label}</Text>
+          {/* Active days are ticked in a strong outline, the rest keep their date in a faint ring; today's ring is the brand colour. */}
+          <View style={[styles.ring, day.isCompleted && styles.ringActive, day.isToday && styles.ringToday]}>
+            {day.isCompleted
+              ? <Check size={15} color={colors.textStrong} strokeWidth={2.5} />
+              : <Text maxFontSizeMultiplier={1.1} style={[styles.date, day.isToday && styles.labelToday]}>{day.date}</Text>}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+});
+
+/** The streak on Overview: one small pill under the greeting. Opens the streak sheet. */
+export const StreakPill = React.memo(function StreakPill({ streak, days, onPress }: {
   streak: number;
   days: AccountWeekDay[];
   onPress: () => void;
 }) {
-  const colors = useThemeColors();
   const styles = useThemeStyles(createStyles);
   const copy = streakCardCopy(streak, days);
-
   return (
-    <Animated.View entering={FadeInDown.delay(60).duration(500)}>
+    <Animated.View entering={FadeInDown.delay(60).duration(500)} style={styles.pillRow}>
       <TouchableOpacity
         onPress={onPress}
-        activeOpacity={0.85}
+        activeOpacity={0.8}
         accessibilityRole="button"
         accessibilityLabel={copy.accessibilityLabel}
         accessibilityHint="Opens your streak"
-        style={styles.card}
+        hitSlop={6}
+        style={styles.pill}
       >
-        <View style={styles.top}>
-          <Text numberOfLines={1} style={styles.lead}>{copy.lead}</Text>
-          <View style={styles.count}>
-            <ZapIconWarm size={iconSize(16)} />
-            <Text numberOfLines={1} style={styles.countText}>{copy.count}</Text>
-          </View>
-        </View>
-        <View style={styles.days}>
-          {days.map((day) => (
-            <View key={day.key} style={styles.day}>
-              <Text numberOfLines={1} maxFontSizeMultiplier={1.1} style={[styles.label, day.isToday && styles.labelToday]}>{day.label}</Text>
-              {/* Active days are ticked in a strong outline, the rest keep their date in a faint ring; today's ring is the brand colour. */}
-              <View style={[styles.ring, day.isCompleted && styles.ringActive, day.isToday && styles.ringToday]}>
-                {day.isCompleted
-                  ? <Check size={15} color={colors.textStrong} strokeWidth={2.5} />
-                  : <Text maxFontSizeMultiplier={1.1} style={[styles.date, day.isToday && styles.labelToday]}>{day.date}</Text>}
-              </View>
-            </View>
-          ))}
-        </View>
+        <ZapIconWarm size={iconSize(14)} />
+        <Text numberOfLines={1} style={styles.pillText}>{copy.count}</Text>
       </TouchableOpacity>
     </Animated.View>
   );
 });
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  // No box: it reads as part of the greeting, and the capture card below is the first card on the page.
-  // A small inset: round shapes flush with the page edge look wider than the cards around them.
-  card: { gap: 12, paddingHorizontal: responsiveSpace(8) },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  lead: { ...TYPE.bodySmall, flexShrink: 1, color: colors.textStrong },
-  count: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 },
-  countText: { ...TYPE.label, color: colors.textStrong, fontVariant: ['tabular-nums'] },
+  // Sized to its words, sitting left under the greeting.
+  pillRow: { flexDirection: 'row' },
+  pill: {
+    flexDirection: 'row', alignItems: 'center', gap: 5,
+    paddingLeft: 10, paddingRight: 12, paddingVertical: 6,
+    borderRadius: 999, backgroundColor: colors.fillWeak,
+  },
+  pillText: { ...TYPE.label, color: colors.textStrong, fontVariant: ['tabular-nums'] },
   // Columns are as wide as their ring, so the first and last line up with the text above.
   days: { flexDirection: 'row', justifyContent: 'space-between' },
   day: { width: 30, alignItems: 'center', gap: 6 },
