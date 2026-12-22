@@ -4,7 +4,7 @@ description: "What changed in Memento, in plain words, newest first."
 status: live
 platforms: [ios, android, web]
 plan: mixed
-last_verified: 2026-12-21
+last_verified: 2026-12-22
 ---
 
 Changes people can see, grouped by month, newest first. Dates are when the change was made. App changes reach people when the next App Store or Google Play update goes out, so they can arrive a little later.
@@ -12,6 +12,10 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 "App" means iPhone and Android. "Web" means app.mymemento.io.
 
 ## December 2026
+
+### 2026-12-22
+
+- **Cleaner conversation transcripts.** A recorded voice conversation's transcript no longer breaks into scraps. Stray commas and dots are gone, and a sentence that Memento's "Mhm" cut in two reads as one again.
 
 ### 2026-12-21
 

@@ -9,6 +9,7 @@ import {
   hasSpeakers,
   isVoiceRecording,
   mergeTranscriptTurns,
+  tidyConversationSegments,
   parseFileTranscription,
   resolveTimelineDuration,
   speakerLabel,
@@ -250,5 +251,46 @@ describe('transparentColor', () => {
     expect(transparentColor('#fff')).toBe('rgba(255,255,255,0)');
     expect(transparentColor('rgba(23, 11, 0, 0.9)')).toBe('rgba(23,11,0,0)');
     expect(transparentColor('hotpink')).toBe('transparent');
+  });
+});
+
+describe('tidyConversationSegments', () => {
+  const seg = (start: number, speaker: 'user' | 'ai', text: string) => ({ start, end: start + 1, speaker, text });
+
+  test('drops scraps and rejoins a sentence cut by a backchannel', () => {
+    const tidy = tidyConversationSegments([
+      seg(90, 'user', 'I was the one who'),
+      seg(96, 'user', ', but'),
+      seg(96, 'ai', '.'),
+      seg(97, 'user', 'you know, whenever I was called upon, I always stood up there and did what I needed to'),
+      seg(102, 'ai', 'Mhm'),
+      seg(102.5, 'user', 'do'),
+      seg(102.8, 'ai', '. Yeah, I think that says a lot about you.'),
+    ]);
+    expect(tidy.map((s) => [s.speaker, s.text])).toEqual([
+      ['user', 'I was the one who but you know, whenever I was called upon, I always stood up there and did what I needed to do'],
+      ['ai', 'Yeah, I think that says a lot about you.'],
+    ]);
+    expect(tidy[0].start).toBe(90);
+    expect(tidy[0].end).toBe(103.5);
+  });
+
+  test('keeps a backchannel that follows a finished sentence', () => {
+    const tidy = tidyConversationSegments([
+      seg(0, 'user', 'I went home.'),
+      seg(2, 'ai', 'Mhm.'),
+      seg(3, 'user', 'It was lovely.'),
+    ]);
+    expect(tidy.map((s) => s.text)).toEqual(['I went home.', 'Mhm.', 'It was lovely.']);
+  });
+
+  test("drops Memento's own trailing backchannel", () => {
+    const tidy = tidyConversationSegments([seg(0, 'ai', 'Take a break from the year.'), seg(4, 'ai', 'Mhm.')]);
+    expect(tidy.map((s) => s.text)).toEqual(['Take a break from the year.']);
+  });
+
+  test('leaves voice notes without speakers alone', () => {
+    const notes = [{ start: 0, end: 1, text: ', and' }, { start: 1, end: 2, text: 'then' }];
+    expect(tidyConversationSegments(notes)).toEqual(notes);
   });
 });

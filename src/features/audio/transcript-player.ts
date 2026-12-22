@@ -96,6 +96,51 @@ export function findActiveIndex(items: readonly { start: number }[], time: numbe
   return lo;
 }
 
+/** Memento's listening noises ("Mhm", "Yeah.") said while the person is mid-sentence. */
+const BACKCHANNEL = /^(m+-?h?m+|h?m+|uh-?huh|yeah|yes|yep|right|okay|ok|sure|i see|got it|ah|oh)[.!…]*$/i;
+/** Speech recognition sometimes opens a fragment with the previous one's punctuation (", but"). */
+const LEADING_PUNCTUATION = /^[\s.,;:!?…\-–—]+/;
+const HAS_WORDS = /[\p{L}\p{N}]/u;
+const FINISHED = /[.!?…]["')\]]*$/;
+
+function joinSegments(a: TranscriptSegment, b: TranscriptSegment): TranscriptSegment {
+  return { ...a, end: Math.max(a.end, b.end), text: `${a.text} ${b.text}` };
+}
+
+/**
+ * Cleans up a recorded conversation's live transcript, which arrives in
+ * scraps: punctuation-only pieces, fragments that open with the previous
+ * one's comma, and a person's sentence cut in two by Memento's "Mhm". Drops
+ * the scraps, removes a backchannel that lands inside an unfinished sentence
+ * or trails Memento's own finished reply, and joins whatever then sits next to the same speaker. Segments without
+ * speakers (voice notes) are returned unchanged.
+ */
+export function tidyConversationSegments(segments: readonly TranscriptSegment[]): TranscriptSegment[] {
+  if (!hasSpeakers(segments)) return segments.slice();
+  const cleaned = segments.flatMap((segment) => {
+    const text = segment.text.replace(LEADING_PUNCTUATION, '').trim();
+    return HAS_WORDS.test(text) ? [{ ...segment, text }] : [];
+  });
+  const result: TranscriptSegment[] = [];
+  cleaned.forEach((segment, index) => {
+    const before = result[result.length - 1];
+    const after = cleaned[index + 1];
+    const interruptsSentence =
+      segment.speaker === 'ai' &&
+      BACKCHANNEL.test(segment.text) &&
+      before?.speaker === 'user' &&
+      after?.speaker === 'user' &&
+      !FINISHED.test(before.text);
+    if (interruptsSentence) return;
+    if (before && before.speaker === segment.speaker) {
+      // Memento's own "Mhm" after it has finished speaking adds nothing to its turn.
+      if (segment.speaker === 'ai' && BACKCHANNEL.test(segment.text) && FINISHED.test(before.text)) return;
+      result[result.length - 1] = joinSegments(before, segment);
+    } else result.push(segment);
+  });
+  return result;
+}
+
 /**
  * Groups consecutive segments of the same speaker into one turn. Single-speaker
  * voice notes (no speaker) keep each segment as its own turn so the highlight
