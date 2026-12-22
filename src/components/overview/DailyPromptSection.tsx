@@ -64,7 +64,7 @@ const DailyReflectionCard = React.memo(function DailyReflectionCard({ row, reply
 
 /**
  * Overview shows a row of cards that scrolls sideways.
- * `deck` (Topics) shows one fixed card whose content changes when you swipe up or sideways,
+ * `deck` (Topics) shows one fixed card whose content changes when you swipe sideways,
  * with dots below; pass `deckGestureRef` to the page's scroll view `waitFor` so the two don't fight.
  * `compact` gives the shorter row cards.
  */

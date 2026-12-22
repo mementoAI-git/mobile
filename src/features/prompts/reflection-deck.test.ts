@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { nextDeckIndex } from './reflection-deck';
 
 describe('nextDeckIndex', () => {
-  test('a swipe up or left past a fifth of the card moves to the next reflection', () => {
+  test('a swipe left past a fifth of the card moves to the next reflection', () => {
     expect(nextDeckIndex(0, -60, 0, 240, 3)).toBe(1);
   });
-  test('a swipe down or right goes back', () => {
+  test('a swipe right goes back', () => {
     expect(nextDeckIndex(2, 60, 0, 240, 3)).toBe(1);
   });
   test('a short, slow drag springs back', () => {

@@ -61,7 +61,7 @@ export default function ExploreScreen() {
 
   // Lets voice scroll this screen ("scroll down", "go to the top").
   const voiceScrollRef = useVoiceScroll<FlatList<any>>();
-  // The reflection card takes up-and-down swipes until its last reflection; the page waits for it.
+  // The page waits the few points it takes the reflection card to tell a sideways swipe from a scroll.
   const deckGestureRef = useRef<GestureType | undefined>(undefined);
   const renderScrollComponent = useCallback(
     (props: React.ComponentProps<typeof GestureScrollView>) => <GestureScrollView {...props} waitFor={deckGestureRef} />,

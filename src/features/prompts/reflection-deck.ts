@@ -5,7 +5,7 @@ const FLICK_MIN_DISTANCE = 16;
 
 /**
  * Where the Topics reflection card settles after a swipe. `moved` and `velocity`
- * are along the swipe's axis: negative is up or left, toward the next reflection.
+ * are sideways: negative is left, toward the next reflection.
  */
 export function nextDeckIndex(from: number, moved: number, velocity: number, span: number, count: number): number {
   'worklet';

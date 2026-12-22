@@ -17,25 +17,22 @@ import { nextDeckIndex } from '@/features/prompts/reflection-deck';
 
 export type ReflectionDeckItem = { key: string; label: string; content: ReactNode };
 
-/** Movement before the card decides between changing reflection and letting the page scroll. */
+/** Movement before the card decides between a sideways swipe and letting the page scroll. */
 const DECIDE_DISTANCE = 10;
 const SETTLE = { duration: 420, easing: Easing.out(Easing.cubic) };
 
-const Slide = React.memo(function Slide({ index, active, position, axis, size, children }: {
+const Slide = React.memo(function Slide({ index, active, position, width, children }: {
   index: number;
   active: boolean;
   position: SharedValue<number>;
-  axis: SharedValue<number>;
-  size: SharedValue<{ width: number; height: number }>;
+  width: SharedValue<number>;
   children: ReactNode;
 }) {
   const style = useAnimatedStyle(() => {
     const distance = index - position.value;
-    const span = axis.value === 0 ? size.value.width : size.value.height;
-    const shift = distance * span;
     return {
       opacity: interpolate(Math.abs(distance), [0, 1], [1, 0], 'clamp'),
-      transform: axis.value === 0 ? [{ translateX: shift }] : [{ translateY: shift }],
+      transform: [{ translateX: distance * width.value }],
     };
   });
   return (
@@ -76,9 +73,9 @@ const Dot = React.memo(function Dot({ index, count, position, onPress, color }: 
 });
 
 /**
- * One fixed card whose content changes: swipe up or sideways for the next
- * reflection, down or back for the previous one. Dots below show where you are.
- * A swipe up on the last reflection (or down on the first) scrolls the page,
+ * One fixed card whose content changes: swipe left for the next reflection,
+ * right for the previous one. Dots below show where you are and jump on tap.
+ * Up and down swipes on the card scroll the page,
  * which needs the page's scroll view to `waitFor` this card's `gestureRef`.
  */
 export function ReflectionDeck({ items, height, gestureRef, onActiveChange, cardClassName, placeholder }: {
@@ -95,8 +92,7 @@ export function ReflectionDeck({ items, height, gestureRef, onActiveChange, card
   const count = items.length;
   const [active, setActive] = useState(0);
   const position = useSharedValue(0);
-  const axis = useSharedValue(0); // 0 sideways, 1 up and down
-  const size = useSharedValue({ width: 1, height });
+  const width = useSharedValue(1);
   const start = useSharedValue({ x: 0, y: 0, from: 0 });
   const total = useSharedValue(count);
   const settle = reducedMotion ? { duration: 0 } : SETTLE;
@@ -116,15 +112,13 @@ export function ReflectionDeck({ items, height, gestureRef, onActiveChange, card
   }, [itemKeys, position, report]);
 
   const goTo = useCallback((index: number) => {
-    axis.value = 0;
     position.value = withTiming(index, settle);
     report(index);
-  }, [axis, position, report, settle]);
+  }, [position, report, settle]);
 
   const onLayout = useCallback((event: LayoutChangeEvent) => {
-    const { width, height: measured } = event.nativeEvent.layout;
-    size.value = { width, height: measured };
-  }, [size]);
+    width.value = Math.max(1, event.nativeEvent.layout.width);
+  }, [width]);
 
   const pan = useMemo(() => {
     const gesture = Gesture.Pan()
@@ -140,40 +134,25 @@ export function ReflectionDeck({ items, height, gestureRef, onActiveChange, card
         const dx = touch.absoluteX - start.value.x;
         const dy = touch.absoluteY - start.value.y;
         if (Math.max(Math.abs(dx), Math.abs(dy)) < DECIDE_DISTANCE) return;
-        if (Math.abs(dx) > Math.abs(dy)) {
-          axis.value = 0;
-          manager.activate();
-          return;
-        }
-        // Up past the last reflection, or down past the first: the page scrolls instead.
-        const pastEnd = dy < 0 ? start.value.from >= total.value - 1 : start.value.from <= 0;
-        if (pastEnd) {
-          manager.fail();
-          return;
-        }
-        axis.value = 1;
-        manager.activate();
+        // Sideways changes reflection; up and down always scrolls the page.
+        if (Math.abs(dx) > Math.abs(dy)) manager.activate();
+        else manager.fail();
       })
       .onUpdate((event) => {
-        const span = axis.value === 0 ? size.value.width : size.value.height;
-        const moved = axis.value === 0 ? event.translationX : event.translationY;
-        let next = start.value.from - moved / Math.max(1, span);
+        let next = start.value.from - event.translationX / width.value;
         // Stretch a little past either end, then spring back.
         if (next < 0) next *= 0.25;
         if (next > total.value - 1) next = total.value - 1 + (next - (total.value - 1)) * 0.25;
         position.value = next;
       })
       .onEnd((event) => {
-        const span = axis.value === 0 ? size.value.width : size.value.height;
-        const moved = axis.value === 0 ? event.translationX : event.translationY;
-        const velocity = axis.value === 0 ? event.velocityX : event.velocityY;
-        const target = nextDeckIndex(start.value.from, moved, velocity, span, total.value);
+        const target = nextDeckIndex(start.value.from, event.translationX, event.velocityX, width.value, total.value);
         position.value = withTiming(target, settle);
         runOnJS(report)(target);
       });
     if (gestureRef) gesture.withRef(gestureRef as RefObject<GestureType>);
     return gesture;
-  }, [count, gestureRef, start, position, axis, size, total, settle, report]);
+  }, [count, gestureRef, start, position, width, total, settle, report]);
 
   return (
     <View className="gap-3">
@@ -181,7 +160,7 @@ export function ReflectionDeck({ items, height, gestureRef, onActiveChange, card
         <View onLayout={onLayout} style={{ height }} className={cardClassName}>
           {count === 0 && placeholder}
           {items.map((item, index) => (
-            <Slide key={item.key} index={index} active={index === active} position={position} axis={axis} size={size}>
+            <Slide key={item.key} index={index} active={index === active} position={position} width={width}>
               {item.content}
             </Slide>
           ))}
