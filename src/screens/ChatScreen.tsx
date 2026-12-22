@@ -199,8 +199,10 @@ export default function ChatScreen() {
     return () => runtimeDiagnostics.record('screen', 'unmount', { screen: 'chat' });
   }, []);
   // Route labels show immediately; the header resolves canonical metadata for direct links.
-  const { id: promptId, promptLabel, focusMessageId, focusAttachmentId, initialAudioUri, discussText, discussId } = useLocalSearchParams<{
+  const { id: promptId, promptLabel, focusMessageId, focusAttachmentId, initialAudioUri, discussText, discussId, compose } = useLocalSearchParams<{
     id?: string;
+    /** From the Topics reflection card's Say it / Write it: start dictating or typing. */
+    compose?: string;
     promptLabel?: string;
     focusMessageId?: string;
     focusAttachmentId?: string;
@@ -811,6 +813,7 @@ export default function ChatScreen() {
             parentOwnsBottomSafeArea
             voiceMode={showInlineVoice}
             initialAudioUri={initialAudioUri}
+            autoStart={compose === 'say' || compose === 'write' ? compose : undefined}
             onSend={handleSendPayload}
             onStop={showInlineVoice ? voiceCall.interrupt : stop}
             disabled={showInlineVoice && (!voiceCall.isConnected || voiceCall.isReconnecting || voiceCall.isEnding)}

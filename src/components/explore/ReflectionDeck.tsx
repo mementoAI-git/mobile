@@ -15,7 +15,13 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { nextDeckIndex } from '@/features/prompts/reflection-deck';
 
-export type ReflectionDeckItem = { key: string; label: string; content: ReactNode };
+/** `next` moves to the following reflection, back to the first after the last. */
+export type ReflectionDeckControls = { next: () => void };
+export type ReflectionDeckItem = {
+  key: string;
+  label: string;
+  content: ReactNode | ((controls: ReflectionDeckControls) => ReactNode);
+};
 
 /** Movement before the card decides between a sideways swipe and letting the page scroll. */
 const DECIDE_DISTANCE = 10;
@@ -78,8 +84,10 @@ const Dot = React.memo(function Dot({ index, count, position, onPress, color }: 
  * Up and down swipes on the card scroll the page,
  * which needs the page's scroll view to `waitFor` this card's `gestureRef`.
  */
-export function ReflectionDeck({ items, height, gestureRef, onActiveChange, cardClassName, placeholder }: {
+export function ReflectionDeck({ items, height, gestureRef, onActiveChange, cardClassName, placeholder, background }: {
   items: ReflectionDeckItem[];
+  /** Drawn behind the reflections and stays put while they change, e.g. a gradient fill. */
+  background?: ReactNode;
   /** Shown inside the card while there are no reflections yet; the card stays mounted for the page's `waitFor`. */
   placeholder?: ReactNode;
   height: number;
@@ -115,6 +123,12 @@ export function ReflectionDeck({ items, height, gestureRef, onActiveChange, card
     position.value = withTiming(index, settle);
     report(index);
   }, [position, report, settle]);
+
+  const next = useCallback(() => {
+    if (count < 2) return;
+    goTo((active + 1) % count);
+  }, [active, count, goTo]);
+  const controls = useMemo(() => ({ next }), [next]);
 
   const onLayout = useCallback((event: LayoutChangeEvent) => {
     width.value = Math.max(1, event.nativeEvent.layout.width);
@@ -158,10 +172,11 @@ export function ReflectionDeck({ items, height, gestureRef, onActiveChange, card
     <View className="gap-3">
       <GestureDetector gesture={pan}>
         <View onLayout={onLayout} style={{ height }} className={cardClassName}>
+          {background}
           {count === 0 && placeholder}
           {items.map((item, index) => (
             <Slide key={item.key} index={index} active={index === active} position={position} width={width}>
-              {item.content}
+              {typeof item.content === 'function' ? item.content(controls) : item.content}
             </Slide>
           ))}
         </View>

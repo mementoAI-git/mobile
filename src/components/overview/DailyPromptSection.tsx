@@ -10,6 +10,8 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { ContinueReflectingCard, REFLECTION_CARD_LINES } from '@/components/explore/ContinueReflectingCard';
 import { ReflectionDeck } from '@/components/explore/ReflectionDeck';
+import { SPOTLIGHT_CARD_HEIGHT, SpotlightBackground, SpotlightReflectionCard, type ReflectionCompose } from '@/components/explore/SpotlightReflectionCard';
+import { useReflectionCardStyleStore } from '@/store/reflection-card-style.store';
 import type { GestureType } from 'react-native-gesture-handler';
 import { useDailyPrompts } from '@/hooks/queries/use-prompts';
 import { useReflectionShuffleUsage } from '@/hooks/queries/use-reflection-shuffle';
@@ -58,6 +60,35 @@ const DailyReflectionCard = React.memo(function DailyReflectionCard({ row, reply
       onPress={handlePress}
       compact={compact}
       fill={fill}
+    />
+  );
+});
+
+/** Option B on Topics: the same reflection, opened the same way, on the bold card. */
+const SpotlightDailyReflectionCard = React.memo(function SpotlightDailyReflectionCard({ row, replyCount, avatars, onNext }: {
+  row: IDashboardPromptSlot;
+  replyCount: number;
+  avatars: ImageSourcePropType[];
+  onNext?: () => void;
+}) {
+  const router = useRouter();
+  const title = row.slot_kind === 'ai' ? row.ai_prompt_text : row.prompt.title;
+  const category = row.slot_kind === 'static' ? getCategoryMeta(row.prompt.category) : null;
+  const categoryLabel = category?.title || (row.slot_kind === 'ai' ? 'Just for you' : row.display_label) || 'Who I am';
+  // Say it opens the reflection with the microphone on, Write it with the keyboard up.
+  const handleOpen = useCallback((compose?: ReflectionCompose) => {
+    const params = reflectionRouteParams(row, categoryLabel);
+    router.push({ pathname: '/chat/[id]', params: compose ? { ...params, compose } : params });
+  }, [router, row, categoryLabel]);
+  return (
+    <SpotlightReflectionCard
+      title={title}
+      categoryLabel={categoryLabel}
+      answered={row.answered}
+      replyCount={replyCount}
+      avatars={avatars}
+      onOpen={handleOpen}
+      onNext={onNext}
     />
   );
 });
@@ -113,6 +144,8 @@ export function DailyPromptSection({ compact = false, deck = false, deckGestureR
   }, [prompts, usage?.used, avatarOrder]);
 
   const [deckIndex, setDeckIndex] = useState(0);
+  // Settings › Preferences: try option B, the bold question card, on Topics.
+  const bold = useReflectionCardStyleStore((state) => state.bold);
   const firstRow = cards[deck ? Math.min(deckIndex, cards.length - 1) : 0]?.row;
   const promptText = firstRow ? (firstRow.slot_kind === 'ai' ? firstRow.ai_prompt_text : firstRow.prompt.title) : '';
   // "Read me the prompt": Memento reads what the first card (or the Topics card) shows.
@@ -148,16 +181,20 @@ export function DailyPromptSection({ compact = false, deck = false, deckGestureR
         </Button>
       </View>
       {deck ? (
+        // One deck for both styles, so its swipe stays registered with the page's scroll.
         <ReflectionDeck
-          height={DECK_HEIGHT}
+          height={bold ? SPOTLIGHT_CARD_HEIGHT : DECK_HEIGHT}
           gestureRef={deckGestureRef}
           onActiveChange={setDeckIndex}
-          cardClassName="overflow-hidden rounded-[24px] border border-stroke-weak bg-fill-weaker"
-          placeholder={isLoading ? <Skeleton className="h-full w-full rounded-[24px]" /> : null}
+          cardClassName={bold ? 'overflow-hidden rounded-[28px]' : 'overflow-hidden rounded-[24px] border border-stroke-weak bg-fill-weaker'}
+          background={bold && !isLoading ? <SpotlightBackground /> : null}
+          placeholder={isLoading ? <Skeleton className={bold ? 'h-full w-full rounded-[28px]' : 'h-full w-full rounded-[24px]'} /> : null}
           items={isLoading ? [] : cards.map(({ key, ...props }) => ({
             key,
             label: props.row.slot_kind === 'ai' ? props.row.ai_prompt_text : props.row.prompt.title,
-            content: <DailyReflectionCard {...props} compact={false} fill />,
+            content: bold
+              ? ({ next }) => <SpotlightDailyReflectionCard {...props} onNext={cards.length > 1 ? next : undefined} />
+              : <DailyReflectionCard {...props} compact={false} fill />,
           }))}
         />
       ) : (
