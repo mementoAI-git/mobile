@@ -14,6 +14,8 @@ export const ONBOARDING_STEPS = [
   'about',
   'life_areas',
   'summary',
+  // Web only: its People step comes after the summary. Kept so both lists stay identical.
+  'people',
 ] as const;
 export type OnboardingStepName = (typeof ONBOARDING_STEPS)[number];
 

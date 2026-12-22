@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from 'bun:test';
 
-import { createOnboardingTracker, preferencesStep } from './onboarding-analytics';
+import { ONBOARDING_STEPS, createOnboardingTracker, preferencesStep } from './onboarding-analytics';
 
 function tracker() {
   const capture = mock((_event: string, _props?: Record<string, string | number>) => {});
@@ -46,6 +46,10 @@ describe('onboarding analytics', () => {
       t.skipped();
       t.completed({ lifeAreaCount: 0, joinReasonCount: 0 });
     }).not.toThrow();
+  });
+
+  test('uses the same steps and numbers as the web app', () => {
+    expect(ONBOARDING_STEPS).toEqual(['welcome', 'nickname', 'reasons', 'about', 'life_areas', 'summary', 'people']);
   });
 
   test('maps the three preference screens', () => {
