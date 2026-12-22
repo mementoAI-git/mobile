@@ -17,6 +17,7 @@ import * as Haptics from '@/lib/haptics';
 import { useReducedMotion } from 'react-native-reanimated';
 import { COLORS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
+import { ReflectionTopicBadge } from '@/components/explore/ContinueReflectingCard';
 import { usePromptDetails } from '@/hooks/queries/use-prompts';
 import { getExploreCategoryTitle, getQuestionIdenticonUrl } from '@/features/explore/question-presentation';
 
@@ -108,9 +109,10 @@ export function PromptReflectionHeader({ title, questionId, category, memoryId, 
     >
       {isExpanded ? (
         <View className="gap-5">
-          <View className="flex-row items-start justify-between gap-3">
-            <View className="self-start shrink rounded-lg bg-brand/5 px-2.5 py-1.5">
-              <Text className="text-brand" style={TYPE.label}>{formattedCategory}</Text>
+          <View className="flex-row items-center justify-between gap-3">
+            {/* The same topic badge as the reflection cards: the dot carries the colour. */}
+            <View className="shrink min-w-0 flex-row">
+              <ReflectionTopicBadge label={formattedCategory} />
             </View>
             {actions}
           </View>
