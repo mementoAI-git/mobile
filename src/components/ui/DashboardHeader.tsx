@@ -9,7 +9,7 @@ import { TouchableOpacity } from '@/components/ui/Touchable';
 import Animated from 'react-native-reanimated';
 import Menu from 'lucide-react-native/icons/menu';
 import Search from 'lucide-react-native/icons/search';
-import { Avatar } from './Avatar';
+import { AccountAvatar } from './AccountAvatar';
 import { useRouter } from 'expo-router';
 import { useUserStore, useUiStore } from '@/store';
 import { useProfile } from '@/hooks/queries/use-profile';
@@ -136,16 +136,7 @@ export function DashboardHeader({
             // 44px tap target around a 40px avatar circle.
             style={{ width: 44, height: 44, minHeight: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center' }}
           >
-            <View style={{ width: 40, height: 40, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.fillWeak }}>
-              <Avatar
-                uri={activeUser?.picture_url || activeUser?.picture}
-                userId={activeUser?._id}
-                seed={activeUser?.email}
-                name={activeUser?.fullname || activeUser?.first_name || activeUser?.email}
-                size="md"
-                className="h-full w-full rounded-full border-0"
-              />
-            </View>
+            <AccountAvatar size={40} />
           </TouchableOpacity>
         </View>
       </View>

@@ -377,13 +377,14 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
         includeFontPadding: false,
     },
 
-    // Brand only on today's number: a weak neutral fill, the date in brand.
+    // Brand only on today's number: a weak neutral fill, the date in brand. The fill and
+    // colour already mark it, so it stays the size of the other dates, just bolder.
     todayDay: {
         backgroundColor: COLORS.fillWeak,
     },
 
     todayDayNumber: {
-        ...TYPE.stat,
+        ...TYPE.bodyStrong,
         color: COLORS.brand,
     },
 
@@ -394,7 +395,7 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     },
 
     selectedDayNumber: {
-        ...TYPE.stat,
+        ...TYPE.bodyStrong,
         color: COLORS.textStrong,
     },
 
