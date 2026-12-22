@@ -136,7 +136,10 @@ export const COLORS = {
   fillWeak: 'rgba(23,11,0,0.04)',
   fillWeaker: 'rgba(23,11,0,0.02)',
   // Web --fill-chat-user: warm amber surface for the user's chat messages.
-  fillChatUser: 'rgba(224,148,67,0.14)',
+  // Web --fill-chat-user: a light blue tint on your messages.
+  fillChatUser: 'rgba(77,141,255,0.2)',
+  // Web chat replies sit on --fill-neutral-weak.
+  fillChatReply: 'rgba(23,11,0,0.04)',
   fillStrong: 'rgba(23,11,0,0.9)',
 
   // ── Onboarding (Groot) palette — full 13-token set matching web --onboarding-* vars ──

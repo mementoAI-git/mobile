@@ -7,6 +7,7 @@ import * as Haptics from '@/lib/haptics';
 import { TYPE } from '@/constants/typography';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { getPromptAccent } from '@/features/prompts/prompt-accent';
+import { ReflectionTopicBadge } from '@/components/explore/ContinueReflectingCard';
 
 const PADDING = 22;
 const QUESTION_LINES = 4;
@@ -22,8 +23,8 @@ export const SPOTLIGHT_CARD_HEIGHT = Math.ceil(PADDING * 2 + TOP_ROW + TOP_GAP +
 
 /**
  * The Overview reflection card. It keeps the quiet card fill so "What's on your mind"
- * stays the brightest thing on the page; the colour sits in the topic pill and the
- * question's accent word. Tapping opens the reflection; swiping sideways changes it.
+ * stays the brightest thing on the page; the colour sits in the topic badge's dot and
+ * the question's accent word. Tapping opens the reflection; swiping sideways changes it.
  */
 export const SpotlightReflectionCard = React.memo(function SpotlightReflectionCard({
   title, categoryLabel, answered, replyCount, avatars, onOpen,
@@ -50,9 +51,7 @@ export const SpotlightReflectionCard = React.memo(function SpotlightReflectionCa
       style={styles.card}
     >
       <View style={styles.top}>
-        <View style={[styles.topic, { backgroundColor: colors.brandTint }]}>
-          <Text numberOfLines={1} style={[TYPE.label, { color: colors.brand }]}>{categoryLabel}</Text>
-        </View>
+        <ReflectionTopicBadge label={categoryLabel} />
         {answered ? (
           <View style={styles.answered}>
             <Check size={14} color={colors.success} strokeWidth={2.5} />
@@ -86,7 +85,6 @@ export const SpotlightReflectionCard = React.memo(function SpotlightReflectionCa
 const styles = StyleSheet.create({
   card: { flex: 1, padding: PADDING },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, height: TOP_ROW },
-  topic: { flexShrink: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   replies: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 },
   faces: { flexDirection: 'row', paddingLeft: 8 },
   face: { width: 22, height: 22, borderRadius: 11, marginLeft: -8, borderWidth: 1 },

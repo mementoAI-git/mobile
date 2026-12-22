@@ -31,6 +31,25 @@ interface ContinueReflectingCardProps {
   fill?: boolean;
 }
 
+/**
+ * The topic on a reflection card, as on web: a quiet pill with a coloured dot,
+ * green for People I Love and amber for everything else.
+ */
+export function ReflectionTopicBadge({ label }: { label: string }) {
+  const COLORS = useThemeColors();
+  return (
+    <View className="flex-row items-center gap-1 rounded-full bg-fill-weak shrink min-w-0" style={{ paddingHorizontal: 7, paddingVertical: 2 }}>
+      <View
+        className="rounded-full"
+        style={{ width: 9, height: 9, backgroundColor: label.toLowerCase() === 'people i love' ? COLORS.success : COLORS.warning }}
+      />
+      <Text numberOfLines={1} className="text-text-strong shrink" style={TYPE.label}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
 /** Prompt lines that fit the fixed card height above the footer. */
 export const REFLECTION_CARD_LINES = 4;
 /** Prompt lines that fit the compact (Topics) card height. */
@@ -113,15 +132,7 @@ export const ContinueReflectingCard = React.memo(function ContinueReflectingCard
           </View>
         ) : (
           <View className="flex-row items-center justify-between gap-2">
-            <View className="flex-row items-center gap-1 rounded-full bg-fill-weak shrink min-w-0" style={{ paddingHorizontal: 7, paddingVertical: 2 }}>
-              <View
-                className="rounded-full"
-                style={{ width: 9, height: 9, backgroundColor: categoryLabel.toLowerCase() === 'people i love' ? COLORS.success : COLORS.warning }}
-              />
-              <Text numberOfLines={1} className="text-text-strong shrink" style={TYPE.label}>
-                {categoryLabel}
-              </Text>
-            </View>
+            <ReflectionTopicBadge label={categoryLabel} />
             {personal && !fill ? (
               <Text className="text-text-weak" style={TYPE.label}>For you</Text>
             ) : (

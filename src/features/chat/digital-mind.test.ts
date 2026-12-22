@@ -55,7 +55,7 @@ describe('friendly avatar geometry and chat surfaces', () => {
       Bun.file(new URL('../../components/sheets/DigitalMindSheet.tsx', import.meta.url)).text(),
     ]);
     expect(bubble).toContain('useThemeStyles(createStyles)');
-    expect(bubble).toContain('assistantSurface: { backgroundColor: COLORS.fillWeak, borderRadius: 14, padding: 10 }');
+    expect(bubble).toContain('assistantSurface: { backgroundColor: COLORS.fillChatReply, borderRadius: 14, padding: 10 }');
     // Your Memento shows your own photo, as on web: the sheet only names it.
     expect(sheet).toContain('<AccountAvatar size={128} />');
     expect(sheet).not.toContain('DIGITAL_MIND_SHAPES');

@@ -953,7 +953,7 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
-  assistantSurface: { backgroundColor: COLORS.fillWeak, borderRadius: 14, padding: 10 },
+  assistantSurface: { backgroundColor: COLORS.fillChatReply, borderRadius: 14, padding: 10 },
   messageText: {
     color: COLORS.textStrong,
     ...TYPE.body,
