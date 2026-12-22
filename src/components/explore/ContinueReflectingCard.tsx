@@ -24,6 +24,11 @@ interface ContinueReflectingCardProps {
   className?: string;
   /** Shorter card for the Topics page; Overview keeps the full web height. */
   compact?: boolean;
+  /**
+   * Fills the single fixed card on Topics, which draws the border and fill itself.
+   * With the full width, every card shows faces and "people replied", personal ones too.
+   */
+  fill?: boolean;
 }
 
 /** Prompt lines that fit the fixed card height above the footer. */
@@ -41,6 +46,7 @@ export const ContinueReflectingCard = React.memo(function ContinueReflectingCard
   onPress,
   className,
   compact = false,
+  fill = false,
 }: ContinueReflectingCardProps) {
   const COLORS = useThemeColors();
   const { width } = useWindowDimensions();
@@ -52,8 +58,9 @@ export const ContinueReflectingCard = React.memo(function ContinueReflectingCard
   const hasReplyCount = typeof replyCount === 'number' && Number.isSafeInteger(replyCount) && replyCount >= 0;
 
   const handlePressIn = useCallback(() => {
-    if (!disabled && !reducedMotion) scale.value = withSpring(0.97);
-  }, [disabled, reducedMotion, scale]);
+    // The Topics card stays put while its content changes, so it doesn't shrink on press.
+    if (!disabled && !reducedMotion && !fill) scale.value = withSpring(0.97);
+  }, [disabled, reducedMotion, fill, scale]);
   const handlePressOut = useCallback(() => {
     scale.value = withSpring(1);
   }, [scale]);
@@ -79,8 +86,13 @@ export const ContinueReflectingCard = React.memo(function ContinueReflectingCard
         // Height is 230px on Overview (sized for the 20px prompt) and 200px on Topics.
         // Fixed height so every card in the row matches; long prompts are truncated
         // (the full text is on the reflection page).
-        style={{ width: reflectionCardWidth(width), padding: 23 }}
-        className={cn(compact ? 'h-[200px] gap-4' : 'h-[230px] gap-6', 'justify-between overflow-hidden rounded-[24px] border border-stroke-weak bg-fill-weaker', className)}
+        style={fill ? { width: '100%', height: '100%', padding: 23 } : { width: reflectionCardWidth(width), padding: 23 }}
+        className={cn(
+          fill ? 'gap-4' : compact ? 'h-[200px] gap-4' : 'h-[230px] gap-6',
+          'justify-between overflow-hidden',
+          !fill && 'rounded-[24px] border border-stroke-weak bg-fill-weaker',
+          className,
+        )}
       >
         <Text className="text-text-strong" style={[TYPE.reflectionTitle, { flexShrink: 1 }]} numberOfLines={compact ? REFLECTION_CARD_COMPACT_LINES : REFLECTION_CARD_LINES} ellipsizeMode="tail">
           {accent ? (
@@ -110,7 +122,7 @@ export const ContinueReflectingCard = React.memo(function ContinueReflectingCard
                 {categoryLabel}
               </Text>
             </View>
-            {personal ? (
+            {personal && !fill ? (
               <Text className="text-text-weak" style={TYPE.label}>For you</Text>
             ) : (
               <View className="flex-row items-center gap-2 shrink-0">
@@ -125,7 +137,7 @@ export const ContinueReflectingCard = React.memo(function ContinueReflectingCard
                   ))}
                 </View>
                 {hasReplyCount && (
-                  <Text className="text-text-weak" style={TYPE.label}>{replyCount.toLocaleString('en-US')} people</Text>
+                  <Text className="text-text-weak" style={TYPE.label}>{replyCount.toLocaleString('en-US')} people{fill ? ' replied' : ''}</Text>
                 )}
               </View>
             )}

@@ -1,7 +1,8 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { View, FlatList, RefreshControl, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScrollView as GestureScrollView, type GestureType } from 'react-native-gesture-handler';
 import { CategoryCard } from '@/components/explore/CategoryCard';
 import { DailyPromptSection } from '@/components/overview/DailyPromptSection';
 import { DashboardHeader, ExploreSkeleton, EmptyState, Spinner } from '@/components/ui';
@@ -60,11 +61,17 @@ export default function ExploreScreen() {
 
   // Lets voice scroll this screen ("scroll down", "go to the top").
   const voiceScrollRef = useVoiceScroll<FlatList<any>>();
+  // The reflection card takes up-and-down swipes until its last reflection; the page waits for it.
+  const deckGestureRef = useRef<GestureType | undefined>(undefined);
+  const renderScrollComponent = useCallback(
+    (props: React.ComponentProps<typeof GestureScrollView>) => <GestureScrollView {...props} waitFor={deckGestureRef} />,
+    [],
+  );
   const listHeader = useMemo(
     () => (
       // The first category row's own 16px top padding is the gap under "Categories", like other section headings.
       <Animated.View entering={FadeInDown.duration(600)} className="pt-4">
-        <View className="mb-10"><DailyPromptSection compact /></View>
+        <View className="mb-10"><DailyPromptSection deck deckGestureRef={deckGestureRef} /></View>
 
         <Animated.Text className="text-text-strong" style={TYPE.sectionTitle}>
           Categories
@@ -114,6 +121,7 @@ export default function ExploreScreen() {
             windowSize={5}
             removeClippedSubviews
             ListHeaderComponent={listHeader}
+            renderScrollComponent={renderScrollComponent}
             contentContainerClassName="px-4 pb-24 flex-grow"
             showsVerticalScrollIndicator={false}
             renderItem={renderCategoryItem}
