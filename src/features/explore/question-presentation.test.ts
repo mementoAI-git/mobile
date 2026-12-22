@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { getQuestionIdenticonUrl, getQuestionSourceLabel, getExploreCategoryTitle, getQuestionFeedbackRequest } from './question-presentation';
+import { getQuestionIdenticonUrl, getQuestionSourceLabel, getExploreCategoryTitle, getQuestionFeedbackRequest, identiconBackgroundColour, readableInkOn } from './question-presentation';
 
 describe('Explore question presentation', () => {
   test('uses the same deterministic artwork URL as web, escaping the question ID', () => {
@@ -23,5 +23,18 @@ describe('Explore question presentation', () => {
   test('builds feedback requests and rejects missing question IDs', () => {
     expect(getQuestionFeedbackRequest('question/one', 'not-relevant')).toEqual({ url: '/prompts/question%2Fone/feedback', body: { status: 'not-relevant' } });
     expect(() => getQuestionFeedbackRequest('', 'not-relevant')).toThrow('Question ID is required');
+  });
+});
+
+describe('reflection page option B colour', () => {
+  test("reads the identicon's one background colour", () => {
+    const svg = '<svg><rect width="135" height="135" rx="0" ry="0"/><rect width="135" height="135" fill="#6F7B20"/><path fill="#D9D9D9"/></svg>';
+    expect(identiconBackgroundColour(svg)).toBe('#6f7b20');
+    expect(identiconBackgroundColour('<svg/>')).toBeNull();
+  });
+  test('picks readable text for the colour', () => {
+    expect(readableInkOn('#6f7b20')).toBe('#ffffff');
+    expect(readableInkOn('#1d3557')).toBe('#ffffff');
+    expect(readableInkOn('#f4d35e')).toBe('#170b00');
   });
 });

@@ -609,14 +609,12 @@ export default function ChatScreen() {
             memoryId={promptMemory?._id}
             bookmarked={Boolean(promptMemory?.bookmarked)}
             category={promptLabel || promptMemory?.category}
-            // Reflections never show the deep-dive banner, so the list starts 8pt plus the
-            // header's height down, and 16pt in from each side.
-            hero={heroPage && !isFetchingOlderMessages ? { top: 8 + headerHeight, side: 16 } : undefined}
+            hero={heroPage}
           />
         ) : null}
       </>
     );
-  }, [isFetchingOlderMessages, isPromptType, promptTitle, promptMemory?.title, promptMemory?.category, promptMemory?._id, promptMemory?.bookmarked, promptLabel, promptId, heroPage, headerHeight]);
+  }, [isFetchingOlderMessages, isPromptType, promptTitle, promptMemory?.title, promptMemory?.category, promptMemory?._id, promptMemory?.bookmarked, promptLabel, promptId, heroPage]);
 
   // The message list runs under the transparent header, so bubbles scroll beneath it.
   // A deep dive banner sits between them instead, and the list starts below it.

@@ -21,13 +21,16 @@ describe('explore polish', () => {
     expect(screen).not.toContain('size-2 rounded-full bg-brand');
   });
 
-  test('DiceBear art is requested as PNG everywhere', () => {
+  test('DiceBear art is shown as PNG everywhere', () => {
     for (const file of [
       'src/features/explore/question-presentation.ts',
       'src/features/account/avatar-source.ts',
     ]) {
-      expect(read(file)).not.toContain('/svg?');
+      // The SVG is only fetched as text for the identicon's colour (option B panel), never shown.
+      const shown = read(file).replace(/export function getQuestionIdenticonSvgUrl[\s\S]*?\n}\n/, '');
+      expect(shown).not.toContain('/svg?');
     }
+    expect(read('src/hooks/queries/use-question-artwork-colour.ts')).toContain('identiconBackgroundColour(await response.text())');
   });
 
   test('chat story links fall back to DiceBear art like web', () => {

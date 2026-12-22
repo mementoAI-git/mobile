@@ -1,8 +1,6 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useState, useCallback } from 'react';
-import { View, Text, Share, LayoutAnimation, Platform, UIManager, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import MaskedView from '@react-native-masked-view/masked-view';
+import { View, Text, Share, LayoutAnimation, Platform, UIManager } from 'react-native';
 import { Image } from 'expo-image';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { useQueryClient } from '@tanstack/react-query';
@@ -20,7 +18,8 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { COLORS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { usePromptDetails } from '@/hooks/queries/use-prompts';
-import { getExploreCategoryTitle, getQuestionIdenticonUrl, questionArtworkSeed } from '@/features/explore/question-presentation';
+import { getExploreCategoryTitle, getQuestionIdenticonUrl, questionArtworkSeed, readableInkOn } from '@/features/explore/question-presentation';
+import { useQuestionArtworkColour } from '@/hooks/queries/use-question-artwork-colour';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -34,16 +33,11 @@ interface PromptReflectionHeaderProps {
   memoryId?: string;
   bookmarked?: boolean;
   /**
-   * Option B (Settings › Preferences): the question large at the top of the page over its
-   * artwork, which fades into the page. `bleed` is how far the list is inset at the top and
-   * sides, so the artwork can reach the edges and run under the header.
+   * Option B (Settings › Preferences): the question large on a panel in its artwork's one
+   * colour, with the topic and actions above it.
    */
-  hero?: { top: number; side: number };
+  hero?: boolean;
 }
-
-/** Artwork height below the header in the hero; the question overlaps its faded lower part. */
-const HERO_ART = 230;
-const HERO_OVERLAP = 120;
 
 export function PromptReflectionHeader({ title, questionId, category, memoryId, bookmarked = false, hero }: PromptReflectionHeaderProps) {
   const COLORS = useThemeColors();
@@ -53,6 +47,8 @@ export function PromptReflectionHeader({ title, questionId, category, memoryId, 
   const bookmark = useBookmarkMemory();
   const { data: question } = usePromptDetails(questionId || '');
   const formattedCategory = getExploreCategoryTitle(question?.category || category);
+  // Option B's panel colour: the same colour as this question's identicon.
+  const { data: artworkColour } = useQuestionArtworkColour(hero ? questionArtworkSeed(questionId, title) : '');
   const handleToggle = useCallback(() => {
     Haptics.selectionAsync();
     if (!reducedMotion) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -114,32 +110,35 @@ export function PromptReflectionHeader({ title, questionId, category, memoryId, 
   );
 
   if (hero && isExpanded) {
-    const artHeight = hero.top + HERO_ART;
+    // Until the colour arrives, the usual card fill; the text then follows the colour.
+    const fill = artworkColour ?? COLORS.fillWeak;
+    const ink = artworkColour ? readableInkOn(artworkColour) : COLORS.textStrong;
+    const soft = artworkColour ? `${ink}26` : COLORS.fillWeak;
     return (
-      <View style={{ marginTop: -hero.top, marginHorizontal: -hero.side, marginBottom: 16 }} accessibilityLabel="Topic question">
-        <View style={{ height: artHeight }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {/* The artwork itself fades out toward the bottom, so it melts into any page
-              background (solid or sky) and the question below sits on the page. */}
-          <MaskedView
-            style={StyleSheet.absoluteFill}
-            maskElement={<LinearGradient colors={['#000', '#000', 'rgba(0,0,0,0.35)', 'rgba(0,0,0,0)']} locations={[0, 0.3, 0.68, 1]} style={StyleSheet.absoluteFill} />}
-          >
-            <Image
-              source={{ uri: getQuestionIdenticonUrl(questionArtworkSeed(questionId, title), 512) }}
-              style={StyleSheet.absoluteFill}
-              contentFit="cover"
-            />
-            {/* A soft shade at the top keeps the back and settings buttons readable on bright artwork. */}
-            <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0.35)', 'rgba(0,0,0,0)']} style={[StyleSheet.absoluteFill, { bottom: undefined, height: hero.top + 40 }]} />
-          </MaskedView>
-        </View>
-        <View style={{ marginTop: -HERO_OVERLAP, paddingHorizontal: hero.side + 4, gap: 12 }}>
-          <View className="self-start rounded-full bg-fill-weak px-3 py-1.5">
-            <Text className="text-brand" style={TYPE.label}>{formattedCategory}</Text>
+      <View style={{ backgroundColor: fill, borderRadius: 28, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 26, marginTop: 4, marginBottom: 16, gap: 18 }} accessibilityLabel="Topic question">
+        <View className="flex-row items-center justify-between gap-3">
+          <View className="shrink rounded-full px-3 py-1.5" style={{ backgroundColor: soft }}>
+            <Text numberOfLines={1} style={[TYPE.label, { color: ink }]}>{formattedCategory}</Text>
           </View>
-          <Text className="text-text-strong" style={[TYPE.reflectionHero, styles.heroText]}>{title}</Text>
-          <View className="-ml-3">{actions}</View>
+          <View className="flex-row items-center shrink-0 -mr-2">
+            <Button variant="ghost" size="md" iconOnly className="size-11 shrink-0" disabled={!memoryId} onPress={handleShare} accessibilityLabel="Share topic">
+              <Share2 size={18} color={ink} />
+            </Button>
+            <Button variant="ghost" size="md" iconOnly className="size-11 shrink-0" disabled={!memoryId || bookmark.isPending} loading={bookmark.isPending} onPress={handleBookmark} accessibilityLabel={bookmarked ? 'Remove topic bookmark' : 'Bookmark topic'}>
+              <Bookmark size={18} color={ink} fill={bookmarked ? ink : 'none'} />
+            </Button>
+            <TouchableOpacity
+              onPress={handleToggle}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: true }}
+              accessibilityLabel="Collapse topic card"
+              className="size-11 rounded-full items-center justify-center"
+            >
+              <ChevronUp size={18} color={ink} />
+            </TouchableOpacity>
+          </View>
         </View>
+        <Text style={[TYPE.reflectionHero, { color: ink }]}>{title}</Text>
       </View>
     );
   }
@@ -173,7 +172,3 @@ export function PromptReflectionHeader({ title, questionId, category, memoryId, 
   );
 }
 
-const styles = StyleSheet.create({
-  // A faint shadow so the question stays crisp where the artwork shows through.
-  heroText: { textShadowColor: 'rgba(0,0,0,0.25)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
-});
