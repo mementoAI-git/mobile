@@ -209,8 +209,6 @@ interface ChatInputProps {
    * is running): the call button is dimmed and says why when tapped.
    */
   callUnavailable?: boolean;
-  /** Opened from a reflection card's Say it (start dictating) or Write it (keyboard up). Applied once. */
-  autoStart?: 'say' | 'write';
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -260,7 +258,6 @@ export function ChatInput({
   initialAudioUri,
   onVoiceCall,
   callUnavailable = false,
-  autoStart,
 }: ChatInputProps) {
   const COLORS = useThemeColors();
   const styles = useThemeStyles(createStyles);
@@ -571,19 +568,6 @@ export function ChatInput({
       await startRecording();
     }
   }, [disabled, isRecording, isTranscribing, micUnavailable, text, stopRecording, startRecording, toast]);
-
-  // Once, after the screen has slid in, so the mic or keyboard doesn't fight the transition.
-  const autoStarted = useRef(false);
-  useEffect(() => {
-    if (!autoStart || autoStarted.current || disabled) return;
-    autoStarted.current = true;
-    const timer = setTimeout(() => {
-      if (autoStart === 'write') textInputRef.current?.focus();
-      else void handleMicPress();
-    }, 450);
-    return () => clearTimeout(timer);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per opening
-  }, [autoStart, disabled]);
 
   const handleCancelRecording = useCallback(() => {
     if (!isRecording && !isTranscribing) return;

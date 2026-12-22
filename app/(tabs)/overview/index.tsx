@@ -377,7 +377,7 @@ export default function OverviewScreen() {
               )}
             </View>
 
-            <DailyPromptSection deckGestureRef={deckGestureRef} />
+            <DailyPromptSection deck deckGestureRef={deckGestureRef} />
 
             {/* ── Interactive Spline Chart ────────────────────────── */}
             {/* <Animated.View entering={FadeInDown.delay(250)}>

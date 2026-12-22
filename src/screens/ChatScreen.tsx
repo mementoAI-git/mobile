@@ -37,10 +37,6 @@ import { ThinkingOrb } from '@/components/effects/thinking-orb/ThinkingOrb';
 import { ChatInput, type ChatSendPayload } from '@/components/chat/ChatInput';
 import { DeepDiveBanner } from '@/components/chat/DeepDiveBanner';
 import { PromptReflectionHeader } from '@/components/chat/PromptReflectionHeader';
-import { useReflectionCardStyleStore } from '@/store/reflection-card-style.store';
-import { StatusBar } from 'expo-status-bar';
-import { useQuestionArtworkColour } from '@/hooks/queries/use-question-artwork-colour';
-import { questionArtworkSeed, readableInkOn } from '@/features/explore/question-presentation';
 import { ChatSkeleton } from '@/components/ui';
 import { type ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
@@ -203,10 +199,8 @@ export default function ChatScreen() {
     return () => runtimeDiagnostics.record('screen', 'unmount', { screen: 'chat' });
   }, []);
   // Route labels show immediately; the header resolves canonical metadata for direct links.
-  const { id: promptId, promptLabel, focusMessageId, focusAttachmentId, initialAudioUri, discussText, discussId, compose } = useLocalSearchParams<{
+  const { id: promptId, promptLabel, focusMessageId, focusAttachmentId, initialAudioUri, discussText, discussId } = useLocalSearchParams<{
     id?: string;
-    /** From the Topics reflection card's Say it / Write it: start dictating or typing. */
-    compose?: string;
     promptLabel?: string;
     focusMessageId?: string;
     focusAttachmentId?: string;
@@ -590,16 +584,6 @@ export default function ChatScreen() {
     );
   }, [isActuallyStreaming, streamingText, replyStatus]);
 
-  // Settings › Preferences: option B colours the top of the page in the question's artwork
-  // colour (behind the status bar and header) and shows the question large on it.
-  const heroPage = useReflectionCardStyleStore((state) => state.heroPage);
-  const heroActive = heroPage && Boolean(isPromptType);
-  const { data: heroColour } = useQuestionArtworkColour(
-    heroActive ? questionArtworkSeed(promptId, promptTitle || promptMemory?.title || '') : '',
-  );
-  const hero = heroActive
-    ? (heroColour ? { fill: heroColour, ink: readableInkOn(heroColour) } : { fill: COLORS.fillWeak, ink: COLORS.textStrong })
-    : undefined;
   const promptHeaderComponent = React.useMemo(() => {
     const displayTitle = promptTitle || promptMemory?.title || '';
     const showPrompt = isPromptType && Boolean(displayTitle);
@@ -620,12 +604,11 @@ export default function ChatScreen() {
             memoryId={promptMemory?._id}
             bookmarked={Boolean(promptMemory?.bookmarked)}
             category={promptLabel || promptMemory?.category}
-            hero={hero}
           />
         ) : null}
       </>
     );
-  }, [isFetchingOlderMessages, isPromptType, promptTitle, promptMemory?.title, promptMemory?.category, promptMemory?._id, promptMemory?.bookmarked, promptLabel, promptId, hero?.fill, hero?.ink]);
+  }, [isFetchingOlderMessages, isPromptType, promptTitle, promptMemory?.title, promptMemory?.category, promptMemory?._id, promptMemory?.bookmarked, promptLabel, promptId]);
 
   // The message list runs under the transparent header, so bubbles scroll beneath it.
   // A deep dive banner sits between them instead, and the list starts below it.
@@ -692,16 +675,9 @@ export default function ChatScreen() {
       onLayout={(event) => setChatSurfaceHeight(event.nativeEvent.layout.height)}
     >
 
-      {/* Option B: the question's colour fills the status bar and header; the band under it scrolls. */}
-      {hero ? (
-        <>
-          <StatusBar style={hero.ink === '#ffffff' ? 'light' : 'dark'} />
-          <View pointerEvents="none" style={{ position: 'absolute', top: -insets.top, left: 0, right: 0, height: insets.top + headerHeight, backgroundColor: hero.fill, zIndex: 9 }} />
-        </>
-      ) : null}
       {/* ── Header ───────────────────────────────────────────────────── */}
       <View style={styles.header} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
-        {hero ? null : <FrostedHeaderBackdrop fade={HEADER_FADE_HEIGHT} blur />}
+        <FrostedHeaderBackdrop fade={HEADER_FADE_HEIGHT} blur />
         {/* Messages layout: back on the left, the digital mind centred, settings on the right.
             The call button lives in the composer. */}
         <GlassIconButton
@@ -712,7 +688,7 @@ export default function ChatScreen() {
         />
 
         <View style={styles.headerCenter}>
-          {isPromptType ? <Text numberOfLines={1} style={[styles.headerTitle, hero && { color: hero.ink }]}>Reflection</Text> : <DigitalMindHeader />}
+          {isPromptType ? <Text numberOfLines={1} style={styles.headerTitle}>Reflection</Text> : <DigitalMindHeader />}
         </View>
 
         {/* Web host chat header: SlidersHorizontal for Chat settings. */}
@@ -835,7 +811,6 @@ export default function ChatScreen() {
             parentOwnsBottomSafeArea
             voiceMode={showInlineVoice}
             initialAudioUri={initialAudioUri}
-            autoStart={compose === 'say' || compose === 'write' ? compose : undefined}
             onSend={handleSendPayload}
             onStop={showInlineVoice ? voiceCall.interrupt : stop}
             disabled={showInlineVoice && (!voiceCall.isConnected || voiceCall.isReconnecting || voiceCall.isEnding)}

@@ -9,7 +9,6 @@ import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHead
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { TYPE } from '@/constants/typography';
 import { useHapticsStore } from '@/store/haptics.store';
-import { useReflectionCardStyleStore } from '@/store/reflection-card-style.store';
 
 /** Settings › Preferences: how the app feels to use. Saved on this device. */
 export default function PreferencesSettingsScreen() {
@@ -17,8 +16,6 @@ export default function PreferencesSettingsScreen() {
   const router = useRouter();
   const hapticsOn = useHapticsStore((state) => state.enabled);
   const setHaptics = useHapticsStore((state) => state.setEnabled);
-  const heroPage = useReflectionCardStyleStore((state) => state.heroPage);
-  const setHeroPage = useReflectionCardStyleStore((state) => state.setHeroPage);
 
   const handleBack = useCallback(() => {
     Haptics.selectionAsync();
@@ -52,21 +49,6 @@ export default function PreferencesSettingsScreen() {
                   voiceLabel="Haptics"
                   accessibilityLabel="Haptics"
                   accessibilityHint="Turns vibration feedback on taps on or off"
-                />
-              </View>
-              <View style={{ height: 1, marginLeft: 16, backgroundColor: colors.strokeWeaker }} />
-              {/* An experiment: option B for the reflection page, to compare with the current one. */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: 12 }}>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={[TYPE.rowTitle, { color: colors.textStrong }]}>Big question on reflections</Text>
-                  <Text style={[TYPE.bodySmall, { color: colors.textWeak }]}>Show the question large at the top of a reflection, on its own colour.</Text>
-                </View>
-                <Switch
-                  value={heroPage}
-                  onValueChange={setHeroPage}
-                  voiceLabel="Big question on reflections"
-                  accessibilityLabel="Big question on reflections"
-                  accessibilityHint="Switches the reflection page between the current question card and the big one"
                 />
               </View>
             </View>

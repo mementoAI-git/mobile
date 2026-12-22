@@ -15,7 +15,6 @@ export const TYPE_METRICS = Object.freeze({
   captureInput: Object.freeze({fontSize: ms(20, 0.25), lineHeight: ms(28, 0.25)}),
   reflectionTitle: Object.freeze({fontSize: ms(20, 0.25), lineHeight: ms(27, 0.25)}),
   spotlightQuestion: Object.freeze({fontSize: ms(21, 0.25), lineHeight: ms(27, 0.25)}),
-  reflectionHero: Object.freeze({fontSize: ms(22, 0.25), lineHeight: ms(28, 0.25)}),
   sectionTitle: Object.freeze({fontSize: ms(22, 0.25), lineHeight: ms(28, 0.25)}),
   cardTitle: Object.freeze({fontSize: ms(20, 0.25), lineHeight: ms(26, 0.25)}),
   uiTitle: Object.freeze({fontSize: ms(20, 0.25), lineHeight: ms(26, 0.25)}),
@@ -69,7 +68,6 @@ export const TYPE = StyleSheet.create({
   spotlightQuestion: {fontFamily: FONTS.serif, ...TYPE_METRICS.spotlightQuestion},
   spotlightQuestionAccent: {fontFamily: FONTS.serifItalic, ...TYPE_METRICS.spotlightQuestion},
   /** Option B reflection page: the question large at the top, over its artwork. */
-  reflectionHero: {fontFamily: FONTS.serif, ...TYPE_METRICS.reflectionHero},
   /** Overview greeting: SF Pro Rounded semibold on iOS, two lines (greeting + prompt). */
   greeting: {fontFamily: Platform.select({ios: FONTS.sans, default: FONTS.sansSemi}), fontWeight: '600', ...TYPE_METRICS.greeting},
   /** The person's name inside the greeting: muted serif medium italic accent. */
