@@ -2,6 +2,7 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useState, useCallback } from 'react';
 import { View, Text, Share, LayoutAnimation, Platform, UIManager } from 'react-native';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { useQueryClient } from '@tanstack/react-query';
 import Share2 from 'lucide-react-native/icons/share-2';
@@ -18,8 +19,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { COLORS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { usePromptDetails } from '@/hooks/queries/use-prompts';
-import { getExploreCategoryTitle, getQuestionIdenticonUrl, questionArtworkSeed, readableInkOn } from '@/features/explore/question-presentation';
-import { useQuestionArtworkColour } from '@/hooks/queries/use-question-artwork-colour';
+import { getExploreCategoryTitle, getQuestionIdenticonUrl } from '@/features/explore/question-presentation';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -33,10 +33,11 @@ interface PromptReflectionHeaderProps {
   memoryId?: string;
   bookmarked?: boolean;
   /**
-   * Option B (Settings › Preferences): the question large on a panel in its artwork's one
-   * colour, with the topic and actions above it.
+   * Option B (Settings › Preferences): the top of the page in the question's artwork colour.
+   * The screen paints it behind the status bar and header; this continues it full width under
+   * the header with the topic, actions and question, ending in rounded corners.
    */
-  hero?: boolean;
+  hero?: { fill: string; ink: string };
 }
 
 export function PromptReflectionHeader({ title, questionId, category, memoryId, bookmarked = false, hero }: PromptReflectionHeaderProps) {
@@ -47,8 +48,6 @@ export function PromptReflectionHeader({ title, questionId, category, memoryId, 
   const bookmark = useBookmarkMemory();
   const { data: question } = usePromptDetails(questionId || '');
   const formattedCategory = getExploreCategoryTitle(question?.category || category);
-  // Option B's panel colour: the same colour as this question's identicon.
-  const { data: artworkColour } = useQuestionArtworkColour(hero ? questionArtworkSeed(questionId, title) : '');
   const handleToggle = useCallback(() => {
     Haptics.selectionAsync();
     if (!reducedMotion) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -110,35 +109,40 @@ export function PromptReflectionHeader({ title, questionId, category, memoryId, 
   );
 
   if (hero && isExpanded) {
-    // Until the colour arrives, the usual card fill; the text then follows the colour.
-    const fill = artworkColour ?? COLORS.fillWeak;
-    const ink = artworkColour ? readableInkOn(artworkColour) : COLORS.textStrong;
-    const soft = artworkColour ? `${ink}26` : COLORS.fillWeak;
+    const { fill, ink } = hero;
+    const soft = ink.startsWith('#') && ink.length === 7 ? `${ink}26` : COLORS.fillWeak;
+    // Fill to fully clear: the colour fades into the page below the question.
+    const clear = fill.startsWith('#') && fill.length === 7 ? `${fill}00` : 'transparent';
+    // The list sits 8pt under the header and 16pt in from the sides: reach past both so the
+    // colour meets the header's and runs edge to edge.
     return (
-      <View style={{ backgroundColor: fill, borderRadius: 28, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 26, marginTop: 4, marginBottom: 16, gap: 18 }} accessibilityLabel="Topic question">
-        <View className="flex-row items-center justify-between gap-3">
-          <View className="shrink rounded-full px-3 py-1.5" style={{ backgroundColor: soft }}>
-            <Text numberOfLines={1} style={[TYPE.label, { color: ink }]}>{formattedCategory}</Text>
+      <View style={{ marginTop: -8, marginHorizontal: -16, marginBottom: -24 }}>
+        <View style={{ backgroundColor: fill, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8, gap: 14 }} accessibilityLabel="Topic question">
+          <View className="flex-row items-center justify-between gap-3">
+            <View className="shrink rounded-full px-3 py-1.5" style={{ backgroundColor: soft }}>
+              <Text numberOfLines={1} style={[TYPE.label, { color: ink }]}>{formattedCategory}</Text>
+            </View>
+            <View className="flex-row items-center shrink-0 -mr-2">
+              <Button variant="ghost" size="md" iconOnly className="size-11 shrink-0" disabled={!memoryId} onPress={handleShare} accessibilityLabel="Share topic">
+                <Share2 size={18} color={ink} />
+              </Button>
+              <Button variant="ghost" size="md" iconOnly className="size-11 shrink-0" disabled={!memoryId || bookmark.isPending} loading={bookmark.isPending} onPress={handleBookmark} accessibilityLabel={bookmarked ? 'Remove topic bookmark' : 'Bookmark topic'}>
+                <Bookmark size={18} color={ink} fill={bookmarked ? ink : 'none'} />
+              </Button>
+              <TouchableOpacity
+                onPress={handleToggle}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: true }}
+                accessibilityLabel="Collapse topic card"
+                className="size-11 rounded-full items-center justify-center"
+              >
+                <ChevronUp size={18} color={ink} />
+              </TouchableOpacity>
+            </View>
           </View>
-          <View className="flex-row items-center shrink-0 -mr-2">
-            <Button variant="ghost" size="md" iconOnly className="size-11 shrink-0" disabled={!memoryId} onPress={handleShare} accessibilityLabel="Share topic">
-              <Share2 size={18} color={ink} />
-            </Button>
-            <Button variant="ghost" size="md" iconOnly className="size-11 shrink-0" disabled={!memoryId || bookmark.isPending} loading={bookmark.isPending} onPress={handleBookmark} accessibilityLabel={bookmarked ? 'Remove topic bookmark' : 'Bookmark topic'}>
-              <Bookmark size={18} color={ink} fill={bookmarked ? ink : 'none'} />
-            </Button>
-            <TouchableOpacity
-              onPress={handleToggle}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: true }}
-              accessibilityLabel="Collapse topic card"
-              className="size-11 rounded-full items-center justify-center"
-            >
-              <ChevronUp size={18} color={ink} />
-            </TouchableOpacity>
-          </View>
+          <Text style={[TYPE.reflectionHero, { color: ink }]}>{title}</Text>
         </View>
-        <Text style={[TYPE.reflectionHero, { color: ink }]}>{title}</Text>
+        <LinearGradient pointerEvents="none" colors={[fill, clear]} style={{ height: 72 }} />
       </View>
     );
   }

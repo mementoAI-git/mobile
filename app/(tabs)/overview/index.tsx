@@ -2,7 +2,8 @@ import { useRecordingSession } from '@/features/overview/recording-session';
 import { isFutureCalendarDay } from '@/features/overview/calendar-selection';
 import { GREETING_CAPTURE_PLACEHOLDER, OverviewGreeting, type OverviewGreetingVariant } from '@/components/overview/OverviewGreeting';
 import { useThemeColors } from '@/hooks/use-theme-colors';
-import React, { useMemo, useState, useCallback, useEffect } from 'react';
+import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
+import { ScrollView as GestureScrollView, type GestureType } from 'react-native-gesture-handler';
 import {
   View,
   Text,
@@ -42,6 +43,8 @@ import Animated, {
   useSharedValue, useAnimatedStyle, withSpring,
   useAnimatedScrollHandler, interpolate, Extrapolation,
 } from 'react-native-reanimated';
+/** The page scroll, as a gesture-handler view so it can wait for the reflection card's sideways swipe. */
+const OverviewScrollView = Animated.createAnimatedComponent(GestureScrollView);
 import { OverviewCaptureCard } from '@/components/overview/OverviewCaptureCard';
 import { EnrichmentSummaryCard } from '@/components/overview/EnrichmentSummaryCard';
 import { StreakPill } from '@/components/overview/StreakCard';
@@ -172,6 +175,8 @@ export default function OverviewScreen() {
   const scrollY = useSharedValue(0);
   // Lets voice scroll this screen ("scroll down", "go to the top").
   const voiceScrollRef = useVoiceScroll<Animated.ScrollView>();
+  // The reflection card's sideways swipe; the page scroll waits for it to fail before scrolling.
+  const deckGestureRef = useRef<GestureType | undefined>(undefined);
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
       scrollY.value = event.contentOffset.y;
@@ -329,8 +334,9 @@ export default function OverviewScreen() {
         </View>
       ) : (
         <>
-          <Animated.ScrollView
+          <OverviewScrollView
             ref={voiceScrollRef}
+            waitFor={deckGestureRef}
             showsVerticalScrollIndicator={false}
             contentContainerClassName="px-4 pb-32 gap-10"
             contentContainerStyle={{ paddingTop: headerHeight + 24 }}
@@ -371,7 +377,7 @@ export default function OverviewScreen() {
               )}
             </View>
 
-            <DailyPromptSection />
+            <DailyPromptSection deckGestureRef={deckGestureRef} />
 
             {/* ── Interactive Spline Chart ────────────────────────── */}
             {/* <Animated.View entering={FadeInDown.delay(250)}>
@@ -446,7 +452,7 @@ export default function OverviewScreen() {
             {/* ── Browse Topics (Horizontal Scroll) ─────────────────── */}
             <BrowseTopicsSection />
 
-          </Animated.ScrollView>
+          </OverviewScrollView>
 
           {/* Floating + capture button, revealed on scroll; opens Talk / Write / Record like Stories. */}
           <CaptureFab revealStyle={fabStyle} onTalk={handleTalk} onWrite={handleAddStory} onRecord={handleRecord} />

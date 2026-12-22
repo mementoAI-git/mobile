@@ -28,6 +28,6 @@ describe('PromptReflectionHeader component', () => {
       new URL('../../screens/ChatScreen.tsx', import.meta.url),
     ).text();
 
-    expect(screen).toContain('style={styles.headerTitle}>Reflection</Text> : <DigitalMindHeader />');
+    expect(screen).toContain('style={[styles.headerTitle, hero && { color: hero.ink }]}>Reflection</Text> : <DigitalMindHeader />');
   });
 });

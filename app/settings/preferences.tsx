@@ -17,8 +17,6 @@ export default function PreferencesSettingsScreen() {
   const router = useRouter();
   const hapticsOn = useHapticsStore((state) => state.enabled);
   const setHaptics = useHapticsStore((state) => state.setEnabled);
-  const boldCard = useReflectionCardStyleStore((state) => state.bold);
-  const setBoldCard = useReflectionCardStyleStore((state) => state.setBold);
   const heroPage = useReflectionCardStyleStore((state) => state.heroPage);
   const setHeroPage = useReflectionCardStyleStore((state) => state.setHeroPage);
 
@@ -57,26 +55,11 @@ export default function PreferencesSettingsScreen() {
                 />
               </View>
               <View style={{ height: 1, marginLeft: 16, backgroundColor: colors.strokeWeaker }} />
-              {/* An experiment: option B for the Topics reflection card, to compare with the current one. */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: 12 }}>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={[TYPE.rowTitle, { color: colors.textStrong }]}>Bold question card</Text>
-                  <Text style={[TYPE.bodySmall, { color: colors.textWeak }]}>Show Continue reflecting on Topics as a bright card with Say it and Write it.</Text>
-                </View>
-                <Switch
-                  value={boldCard}
-                  onValueChange={setBoldCard}
-                  voiceLabel="Bold question card"
-                  accessibilityLabel="Bold question card"
-                  accessibilityHint="Switches the Topics reflection card between the current style and the bold one"
-                />
-              </View>
-              <View style={{ height: 1, marginLeft: 16, backgroundColor: colors.strokeWeaker }} />
               {/* An experiment: option B for the reflection page, to compare with the current one. */}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 16, paddingVertical: 12 }}>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={[TYPE.rowTitle, { color: colors.textStrong }]}>Big question on reflections</Text>
-                  <Text style={[TYPE.bodySmall, { color: colors.textWeak }]}>Show the question large at the top of a reflection, over its artwork.</Text>
+                  <Text style={[TYPE.bodySmall, { color: colors.textWeak }]}>Show the question large at the top of a reflection, on its own colour.</Text>
                 </View>
                 <Switch
                   value={heroPage}
