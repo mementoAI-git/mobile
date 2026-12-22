@@ -234,9 +234,11 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   profile: { alignItems: 'center', gap: 4 },
   profileName: { color: COLORS.textStrong, marginTop: 12, textAlign: 'center' },
   profileMetaText: { color: COLORS.textBase, textAlign: 'center' },
-  quickActions: { marginTop: 24, marginBottom: 24 },
-  // The plan and onboarding cards stack 16px apart, then 32px to the trays.
-  topCards: { gap: 16, marginBottom: 32 },
+  // Voice, Insights and Search are about you, so they sit close under your name (16px);
+  // every section after that is 24px apart, the same as between the trays.
+  quickActions: { marginTop: 16, marginBottom: 24 },
+  // The plan and onboarding cards stack 16px apart, then 24px to the trays.
+  topCards: { gap: 16, marginBottom: 24 },
   // Trays sit 24px apart.
   groups: { gap: 24 },
   // 44px tap target around the one-line version label.

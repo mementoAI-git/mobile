@@ -21,7 +21,7 @@ export function AccountAvatar({ size = 40 }: { size?: number }) {
         userId={account?._id}
         seed={account?.email}
         name={account?.fullname || account?.first_name || account?.email}
-        size="md"
+        size={size > 64 ? 'xl' : 'md'}
         className="h-full w-full rounded-full border-0"
       />
     </View>

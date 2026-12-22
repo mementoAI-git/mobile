@@ -56,7 +56,9 @@ describe('friendly avatar geometry and chat surfaces', () => {
     ]);
     expect(bubble).toContain('useThemeStyles(createStyles)');
     expect(bubble).toContain('assistantSurface: { backgroundColor: COLORS.fillWeak, borderRadius: 14, padding: 10 }');
-    expect(sheet).toContain("['identicon', ...DIGITAL_MIND_SHAPES]");
+    // Your Memento shows your own photo, as on web: the sheet only names it.
+    expect(sheet).toContain('<AccountAvatar size={128} />');
+    expect(sheet).not.toContain('DIGITAL_MIND_SHAPES');
     expect(sheet).toContain('onDone={save}');
     expect(sheet).not.toContain('<SheetActions');
   });
