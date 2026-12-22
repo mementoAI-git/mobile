@@ -2,7 +2,6 @@ import React, { useCallback } from 'react';
 import { Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as Haptics from '@/lib/haptics';
-import PhoneCall from 'lucide-react-native/icons/phone-call';
 import { TAB_ICONS } from '@/constants/tab-icons';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { TouchableOpacity } from '@/components/ui/Touchable';
@@ -20,20 +19,14 @@ interface SettingsQuickActionsProps {
 export function SettingsQuickActions({ onVoice, onInsights, onSearch }: SettingsQuickActionsProps) {
   return (
     <View style={{ flexDirection: 'row', gap: 10 }}>
-      <QuickAction label="Voice" icon={<VoiceIcon />} onPress={onVoice} />
+      <QuickAction label="Voice" icon={<EmojiIcon source={TAB_ICONS.voice} />} onPress={onVoice} />
       <QuickAction label="Insights" icon={<EmojiIcon source={TAB_ICONS.insights} />} onPress={onInsights} />
       <QuickAction label="Search" icon={<EmojiIcon source={TAB_ICONS.search} />} onPress={onSearch} />
     </View>
   );
 }
 
-/** The phone icon from Talk on the Overview capture card. */
-function VoiceIcon() {
-  const colors = useThemeColors();
-  return <PhoneCall size={22} color={colors.textStrong} strokeWidth={1.75} />;
-}
-
-/** The menu's emoji-style icons: the Insights light bulb and the search lens. */
+/** Emoji-style icons: the Voice telephone, the Insights light bulb and the search lens. */
 function EmojiIcon({ source }: { source: number }) {
   return <Image source={source} style={{ width: 24, height: 24 }} accessible={false} />;
 }

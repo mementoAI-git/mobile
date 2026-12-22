@@ -31,7 +31,7 @@ export function DigitalMindSheet({ userId, onClose }: { userId: string; onClose:
   }, [userId, saveProfile, preview, onClose]);
   // Like Edit profile: the ✓ in the header saves, the ✕ discards.
   return <View style={{ gap: SHEET_GROUP_GAP }}>
-    <SheetHeader title="Customize your Memento" onClose={onClose} closeLabel="Close customization"
+    <SheetHeader title="Your Memento" onClose={onClose} closeLabel="Close"
       onDone={save} doneLabel="Save" doneDisabled={!userId} />
     <View style={{ gap: SHEET_SECTION_GAP }}>
       <View className="items-center py-2">

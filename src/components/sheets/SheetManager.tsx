@@ -101,7 +101,8 @@ export const SHEET_CONFIGS: Record<string, {
   'disable-two-factor': { component: DisableTwoFactorSheet, native: true, dynamic: true, keyboardBehavior: 'interactive', androidKeyboardInputMode: 'adjustResize' },
   'rename-conversation': { component: RenameConversationSheet, native: true, dynamic: true, keyboardBehavior: 'interactive', androidKeyboardInputMode: 'adjustResize' },
   'security-confirmation': { component: SecurityConfirmationSheet, native: true, horizontalPadding: 0, dynamic: true, compact: true },
-  'digital-mind': { component: DigitalMindSheet, native: true, dynamic: true },
+  // Only a name field now: fitted to its content, without the usual minimum height.
+  'digital-mind': { component: DigitalMindSheet, native: true, dynamic: true, compact: true },
   // Taller than one screen with every voice listed: it scrolls inside a full-height sheet.
   'voice-call-settings': { component: VoiceCallSettingsSheet, native: true, snapPoints: ['92%'], dynamic: false },
   'end-voice-session': { component: EndVoiceSessionSheet, native: true, dynamic: true, compact: true },

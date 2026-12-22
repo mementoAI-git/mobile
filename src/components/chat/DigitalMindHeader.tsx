@@ -34,7 +34,7 @@ export function DigitalMindHeader() {
     void Haptics.selectionAsync();
     useUiStore.getState().openSheet('digital-mind', { userId });
   }, [userId]);
-  return <Pressable onPress={customize} accessibilityRole="button" accessibilityLabel={`Customize your Memento`}
+  return <Pressable onPress={customize} accessibilityRole="button" accessibilityLabel={`${profile.name}, rename your Memento`}
     style={styles.root}>
     {/* Always your own photo, the same one as the page headers, so it changes when you update it. */}
     <AccountAvatar size={HEADER_AVATAR_SIZE} />
