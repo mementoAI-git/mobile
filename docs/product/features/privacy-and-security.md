@@ -63,14 +63,13 @@ If your phone can't save a passkey, the app offers a simpler option instead: **T
 Ask for Face ID or your passcode when you come back to the app.
 
 1. **Settings** then **Security**.
-2. Under **Vault Lock (Face ID / Passcode)**, choose **Off**, **Immediate**, **1 min**, **5 mins** or **15 mins**.
+2. Under **Vault Lock**, tap **Lock with Face ID** and choose **Off**, **Immediately**, **After 1 minute**, **After 5 minutes** or **After 15 minutes**.
 
 It's **Off** until you turn it on.
 
-### Log out of all devices
+### Log out of other devices
 
-- **In the app:** **Settings** then **Security**, then **Log out** next to **Log out of all devices**, and confirm. You stay signed in on this device; every other device is signed out.
-- **On web:** **Settings** then **Privacy & Account**, then **Log out** next to **Log out of all devices**, and confirm. You stay signed in on this browser; every other device is signed out.
+Go to **Settings** then **Privacy & Account**, tap **Log out of other devices**, and confirm. You stay signed in on this phone or browser; every other device is signed out.
 
 ### Export your archive (app only)
 
@@ -103,7 +102,7 @@ These are the claims backed by the Privacy Policy. Use only these.
 | | App | Web |
 |---|---|---|
 | Privacy page title | **Privacy** (the Settings row says **Privacy & Account**) | **Privacy & account** |
-| Log out of all devices | Under **Security**; keeps this device signed in | Under **Privacy & Account**; also keeps this device signed in |
+| Log out of other devices | Under **Privacy & Account**; keeps this device signed in | Under **Privacy & Account**; also keeps this device signed in |
 | Face ID / passkey label | **Face ID** (iPhone), **Passkeys** (Android) | **Passkeys** |
 | Two-factor button | **Set up authenticator** | **Setup 2FA** |
 | Vault Lock | Yes | No |

@@ -4,7 +4,7 @@ description: "Your profile, sign-in security, people, privacy, plan and feedback
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-02
+last_verified: 2026-12-24
 ---
 
 ## What it is
@@ -40,8 +40,8 @@ Memento holds personal stories, so you should be able to see and change everythi
 
 Your name, photo and the details Memento uses to know you. See [Edit your profile](/how-to/edit-your-profile).
 
-- **About me**: a few words about yourself, in your own words. Memento uses this to understand you better. Tap **Edit** next to **About me**.
-- **Profile details** (app): **Email address**, **Display name (Nickname)**, **First Name**, **Last Name**, **Birthday**, **Phone**, **Country** and **City/Location**. Tap **Edit** to change them.
+- **About me**: a few words about yourself, in your own words. Memento uses this to understand you better. Tap the **About me** card to edit it.
+- **Your details** (app): grouped rows for **Name**, **Display name** and **Birthday**; **Email** and **Phone**; **Country** and **City**. Tap a row to change it. Your email can't be changed here.
 - On web the same details are grouped as **Your name and birthday** (**Name**, **Display name**, **Birthday**) and **Your contact details** (**Email address**, **Phone number**, **Location**), plus links to your social profiles (Bluesky, X, YouTube, LinkedIn, Facebook, Instagram).
 - Your email address can't be changed here or on web. To change your sign-in email, email support@mymemento.io.
 - Your display name is what Memento calls you, for example in the Overview greeting.
@@ -67,7 +67,7 @@ Your plan, storage use, invoices and, on Android and web, promo codes. See [Plan
 Tell the team about a bug or an idea.
 
 1. Tap **Send Feedback**.
-2. Choose a **Feedback type**: **Bugs**, **Feature requests** or **General feedback**.
+2. Tap **Type** and choose **Bugs**, **Feature requests** or **General feedback**.
 3. Write your message. You can tap **Add screenshots** to attach images.
 4. Tap **Send feedback**. You'll see "Thanks. Your feedback is on its way."
 

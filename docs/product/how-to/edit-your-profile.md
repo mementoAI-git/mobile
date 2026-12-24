@@ -13,8 +13,8 @@ Your profile tells Memento who you are. Your display name is what Memento calls 
 
 1. Go to **Settings** and tap your photo and name (or tap **Profile**).
 2. To change your photo, tap it and choose a new one.
-3. Next to **Profile details**, tap **Edit**. Update **Display name (Nickname)**, **First Name**, **Last Name**, **Birthday**, **Phone**, **Country** or **City/Location**, then tap the save button at the top right (**Save changes**). You'll see "Your profile has been updated."
-4. Next to **About me**, tap **Edit**, write a few words in **In your own words** (up to 600 characters), and tap **Save**.
+3. Tap any row (**Name**, **Display name**, **Birthday**, **Phone**, **Country** or **City**) to open the edit sheet. Make your changes, then tap the save button at the top right (**Save changes**). You'll see "Your profile has been updated." Your **Email** can't be changed here; tap the copy button to copy it.
+4. Tap the **About me** card, write a few words in **In your own words** (up to 600 characters), and tap **Save**.
 
 **On web:**
 

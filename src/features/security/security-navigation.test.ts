@@ -6,8 +6,8 @@ describe('Security settings screen', () => {
     const screen = await Bun.file(
       new URL('../../../app/settings/account.tsx', import.meta.url),
     ).text();
-    const row = await Bun.file(
-      new URL('../../components/security/SecurityCredentialRow.tsx', import.meta.url),
+    const privacy = await Bun.file(
+      new URL('../../../app/settings/privacy.tsx', import.meta.url),
     ).text();
 
     expect(screen).toContain('Security');
@@ -16,8 +16,8 @@ describe('Security settings screen', () => {
     expect(screen).toContain('usePasskeys()');
     expect(screen).toContain('useRegisterPasskey()');
     expect(screen).toContain('Passkey.isSupported()');
-    expect(screen).toContain('Log out of all devices');
-    expect(row).toContain('React.memo');
-    expect(`${screen}${row}`).not.toMatch(/text-gray-|text-slate-/);
+    // Matches web: logging out other devices lives under Privacy & Account.
+    expect(privacy).toContain('Log out of other devices');
+    expect(`${screen}${privacy}`).not.toMatch(/text-gray-|text-slate-/);
   });
 });

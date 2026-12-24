@@ -48,7 +48,8 @@ describe('settings and personal info navigation', () => {
     expect(profile).toContain('About me');
     expect(profile).toContain("router.push('/settings/edit-profile')");
     expect(profile).toContain("router.replace('/settings')");
-    expect(profile).toContain('Display name (Nickname)');
-    expect(profile).toContain('City/Location');
+    expect(profile).toContain('label="Display name"');
+    expect(profile).toContain('label="City"');
+    expect(profile).toContain('SettingsListGroup');
   });
 });

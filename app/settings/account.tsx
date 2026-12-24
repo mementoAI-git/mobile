@@ -11,14 +11,14 @@ import {
 } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Fingerprint from 'lucide-react-native/icons/fingerprint-pattern';
+import Trash2 from 'lucide-react-native/icons/trash';
 import { Passkey } from 'react-native-passkey';
 import * as Haptics from '@/lib/haptics';
 import * as SecureStore from 'expo-secure-store';
 import { useRouter } from 'expo-router';
 import { Button, ResponsiveScreen } from '@/components/ui';
 import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
-import { SecurityCredentialRow } from '@/components/security/SecurityCredentialRow';
+import { SettingsListGroup, SettingsListRow } from '@/components/settings/SettingsList';
 import { TYPE } from '@/constants/typography';
 import { COLORS } from '@/constants/tokens';
 import { storageKeys } from '@/constants/storage-keys';
@@ -27,7 +27,6 @@ import {
   useDeletePasskey,
   useRegisterPasskey,
 } from '@/hooks/mutations/use-passkey-mutations';
-import { useLogoutOtherDevices } from '@/hooks/mutations/use-auth-mutations';
 import { usePasskeys } from '@/hooks/queries/use-passkeys';
 import { useTwoFactorSettingsLogic } from '@/hooks/use-two-factor-settings-logic';
 import { useVaultLockStore } from '@/features/security/vault-lock.store';
@@ -55,7 +54,6 @@ export default function SecuritySettingsScreen() {
   const { data: passkeys = [] } = usePasskeys();
   const registerPasskey = useRegisterPasskey();
   const deletePasskey = useDeletePasskey();
-  const logoutOtherDevices = useLogoutOtherDevices();
   const twoFactor = useTwoFactorSettingsLogic();
   const lockTimeoutMinutes = useVaultLockStore((state) => state.lockTimeoutMinutes);
   const setLockTimeout = useVaultLockStore((state) => state.setLockTimeout);
@@ -137,6 +135,30 @@ export default function SecuritySettingsScreen() {
     });
   }, [deletePasskey, openSheet]);
 
+  const lockLabel = LOCK_OPTIONS.find((option) => option.minutes === lockTimeoutMinutes)?.label ?? 'Off';
+  const chooseLock = useCallback(() => {
+    openSheet('select', {
+      title: 'Lock with Face ID',
+      value: String(lockTimeoutMinutes),
+      options: LOCK_OPTIONS.map((option) => ({ label: option.label, value: String(option.minutes) })),
+      onValueChange: (value: string) => void setLockTimeout(Number(value)),
+    });
+  }, [lockTimeoutMinutes, openSheet, setLockTimeout]);
+
+  const passkeysLabel = IS_IOS ? 'Face ID' : 'Passkeys';
+  const trash = (onPress: () => void, label: string) => (
+    <TouchableOpacity
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={styles.trash}
+    >
+      <Trash2 size={18} color={COLORS.error} strokeWidth={1.75} />
+    </TouchableOpacity>
+  );
+
+  // Grouped lists as on web's Swift Security page: sign-in (password and 2-factor), then passkeys.
+  // Vault Lock is phone-only, so it gets its own tray.
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       <SettingsSubpageHeader title="Security" onBack={handleBack} />
@@ -144,270 +166,112 @@ export default function SecuritySettingsScreen() {
       <View className="flex-1">
         <ResponsiveScreen maxWidth={720}>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-          <View style={styles.sectionHeaderBox}>
-            <Text style={{ ...TYPE.body, color: COLORS.textStrong }}>Password</Text>
-          </View>
-          <View style={styles.passwordRow}>
-            <Text style={styles.passwordDots}>••••••••</Text>
-            <Button
-              variant="secondary"
-              size="sm"
-              rounded="full"
-              className="h-10 px-4"
-              onPress={() => openSheet('change-password')}
+            <SettingsListGroup
+              accessibilityLabel="Sign-in"
+              footer={twoFactor.error && !twoFactor.setupData ? (
+                <Text style={{ ...TYPE.bodySmall, color: COLORS.error }}>{twoFactor.error}</Text>
+              ) : undefined}
             >
-              Change
-            </Button>
-          </View>
+              <SettingsListRow label="Password" action="Change password" onPress={() => openSheet('change-password')} />
+              <SettingsListRow
+                label="2-Factor Authentication"
+                value={twoFactor.is2FAEnabled ? 'On' : undefined}
+                action={twoFactor.is2FAEnabled ? 'Turn off' : 'Set up'}
+                onPress={twoFactor.is2FAEnabled ? twoFactor.handleDisable : twoFactor.handleSetup}
+                disabled={twoFactor.loading}
+                accessibilityLabel={twoFactor.is2FAEnabled ? 'Turn off 2-Factor Authentication' : 'Set up 2-Factor Authentication'}
+              />
+            </SettingsListGroup>
 
-          <View style={[styles.card, { marginTop: 24 }]}>
-            <View style={styles.titleRow}>
-              <Text style={{ ...TYPE.body, color: COLORS.textStrong }}>
-                Two-factor authentication
-              </Text>
-              <View
-                style={[styles.badge, { backgroundColor: twoFactor.is2FAEnabled ? COLORS.successFill : COLORS.errorFill }]}
-              >
-                <Text style={{ ...TYPE.metadata, color: twoFactor.is2FAEnabled ? COLORS.success : COLORS.error }}>
-                  {twoFactor.is2FAEnabled ? 'On' : 'Off'}
-                </Text>
-              </View>
-            </View>
-            <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak, marginTop: 6, lineHeight: 20 }}>
-              {twoFactor.is2FAEnabled
-                ? 'You’ll enter a code from your authenticator app when you sign in on a new device.'
-                : 'Add a verification step each time you try to sign in on a new device.'}
-            </Text>
-            {twoFactor.is2FAEnabled ? (
-              <Button
-                variant="secondary"
-                size="md"
-                className="mt-4 h-11 self-start"
-                loading={twoFactor.loading}
-                onPress={twoFactor.handleDisable}
-              >
-                Turn off 2FA
-              </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                size="md"
-                className="mt-4 h-11 self-start"
-                loading={twoFactor.loading}
-                onPress={twoFactor.handleSetup}
-              >
-                Set up authenticator
-              </Button>
-            )}
-            {twoFactor.error && !twoFactor.setupData ? (
-              <Text style={{ ...TYPE.bodySmall, color: COLORS.error, marginTop: 10 }}>{twoFactor.error}</Text>
-            ) : null}
-          </View>
-
-          <View style={[styles.card, { marginTop: 16 }]}>
-            <Text style={{ ...TYPE.body, color: COLORS.textStrong, marginBottom: 4 }}>
-              Vault Lock (Face ID / Passcode)
-            </Text>
-            <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak, lineHeight: 20 }}>
-              Require biometric authentication when resuming the app after inactivity.
-            </Text>
-
-            <View className="flex-row flex-wrap gap-2 mt-4">
-              {[
-                { label: 'Off', minutes: -1 },
-                { label: 'Immediate', minutes: 0 },
-                { label: '1 min', minutes: 1 },
-                { label: '5 mins', minutes: 5 },
-                { label: '15 mins', minutes: 15 },
-              ].map((option) => {
-                const active = lockTimeoutMinutes === option.minutes;
-                return (
-                  <TouchableOpacity
-                    key={option.minutes}
-                    onPress={() => {
-                      void Haptics.selectionAsync();
-                      void setLockTimeout(option.minutes);
-                    }}
-                    className={`px-3.5 py-2 rounded-full border ${
-                      active
-                        ? 'bg-brand/15 border-brand'
-                        : 'bg-fill-weaker border-stroke-weaker'
-                    }`}
-                  >
-                    <Text
-                      style={{
-                        ...TYPE.buttonSmall,
-                        color: active ? COLORS.brand : COLORS.textBase,
-                      }}
-                    >
-                      {option.label}
+            <SettingsListGroup
+              accessibilityLabel={passkeysLabel}
+              footer={
+                <View style={{ gap: 12 }}>
+                  {passkeys.length === 0 && !fallbackEnabled ? (
+                    <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak }}>
+                      {IS_IOS
+                        ? 'Sign in with Face ID instead of your password. It’s saved as a passkey in iCloud Keychain, so it works on your other Apple devices too.'
+                        : 'Sign in without a password using your fingerprint, face, or screen lock.'}
                     </Text>
-                  </TouchableOpacity>
+                  ) : null}
+                  {fallbackOffered ? (
+                    <View style={{ gap: 8 }}>
+                      <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak }}>
+                        {IS_IOS
+                          ? 'We couldn’t save a passkey, but you can still sign in with Face ID on this iPhone.'
+                          : 'Passkeys aren’t available here. You can still protect quick sign-in with your fingerprint or face on this device.'}
+                      </Text>
+                      <Button variant="secondary" size="md" rounded="full" className="h-10 self-start" onPress={enableFallback}>
+                        {IS_IOS ? 'Turn on Face ID' : 'Turn on biometric sign-in'}
+                      </Button>
+                    </View>
+                  ) : null}
+                  {message ? <Text style={{ ...TYPE.bodySmall, color: COLORS.error }}>{message}</Text> : null}
+                </View>
+              }
+            >
+              <SettingsListRow
+                label={passkeysLabel}
+                action={registerPasskey.isPending ? 'Adding…' : IS_IOS ? 'Set up' : 'Add passkey'}
+                onPress={handleAddPasskey}
+                disabled={registerPasskey.isPending || deletePasskey.isPending}
+                accessibilityLabel={IS_IOS ? 'Set up Face ID' : 'Add a passkey'}
+              />
+              {passkeys.map((passkey, index) => {
+                const credentialId = passkey.credential_id || passkey.id || '';
+                const createdAt = formatAddedDate(passkey.created_at);
+                return (
+                  <SettingsListRow
+                    key={credentialId || `passkey-${index}`}
+                    label={passkey.device_name || passkey.name || `${Platform.OS} passkey`}
+                    value={createdAt ? `Added ${createdAt}` : undefined}
+                    trailing={credentialId ? trash(() => requestDeletePasskey(credentialId), 'Remove passkey') : undefined}
+                  />
                 );
               })}
-            </View>
-          </View>
-
-          <View style={[styles.card, { marginTop: 16 }]}>
-            <View style={styles.titleRow}>
-              <Text style={{ ...TYPE.body, color: COLORS.textStrong }}>
-                {IS_IOS ? 'Face ID' : 'Passkeys'}
-              </Text>
-              {passkeys.length > 0 ? (
-                <View style={[styles.badge, styles.brandBadge]}>
-                  <Text style={{ ...TYPE.metadata, color: COLORS.brand }}>{passkeys.length} added</Text>
-                </View>
+              {fallbackEnabled ? (
+                <SettingsListRow
+                  label="Biometric sign-in"
+                  value="Not a passkey"
+                  trailing={trash(() => openSheet('security-confirmation', {
+                    kind: 'disable-biometric-fallback',
+                    onConfirm: async () => {
+                      await Promise.all([
+                        SecureStore.deleteItemAsync(storageKeys.biometricsRefreshToken),
+                        SecureStore.deleteItemAsync(storageKeys.biometricsEmail),
+                        SecureStore.deleteItemAsync(storageKeys.biometricsEnabled),
+                      ]);
+                      setFallbackEnabled(false);
+                    },
+                  }), 'Turn off biometric sign-in')}
+                />
               ) : null}
-            </View>
-            <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak, marginTop: 6, lineHeight: 20 }}>
-              {IS_IOS
-                ? 'Sign in with Face ID instead of your password. It’s saved as a passkey in iCloud Keychain, so it works on your other Apple devices too.'
-                : 'Sign in without a password using your fingerprint, face, or screen lock.'}
-            </Text>
-            <Button
-              variant="secondary"
-              size="md"
-              className="mt-4 h-11 self-start"
-              loading={registerPasskey.isPending}
-              disabled={deletePasskey.isPending}
-              onPress={handleAddPasskey}
+            </SettingsListGroup>
+
+            <SettingsListGroup
+              accessibilityLabel="Vault Lock"
+              footer="Ask for Face ID or your passcode when you come back to Memento after a while."
             >
-              {IS_IOS ? 'Set up Face ID' : 'Add a passkey'}
-            </Button>
-
-            {(passkeys.length > 0 || fallbackEnabled) && (
-              <View style={{ gap: 10, marginTop: 14 }}>
-                {passkeys.map((passkey, index) => {
-                  const credentialId = passkey.credential_id || passkey.id || '';
-                  const createdAt = formatAddedDate(passkey.created_at);
-                  return (
-                    <SecurityCredentialRow
-                      key={credentialId || `passkey-${index}`}
-                      icon={<Fingerprint size={22} color={COLORS.brand} />}
-                      title={passkey.device_name || passkey.name || `${Platform.OS} passkey`}
-                      subtitle={createdAt ? `Added ${createdAt}` : 'Passkey'}
-                      onDelete={credentialId ? () => requestDeletePasskey(credentialId) : undefined}
-                    />
-                  );
-                })}
-
-                {fallbackEnabled && (
-                  <SecurityCredentialRow
-                    icon={<Fingerprint size={22} color={COLORS.warning} />}
-                    title="Biometric sign-in"
-                    subtitle="This isn’t a passkey"
-                    onDelete={() => openSheet('security-confirmation', {
-                      kind: 'disable-biometric-fallback',
-                      onConfirm: async () => {
-                        await Promise.all([
-                          SecureStore.deleteItemAsync(storageKeys.biometricsRefreshToken),
-                          SecureStore.deleteItemAsync(storageKeys.biometricsEmail),
-                          SecureStore.deleteItemAsync(storageKeys.biometricsEnabled),
-                        ]);
-                        setFallbackEnabled(false);
-                      },
-                    })}
-                  />
-                )}
-              </View>
-            )}
-
-            {fallbackOffered && (
-              <View style={styles.fallbackCard}>
-                <Text style={{ ...TYPE.body, color: COLORS.textStrong }}>
-                  {IS_IOS ? 'Use Face ID on this iPhone' : 'Passkeys aren’t available here'}
-                </Text>
-                <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak, marginTop: 4 }}>
-                  {IS_IOS
-                    ? 'We couldn’t save a passkey, but you can still sign in with Face ID on this iPhone.'
-                    : 'You can still protect quick sign-in with your fingerprint or face on this device.'}
-                </Text>
-                <Button variant="secondary" size="md" className="mt-3 h-10 self-start" onPress={enableFallback}>
-                  {IS_IOS ? 'Turn on Face ID' : 'Turn on biometric sign-in'}
-                </Button>
-              </View>
-            )}
-            {message && <Text style={{ ...TYPE.bodySmall, color: COLORS.error, marginTop: 10 }}>{message}</Text>}
-          </View>
-
-          <View style={styles.logoutAllCard}>
-            <View style={{ flex: 1, marginRight: 16 }}>
-              <Text style={{ ...TYPE.body, color: COLORS.textStrong }}>
-                Log out of all devices
-              </Text>
-              <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak, marginTop: 2 }}>
-                End all active sessions on other devices.
-              </Text>
-            </View>
-            <Button
-              variant="outline"
-              size="md"
-              className="h-11 px-5"
-              onPress={() =>
-                openSheet('security-confirmation', {
-                  kind: 'logout-all-devices',
-                  onConfirm: async () => {
-                    await logoutOtherDevices.mutateAsync();
-                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                  },
-                })
-              }
-              disabled={logoutOtherDevices.isPending}
-            >
-              Log out
-            </Button>
-          </View>
-        </ScrollView>
+              <SettingsListRow label="Lock with Face ID" value={lockLabel} onPress={chooseLock} />
+            </SettingsListGroup>
+          </ScrollView>
         </ResponsiveScreen>
       </View>
     </SafeAreaView>
   );
 }
 
+const LOCK_OPTIONS = [
+  { label: 'Off', minutes: -1 },
+  { label: 'Immediately', minutes: 0 },
+  { label: 'After 1 minute', minutes: 1 },
+  { label: 'After 5 minutes', minutes: 5 },
+  { label: 'After 15 minutes', minutes: 15 },
+];
+
 const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.background },
-  content: { paddingTop: 16, paddingBottom: 48 },
-  sectionHeaderBox: {
-    marginBottom: 10,
-    paddingHorizontal: 2,
-  },
-  passwordRow: {
-    minHeight: 56,
-    borderRadius: 24,
-    backgroundColor: COLORS.settingsCard,
-    paddingLeft: 20,
-    paddingRight: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  passwordDots: {
-    flex: 1,
-    color: COLORS.textBase,
-    ...TYPE.mono,
-    letterSpacing: 4,
-  },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 },
-  brandBadge: { borderWidth: 1, borderColor: COLORS.brand },
-  card: {
-    borderRadius: 24,
-    padding: 20,
-    backgroundColor: COLORS.settingsCard,
-  },
-  fallbackCard: {
-    borderRadius: 16,
-    padding: 16,
-    marginTop: 14,
-    backgroundColor: COLORS.brandSubtle,
-  },
-  logoutAllCard: {
-    marginTop: 24,
-    padding: 20,
-    borderRadius: 24,
-    backgroundColor: COLORS.settingsCard,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
+  content: { paddingTop: 16, paddingBottom: 48, gap: 24 },
+  // 44px tap target for the remove buttons.
+  trash: { width: 44, height: 44, marginRight: -12, alignItems: 'center', justifyContent: 'center' },
 });

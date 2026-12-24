@@ -147,11 +147,11 @@ export default function BillingSettingsScreen() {
 
 const createStyles = (colors: ThemeColors) => ({
   stack: { paddingHorizontal: 16, gap: 16 },
-  // Web settings-card, with the Settings card surface and radius.
+  // The same tray surface as the plan and storage cards and the other Settings pages.
   card: {
-    borderRadius: 24,
+    borderRadius: 20,
     padding: 20,
-    backgroundColor: colors.settingsCard,
+    backgroundColor: colors.fillWeak,
   },
   promo: { marginHorizontal: 16, marginTop: 16 },
 });

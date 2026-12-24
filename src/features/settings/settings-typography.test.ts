@@ -42,7 +42,7 @@ describe('Settings typography', () => {
       '../../../app/settings/feedback.tsx',
       '../../../app/settings/activities.tsx',
       '../../components/settings/SettingsHubRow.tsx',
-      '../../components/security/SecurityCredentialRow.tsx',
+      '../../components/settings/SettingsList.tsx',
       '../../components/beneficiaries/PersonCard.tsx',
       '../../components/beneficiaries/BeneficiaryGroupRow.tsx',
       '../../components/beneficiaries/BeneficiaryEmptyState.tsx',
@@ -162,22 +162,20 @@ describe('Settings typography', () => {
       new URL('../../../app/settings/account.tsx', import.meta.url),
       'utf8',
     );
-    const credentialRow = readFileSync(
-      new URL('../../components/security/SecurityCredentialRow.tsx', import.meta.url),
+    const listRow = readFileSync(
+      new URL('../../components/settings/SettingsList.tsx', import.meta.url),
       'utf8',
     );
 
     expect(securityScreen).toContain('<SettingsSubpageHeader title="Security"');
     expect(securityScreen).not.toContain('TYPE.sectionTitle');
     expect(securityScreen).not.toContain('TYPE.cardTitle');
-    expect(securityScreen).not.toMatch(/borderRadius:\s*9\b/);
-    expect(securityScreen).toContain('borderRadius: 999');
+    expect(securityScreen).toContain('SettingsListGroup');
     expect(securityScreen).not.toContain('borderColor: COLORS.strokeWeaker');
 
-    expect(credentialRow).toContain('...TYPE.body, color: COLORS.textStrong');
-    expect(credentialRow).toContain('...TYPE.bodySmall, color: COLORS.textWeak');
-    expect(credentialRow).not.toContain('style={TYPE.label}');
-    expect(credentialRow).not.toContain('borderColor: COLORS.strokeWeaker');
+    expect(listRow).toContain('TYPE.body, { flexShrink: 0, color: tone');
+    expect(listRow).toContain('...TYPE.bodySmall, color: colors.textWeak');
+    expect(listRow).not.toContain('style={TYPE.label}');
   });
 
   test('personal information screen uses semantic tokens and shared header', () => {
@@ -201,12 +199,12 @@ describe('Settings typography', () => {
       'utf8',
     );
 
-    expect(privacyScreen).toContain('<SettingsSubpageHeader title="Privacy"');
+    expect(privacyScreen).toContain('<SettingsSubpageHeader title="Privacy & Account"');
     expect(privacyScreen).not.toContain('TYPE.sectionTitle');
     expect(privacyScreen).not.toContain('TYPE.cardTitle');
     expect(privacyScreen).not.toContain('text-text-strong');
     expect(privacyScreen).not.toContain('border border-stroke-weaker');
-    expect(privacyScreen).toContain('COLORS.textStrong');
+    expect(privacyScreen).toContain('SettingsListGroup');
     expect(privacyScreen).toContain('COLORS.textWeak');
   });
 
@@ -238,16 +236,17 @@ describe('Settings typography', () => {
     );
 
     expect(feedbackScreen).toContain('<SettingsSubpageHeader title="Send" accent="feedback"');
-    expect(feedbackScreen).toContain('Share a bug, an idea, or something we could improve.');
+    // Web's Swift page: no visible description; type and message share one tray.
+    expect(feedbackScreen).not.toContain('Share a bug, an idea, or something we could improve.');
+    expect(feedbackScreen).toContain('<SettingsListRow label="Type"');
     expect(feedbackScreen).toContain('accessibilityLabel="Message"');
     expect(feedbackScreen).toContain('Add screenshots');
-    expect(feedbackScreen).toContain('border border-stroke-weak bg-fill-weak');
-    expect(feedbackScreen).toContain('variant="filled"');
+    expect(feedbackScreen).not.toContain('borderStyle: \'dashed\'');
     expect(feedbackScreen).not.toContain('Cancel');
     expect(feedbackScreen).not.toContain('bg-settings-card');
     expect(feedbackScreen).not.toContain('OPTIONAL');
     expect(feedbackScreen).toContain('COLORS.textStrong');
-    expect(feedbackScreen).toContain('COLORS.textWeak');
+    expect(feedbackScreen).toContain('COLORS.textMuted');
   });
 });
 
@@ -275,7 +274,7 @@ describe('People & groups layout', () => {
     for (const source of [security, people, group]) {
       expect(source.indexOf('<SettingsSubpageHeader')).toBeLessThan(source.indexOf('<ResponsiveScreen'));
     }
-    expect(security).toContain('content: { paddingTop: 16, paddingBottom: 48 }');
+    expect(security).toContain('content: { paddingTop: 16, paddingBottom: 48, gap: 24 }');
     expect(people).toContain('content: { paddingTop: 16, paddingBottom: 48 }');
     expect(people).toContain('toolbar: {\n    marginBottom: 24,');
     expect(people.indexOf('styles.toolbar')).toBeGreaterThan(people.indexOf('<ScrollView'));

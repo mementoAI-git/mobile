@@ -16,38 +16,18 @@ import Copy from 'lucide-react-native/icons/copy';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import { useToast } from '@/components/ui/Toast';
 import { ResponsiveScreen } from '@/components/ui';
-import { ToolbarTextButton } from '@/components/ui/ToolbarTextButton';
 import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
 import { ProfilePhotoPicker } from '@/components/settings/ProfilePhotoPicker';
+import { SettingsListGroup, SettingsListRow } from '@/components/settings/SettingsList';
 import { TYPE } from '@/constants/typography';
-import { COLORS } from '@/constants/tokens';
 import { useProfile } from '@/hooks/queries/use-profile';
 import { useUserContext } from '@/hooks/queries/use-persona';
 import { useUiStore } from '@/store';
 
 
-const DETAILS = [
-  { key: 'email', label: 'Email address' },
-  { key: 'nickname', label: 'Display name (Nickname)' },
-  { key: 'first_name', label: 'First Name' },
-  { key: 'last_name', label: 'Last Name' },
-  { key: 'dob', label: 'Birthday' },
-  { key: 'phone_number', label: 'Phone' },
-  { key: 'country', label: 'Country' },
-  { key: 'location', label: 'City/Location' },
-] as const;
-
-/** Only a saved email gets a copy button. */
-function canCopy(key: (typeof DETAILS)[number]['key'], isPlaceholder: boolean) {
-  return key === 'email' && !isPlaceholder;
-}
-
-function formatAboutMe(desc?: string | null): string {
+function formatAboutMe(desc?: string | null): string | null {
   const trimmed = desc?.trim();
-  if (!trimmed) return 'Add a few words about yourself.';
-  if (/^(.)\1+$/i.test(trimmed) || trimmed.length < 3) {
-    return 'Add a few words about yourself.';
-  }
+  if (!trimmed || trimmed.length < 3 || /^(.)\1+$/i.test(trimmed)) return null;
   return trimmed;
 }
 
@@ -89,88 +69,84 @@ export default function PersonalInfoScreen() {
   const rawBio = profile?.context?.self_description ?? userContext?.self_description;
   const aboutMeText = formatAboutMe(rawBio);
 
-  const getValue = useCallback((key: (typeof DETAILS)[number]['key']) => {
-    const value = profile?.[key];
-    if (key === 'dob' && value) {
-      const parsed = dayjs(value);
-      return parsed.isValid() ? parsed.format('DD/MM/YYYY') : String(value);
-    }
-    return String(value || 'Not added yet');
-  }, [profile]);
+  const fullName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ').trim();
+  const email = profile?.email?.trim() ?? '';
+  const dob = profile?.dob ? dayjs(profile.dob) : null;
+  const add = (value?: string | null, empty = 'Add') => value?.trim() || empty;
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       <SettingsSubpageHeader title="Profile" onBack={handleBack} />
 
       <View className="flex-1">
-
         <ResponsiveScreen maxWidth={720}>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-          {/* Tap the photo to change it. */}
-          <View style={styles.photo}>
-            <ProfilePhotoPicker size={100} />
-          </View>
+            {/* Tap the photo to change it. */}
+            <View style={styles.header}>
+              <ProfilePhotoPicker size={88} />
+              <View style={{ alignItems: 'center', gap: 2 }}>
+                <Text style={{ ...TYPE.label, color: COLORS.textStrong }} numberOfLines={1}>
+                  {fullName || 'Your name'}
+                </Text>
+                {email ? (
+                  <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak }} numberOfLines={1}>{email}</Text>
+                ) : null}
+              </View>
+            </View>
 
-          <View style={styles.sectionHeader}>
-            <Text style={{ ...TYPE.body, color: COLORS.textStrong }}>About me</Text>
-            <ToolbarTextButton label="Edit" onPress={handleEditAboutMe} accessibilityLabel="Edit About me" />
-          </View>
+            <TouchableOpacity
+              onPress={handleEditAboutMe}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Edit About me"
+              style={styles.aboutCard}
+            >
+              <View style={styles.aboutHeader}>
+                <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak }}>About me</Text>
+                <Text style={{ ...TYPE.body, color: COLORS.brand }}>Edit</Text>
+              </View>
+              <Text
+                numberOfLines={4}
+                style={{ ...TYPE.body, color: aboutMeText ? COLORS.textStrong : COLORS.textMuted }}
+              >
+                {aboutMeText ?? 'Write a little about yourself, in your own words.'}
+              </Text>
+            </TouchableOpacity>
 
-          <View style={styles.aboutCard}>
-            <Text style={{ ...TYPE.body, color: COLORS.textWeak, lineHeight: 22 }}>
-              {aboutMeText}
-            </Text>
-          </View>
+            <SettingsListGroup accessibilityLabel="Personal details">
+              <SettingsListRow label="Name" value={add(fullName, 'Add your name')} onPress={handleEdit} />
+              <SettingsListRow label="Display name" value={add(profile?.nickname)} onPress={handleEdit} />
+              <SettingsListRow
+                label="Birthday"
+                value={dob?.isValid() ? dob.format('D MMMM YYYY') : 'Add'}
+                onPress={handleEdit}
+              />
+            </SettingsListGroup>
 
-          <View style={[styles.sectionHeader, { marginTop: 20 }]}>
-            <Text style={{ ...TYPE.body, color: COLORS.textStrong }}>Profile details</Text>
-            <ToolbarTextButton label="Edit" onPress={handleEdit} accessibilityLabel="Edit profile details" />
-          </View>
+            <SettingsListGroup accessibilityLabel="Contact">
+              <SettingsListRow
+                label="Email"
+                value={email}
+                trailing={email ? (
+                  <TouchableOpacity
+                    onPress={() => handleCopy(email)}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityLabel="Copy email address"
+                    style={styles.copyButton}
+                  >
+                    <Copy size={16} color={COLORS.textMuted} strokeWidth={1.8} />
+                  </TouchableOpacity>
+                ) : null}
+              />
+              <SettingsListRow label="Phone" value={add(profile?.phone_number)} onPress={handleEdit} />
+            </SettingsListGroup>
 
-          <View style={styles.card}>
-            {DETAILS.map((detail, index) => {
-              const value = getValue(detail.key);
-              const isPlaceholder = value === 'Not added yet';
-              return (
-                <View key={detail.key}>
-                  {index > 0 && (
-                    <View
-                      style={{
-                        height: 1,
-                        backgroundColor: COLORS.strokeWeaker,
-                        marginHorizontal: 20,
-                      }}
-                    />
-                  )}
-                  <View style={{ paddingLeft: 20, paddingRight: canCopy(detail.key, isPlaceholder) ? 8 : 20, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-                      <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak }}>{detail.label}</Text>
-                      <Text
-                        style={[
-                          TYPE.body,
-                          { color: isPlaceholder ? COLORS.textMuted : COLORS.textStrong },
-                        ]}
-                      >
-                        {value}
-                      </Text>
-                    </View>
-                    {canCopy(detail.key, isPlaceholder) ? (
-                      <TouchableOpacity
-                        onPress={() => handleCopy(value)}
-                        activeOpacity={0.7}
-                        accessibilityRole="button"
-                        accessibilityLabel="Copy email address"
-                        style={styles.copyButton}
-                      >
-                        <Copy size={18} color={COLORS.textBase} strokeWidth={1.8} />
-                      </TouchableOpacity>
-                    ) : null}
-                  </View>
-                </View>
-              );
-            })}
-          </View>
-        </ScrollView>
+            <SettingsListGroup accessibilityLabel="Location">
+              <SettingsListRow label="Country" value={add(profile?.country, 'Choose')} onPress={handleEdit} />
+              <SettingsListRow label="City" value={add(profile?.location, 'Add your city')} onPress={handleEdit} />
+            </SettingsListGroup>
+          </ScrollView>
         </ResponsiveScreen>
       </View>
     </SafeAreaView>
@@ -179,28 +155,16 @@ export default function PersonalInfoScreen() {
 
 const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.background },
+  content: { paddingTop: 16, paddingBottom: 48, gap: 24 },
+  header: { alignItems: 'center', gap: 12 },
   // 44px tap target for the email copy button.
-  copyButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  content: { paddingTop: 16, paddingBottom: 48 },
-  photo: { alignItems: 'flex-start', marginBottom: 24 },
-  // Taller than one line, so About me reads as room to write.
+  copyButton: { width: 44, height: 44, marginRight: -12, alignItems: 'center', justifyContent: 'center' },
   aboutCard: {
-    minHeight: 100,
-    borderRadius: 24,
-    padding: 20,
-    backgroundColor: COLORS.settingsCard,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    gap: 6,
+    backgroundColor: COLORS.fillWeak,
   },
-  sectionHeader: {
-    minHeight: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-    paddingHorizontal: 4,
-  },
-  card: {
-    backgroundColor: COLORS.settingsCard,
-    borderRadius: 24,
-    overflow: 'hidden',
-  },
+  aboutHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });
