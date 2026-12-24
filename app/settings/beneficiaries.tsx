@@ -12,6 +12,7 @@ import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHead
 import { BeneficiaryEmptyState } from '@/components/beneficiaries/BeneficiaryEmptyState';
 import { BeneficiaryGroupRow } from '@/components/beneficiaries/BeneficiaryGroupRow';
 import { BeneficiaryPersonRow } from '@/components/beneficiaries/BeneficiaryPersonRow';
+import { SettingsListGroup } from '@/components/settings/SettingsList';
 import { useBeneficiariesSettingsLogic } from '@/hooks/use-beneficiaries-settings-logic';
 import { TYPE } from '@/constants/typography';
 import type { IBeneficiary } from '@/types';
@@ -124,9 +125,7 @@ export default function PeopleAndGroupsScreen() {
 
             <View style={styles.list}>
               {isLoading ? (
-                [0, 1].map((key) => (
-                  <Skeleton key={key} className="h-[96px] w-full rounded-[20px]" />
-                ))
+                <Skeleton className="h-[176px] w-full rounded-[20px]" />
               ) : isError ? (
                 <>
                   <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak }}>
@@ -142,27 +141,31 @@ export default function PeopleAndGroupsScreen() {
                 beneficiaries.length === 0 ? (
                   <BeneficiaryEmptyState mode="people" />
                 ) : (
-                  beneficiaries.map((beneficiary: IBeneficiary) => (
-                    <BeneficiaryPersonRow
-                      key={beneficiary._id ?? beneficiary.email}
-                      beneficiary={beneficiary}
-                      onOptions={() => showPersonOptions(beneficiary)}
-                    />
-                  ))
+                  <SettingsListGroup accessibilityLabel="People">
+                    {beneficiaries.map((beneficiary: IBeneficiary) => (
+                      <BeneficiaryPersonRow
+                        key={beneficiary._id ?? beneficiary.email}
+                        beneficiary={beneficiary}
+                        onOptions={() => showPersonOptions(beneficiary)}
+                      />
+                    ))}
+                  </SettingsListGroup>
                 )
               ) : groups.length === 0 ? (
                 <BeneficiaryEmptyState mode="groups" />
               ) : (
-                groups.map((group) => (
-                  <BeneficiaryGroupRow
-                    key={group._id}
-                    group={group}
-                    onPress={() => {
-                      Haptics.selectionAsync();
-                      router.push(`/settings/group/${group._id}` as any);
-                    }}
-                  />
-                ))
+                <SettingsListGroup accessibilityLabel="Groups">
+                  {groups.map((group) => (
+                    <BeneficiaryGroupRow
+                      key={group._id}
+                      group={group}
+                      onPress={() => {
+                        Haptics.selectionAsync();
+                        router.push(`/settings/group/${group._id}` as any);
+                      }}
+                    />
+                  ))}
+                </SettingsListGroup>
               )}
             </View>
           </ScrollView>

@@ -8,7 +8,7 @@ import { groupCardDetails } from '@/features/beneficiaries/people-cards';
 import { GROUP_COLOR_PALETTE } from '@/features/beneficiaries/sheet-forms';
 import type { IGroup } from '@/types';
 
-/** A group on People & groups, as the web groups list: colour swatch, name, created date and count. */
+/** A group on People & groups, as the web groups list: one row of the groups tray, with colour swatch, name, created date and count. */
 export const BeneficiaryGroupRow = memo(function BeneficiaryGroupRow({
   group,
   onPress,
@@ -25,9 +25,9 @@ export const BeneficiaryGroupRow = memo(function BeneficiaryGroupRow({
       activeOpacity={0.76}
       accessibilityRole="button"
       accessibilityLabel={`${group.name || 'Untitled group'}, ${details.join(', ')}`}
-      style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 16, padding: 16, borderRadius: 20, backgroundColor: COLORS.settingsCard }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16 }}
     >
-      <View style={{ width: 24, height: 24, borderRadius: 6, marginTop: 2, backgroundColor: color }} />
+      <View style={{ width: 24, height: 24, borderRadius: 6, backgroundColor: color }} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={{ ...TYPE.profileName, color: COLORS.textStrong }}>
           {group.name || 'Untitled group'}
@@ -41,7 +41,7 @@ export const BeneficiaryGroupRow = memo(function BeneficiaryGroupRow({
           ))}
         </View>
       </View>
-      <ChevronRight size={20} color={COLORS.textStrong} strokeWidth={1.75} style={{ marginTop: 4 }} />
+      <ChevronRight size={18} color={COLORS.textMuted} strokeWidth={2} />
     </TouchableOpacity>
   );
 });
