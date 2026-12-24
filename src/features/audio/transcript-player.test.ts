@@ -7,6 +7,7 @@ import {
   formatRemaining,
   fractionFromX,
   hasSpeakers,
+  transcriptLines,
   isVoiceRecording,
   mergeTranscriptTurns,
   tidyConversationSegments,
@@ -292,5 +293,19 @@ describe('tidyConversationSegments', () => {
   test('leaves voice notes without speakers alone', () => {
     const notes = [{ start: 0, end: 1, text: ', and' }, { start: 1, end: 2, text: 'then' }];
     expect(tidyConversationSegments(notes)).toEqual(notes);
+  });
+});
+
+describe('transcriptLines', () => {
+  test('shows a plain-text transcript as one block', () => {
+    expect(transcriptLines({ fullText: 'We went to the lake.', segments: [], speech: [] })).toEqual([
+      { start: 0, end: 0, text: 'We went to the lake.' },
+    ]);
+  });
+
+  test('keeps timed lines when there are some', () => {
+    const segments = [{ start: 1, end: 2, text: 'Hi.' }];
+    expect(transcriptLines({ fullText: 'Hi.', segments, speech: [] })).toBe(segments);
+    expect(transcriptLines(undefined)).toEqual([]);
   });
 });

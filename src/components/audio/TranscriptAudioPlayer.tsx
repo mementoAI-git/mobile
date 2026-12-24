@@ -62,6 +62,7 @@ import {
   spokenCharCount,
   type SpeechSpan,
   type TranscriptTurn,
+  transcriptLines,
 } from '@/features/audio/transcript-player';
 
 type ThemeColors = typeof LIGHT_COLORS;
@@ -486,7 +487,7 @@ export function TranscriptAudioPlayer({
   const speech = useMemo(() => transcription.data?.speech ?? [], [transcription.data]);
   // Recorded calls note each turn when its text arrived; snap them to the speech actually heard.
   const segments = useMemo(
-    () => alignSegmentsToSpeech(tidyConversationSegments(transcription.data?.segments ?? []), speech),
+    () => alignSegmentsToSpeech(tidyConversationSegments(transcriptLines(transcription.data)), speech),
     [transcription.data, speech],
   );
   const turns = useMemo(() => mergeTranscriptTurns(segments), [segments]);

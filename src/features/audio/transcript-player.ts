@@ -76,6 +76,16 @@ export function parseFileTranscription(data: unknown): FileTranscription | null 
   return { fullText, segments, speech };
 }
 
+/**
+ * The lines to show. A transcript saved as plain text (no timed lines yet)
+ * shows as one block rather than nothing.
+ */
+export function transcriptLines(data: FileTranscription | null | undefined): TranscriptSegment[] {
+  if (!data) return [];
+  if (data.segments.length) return data.segments;
+  return data.fullText ? [{ start: 0, end: 0, text: data.fullText }] : [];
+}
+
 export function hasSpeakers(segments: readonly TranscriptSegment[]): boolean {
   return segments.some((segment) => Boolean(segment.speaker));
 }
