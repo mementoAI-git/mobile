@@ -13,6 +13,10 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 
 ## December 2026
 
+### 2026-12-24
+
+- **Tidier Settings pages (app).** Profile, Security, People & Groups, Privacy & Account, Preferences and Send Feedback now use the same grouped lists as the web. On Profile, tap any row to edit it. **Log out of other devices** has moved to **Privacy & Account**, as on web. Deleting your account takes two short steps with the same words as web. A group's **•••** button holds **Add people** and **Edit group**.
+
 ### 2026-12-22
 
 - **Cleaner conversation transcripts.** A recorded voice conversation's transcript no longer breaks into scraps. Stray commas and dots are gone, and a sentence that Memento's "Mhm" cut in two reads as one again.
