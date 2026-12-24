@@ -13,14 +13,14 @@ Before you start: if you pay for Pro through the App Store or Google Play, **can
 
 1. Go to **Settings** then **Privacy & Account**.
 2. Tap **Delete account**.
-3. On **Delete my account**, read **What is going to happen**. If you're on Pro, you'll see **Your Pro plan is active**, and for store subscriptions a **Manage subscription** button.
-4. Optionally tap **Choose a reason** and tell us why you're leaving.
-5. Tap **Start deletion process**.
+3. On **Delete my account**, read what happens. If you're on Pro, it says your Pro plan benefits end immediately; in the app, store subscriptions also get a **Manage subscription** row.
+4. Optionally tap **Why are you leaving?** and choose a reason.
+5. Tap **Continue**.
 6. On **One final step**, type DELETE in capitals.
-7. Tick **Export my data to my email** if you want a copy of your archive emailed to you.
-8. Tap **Log out and delete account**.
+7. Tick **Email me a copy of my data** if you want a copy of your archive emailed to you.
+8. Tap **Delete account**.
 
-Changed your mind? Tap **I changed my mind** at any point, or sign back in within 14 days.
+Changed your mind? Tap **Cancel** at any point, or sign back in within 14 days.
 
 ## If it doesn't work
 

@@ -66,11 +66,13 @@ describe('delete account screens', () => {
   });
 
   test('the flow explains, asks why, then needs DELETE typed', () => {
-    expect(screen).toContain('Start deletion process');
-    expect(screen).toContain('I changed my mind');
+    // Same words as web's two-step dialog.
+    expect(screen).toContain('Log in within <Text style={strong}>14 days</Text>');
+    expect(screen).toContain('Why are you leaving?');
+    expect(screen).toContain('Email me a copy of my data');
     expect(screen).toContain("openSheet('delete-account-reason'");
     expect(screen).toContain('disabled={!confirmed || busy}');
-    expect(screen).toContain('Deactivating account');
+    expect(screen).toContain("'Delete account'");
     expect(screen).toContain('toast(');
     expect(sheet).toContain('Tell us why you’re leaving');
     expect(sheet).toContain('Tell us more');

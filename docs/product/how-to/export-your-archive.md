@@ -20,6 +20,6 @@ To make a newer copy later, tap **Export Again**.
 
 - **On web**, open **Settings**, then **Privacy & account**, and click **Export** next to **Export your archive**. Click **Create & download archive**; the download starts when it's ready.
 - **"Archive ready with ... attachment warnings".** A few attachments couldn't be included, either because they were removed or because they couldn't be fetched at the time. Every story and capsule is still in the archive. Tap **Export Again** to try once more; if the same files are still missing, open those stories to check the photos or recordings are still there.
-- **Deleting your account?** You can also tick **Export my data to my email** on the last step of deletion.
+- **Deleting your account?** You can also tick **Email me a copy of my data** on the last step of deletion.
 
 Related: [Privacy and security](/features/privacy-and-security), [Delete your account](/how-to/delete-your-account)

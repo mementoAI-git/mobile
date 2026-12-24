@@ -4,12 +4,10 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-na
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Haptics from '@/lib/haptics';
-import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import Info from 'lucide-react-native/icons/info';
-import { TouchableOpacity } from '@/components/ui/Touchable';
 import { Button, Checkbox, ResponsiveScreen, TextInput } from '@/components/ui';
 import { toast } from '@/components/ui/Toast';
 import { SheetHeader } from '@/components/sheets/SheetHeader';
+import { SettingsListGroup, SettingsListRow } from '@/components/settings/SettingsList';
 import { TYPE } from '@/constants/typography';
 import { useDeleteAccount } from '@/hooks/mutations/use-auth-mutations';
 import { useSubscription } from '@/hooks/queries/use-subscription';
@@ -55,12 +53,10 @@ export default function DeleteAccountScreen() {
   /** Deleting the account doesn't stop store billing; open the store's subscription settings. */
   const manageSubscription = useCallback(() => {
     if (!storeNotice) return;
-    Haptics.selectionAsync();
     void iapService.openSubscriptionManagement(undefined, storeNotice.store);
   }, [storeNotice]);
 
   const chooseReason = useCallback(() => {
-    Haptics.selectionAsync();
     openSheet('delete-account-reason', {
       reason,
       details,
@@ -89,13 +85,7 @@ export default function DeleteAccountScreen() {
     }
   }, [busy, confirmed, deleteAccount, details, exportData, reason]);
 
-  const bold = { ...TYPE.bodyStrong, color: COLORS.textStrong };
-  const bullet = (content: React.ReactNode) => (
-    <View style={{ flexDirection: 'row', gap: 12 }}>
-      <View style={{ width: 6, height: 6, borderRadius: 3, marginTop: 9, backgroundColor: COLORS.textWeak }} />
-      <Text style={{ ...TYPE.body, color: COLORS.textBase, flex: 1 }}>{content}</Text>
-    </View>
-  );
+  const strong = { ...TYPE.bodyStrong, color: COLORS.textStrong };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.background }} edges={['top']}>
@@ -112,63 +102,37 @@ export default function DeleteAccountScreen() {
             style={{ flex: 1 }}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingTop: 32, paddingBottom: 24, gap: 16 }}
+            contentContainerStyle={{ paddingTop: 24, paddingBottom: 24, gap: 24 }}
           >
             {step === 'overview' ? (
               <>
-                {isProOrAbove ? (
-                  <View style={{ padding: 20, borderRadius: 20, backgroundColor: COLORS.brandSubtle, gap: 8 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                      <Info size={20} color={COLORS.brand} />
-                      <Text style={{ ...TYPE.bodyStrong, color: COLORS.brand }}>Your Pro plan is active</Text>
-                    </View>
-                    <Text style={{ ...TYPE.body, color: COLORS.textBase }}>
-                      Your Memento Pro plan is still active. You’ll immediately lose access to your Pro plan benefits if you deactivate your account.
-                    </Text>
-                    {storeNotice ? (
-                      <>
-                        <Text style={{ ...TYPE.body, color: COLORS.textBase }}>{storeNotice.body}</Text>
-                        <Button
-                          variant="outline"
-                          size="md"
-                          rounded="full"
-                          className="mt-2 self-start"
-                          onPress={manageSubscription}
-                        >
-                          Manage subscription
-                        </Button>
-                      </>
-                    ) : null}
-                  </View>
+                {/* Same words as web: one short paragraph, then an optional reason. */}
+                <Text style={{ ...TYPE.body, color: COLORS.textWeak }}>
+                  You’ll be logged out right away. Log in within <Text style={strong}>14 days</Text> to restore your
+                  account; after that, your data is permanently deleted.
+                  {isProOrAbove ? <Text style={strong}> Your Pro plan benefits end immediately.</Text> : null}
+                </Text>
+
+                {storeNotice ? (
+                  <SettingsListGroup footer={storeNotice.body}>
+                    <SettingsListRow label="Manage subscription" onPress={manageSubscription} />
+                  </SettingsListGroup>
                 ) : null}
 
-                <View style={{ padding: 20, borderRadius: 20, borderWidth: 1, borderColor: COLORS.strokeWeak, backgroundColor: COLORS.settingsCard, gap: 16 }}>
-                  <Text style={{ ...TYPE.bodyLarge, color: COLORS.textStrong }}>What is going to happen:</Text>
-                  {bullet(<>You will be logged out of your account as it enters <Text style={bold}>deactivation mode</Text> immediately.</>)}
-                  {bullet(<>You can <Text style={bold}>reactivate</Text> your account if you log in <Text style={bold}>within</Text> a <Text style={bold}>14-day</Text> cooldown period.</>)}
-                  {bullet(<>After this period, your data will be <Text style={bold}>permanently deleted</Text> from our platform.</>)}
-                </View>
-
-                <TouchableOpacity
-                  onPress={chooseReason}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Choose a reason, ${deletionReasonLabel(reason)}`}
-                  style={{ minHeight: 72, paddingHorizontal: 20, paddingVertical: 14, borderRadius: 20, borderWidth: 1, borderColor: COLORS.strokeWeak, backgroundColor: COLORS.settingsCard, flexDirection: 'row', alignItems: 'center', gap: 12 }}
-                >
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak }}>Choose a reason</Text>
-                    <Text numberOfLines={1} style={{ ...TYPE.bodyStrong, color: COLORS.textStrong, marginTop: 2 }}>
-                      {deletionReasonLabel(reason)}
-                    </Text>
-                  </View>
-                  <ChevronRight size={20} color={COLORS.textWeak} />
-                </TouchableOpacity>
+                <SettingsListGroup>
+                  <SettingsListRow
+                    label="Why are you leaving?"
+                    value={reason ? deletionReasonLabel(reason) : 'Optional'}
+                    onPress={chooseReason}
+                    accessibilityLabel={`Why are you leaving? ${reason ? deletionReasonLabel(reason) : 'Optional'}`}
+                  />
+                </SettingsListGroup>
               </>
             ) : (
               <>
                 <TextInput
                   bordered
-                  label={`Type “${DELETE_CONFIRMATION_WORD}” to confirm this action`}
+                  label={`Type “${DELETE_CONFIRMATION_WORD}” to confirm`}
                   value={confirmation}
                   onChangeText={setConfirmation}
                   placeholder={DELETE_CONFIRMATION_WORD}
@@ -183,7 +147,7 @@ export default function DeleteAccountScreen() {
                     onPress={() => !busy && setExportData((value) => !value)}
                     style={{ ...TYPE.body, color: COLORS.textStrong, flex: 1 }}
                   >
-                    Export my data to my email{email ? ` (${maskEmail(email)})` : ''}
+                    Email me a copy of my data{email ? ` (${maskEmail(email)})` : ''}
                   </Text>
                 </View>
               </>
@@ -193,7 +157,7 @@ export default function DeleteAccountScreen() {
           <View style={{ gap: 12, paddingTop: 12, paddingBottom: Math.max(insets.bottom, 16) }}>
             {step === 'overview' ? (
               <Button variant="destructive" size="lg" rounded="full" className="h-14 w-full" onPress={startDeletion}>
-                Start deletion process
+                Continue
               </Button>
             ) : (
               <Button
@@ -205,11 +169,11 @@ export default function DeleteAccountScreen() {
                 loading={busy}
                 onPress={() => void deleteNow()}
               >
-                {busy ? 'Deactivating account' : 'Log out and delete account'}
+                {busy ? 'Deleting…' : 'Delete account'}
               </Button>
             )}
             <Button variant="secondary" size="lg" rounded="full" className="h-14 w-full" disabled={busy} onPress={leave}>
-              I changed my mind
+              Cancel
             </Button>
           </View>
         </ResponsiveScreen>
