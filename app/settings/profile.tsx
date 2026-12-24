@@ -19,6 +19,7 @@ import { ResponsiveScreen } from '@/components/ui';
 import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
 import { ProfilePhotoPicker } from '@/components/settings/ProfilePhotoPicker';
 import { SettingsListGroup, SettingsListRow } from '@/components/settings/SettingsList';
+import type { EditProfileFocus } from '@/components/settings/EditProfileForm';
 import { TYPE } from '@/constants/typography';
 import { useProfile } from '@/hooks/queries/use-profile';
 import { useUserContext } from '@/hooks/queries/use-persona';
@@ -45,10 +46,10 @@ export default function PersonalInfoScreen() {
     else router.replace('/settings');
   }, [router]);
 
-  // Edit profile is a native sheet (formSheet route), not an app sheet.
-  const handleEdit = useCallback(() => {
+  // Edit profile is a native sheet (formSheet route), not an app sheet. It opens on the tapped field.
+  const handleEdit = useCallback((focus: EditProfileFocus) => {
     Haptics.selectionAsync();
-    router.push('/settings/edit-profile');
+    router.push({ pathname: '/settings/edit-profile', params: { focus } });
   }, [router]);
 
   const handleEditAboutMe = useCallback(() => {
@@ -114,12 +115,12 @@ export default function PersonalInfoScreen() {
             </TouchableOpacity>
 
             <SettingsListGroup accessibilityLabel="Personal details">
-              <SettingsListRow label="Name" value={add(fullName, 'Add your name')} onPress={handleEdit} />
-              <SettingsListRow label="Display name" value={add(profile?.nickname)} onPress={handleEdit} />
+              <SettingsListRow label="Name" value={add(fullName, 'Add your name')} onPress={() => handleEdit('name')} />
+              <SettingsListRow label="Display name" value={add(profile?.nickname)} onPress={() => handleEdit('nickname')} />
               <SettingsListRow
                 label="Birthday"
                 value={dob?.isValid() ? dob.format('D MMMM YYYY') : 'Add'}
-                onPress={handleEdit}
+                onPress={() => handleEdit('birthday')}
               />
             </SettingsListGroup>
 
@@ -139,12 +140,12 @@ export default function PersonalInfoScreen() {
                   </TouchableOpacity>
                 ) : null}
               />
-              <SettingsListRow label="Phone" value={add(profile?.phone_number)} onPress={handleEdit} />
+              <SettingsListRow label="Phone" value={add(profile?.phone_number)} onPress={() => handleEdit('phone')} />
             </SettingsListGroup>
 
             <SettingsListGroup accessibilityLabel="Location">
-              <SettingsListRow label="Country" value={add(profile?.country, 'Choose')} onPress={handleEdit} />
-              <SettingsListRow label="City" value={add(profile?.location, 'Add your city')} onPress={handleEdit} />
+              <SettingsListRow label="Country" value={add(profile?.country, 'Choose')} onPress={() => handleEdit('country')} />
+              <SettingsListRow label="City" value={add(profile?.location, 'Add your city')} onPress={() => handleEdit('location')} />
             </SettingsListGroup>
           </ScrollView>
         </ResponsiveScreen>

@@ -48,15 +48,19 @@ const BIRTHDAY_FORMAT = 'DD/MM/YYYY';
 /** Where the picker opens before a birthday is saved. */
 const DEFAULT_BIRTHDAY = new Date(1990, 0, 1);
 
+/** The Profile row that opened the sheet; that field starts focused (or its picker open). */
+export type EditProfileFocus = 'name' | 'nickname' | 'birthday' | 'phone' | 'country' | 'location';
+
 interface EditProfileFormProps {
   onClose: () => void;
+  focus?: EditProfileFocus;
 }
 
 /**
  * The Edit profile form, shown as a native sheet (app/settings/edit-profile.tsx): the iOS
  * sheet on iOS, Material's bottom sheet on Android. Close and Save sit in the top bar.
  */
-export function EditProfileForm({ onClose }: EditProfileFormProps) {
+export function EditProfileForm({ onClose, focus }: EditProfileFormProps) {
   const COLORS = useThemeColors();
   const insets = useSafeAreaInsets();
   const { data: profile } = useProfile();
@@ -92,7 +96,9 @@ export function EditProfileForm({ onClose }: EditProfileFormProps) {
   }, [initialPhone]);
 
   // Which country list is open: under the Country field or under Phone.
-  const [openList, setOpenList] = useState<'birthday' | 'country' | 'phone' | null>(null);
+  const [openList, setOpenList] = useState<'birthday' | 'country' | 'phone' | null>(
+    focus === 'birthday' || focus === 'country' ? focus : null,
+  );
   const toggleList = useCallback((list: 'birthday' | 'country' | 'phone') => {
     Haptics.selectionAsync();
     setOpenList((current) => (current === list ? null : list));
@@ -142,6 +148,7 @@ export function EditProfileForm({ onClose }: EditProfileFormProps) {
       rightElement?: React.ReactNode;
       leftElement?: React.ReactNode;
       rules?: Record<string, unknown>;
+      autoFocus?: boolean;
     },
   ) => (
     <Controller
@@ -160,6 +167,7 @@ export function EditProfileForm({ onClose }: EditProfileFormProps) {
           autoCapitalize={name === 'email' ? 'none' : 'words'}
           rightElement={options?.rightElement}
           leftElement={options?.leftElement}
+          autoFocus={options?.autoFocus}
           error={errors[name]?.message}
           inputClassName={options?.disabled ? 'text-text-weak' : undefined}
         />
@@ -214,9 +222,11 @@ export function EditProfileForm({ onClose }: EditProfileFormProps) {
               keyboardType: 'email-address',
             })}
             {field('nickname', 'Display name (Nickname)', {
+              autoFocus: focus === 'nickname',
               rules: { required: 'Display name is required' },
             })}
             {field('firstName', 'First Name', {
+              autoFocus: focus === 'name',
               rules: { required: 'First name is required' },
             })}
             {field('lastName', 'Last Name', {
@@ -312,6 +322,7 @@ export function EditProfileForm({ onClose }: EditProfileFormProps) {
                 value={national}
                 onChangeText={handleNationalChange}
                 keyboardType="phone-pad"
+                autoFocus={focus === 'phone'}
                 textContentType="telephoneNumber"
                 autoComplete="tel"
                 placeholder="Phone number"
@@ -346,7 +357,7 @@ export function EditProfileForm({ onClose }: EditProfileFormProps) {
                 />
               ) : null}
             </View>
-            {field('location', 'City/Location')}
+            {field('location', 'City/Location', { autoFocus: focus === 'location' })}
 
             {updateProfile.isError && (
               <Text style={[TYPE.bodySmall, { color: COLORS.error }]}>
