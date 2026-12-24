@@ -79,7 +79,6 @@ export default {
   memoryPrompt: '/memories/prompt',
   restoreMemory: '/memories/:id/restore',
   memoriesStats: '/memories/stats',
-  removeFileFromMemory: '/memories/remove-file',
   addMessageToMemory: '/memories/add-message',
   conversationEnrichment: '/memories/:id/enrichment',
 
@@ -90,6 +89,8 @@ export default {
   aiGreet: '/ai/prompt/greet',
   aiPromptMessage: '/ai/prompt/messages',
   messageReaction: '/ai/prompt/messages/:id/reaction',
+  messageAttachment: '/ai/prompt/messages/:id/attachments/:fileId',
+  conversationAttachment: '/ai/conversation/:id/attachments/:fileId',
   userDigitalMind: '/users/digital-mind',
   userAiConsent: '/users/ai-consent',
   transcription: '/ai/transcribe-audio',

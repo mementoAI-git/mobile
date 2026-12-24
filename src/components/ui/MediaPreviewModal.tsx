@@ -104,6 +104,8 @@ export interface PreviewAttachment {
   thumbnailUrl?: string | null;
   persistedFileId?: string;
   sourceMessageId?: string;
+  /** False when this file can't be deleted here, such as one in Memento's reply. */
+  canDelete?: boolean;
   access?: SignedMediaAccessMetadata;
 }
 
@@ -809,6 +811,8 @@ function ModalInner({ attachments, initialIndex, onClose, onRemove, memoryId, he
     setCurrentIndex(index);
   }, []);
 
+  const canDeleteCurrent = Boolean(currentItem?.persistedFileId && onDeletePersisted && currentItem.canDelete !== false);
+
   const handleConfirmDelete = useCallback(async () => {
     if (!deleteCandidate || !onDeletePersisted || isDeleting) return;
     setIsDeleting(true);
@@ -842,7 +846,7 @@ function ModalInner({ attachments, initialIndex, onClose, onRemove, memoryId, he
             </TouchableOpacity>
             <View style={styles.galleryHeaderActions}>
               <TouchableOpacity
-                disabled={!currentItem?.persistedFileId || !onDeletePersisted}
+                disabled={!canDeleteCurrent}
                 onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); if (currentItem) setDeleteCandidate(currentItem); }}
                 style={[styles.galleryHeaderButton, { backgroundColor: COLORS.cardRaised }]}
                 activeOpacity={0.8}
@@ -897,6 +901,18 @@ function ModalInner({ attachments, initialIndex, onClose, onRemove, memoryId, he
             >
               <ChevronLeft size={iconSize(20)} color={COLORS.textBase} strokeWidth={2} />
             </TouchableOpacity>
+            <View style={styles.headerActions}>
+            {canDeleteCurrent ? (
+              <TouchableOpacity
+                onPress={() => { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); if (currentItem) setDeleteCandidate(currentItem); }}
+                style={[styles.iconBtn, { backgroundColor: COLORS.cardRaised }]}
+                activeOpacity={0.8}
+                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                accessibilityLabel="Delete attachment"
+              >
+                <Trash2 size={iconSize(18)} color={COLORS.error} strokeWidth={2} />
+              </TouchableOpacity>
+            ) : null}
             <TouchableOpacity
               onPress={handleShareButtonPress}
               style={[styles.sharePill, { backgroundColor: COLORS.cardRaised }]}
@@ -907,6 +923,7 @@ function ModalInner({ attachments, initialIndex, onClose, onRemove, memoryId, he
               <Share2 size={iconSize(14)} color={COLORS.textBase} strokeWidth={2} />
               <Text style={styles.shareLabel}>Share</Text>
             </TouchableOpacity>
+            </View>
           </>
         )}
       </View>
@@ -1038,6 +1055,11 @@ const stylesBase = StyleSheet.create({
     backgroundColor: COLORS.fillWeak,
     borderWidth: 1, borderColor: COLORS.strokeWeaker,
     alignItems: 'center', justifyContent: 'center',
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   headerSpacer: {
     width: 36,

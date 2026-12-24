@@ -86,8 +86,11 @@ interface MessageBubbleProps {
 
 // ─── Attachment helpers ────────────────────────────────────────────────────────
 
-function toPreviewAttachment(a: ChatAttachment, idx: number): PreviewAttachment {
+/** `ownMessageId`: the member's saved message, so the viewer can delete the file from it. */
+function toPreviewAttachment(a: ChatAttachment, idx: number, ownMessageId?: string): PreviewAttachment {
   return {
+    sourceMessageId: ownMessageId,
+    canDelete: Boolean(ownMessageId),
     clientId: a._id ?? `att_${idx}`,
     uri: a.url,
     name: a.name,
@@ -754,8 +757,8 @@ export const MessageBubble = React.memo(function MessageBubble({
     : null;
 
   const previewAttachments: PreviewAttachment[] = useMemo(
-    () => rawAttachments.map(toPreviewAttachment),
-    [rawAttachments],
+    () => rawAttachments.map((attachment, idx) => toPreviewAttachment(attachment, idx, isUser ? message._id : undefined)),
+    [isUser, message._id, rawAttachments],
   );
 
   const hasContent = content.trim().length > 0 || rawAttachments.length > 0 || cards.length > 0 || dones.length > 0;

@@ -18,7 +18,7 @@ import { COLORS } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import { mapAttachmentsToShared, type SharedAttachment, type SharedLink } from '@/features/chat/shared-media';
 import { useConversationAttachments } from '@/hooks/queries/use-memories';
-import { useRemoveMemoryFile } from '@/hooks/mutations/use-memory-mutations';
+import { useDeleteChatFile } from '@/hooks/mutations/use-memory-mutations';
 import { SignedAttachmentImage } from '@/components/ui/SignedAttachmentImage';
 
 type GalleryTab = 'media' | 'docs' | 'links';
@@ -36,7 +36,7 @@ export default function ChatMediaScreen() {
   const [deletedIds, setDeletedIds] = useState<Set<string>>(() => new Set());
 
   const attachmentsQuery = useConversationAttachments(chatId);
-  const removeFile = useRemoveMemoryFile(chatId);
+  const removeFile = useDeleteChatFile(chatId);
 
   const rawAttachments = Array.isArray(attachmentsQuery.data) ? attachmentsQuery.data : attachmentsQuery.data?.attachments ?? [];
   const rawLinks = attachmentsQuery.data?.links ?? [];
@@ -122,7 +122,7 @@ export default function ChatMediaScreen() {
 
   const onDelete = useCallback(async (item: PreviewAttachment) => {
     if (!item.persistedFileId) return;
-    await removeFile.mutateAsync(item.persistedFileId);
+    await removeFile.mutateAsync({ fileId: item.persistedFileId, messageId: item.sourceMessageId });
     setDeletedIds((current) => new Set(current).add(item.clientId));
   }, [removeFile]);
 

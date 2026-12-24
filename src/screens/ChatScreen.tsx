@@ -67,7 +67,8 @@ import {
   getComposerOverlayBottomPadding,
   getComposerOverlayMaxHeight,
 } from '@/features/chat/composer-layout';
-import { MediaPreviewModal } from '@/components/ui/MediaPreviewModal';
+import { MediaPreviewModal, type PreviewAttachment } from '@/components/ui/MediaPreviewModal';
+import { useDeleteChatFile } from '@/hooks/mutations/use-memory-mutations';
 import { toast } from '@/components/ui/Toast';
 import { runtimeDiagnostics } from '@/lib/runtime-diagnostics';
 import {
@@ -460,6 +461,12 @@ export default function ChatScreen() {
     setAttachmentPreview(null);
   }, []);
 
+  const deleteChatFile = useDeleteChatFile(activeChatId ?? '');
+  const handleDeleteChatFile = useCallback(async (attachment: PreviewAttachment) => {
+    if (!attachment.persistedFileId || !attachment.sourceMessageId) return;
+    await deleteChatFile.mutateAsync({ fileId: attachment.persistedFileId, messageId: attachment.sourceMessageId });
+  }, [deleteChatFile]);
+
   const handleLoadOlderMessages = useCallback(() => {
     if (!hasOlderMessages || isFetchingOlderMessages) return;
     void fetchOlderMessages();
@@ -825,6 +832,7 @@ export default function ChatScreen() {
           attachments={attachmentPreview.attachments}
           initialIndex={attachmentPreview.initialIndex}
           onClose={handleCloseAttachmentPreview}
+          onDeletePersisted={activeChatId ? handleDeleteChatFile : undefined}
         />
       )}
     </View>
