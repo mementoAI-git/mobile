@@ -2,6 +2,7 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
+  Linking,
   Platform,
   ScrollView,
   Text,
@@ -31,6 +32,7 @@ import { showPermissionRecoveryAlert } from '@/lib/show-permission-recovery-aler
 import { useUiStore, useUserStore } from '@/store';
 import { TYPE } from '@/constants/typography';
 import { getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
+import { DISCORD_URL, SUPPORT_EMAIL, X_URL } from '@/lib/community-links';
 
 
 // Same choices as web; values are the API's feedback types.
@@ -154,6 +156,11 @@ export default function FeedbackSettingsScreen() {
     const attachment = attachments.find((item) => item.clientId === clientId);
     if (attachment) uploadAttachment(attachment);
   }, [attachments, uploadAttachment]);
+
+  const openLink = useCallback((url: string) => {
+    Haptics.selectionAsync();
+    Linking.openURL(url).catch(() => toast('We couldn’t open that link. Please try again.', 'error'));
+  }, []);
 
   const typeLabel = FEEDBACK_OPTIONS.find((option) => option.value === type)?.label ?? '';
   const chooseType = useCallback(() => {
@@ -305,6 +312,13 @@ export default function FeedbackSettingsScreen() {
                 </View>
               ) : null}
             </View>
+
+            {/* Same places web's account menu points to: email, Discord and X. */}
+            <SettingsListGroup accessibilityLabel="Other ways to reach us">
+              <SettingsListRow label="Email us" value={SUPPORT_EMAIL} onPress={() => openLink(`mailto:${SUPPORT_EMAIL}`)} />
+              <SettingsListRow label="Join us on Discord" onPress={() => openLink(DISCORD_URL)} />
+              <SettingsListRow label="Follow us on X" onPress={() => openLink(X_URL)} />
+            </SettingsListGroup>
           </ScrollView>
 
           {/* Pinned to the bottom, 8px above the home indicator; rises with the keyboard. */}
