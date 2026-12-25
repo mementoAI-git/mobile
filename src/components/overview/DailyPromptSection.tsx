@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, ScrollView, useWindowDimensions, type ImageSourcePropType } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useIsMutating } from '@tanstack/react-query';
@@ -9,9 +9,6 @@ import { getCategoryMeta } from '@/constants/categories';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { ContinueReflectingCard } from '@/components/explore/ContinueReflectingCard';
-import { ReflectionDeck } from '@/components/explore/ReflectionDeck';
-import { SPOTLIGHT_CARD_HEIGHT, SpotlightReflectionCard } from '@/components/explore/SpotlightReflectionCard';
-import type { GestureType } from 'react-native-gesture-handler';
 import { useDailyPrompts } from '@/hooks/queries/use-prompts';
 import { useReflectionShuffleUsage } from '@/hooks/queries/use-reflection-shuffle';
 import { useReflectionShuffle } from '@/hooks/mutations/use-reflection-shuffle';
@@ -54,40 +51,8 @@ const DailyReflectionCard = React.memo(function DailyReflectionCard({ row, reply
   );
 });
 
-/** Overview's card: the same reflection, opened the same way, on the larger question card. */
-const SpotlightDailyReflectionCard = React.memo(function SpotlightDailyReflectionCard({ row, replyCount, avatars }: {
-  row: IDashboardPromptSlot;
-  replyCount: number;
-  avatars: ImageSourcePropType[];
-}) {
-  const router = useRouter();
-  const title = row.slot_kind === 'ai' ? row.ai_prompt_text : row.prompt.title;
-  const category = row.slot_kind === 'static' ? getCategoryMeta(row.prompt.category) : null;
-  const categoryLabel = category?.title || (row.slot_kind === 'ai' ? 'Just for you' : row.display_label) || 'Who I am';
-  const handleOpen = useCallback(() => {
-    router.push({ pathname: '/chat/[id]', params: reflectionRouteParams(row, categoryLabel) });
-  }, [router, row, categoryLabel]);
-  return (
-    <SpotlightReflectionCard
-      title={title}
-      categoryLabel={categoryLabel}
-      answered={row.answered}
-      replyCount={replyCount}
-      avatars={avatars}
-      onOpen={handleOpen}
-    />
-  );
-});
-
-/**
- * Topics shows a row of cards that scrolls sideways.
- * `deck` (Overview) shows one fixed card whose question changes when you swipe sideways,
- * with dots below; pass `deckGestureRef` to the page's scroll view `waitFor` so the two don't fight.
- */
-export function DailyPromptSection({ deck = false, deckGestureRef }: {
-  deck?: boolean;
-  deckGestureRef?: RefObject<GestureType | undefined>;
-} = {}) {
+/** Continue reflecting, on Overview and Topics: a row of cards that scrolls sideways. */
+export function DailyPromptSection() {
   const colors = useThemeColors();
   const reducedMotion = useReducedMotion();
   const { width: windowWidth } = useWindowDimensions();
@@ -127,8 +92,7 @@ export function DailyPromptSection({ deck = false, deckGestureRef }: {
     })), usage?.used ?? 0);
   }, [prompts, usage?.used, avatarOrder]);
 
-  const [deckIndex, setDeckIndex] = useState(0);
-  const firstRow = cards[deck ? Math.min(deckIndex, cards.length - 1) : 0]?.row;
+  const firstRow = cards[0]?.row;
   const promptText = firstRow ? (firstRow.slot_kind === 'ai' ? firstRow.ai_prompt_text : firstRow.prompt.title) : '';
   // "Read me the prompt": Memento reads the question the (first) card shows.
   useVoiceContent("Today's prompt", () => promptText ?? '', Boolean(promptText));
@@ -162,42 +126,27 @@ export function DailyPromptSection({ deck = false, deckGestureRef }: {
           <Shuffle size={22} color={usage?.remaining === 0 ? colors.iconDisabled : colors.textStrong} />
         </Button>
       </View>
-      {deck ? (
-        <ReflectionDeck
-          height={SPOTLIGHT_CARD_HEIGHT}
-          gestureRef={deckGestureRef}
-          onActiveChange={setDeckIndex}
-          cardClassName="overflow-hidden rounded-[24px] border border-stroke-weak bg-fill-weaker"
-          placeholder={isLoading ? <Skeleton className="h-full w-full rounded-[24px]" /> : null}
-          items={isLoading ? [] : cards.map(({ key, ...props }) => ({
-            key,
-            label: props.row.slot_kind === 'ai' ? props.row.ai_prompt_text : props.row.prompt.title,
-            content: <SpotlightDailyReflectionCard {...props} />,
-          }))}
-        />
-      ) : (
-        <ScrollView
-          ref={scrollRef}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={{ marginHorizontal: -PAGE_GUTTER }}
-          contentContainerStyle={{ paddingHorizontal: PAGE_GUTTER, gap: REFLECTION_CARD_GAP }}
-          snapToInterval={cardWidth + REFLECTION_CARD_GAP}
-          snapToAlignment="start"
-          decelerationRate="fast"
-        >
-          {isLoading ? (
-            <View className="flex-row" style={{ gap: REFLECTION_CARD_GAP }}>
-              <Skeleton className="h-[230px] rounded-[24px]" style={{ width: cardWidth }} />
-              <Skeleton className="h-[230px] rounded-[24px]" style={{ width: cardWidth }} />
-            </View>
-          ) : (
-            <Animated.View key={revision} entering={reducedMotion ? undefined : FadeIn.duration(200)} className="flex-row" style={{ gap: REFLECTION_CARD_GAP }}>
-              {cards.map(({ key, ...props }) => <DailyReflectionCard key={key} {...props} />)}
-            </Animated.View>
-          )}
-        </ScrollView>
-      )}
+      <ScrollView
+        ref={scrollRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ marginHorizontal: -PAGE_GUTTER }}
+        contentContainerStyle={{ paddingHorizontal: PAGE_GUTTER, gap: REFLECTION_CARD_GAP }}
+        snapToInterval={cardWidth + REFLECTION_CARD_GAP}
+        snapToAlignment="start"
+        decelerationRate="fast"
+      >
+        {isLoading ? (
+          <View className="flex-row" style={{ gap: REFLECTION_CARD_GAP }}>
+            <Skeleton className="h-[230px] rounded-[24px]" style={{ width: cardWidth }} />
+            <Skeleton className="h-[230px] rounded-[24px]" style={{ width: cardWidth }} />
+          </View>
+        ) : (
+          <Animated.View key={revision} entering={reducedMotion ? undefined : FadeIn.duration(200)} className="flex-row" style={{ gap: REFLECTION_CARD_GAP }}>
+            {cards.map(({ key, ...props }) => <DailyReflectionCard key={key} {...props} />)}
+          </Animated.View>
+        )}
+      </ScrollView>
       {!!error && <Button variant="outline" onPress={retryPrompts}>Retry loading reflections</Button>}
       {!error && !isLoading && cards.length === 0 && (
         <Text className="text-text-weak" style={TYPE.body}>No reflections available today. Explore more topics below.</Text>

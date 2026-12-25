@@ -2,8 +2,8 @@ import { useRecordingSession } from '@/features/overview/recording-session';
 import { isFutureCalendarDay } from '@/features/overview/calendar-selection';
 import { GREETING_CAPTURE_PLACEHOLDER, OverviewGreeting, type OverviewGreetingVariant } from '@/components/overview/OverviewGreeting';
 import { useThemeColors } from '@/hooks/use-theme-colors';
-import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
-import { ScrollView as GestureScrollView, type GestureType } from 'react-native-gesture-handler';
+import React, { useMemo, useState, useCallback, useEffect } from 'react';
+import { ScrollView as GestureScrollView } from 'react-native-gesture-handler';
 import {
   View,
   Text,
@@ -175,8 +175,6 @@ export default function OverviewScreen() {
   const scrollY = useSharedValue(0);
   // Lets voice scroll this screen ("scroll down", "go to the top").
   const voiceScrollRef = useVoiceScroll<Animated.ScrollView>();
-  // The reflection card's sideways swipe; the page scroll waits for it to fail before scrolling.
-  const deckGestureRef = useRef<GestureType | undefined>(undefined);
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
       scrollY.value = event.contentOffset.y;
@@ -336,7 +334,6 @@ export default function OverviewScreen() {
         <>
           <OverviewScrollView
             ref={voiceScrollRef}
-            waitFor={deckGestureRef}
             showsVerticalScrollIndicator={false}
             contentContainerClassName="px-4 pb-32 gap-10"
             contentContainerStyle={{ paddingTop: headerHeight + 24 }}
@@ -377,7 +374,7 @@ export default function OverviewScreen() {
               )}
             </View>
 
-            <DailyPromptSection deck deckGestureRef={deckGestureRef} />
+            <DailyPromptSection />
 
             {/* ── Interactive Spline Chart ────────────────────────── */}
             {/* <Animated.View entering={FadeInDown.delay(250)}>
