@@ -8,7 +8,7 @@ import { TYPE } from '@/constants/typography';
 import { getCategoryMeta } from '@/constants/categories';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
-import { ContinueReflectingCard } from '@/components/explore/ContinueReflectingCard';
+import { ContinueReflectingCard, REFLECTION_CARD_HEIGHT } from '@/components/explore/ContinueReflectingCard';
 import { useDailyPrompts } from '@/hooks/queries/use-prompts';
 import { useReflectionShuffleUsage } from '@/hooks/queries/use-reflection-shuffle';
 import { useReflectionShuffle } from '@/hooks/mutations/use-reflection-shuffle';
@@ -46,7 +46,6 @@ const DailyReflectionCard = React.memo(function DailyReflectionCard({ row, reply
       replyCount={replyCount}
       avatars={avatars}
       onPress={handlePress}
-      compact={false}
     />
   );
 });
@@ -138,8 +137,8 @@ export function DailyPromptSection() {
       >
         {isLoading ? (
           <View className="flex-row" style={{ gap: REFLECTION_CARD_GAP }}>
-            <Skeleton className="h-[230px] rounded-[24px]" style={{ width: cardWidth }} />
-            <Skeleton className="h-[230px] rounded-[24px]" style={{ width: cardWidth }} />
+            <Skeleton className="rounded-[24px]" style={{ width: cardWidth, height: REFLECTION_CARD_HEIGHT }} />
+            <Skeleton className="rounded-[24px]" style={{ width: cardWidth, height: REFLECTION_CARD_HEIGHT }} />
           </View>
         ) : (
           <Animated.View key={revision} entering={reducedMotion ? undefined : FadeIn.duration(200)} className="flex-row" style={{ gap: REFLECTION_CARD_GAP }}>
