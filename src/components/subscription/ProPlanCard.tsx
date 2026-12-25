@@ -74,7 +74,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     minHeight: 0,
-    backgroundColor: colors.strokeWeak,
   },
   actionText: { ...TYPE.buttonSmall, color: colors.textStrong },
 });

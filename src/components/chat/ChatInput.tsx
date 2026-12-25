@@ -1262,7 +1262,9 @@ export function ChatInput({
 
 const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   floatingContainer: {
-    backgroundColor: COLORS.fillWeaker,
+    // On the sky themes (transparent screens) the clouds would show through what's
+    // being typed, so the composer sits on the opaque floating surface there.
+    backgroundColor: COLORS.background === 'transparent' ? COLORS.popover : COLORS.fillWeaker,
     borderWidth: 1,
     borderColor: COLORS.strokeWeak,
     overflow: 'hidden',

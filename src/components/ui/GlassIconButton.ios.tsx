@@ -39,7 +39,9 @@ const SLOT = { width: GLASS_ICON_BUTTON_SIZE, height: GLASS_ICON_BUTTON_SIZE, al
 export function GlassIconButton(props: GlassIconButtonProps) {
   const colors = useThemeColors();
   const scheme = useResolvedAppearance() === 'light' ? 'light' : 'dark';
+  // Untinted glass casts a heavy shadow on the light themes; draw those buttons flat.
   if (!HAS_LIQUID_GLASS) return <FallbackGlassIconButton {...props} />;
+  if (scheme === 'light' && !props.tint) return <FallbackGlassIconButton {...props} flat />;
   const { symbol, onPress, accessibilityLabel, disabled = false, dimmed = false, color, tint } = props;
   // A fixed 44pt slot: the Host sizes itself after layout, and rows around it must not
   // collapse (and let the button spill out) before it does.

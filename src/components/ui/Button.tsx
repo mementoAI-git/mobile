@@ -192,7 +192,10 @@ export function Button({
   useVoicePressTarget(voiceLabelFor(voiceLabel, accessibilityLabel, children), onPress, !isDisabled);
   const v = variantStyles[variant];
   const s = sizeMetrics[size];
-  const glass = USE_LIQUID_GLASS ? GLASS_VARIANTS[variant] : undefined;
+  // Clear glass casts a heavy shadow on the light themes, so secondary and outline
+  // buttons are flat there; tinted glass and the dark themes keep Liquid Glass.
+  const clearOnLight = glassScheme === 'light' && GLASS_VARIANTS[variant] === 'clear';
+  const glass = USE_LIQUID_GLASS && !clearOnLight ? GLASS_VARIANTS[variant] : undefined;
   const glassTint = glass === 'brand' ? COLORS.brand : glass === 'error' ? COLORS.error : glass === 'ink' ? 'black' : glass === 'active' ? COLORS.activeFill : undefined;
   // The glass follows the button's corners, including a radius passed in `style`.
   const glassRadius = (StyleSheet.flatten(style)?.borderRadius as number | undefined) ?? ROUNDED_RADIUS[rounded];
@@ -236,12 +239,14 @@ export function Button({
           paddingHorizontal: iconOnly ? 0 : s.paddingHorizontal,
           gap: s.gap,
         },
+        // Where clear glass was dropped: a solid surface with a hairline edge, like the round buttons.
+        USE_LIQUID_GLASS && clearOnLight && { backgroundColor: COLORS.popover, borderWidth: StyleSheet.hairlineWidth, borderColor: COLORS.strokeWeak },
         style,
       ]}
       className={cn(
         'flex-row items-center justify-center',
         // On glass the fill and border come from the glass itself.
-        glass ? 'bg-transparent' : v.container,
+        glass ? 'bg-transparent' : USE_LIQUID_GLASS && clearOnLight ? '' : v.container,
         rounded === 'default'
           ? 'rounded-[10px]'
           : rounded === 'xl'
