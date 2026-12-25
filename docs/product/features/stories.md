@@ -55,7 +55,7 @@ Every story has a **•••** button, on its card in My Stories and at the top
 | **Share** | **Share** | Sends a link to the story through your phone's share sheet. See [Sharing stories](/features/sharing). |
 | **Copy Link** | **Copy link** | Copies the story's link. |
 | **Add Bookmark** / **Remove Bookmark** | **Add bookmark** / **Remove bookmark** | Adds the story to, or removes it from, **Bookmarked**. |
-| **Discuss in Chat** | **Discuss in chat** | Opens Chat and sends the story to your Memento, so you can talk about it. |
+| **Discuss in Chat** | **Discuss in chat** | Opens Chat, where your Memento starts talking about the story: what stood out, and a few angles to explore. Nothing is sent in your name. |
 | **Edit Details…** | **Edit details** | Opens **Story details**: who can see the story, and its tags. |
 | **Delete Story** | **Delete story** | Deletes the story after you confirm. |
 

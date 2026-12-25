@@ -49,6 +49,7 @@ describe('voice narration', () => {
     expect(chunks[0].length).toBeLessThanOrEqual(200);
     expect(chunks.slice(1).every((chunk) => chunk.length <= 480)).toBe(true);
     expect(spokenReplyChunks('```code only```')).toEqual([]);
+    expect(spokenReplyChunks('First bubble.\n---\nSecond bubble.').join(' ')).not.toContain('-');
   });
 
   test('explains failures warmly', () => {

@@ -9,6 +9,7 @@ import dayjs from 'dayjs';
 import { COLORS, FONTS, type ThemeColors } from '@/constants/tokens';
 import { TYPE, TYPE_METRICS } from '@/constants/typography';
 import { splitMessageBlocks, tokenizeMessageMarkdown } from '@/features/chat/message-markdown';
+import { joinReplyBubbles, splitReplyBubbles } from '@/features/chat/reply-bubbles';
 import { collectReplySources, mementoRoute, parseMementoPath, splitConfirmations } from '@/features/chat/memento-links';
 import { ChatConfirmCard } from './ChatConfirmCard';
 import { ChatDoneCard } from './ChatDoneCard';
@@ -736,6 +737,10 @@ export const MessageBubble = React.memo(function MessageBubble({
     () => (isUser ? { text: stripReplyWrapper(rawContent), cards: [], dones: [] } : splitConfirmations(rawContent)),
     [isUser, rawContent],
   );
+  // Memento may send a reply as a few bubbles; reactions and the time stay with the last.
+  const bubbleParts = useMemo(() => (isUser ? [content] : splitReplyBubbles(content)), [content, isUser]);
+  const leadingParts = bubbleParts.slice(0, -1);
+  const mainContent = bubbleParts[bubbleParts.length - 1] ?? '';
   const surfaceRef = useRef<View>(null);
   const openActions = useMessageActions();
   const userId = useAuthStore((state) => state.user?._id ?? 'guest');
@@ -747,7 +752,7 @@ export const MessageBubble = React.memo(function MessageBubble({
   const hasReactions = Boolean(reaction || mementoReaction);
   const handleOpenActions = useCallback(() => {
     if (!surfaceRef.current) return;
-    openActions?.({ view: surfaceRef.current, text: content, reactionKey, messageId: message._id, savedReaction: savedReactions?.member, onReply });
+    openActions?.({ view: surfaceRef.current, text: isUser ? content : joinReplyBubbles(content), reactionKey, messageId: message._id, savedReaction: savedReactions?.member, onReply });
   }, [content, message._id, onReply, openActions, reactionKey, savedReactions?.member]);
   const handleAccessibilityAction = useCallback((event: { nativeEvent: { actionName: string } }) => {
     if (event.nativeEvent.actionName === 'activate' || event.nativeEvent.actionName === 'longpress') handleOpenActions();
@@ -798,12 +803,24 @@ export const MessageBubble = React.memo(function MessageBubble({
         isUser && rawAttachments.length > 0 && styles.userAttachmentContainer,
       ]}
     >
+        {leadingParts.map((part, index) => (
+          <Pressable
+            key={index}
+            accessible={Boolean(onReply)}
+            accessibilityLabel={part}
+            onLongPress={onReply ? handleOpenActions : undefined}
+            delayLongPress={MESSAGE_LONG_PRESS_MS}
+            style={[surfaceStyle, styles.leadingBubble]}
+          >
+            <FormattedMessage content={part} isUser={false} styles={styles} textStyle={styles.messageText} />
+          </Pressable>
+        ))}
         <View style={hasReactions && styles.surfaceWithReactions}>
         <Pressable
           ref={surfaceRef}
           collapsable={false}
           accessible={Boolean(onReply)}
-          accessibilityLabel={content || 'Message attachment'}
+          accessibilityLabel={mainContent || 'Message attachment'}
           onLongPress={onReply ? handleOpenActions : undefined}
           delayLongPress={MESSAGE_LONG_PRESS_MS}
           accessibilityHint="Touch and hold for reply, copy, and reactions"
@@ -834,10 +851,10 @@ export const MessageBubble = React.memo(function MessageBubble({
           )}
 
           {/* Message text */}
-          {content.trim().length > 0 && !isOnlyUrl && (
+          {mainContent.trim().length > 0 && !isOnlyUrl && (
             <View style={{ marginTop: hasInlineAttachments ? 4 : 0 }}>
               <FormattedMessage
-                content={content}
+                content={mainContent}
                 isUser={isUser}
                 styles={styles}
                 textStyle={[styles.messageText, isUser && TYPE.bodyLarge]}
@@ -915,6 +932,8 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   userAttachmentContainer: { maxWidth: '78%' },
   assistantMessageContainer: { alignSelf: 'flex-start', maxWidth: '88%' },
   messageSurface: { overflow: 'hidden' },
+  /** An earlier bubble of the same reply, close above the next like Messages. */
+  leadingBubble: { marginBottom: 4, alignSelf: 'flex-start' },
   /** Room above the bubble for the badges, which rise 18pt over its top edge. */
   surfaceWithReactions: { marginTop: 20 },
   reactions: { position: 'absolute', top: -18, flexDirection: 'row', gap: 2 },

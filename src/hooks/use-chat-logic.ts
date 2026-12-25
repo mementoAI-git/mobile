@@ -21,6 +21,7 @@ import { resolveChatConversationId } from '@/features/chat/navigation';
 import type { ChatListMessage } from '@/features/chat/message-list';
 import { buildVoiceChatTimeline } from '@/features/chat/voice-chat-timeline';
 import { useVoiceCall } from '@/hooks/use-voice-call';
+import type { ChatOpener } from '@/features/chat/chat-opener';
 import {
   mergeConversationMessagePages,
   mergeAllConversationMessages,
@@ -171,6 +172,7 @@ export function useChatLogic() {
       replyTo?: ChatReplyQuote | null,
       attachments?: string[],
       attachmentPreviews?: IMessageAttachment[],
+      opener?: ChatOpener,
     ) => {
       if (isSendingRef.current || streaming) return;
       isSendingRef.current = true;
@@ -261,6 +263,7 @@ export function useChatLogic() {
           attachments,
           attachmentPreviews,
           memoryId: targetChatId,
+          opener,
         });
       } finally {
         isSendingRef.current = false;

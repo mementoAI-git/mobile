@@ -95,7 +95,7 @@ The ten life areas that make up your [Enrichment score](/features/enrichment-sco
 
 **Lessons & Wisdom** and **Hopes & Legacy** show **Unlocks soon** for new accounts. They open two and three weeks after you joined Memento.
 
-Tap a field (on web, click **Explore**) to see every memory that feeds it. Use **Reflect on this** to start a chat with Memento about that area of your life.
+Tap a field (on web, click **Explore**) to see every memory that feeds it. Use **Reflect on this** to start a chat with Memento about that area of your life: Memento speaks first, says what it found there, and offers a few things you could talk about.
 
 ### Milestones
 

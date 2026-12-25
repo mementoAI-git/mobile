@@ -1,5 +1,7 @@
 import { useThemeColors, useThemeStyles, useResolvedAppearance } from '@/hooks/use-theme-colors';
 import { ensureAiConsent, hasAiConsentNow } from '@/features/chat/ai-consent-gate';
+import { chatOpenerFromParams } from '@/features/chat/chat-opener';
+import { endsAtReplyBreak } from '@/features/chat/reply-bubbles';
 import { BlurView } from 'expo-blur';
 import MaskedView from '@react-native-masked-view/masked-view';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -200,7 +202,7 @@ export default function ChatScreen() {
     return () => runtimeDiagnostics.record('screen', 'unmount', { screen: 'chat' });
   }, []);
   // Route labels show immediately; the header resolves canonical metadata for direct links.
-  const { id: promptId, promptLabel, focusMessageId, focusAttachmentId, initialAudioUri, discussText, discussId } = useLocalSearchParams<{
+  const { id: promptId, promptLabel, focusMessageId, focusAttachmentId, initialAudioUri, discussText, discussId, openerField, openerStory } = useLocalSearchParams<{
     id?: string;
     promptLabel?: string;
     focusMessageId?: string;
@@ -209,6 +211,9 @@ export default function ChatScreen() {
     /** Overview capture card "Discuss": sent once as the host's message. */
     discussText?: string;
     discussId?: string;
+    /** Reflect on this / Discuss in Chat: Memento opens about this field or story. */
+    openerField?: string;
+    openerStory?: string;
   }>();
 
   const {
@@ -334,15 +339,18 @@ export default function ChatScreen() {
   const sentDiscussionRef = useRef<string | null>(null);
   React.useEffect(() => {
     const message = discussText?.trim();
+    const opener = chatOpenerFromParams({ openerField, openerStory });
     const identity = discussId ?? message;
-    if (!message || !identity || sentDiscussionRef.current === identity || isLoading || isActuallyStreaming) return;
+    if ((!message && !opener) || !identity || sentDiscussionRef.current === identity || isLoading || isActuallyStreaming) return;
     sentDiscussionRef.current = identity;
-    router.setParams({ discussText: undefined, discussId: undefined });
-    void send(message).catch(() => {
+    router.setParams({ discussText: undefined, discussId: undefined, openerField: undefined, openerStory: undefined });
+    // With an opener Memento speaks first, and nothing from the host is posted.
+    const sending = opener ? send('', null, undefined, undefined, opener) : send(message ?? '');
+    void sending.catch(() => {
       toast('Could not start that conversation. Try again.', 'error');
       sentDiscussionRef.current = null;
     });
-  }, [discussText, discussId, isLoading, isActuallyStreaming, router, send]);
+  }, [discussText, discussId, openerField, openerStory, isLoading, isActuallyStreaming, router, send]);
 
   React.useEffect(() => {
     const focusIdentity = focusMessageId ?? focusAttachmentId;
@@ -585,7 +593,11 @@ export default function ChatScreen() {
     if (!isActuallyStreaming) return null;
 
     return streamingText ? (
-      <MessageBubble message={{ role: 'assistant', text: streamingText } as any} animated />
+      <>
+        <MessageBubble message={{ role: 'assistant', text: streamingText } as any} animated />
+        {/* Between bubbles of one reply, Memento is still typing. */}
+        {endsAtReplyBreak(streamingText) ? <TypingIndicator /> : null}
+      </>
     ) : (
       <TypingIndicator status={replyStatus} />
     );

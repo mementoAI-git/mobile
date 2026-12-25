@@ -19,6 +19,8 @@ export async function requestSpokenAudio(text: string, signal?: AbortSignal): Pr
 /** Plain speakable text in short clips: a quick first clip, then up to 480 characters each (web). */
 export function spokenReplyChunks(text: string, firstClipLimit = 200): string[] {
   const plain = text.replace(/```[\s\S]*?(?:```|$)/g, '')
+    // A line of dashes starts a new bubble; it is never read out.
+    .replace(/^[ \t]*-{3,}[ \t]*$/gm, '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/^\s{0,3}(?:#{1,6}\s+|>\s*|[-*+]\s+)/gm, '')

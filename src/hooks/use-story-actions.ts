@@ -62,7 +62,7 @@ export function useStoryActions(memory: IMemory, { dismissCurrentSheet, onDelete
     toggleBookmark({ id: memory._id, bookmarked: !!memory.bookmarked });
   }, [memory._id, memory.bookmarked, toggleBookmark]);
 
-  /** Opens Chat and sends the story once, so your Memento can talk about it. */
+  /** Opens Chat, where your Memento opens with what stood out in the story. */
   const discuss = useCallback(() => {
     void Haptics.selectionAsync();
     const discussText = discussStoryText(memory);
@@ -70,7 +70,7 @@ export function useStoryActions(memory: IMemory, { dismissCurrentSheet, onDelete
       toast('Add some words to this story first.', 'info');
       return;
     }
-    router.push({ pathname: '/(tabs)/chat', params: { discussText, discussId: `${memory._id}-${Date.now()}` } });
+    router.push({ pathname: '/(tabs)/chat', params: { openerStory: memory._id, discussId: `${memory._id}-${Date.now()}` } });
   }, [memory, router]);
 
   /** Who can see it and its tags, in the Story details sheet (✓ saves, ✕ discards). */
