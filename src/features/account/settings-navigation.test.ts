@@ -24,7 +24,9 @@ describe('settings and personal info navigation', () => {
     const settings = await Bun.file(new URL('../../../app/settings/index.tsx', import.meta.url)).text();
     const account = await Bun.file(new URL('../../../app/account.tsx', import.meta.url)).text();
     const milestones = await Bun.file(new URL('../../components/insights/MilestonesPanel.tsx', import.meta.url)).text();
-    const labels = ['Profile', 'Security', 'People & Groups', 'Privacy & Account', 'Billing', 'Send Feedback']
+    // Billing is reached from the plan card's "Usage and plan" row, as on web.
+    expect(settings).not.toContain('label="Billing"');
+    const labels = ['Profile', 'Security', 'People & Groups', 'Privacy & Account', 'Send Feedback']
       .map((label) => settings.indexOf(`label="${label}"`));
     expect(labels.every((index) => index > -1)).toBe(true);
     expect([...labels].sort((a, b) => a - b)).toEqual(labels);

@@ -18,7 +18,6 @@ import { appVersionDetails, appVersionLabel } from '@/features/app-info/app-vers
 import { currentAppVersion } from '@/features/app-info/current-app-version';
 import { Avatar, ResponsiveScreen } from '@/components/ui';
 import { useUiStore } from '@/store';
-import CreditCard from 'lucide-react-native/icons/credit-card';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import LockKeyhole from 'lucide-react-native/icons/lock-keyhole';
 import LogOut from 'lucide-react-native/icons/log-out';
@@ -29,9 +28,7 @@ import UsersRound from 'lucide-react-native/icons/users-round';
 import { SettingsGroupedList, SettingsHubRow } from '@/components/settings/SettingsHubRow';
 import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
 import { SettingsQuickActions } from '@/components/settings/SettingsQuickActions';
-import { ProPlanCard } from '@/components/subscription/ProPlanCard';
-import { planPeriodLabel } from '@/features/billing/plan-state';
-import { PlanSummaryBanner } from '@/components/subscription/PlanSummaryBanner';
+import { PlanSummaryCard } from '@/components/subscription/PlanSummaryCard';
 import { OnboardingReminderCard } from '@/components/onboarding/OnboardingReminderCard';
 import { useSubscription } from '@/hooks/queries/use-subscription';
 import { TYPE } from '@/constants/typography';
@@ -94,6 +91,11 @@ export default function SettingsIndex() {
     Haptics.selectionAsync();
     router.push('/pricing');
   }, [router]);
+  // Billing is reached from the plan card, as on web.
+  const handleOpenBilling = useCallback(() => {
+    Haptics.selectionAsync();
+    router.push('/settings/billing');
+  }, [router]);
 
 
   return (
@@ -135,17 +137,12 @@ export default function SettingsIndex() {
         </View>
 
         <View style={styles.topCards}>
-          {/* The same cards as Billing: the plan's name for paid plans, the upgrade banner for free. */}
-          {isProOrAbove ? (
-            <ProPlanCard
-              tier={summary?.tier}
-              status={summary?.status}
-              periodLabel={planPeriodLabel(summary)}
-              onManage={handleManagePlan}
-            />
-          ) : (
-            <PlanSummaryBanner compact onPress={handleManagePlan} />
-          )}
+          {/* Web's plan card: Manage plan (or Upgrade), and Usage and plan into Billing. */}
+          <PlanSummaryCard
+            summary={summary}
+            onPlanAction={isProOrAbove ? handleOpenBilling : handleManagePlan}
+            onUsage={handleOpenBilling}
+          />
 
           <OnboardingReminderCard />
         </View>
@@ -172,11 +169,6 @@ export default function SettingsIndex() {
               label="Privacy & Account"
               icon={<ShieldCheck size={20} color={COLORS.textStrong} strokeWidth={1.75} />}
               onPress={() => push('/settings/privacy')}
-            />
-            <SettingsHubRow
-              label="Billing"
-              icon={<CreditCard size={20} color={COLORS.textStrong} strokeWidth={1.75} />}
-              onPress={() => push('/settings/billing')}
             />
           </SettingsGroupedList>
 

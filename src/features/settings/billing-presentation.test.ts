@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { BILLING_REFERENCE_FIXTURE } from './billing-fixture';
 import {
   getBillingTierPresentation,
+  planStatusLabel,
   resolveBillingProfile,
 } from './billing-presentation';
 
@@ -59,5 +60,14 @@ describe('billing presentation', () => {
       variant: 'paid',
       statusLabel: 'Active',
     });
+  });
+});
+
+describe('plan status label', () => {
+  test('matches the web card wording', () => {
+    expect(planStatusLabel({ status: 'active', cancel_at_period_end: false })).toBe('Active');
+    expect(planStatusLabel({ status: 'trialing', cancel_at_period_end: false })).toBe('Trial');
+    expect(planStatusLabel({ status: 'past_due', cancel_at_period_end: false })).toBe('Past due');
+    expect(planStatusLabel({ status: 'active', cancel_at_period_end: true })).toBe('Cancels at period end');
   });
 });
