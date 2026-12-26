@@ -37,8 +37,8 @@ const useSpeechRecognitionEvent = _module?.useSpeechRecognitionEvent;
  */
 const RECORDING_OPTIONS = { persist: true, outputSampleRate: 16000, outputEncoding: 'pcmFormatInt16' as const };
 const RECORDING_FORMAT = { filename: 'dictation.wav', type: 'audio/wav', cleanup: true };
-/** Long enough for a few minutes of speech; after that the phone's own text is used. */
-const SERVER_TIMEOUT_MS = 45000;
+/** Covers the speech server (up to 60s) and then Gemini; after that the phone's own text is used. */
+const SERVER_TIMEOUT_MS = 90000;
 /** `audioend` (which carries the file) normally arrives just before `end`. */
 const AUDIO_END_WAIT_MS = 1000;
 
