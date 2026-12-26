@@ -260,3 +260,26 @@ export const PRO_FEATURES = [
   'More voice mode time',
   'Bigger storage (10 GB)',
 ] as const;
+
+/**
+ * One line under the plan's name: its date ("Renews Jan 1, 2027"), after the status when
+ * that needs attention. An active plan says nothing extra, and a trial or a cancelled
+ * plan already says so in its date.
+ */
+export function planStatusLine(status: SubscriptionSummary['status'] | undefined, periodLabel: string | null | undefined): string {
+  const attention = status === 'past_due' ? 'Past due' : status === 'paused' ? 'Paused' : '';
+  const fallback = periodLabel ? '' : status === 'trialing' ? 'Trial' : status === 'cancelled' ? 'Cancelled' : '';
+  return [attention || fallback, periodLabel].filter(Boolean).join(' · ');
+}
+
+/** Web billing: "Trial ends", "Access until" or "Renews", with the date. */
+export function planPeriodLabel(summary: SubscriptionSummary | null | undefined): string | null {
+  if (!summary) return null;
+  const trialing = summary.status === 'trialing';
+  const date = trialing ? summary.trial_ends_at : summary.current_period_end;
+  if (!date || !dayjs(date).isValid()) return null;
+  const prefix = trialing
+    ? 'Trial ends'
+    : summary.status === 'cancelled' || summary.cancel_at_period_end ? 'Access until' : 'Renews';
+  return `${prefix} ${dayjs(date).format('MMM D, YYYY')}`;
+}

@@ -27,7 +27,7 @@ describe('account overview navigation', () => {
     expect(account).toContain("router.replace('/(tabs)/overview')");
     expect(account).toContain("openSheet('streak')");
     expect(header).toContain("router.push('/account')");
-    expect(header).toContain('<Avatar');
+    expect(header).toContain('<AccountAvatar');
     expect(header).not.toContain('quick-tools');
     expect(header).not.toContain("router.push('/settings/profile')");
     expect(settingsIndex).toContain("push('/settings/profile')");

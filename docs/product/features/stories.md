@@ -4,7 +4,7 @@ description: "Write, record and keep the stories of your life in My Stories."
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-04
+last_verified: 2026-12-21
 ---
 
 ## What it is
@@ -34,7 +34,7 @@ New stories are private: only you can see them until you decide otherwise.
 1. Open **My Stories** from the menu.
 2. Pick a filter at the top: **All**, **Bookmarked** or **Deleted**. The selected filter shows how many stories it holds.
 3. Tap the grid/list button beside the filters to switch between the grid and the list.
-   - The grid shows each story as a card: its photo, or a coloured card with your own words for text-only stories, and a waveform card for recordings.
+   - The grid shows each story as a card: its photo or video with the title on it, a card with the title, your own words and the date for text-only stories, and a card with the title, a waveform, the length and the date for recordings and voice conversations.
    - The list shows the title, the date, the length of any recording, and a small cover on the right.
 4. Pull down to refresh. Scroll to load more.
 
@@ -55,6 +55,7 @@ Every story has a **•••** button, on its card in My Stories and at the top
 | **Share** | **Share** | Sends a link to the story through your phone's share sheet. See [Sharing stories](/features/sharing). |
 | **Copy Link** | **Copy link** | Copies the story's link. |
 | **Add Bookmark** / **Remove Bookmark** | **Add bookmark** / **Remove bookmark** | Adds the story to, or removes it from, **Bookmarked**. |
+| **Discuss in Chat** | **Discuss in chat** | Opens Chat, where your Memento starts talking about the story: what stood out, and a few angles to explore. Nothing is sent in your name. |
 | **Edit Details…** | **Edit details** | Opens **Story details**: who can see the story, and its tags. |
 | **Delete Story** | **Delete story** | Deletes the story after you confirm. |
 
@@ -101,13 +102,11 @@ After 14 days in **Deleted**, a story is removed for good automatically.
 | Add buttons | Round **+** button: **Talk**, **Write**, **Record** | **Write** and **Quick add** |
 | Default view | Grid | List (remembered in your browser) |
 | Search | Search button in the header, or **Search memories** in the menu | **Search** bar on the page, or ⌘K / Ctrl+K. See [Search](/features/search) |
-| Story options | **Share**, **Copy Link**, bookmark, **Edit Details…**, **Delete Story** | **Edit story**, **Share story**, **Details**, bookmark, **Delete** |
 | Deleting | Confirmation says "It moves to Deleted, where you can restore it for 14 days." | **Move memory to Deleted?** You get an **Undo** button |
 | Restore a deleted story | **Restore Story** (iPhone) or **Restore story** (Android) on a story in **Deleted** | **Restore** from the **Deleted** filter |
 | Delete for good | **Delete Permanently** (iPhone) or **Delete permanently** (Android) on a story in **Deleted** | **Delete permanently** from the **Deleted** filter |
 | Editing | **Edit** on the story page opens the story editor; closing it saves | **Edit story** in the viewer, then **Save changes**; leaving asks **Discard story changes?** |
-| Drafts | None. Stories save themselves. | Yes, kept in that browser. See [Story editor](/features/story-editor) |
-| Title | Optional | Required to publish a full story ("Title is required") |
+| Drafts | None. Stories save themselves. | None. Stories save themselves when you close the editor; only a story that couldn't be saved is kept in that browser. See [Story editor](/features/story-editor) |
 
 ## Plans and limits
 
@@ -136,7 +135,7 @@ For 14 days, yes. In the app, open **My Stories**, choose **Deleted**, open **�
 Stories saved without a title, quick notes and recordings are named by Memento from what you wrote or said. If you type a title yourself, it stays.
 
 **Where are my drafts?**
-The app no longer has drafts: every story saves itself. Any drafts you had in the app were turned into private stories, and the app told you "Your draft is now in your stories." The web still keeps drafts in the browser you wrote them in.
+The app no longer has drafts: every story saves itself. Any drafts you had in the app were turned into private stories, and the app told you "Your draft is now in your stories." On the web, stories save themselves too; only a story that couldn't reach Memento is kept under **Drafts** in that browser.
 
 **Can I tag people in a story?**
 Not as mentions. To let someone see a story, choose them under **Who can see this**. See [People and groups](/features/people).

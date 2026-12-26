@@ -76,6 +76,16 @@ export function parseFileTranscription(data: unknown): FileTranscription | null 
   return { fullText, segments, speech };
 }
 
+/**
+ * The lines to show. A transcript saved as plain text (no timed lines yet)
+ * shows as one block rather than nothing.
+ */
+export function transcriptLines(data: FileTranscription | null | undefined): TranscriptSegment[] {
+  if (!data) return [];
+  if (data.segments.length) return data.segments;
+  return data.fullText ? [{ start: 0, end: 0, text: data.fullText }] : [];
+}
+
 export function hasSpeakers(segments: readonly TranscriptSegment[]): boolean {
   return segments.some((segment) => Boolean(segment.speaker));
 }
@@ -94,6 +104,51 @@ export function findActiveIndex(items: readonly { start: number }[], time: numbe
     else hi = mid - 1;
   }
   return lo;
+}
+
+/** Memento's listening noises ("Mhm", "Yeah.") said while the person is mid-sentence. */
+const BACKCHANNEL = /^(m+-?h?m+|h?m+|uh-?huh|yeah|yes|yep|right|okay|ok|sure|i see|got it|ah|oh)[.!…]*$/i;
+/** Speech recognition sometimes opens a fragment with the previous one's punctuation (", but"). */
+const LEADING_PUNCTUATION = /^[\s.,;:!?…\-–—]+/;
+const HAS_WORDS = /[\p{L}\p{N}]/u;
+const FINISHED = /[.!?…]["')\]]*$/;
+
+function joinSegments(a: TranscriptSegment, b: TranscriptSegment): TranscriptSegment {
+  return { ...a, end: Math.max(a.end, b.end), text: `${a.text} ${b.text}` };
+}
+
+/**
+ * Cleans up a recorded conversation's live transcript, which arrives in
+ * scraps: punctuation-only pieces, fragments that open with the previous
+ * one's comma, and a person's sentence cut in two by Memento's "Mhm". Drops
+ * the scraps, removes a backchannel that lands inside an unfinished sentence
+ * or trails Memento's own finished reply, and joins whatever then sits next to the same speaker. Segments without
+ * speakers (voice notes) are returned unchanged.
+ */
+export function tidyConversationSegments(segments: readonly TranscriptSegment[]): TranscriptSegment[] {
+  if (!hasSpeakers(segments)) return segments.slice();
+  const cleaned = segments.flatMap((segment) => {
+    const text = segment.text.replace(LEADING_PUNCTUATION, '').trim();
+    return HAS_WORDS.test(text) ? [{ ...segment, text }] : [];
+  });
+  const result: TranscriptSegment[] = [];
+  cleaned.forEach((segment, index) => {
+    const before = result[result.length - 1];
+    const after = cleaned[index + 1];
+    const interruptsSentence =
+      segment.speaker === 'ai' &&
+      BACKCHANNEL.test(segment.text) &&
+      before?.speaker === 'user' &&
+      after?.speaker === 'user' &&
+      !FINISHED.test(before.text);
+    if (interruptsSentence) return;
+    if (before && before.speaker === segment.speaker) {
+      // Memento's own "Mhm" after it has finished speaking adds nothing to its turn.
+      if (segment.speaker === 'ai' && BACKCHANNEL.test(segment.text) && FINISHED.test(before.text)) return;
+      result[result.length - 1] = joinSegments(before, segment);
+    } else result.push(segment);
+  });
+  return result;
 }
 
 /**
@@ -330,7 +385,8 @@ export function speakerLabel(speaker?: TranscriptSpeaker): string | null {
   return null;
 }
 
-const VOICE_FILE_NAME = /^voice_.*\.m4a$/i;
+/** App voice notes and calls (voice_….m4a or .wav) and the server's call recordings (voice-call-….wav). */
+const VOICE_FILE_NAME = /^voice(?:_|-call-).*\.(?:m4a|wav)$/i;
 
 /** Voice notes and recorded conversations get a transcript; music does not. */
 export function isVoiceRecording(attachment: { isVoice?: boolean; name?: string | null }): boolean {

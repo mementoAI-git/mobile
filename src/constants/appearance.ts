@@ -31,6 +31,7 @@ export const DARK_COLORS: typeof COLORS = {
   strokeWeaker: 'rgba(255,255,255,0.06)',
   fillWeak: 'rgba(255,255,255,0.06)',
   fillWeaker: 'rgba(255,255,255,0.03)',
+  fillChatReply: 'rgba(255,255,255,0.06)',
   fillStrong: COLORS.fillStrong,
   previewText: 'rgba(255,255,255,0.78)',
   success: '#77c7af',
@@ -156,7 +157,9 @@ export const LIGHT_SKY_COLORS: typeof COLORS = {
   fillStrong: '#1b1d23',
   fillWeak: 'rgba(255,255,255,0.55)',
   fillWeaker: 'rgba(255,255,255,0.32)',
-  fillChatUser: 'rgba(255,255,255,0.42)',
+  // Web .light-sky: blue tint for you, near-white for Memento's replies.
+  fillChatUser: 'rgba(37,99,235,0.14)',
+  fillChatReply: 'rgba(255,255,255,0.68)',
 };
 
 /** Sky backdrop artwork per theme. Light Sky draws the clouds white and drifts faster, like web. */

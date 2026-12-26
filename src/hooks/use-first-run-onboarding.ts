@@ -28,6 +28,7 @@ import { useAuthStore, useUserStore } from '@/store';
 import { persistSessionUser } from '@/features/auth/session-credentials';
 import { get } from '@/api/mutations';
 import endpoint from '@/api/endpoint';
+import { onboardingTracker } from '@/features/onboarding/onboarding-analytics';
 import {
   buildSkipAnswers,
   draftFromSavedAnswers,
@@ -200,6 +201,7 @@ export function useFirstRunOnboarding() {
     } catch {
       // Local skip still lets user into app
     }
+    onboardingTracker.skipped();
     resetDraft();
     endOnboardingReturn();
     router.replace('/(tabs)/overview');
@@ -209,6 +211,11 @@ export function useFirstRunOnboarding() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     const payload = buildOnboardingPayload(draft);
     await completeMutation.mutateAsync(payload);
+    onboardingTracker.completed({
+      lifeAreaCount: draft.lifeAreas.length,
+      joinReasonCount: draft.motivations.length,
+      motivationType: payload.motivationType ?? undefined,
+    });
     resetDraft();
     endOnboardingReturn();
     router.replace('/(tabs)/overview');

@@ -12,6 +12,7 @@ import { useChangePassword } from '@/hooks/mutations/use-auth-mutations';
 import { useProfile } from '@/hooks/queries/use-profile';
 import { SHEET_GROUP_GAP, SHEET_SECTION_GAP, getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
 import { SheetHeader } from './SheetHeader';
+import { validateRegistrationPassword } from '@/features/auth/registration-policy';
 
 interface PasswordValues {
   oldPassword: string;
@@ -96,7 +97,13 @@ export function ChangePasswordSheet({
         <Controller
           control={control}
           name="newPassword"
-          rules={{ required: 'New password is required', minLength: { value: 8, message: 'At least 8 characters' } }}
+          rules={{
+            required: 'New password is required',
+            validate: (value: string) => {
+              const res = validateRegistrationPassword(value);
+              return res.valid || (res.message ?? 'Password does not meet requirements');
+            },
+          }}
           render={({ field: { value, onChange, onBlur } }) => (
             <PasswordInput bordered
               label="New password"

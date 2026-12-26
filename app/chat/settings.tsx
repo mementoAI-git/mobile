@@ -52,6 +52,8 @@ import { useUpdateProfile } from '@/hooks/mutations/use-profile-mutation';
 import { useConversationAttachments } from '@/hooks/queries/use-memories';
 import { useToast } from '@/components/ui/Toast';
 import { useVoiceSampleClips } from '@/hooks/use-voice-sample-clips';
+import { useDeleteConversation } from '@/hooks/mutations/use-memory-mutations';
+import { useUiStore } from '@/store';
 
 const USE_LIQUID_GLASS = Platform.OS === 'ios' && (() => {
   try { return isLiquidGlassAvailable(); } catch { return false; }
@@ -318,6 +320,35 @@ export default function ChatSettingsScreen() {
     openAssetCollection('media', 'all');
   }, [openAssetCollection]);
 
+  // ── Conversation management ──
+  const deleteMutation = useDeleteConversation();
+
+  // Renaming happens in a native sheet, so the keyboard never covers its buttons.
+  const handleRename = useCallback(() => {
+    if (!chatId) return;
+    void Haptics.selectionAsync();
+    useUiStore.getState().openSheet('rename-conversation', { chatId });
+  }, [chatId]);
+
+  const handleDelete = useCallback(() => {
+    if (!chatId) return;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    useUiStore.getState().openSheet('security-confirmation', {
+      kind: 'delete-conversation',
+      // Rejecting keeps the sheet open so the member can try again.
+      onConfirm: () =>
+        deleteMutation.mutateAsync(chatId).then(
+          () => {
+            toast('Conversation deleted', 'success');
+            router.replace('/(tabs)/chat');
+          },
+          (error) => {
+            toast('Couldn’t delete the conversation. Try again.', 'error');
+            throw error;
+          },
+        ),
+    });
+  }, [chatId, deleteMutation, toast]);
 
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
@@ -432,6 +463,31 @@ export default function ChatSettingsScreen() {
               ))}
             </View>
           </View>
+
+          {/* ── Conversation management ── */}
+          {chatId ? (
+            <View style={styles.section}>
+              <Text accessibilityRole="header" style={[TYPE.bodyLargeSemi, styles.sectionTitle]}>Conversation</Text>
+              <View style={{ gap: 12 }}>
+                <TouchableOpacity
+                  onPress={handleRename}
+                  style={styles.managementRow}
+                  accessibilityRole="button"
+                  accessibilityLabel="Rename conversation"
+                >
+                  <Text style={[TYPE.bodySmall, { color: COLORS.textStrong }]}>Rename conversation</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={handleDelete}
+                  style={styles.managementRow}
+                  accessibilityRole="button"
+                  accessibilityLabel="Delete conversation"
+                >
+                  <Text style={[TYPE.bodySmall, { color: COLORS.error }]}>Delete conversation</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : null}
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -577,5 +633,13 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 2,
     width: 16,
+  },
+  managementRow: {
+    backgroundColor: COLORS.fillWeak,
+    borderColor: COLORS.strokeWeak,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
   },
 });

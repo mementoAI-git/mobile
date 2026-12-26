@@ -86,6 +86,8 @@ export interface IUser {
     secret: string;
     enabled: boolean;
   };
+  /** Sent by the API; the password itself never is. */
+  has_password?: boolean;
   location?: string;
   picture: string;
   picture_url?: string;
@@ -101,6 +103,10 @@ export interface IUser {
   onboarding_step_reached?: number;
   /** The single unified Host Chat thread for this user (mirrors web primary_conversation_id). */
   primary_conversation_id?: string | null;
+  /** Your Memento's name and look, saved on the account. */
+  digital_mind?: { name: string; style: 'identicon' | 'star' | 'square' | 'triangle' | 'diamond'; colour: 'orange' | 'blue' | 'green' | 'yellow' | 'pink' } | null;
+  /** The AI data consent version the member agreed to. */
+  ai_consent?: { version: number; accepted_at: string } | null;
 }
 
 export interface IMemoryAccessItem {
@@ -134,7 +140,7 @@ export interface IMemory {
   /** Quick capture / daily-prompt enrichment state — mirrors web enrichment_status */
   enrichment_status?: 'pending' | 'completed' | 'failed';
   /** Source of capture — 'quick' for voice/quick-capture memories */
-  capture_source?: 'quick' | 'standard' | 'manual' | 'prompt';
+  capture_source?: 'quick' | 'standard' | 'manual' | 'prompt' | 'voice_call';
   /** Prompt type for daily-prompt reflections */
   prompt_type?: 'static' | 'ai-generated';
 }
@@ -289,6 +295,8 @@ export interface IMessage {
   created_at: string;
   /** Matches web's `attatchments` field (intentional typo preserved for API parity) */
   attatchments?: IMessageAttachment[];
+  /** Saved reactions: the member's own, and your Memento's on the member's messages. */
+  reactions?: { member?: string; memento?: string } | null;
 }
 
 export interface IOnUploadPayload {

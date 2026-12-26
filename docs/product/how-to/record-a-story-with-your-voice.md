@@ -4,7 +4,7 @@ description: "Tell a story out loud and keep the recording in My Stories."
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-02
+last_verified: 2026-12-21
 ---
 
 Speaking a story is often faster than writing it, and your voice is kept with it. Pick the way that suits you.
@@ -22,7 +22,7 @@ The recording is a private story in **My Stories**. Memento gives it a title fro
 1. In **My Stories**, tap the round **+** button, then **Record**. A new story opens and starts recording.
 2. Speak, then tap the stop button. The recording appears at the top of the story.
 3. Add a title, some text or photos if you like.
-4. Tap the orange tick to save.
+4. Tap the tick at the top right to save.
 
 You can also record in any story you're writing: tap the microphone in the toolbar, or **+** then **Audio**.
 

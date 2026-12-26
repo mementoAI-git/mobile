@@ -1,8 +1,8 @@
-import { isCallRecordingAttachment } from '@/features/memories/call-recording-story';
+import { isCallRecordingStory } from '@/features/memories/call-recording-story';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { View, RefreshControl, useWindowDimensions } from 'react-native';
-import { MasonryMemoryCard } from './MasonryMemoryCard';
+import { MasonryMemoryCard, TEXT_CARD_BODY_LINES } from './MasonryMemoryCard';
 import { Spinner } from '@/components/ui/Spinner';
 import type { IMemory } from '@/types';
 import { COLORS } from '@/constants/tokens';
@@ -29,8 +29,10 @@ const GRID_HORIZONTAL_PADDING = 20;
 const WINDOW_OVERSCAN = 900;
 const SCROLL_UPDATE_THRESHOLD = 96;
 const MEDIA_ASPECT_RATIOS = [4 / 5, 5 / 6, 3 / 4, 1] as const;
-const TEXT_CARD_MIN_HEIGHTS = [206, 232, 264] as const;
-const ESTIMATED_TITLE_HEIGHT = 42;
+/** A text card holding only its title and date, then each line of body it shows (up to six). */
+const ESTIMATED_TEXT_CARD_HEIGHT = 84;
+const ESTIMATED_BODY_LINE_HEIGHT = 20;
+const ESTIMATED_CHARS_PER_LINE = 20;
 
 interface MasonryMemoryGridProps {
   memories: IMemory[];
@@ -361,12 +363,13 @@ function estimateMasonryMemoryHeight(memory: IMemory, columnWidth: number) {
   const bodyText = memory.body?.replace(/<[^>]+>/g, '').trim() ?? '';
 
   // Recorded conversations render as recording cards even with a transcript.
-  if (bannerMedia || (audioMedia && (!bodyText || isCallRecordingAttachment(audioMedia)))) {
+  if (bannerMedia || (audioMedia && (!bodyText || isCallRecordingStory(memory, audioMedia)))) {
     const aspectRatio = MEDIA_ASPECT_RATIOS[seed % MEDIA_ASPECT_RATIOS.length];
-    return columnWidth / aspectRatio + ESTIMATED_TITLE_HEIGHT;
+    return columnWidth / aspectRatio;
   }
 
-  return TEXT_CARD_MIN_HEIGHTS[seed % TEXT_CARD_MIN_HEIGHTS.length] + ESTIMATED_TITLE_HEIGHT;
+  const bodyLines = Math.min(TEXT_CARD_BODY_LINES, Math.ceil(bodyText.length / ESTIMATED_CHARS_PER_LINE));
+  return ESTIMATED_TEXT_CARD_HEIGHT + bodyLines * ESTIMATED_BODY_LINE_HEIGHT;
 }
 
 function getMasonryItemKey(memory: IMemory) {

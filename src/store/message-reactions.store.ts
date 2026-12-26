@@ -1,21 +1,24 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { toggleMessageReaction } from '@/features/chat/message-actions';
 
 interface MessageReactionsState {
+  /**
+   * The member's reactions chosen on this device, by message key (keys include
+   * the account). Shown straight away; saved messages also carry them from the
+   * server, which is what other devices and web read. '' marks a removed one.
+   */
   reactions: Record<string, string>;
-  react: (key: string, emoji: string) => void;
+  setReaction: (key: string, emoji: string | null) => void;
+  forget: (key: string) => void;
 }
 
-/** Device-local preferences until the chat API exposes reactions. Keys include the account. */
 export const useMessageReactionsStore = create<MessageReactionsState>()(persist((set) => ({
   reactions: {},
-  react: (key, emoji) => set((state) => {
+  setReaction: (key, emoji) => set((state) => ({ reactions: { ...state.reactions, [key]: emoji ?? '' } })),
+  forget: (key) => set((state) => {
     const reactions = { ...state.reactions };
-    const next = toggleMessageReaction(reactions[key], emoji);
-    if (next) reactions[key] = next;
-    else delete reactions[key];
+    delete reactions[key];
     return { reactions };
   }),
 }), {
@@ -23,3 +26,9 @@ export const useMessageReactionsStore = create<MessageReactionsState>()(persist(
   storage: createJSONStorage(() => AsyncStorage),
   partialize: (state) => ({ reactions: state.reactions }),
 }));
+
+/** This device's choice if there is one, else the saved one. */
+export function displayedReaction(local: string | undefined, saved: string | undefined): string | undefined {
+  if (local === undefined) return saved || undefined;
+  return local || undefined;
+}

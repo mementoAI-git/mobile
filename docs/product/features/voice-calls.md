@@ -4,7 +4,7 @@ description: "Talk with Memento out loud, like a phone call. Your words go into 
 status: live
 platforms: [ios, android, web]
 plan: mixed
-last_verified: 2026-12-02
+last_verified: 2026-12-21
 ---
 
 ## What it is
@@ -87,7 +87,7 @@ Stories saved from calls are private: only you can see them until you change who
 - Long silences don't count: after a minute of quiet from both sides, the rest of the silence is free.
 - About two minutes before your free minutes run out, Memento mentions it. When they're used up, it says a short goodbye and the call ends.
 - When you're out of free minutes, starting a call opens the Pro upgrade sheet instead. See [Plans and pricing](/plans-and-pricing).
-- You can see this month's minutes, all-time minutes and (on Free) how many free minutes are left in [Insights](/features/insights), on the **Milestones** tab.
+- You can see this month's minutes, all-time minutes and (on Free) how many free minutes you've used in [Insights](/features/insights), on the **Milestones** tab.
 - Memento can also set a time limit on a single call. When one applies, you get the same two-minute warning and a goodbye, then start a new call to keep talking.
 
 ## Tips

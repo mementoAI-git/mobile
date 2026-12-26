@@ -8,7 +8,7 @@ import { TYPE } from '@/constants/typography';
 import { getCategoryMeta } from '@/constants/categories';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
-import { ContinueReflectingCard } from '@/components/explore/ContinueReflectingCard';
+import { ContinueReflectingCard, REFLECTION_CARD_HEIGHT } from '@/components/explore/ContinueReflectingCard';
 import { useDailyPrompts } from '@/hooks/queries/use-prompts';
 import { useReflectionShuffleUsage } from '@/hooks/queries/use-reflection-shuffle';
 import { useReflectionShuffle } from '@/hooks/mutations/use-reflection-shuffle';
@@ -20,12 +20,11 @@ import { avatarsForCard, createAvatarOrder, refreshAvatarOrder } from '@/feature
 import type { IDashboardPromptSlot } from '@/types';
 import { REFLECTION_CARD_GAP, reflectionCardWidth } from '@/features/prompts/reflection-card-size';
 
-/** Matches the Overview page gutter, so cards scroll edge to edge and snap to it. */
+/** Matches the page gutter, so cards scroll edge to edge and snap to it. */
 const PAGE_GUTTER = 16;
 
-const DailyReflectionCard = React.memo(function DailyReflectionCard({ row, replyCount, avatars, compact }: {
+const DailyReflectionCard = React.memo(function DailyReflectionCard({ row, replyCount, avatars }: {
   row: IDashboardPromptSlot;
-  compact: boolean;
   replyCount: number;
   avatars: ImageSourcePropType[];
 }) {
@@ -47,13 +46,12 @@ const DailyReflectionCard = React.memo(function DailyReflectionCard({ row, reply
       replyCount={replyCount}
       avatars={avatars}
       onPress={handlePress}
-      compact={compact}
     />
   );
 });
 
-/** `compact` gives the shorter Topics-page cards; Overview uses the default height. */
-export function DailyPromptSection({ compact = false }: { compact?: boolean } = {}) {
+/** Continue reflecting, on Overview and Topics: a row of cards that scrolls sideways. */
+export function DailyPromptSection() {
   const colors = useThemeColors();
   const reducedMotion = useReducedMotion();
   const { width: windowWidth } = useWindowDimensions();
@@ -95,7 +93,7 @@ export function DailyPromptSection({ compact = false }: { compact?: boolean } = 
 
   const firstRow = cards[0]?.row;
   const promptText = firstRow ? (firstRow.slot_kind === 'ai' ? firstRow.ai_prompt_text : firstRow.prompt.title) : '';
-  // "Read me the prompt": Memento reads what the first card shows.
+  // "Read me the prompt": Memento reads the question the (first) card shows.
   useVoiceContent("Today's prompt", () => promptText ?? '', Boolean(promptText));
 
   const allowed = canShuffleReflections(cards.length, usage, shuffling || isLoading);
@@ -139,12 +137,12 @@ export function DailyPromptSection({ compact = false }: { compact?: boolean } = 
       >
         {isLoading ? (
           <View className="flex-row" style={{ gap: REFLECTION_CARD_GAP }}>
-            <Skeleton className={compact ? 'h-[200px] rounded-[24px]' : 'h-[230px] rounded-[24px]'} style={{ width: cardWidth }} />
-            <Skeleton className={compact ? 'h-[200px] rounded-[24px]' : 'h-[230px] rounded-[24px]'} style={{ width: cardWidth }} />
+            <Skeleton className="rounded-[24px]" style={{ width: cardWidth, height: REFLECTION_CARD_HEIGHT }} />
+            <Skeleton className="rounded-[24px]" style={{ width: cardWidth, height: REFLECTION_CARD_HEIGHT }} />
           </View>
         ) : (
           <Animated.View key={revision} entering={reducedMotion ? undefined : FadeIn.duration(200)} className="flex-row" style={{ gap: REFLECTION_CARD_GAP }}>
-            {cards.map(({ key, ...props }) => <DailyReflectionCard key={key} {...props} compact={compact} />)}
+            {cards.map(({ key, ...props }) => <DailyReflectionCard key={key} {...props} />)}
           </Animated.View>
         )}
       </ScrollView>

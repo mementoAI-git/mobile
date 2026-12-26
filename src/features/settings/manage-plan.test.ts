@@ -61,6 +61,15 @@ describe('manage-plan flow', () => {
     expect(screen).toMatch(/contentContainerStyle=\{\{[^}]*paddingBottom:\s*56/);
   });
 
+  test('thanks people under the plans in web’s words, once their plan is known', () => {
+    const screen = read('app/pricing.tsx');
+    const note = read('src/components/billing/FounderNote.tsx');
+    expect(screen).toContain('{summary && !isLoading && !error ? <FounderNote member={isProOrAbove} /> : null}');
+    expect(note).toContain('Thank you for considering Pro. We hope it becomes');
+    expect(note).toContain('Thank you for being a member. We hope Pro feels like');
+    expect(note).toContain('Your support also helps us keep improving Memento, and we don’t take that lightly.');
+  });
+
   test('routes store-managed subscriptions to native management on cancellation', () => {
     const screen = read('app/pricing.tsx');
     expect(screen).toContain("summary?.provider === 'apple' || summary?.provider === 'google'");

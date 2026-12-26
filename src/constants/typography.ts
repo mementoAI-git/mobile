@@ -14,6 +14,7 @@ export const TYPE_METRICS = Object.freeze({
   greetingEditorial: Object.freeze({fontSize: ms(28, 0.25), lineHeight: ms(34, 0.25)}),
   captureInput: Object.freeze({fontSize: ms(20, 0.25), lineHeight: ms(28, 0.25)}),
   reflectionTitle: Object.freeze({fontSize: ms(20, 0.25), lineHeight: ms(27, 0.25)}),
+  spotlightQuestion: Object.freeze({fontSize: ms(21, 0.25), lineHeight: ms(27, 0.25)}),
   sectionTitle: Object.freeze({fontSize: ms(22, 0.25), lineHeight: ms(28, 0.25)}),
   cardTitle: Object.freeze({fontSize: ms(20, 0.25), lineHeight: ms(26, 0.25)}),
   uiTitle: Object.freeze({fontSize: ms(20, 0.25), lineHeight: ms(26, 0.25)}),
@@ -63,6 +64,10 @@ export const TYPE = StyleSheet.create({
   reflectionTitle: {fontFamily: FONTS.serif, ...TYPE_METRICS.reflectionTitle},
   /** Orange highlighted words in a reflection prompt: the loaded serif italic face, never synthetic italics. */
   reflectionTitleAccent: {fontFamily: FONTS.serifItalic, ...TYPE_METRICS.reflectionTitle},
+  /** Option B Topics reflection card: the question large, Garamond. */
+  spotlightQuestion: {fontFamily: FONTS.serif, ...TYPE_METRICS.spotlightQuestion},
+  spotlightQuestionAccent: {fontFamily: FONTS.serifItalic, ...TYPE_METRICS.spotlightQuestion},
+  /** Option B reflection page: the question large at the top, over its artwork. */
   /** Overview greeting: SF Pro Rounded semibold on iOS, two lines (greeting + prompt). */
   greeting: {fontFamily: Platform.select({ios: FONTS.sans, default: FONTS.sansSemi}), fontWeight: '600', ...TYPE_METRICS.greeting},
   /** The person's name inside the greeting: muted serif medium italic accent. */
@@ -70,6 +75,10 @@ export const TYPE = StyleSheet.create({
   /** Editorial greeting variant (web's welcome section): EB Garamond 24/32, name in serif italic. */
   greetingEditorial: {fontFamily: FONTS.serif, ...TYPE_METRICS.greetingEditorial},
   greetingEditorialName: {fontFamily: FONTS.serifItalic, ...TYPE_METRICS.greetingEditorial},
+  /** "memento." and the italic plan name after it, 28px as on web; small for tight headers. */
+  wordmark: {fontFamily: FONTS.serifMedium, letterSpacing: -0.7, ...TYPE_METRICS.screenTitle},
+  wordmarkSmall: {fontFamily: FONTS.serifMedium, letterSpacing: -0.55, ...TYPE_METRICS.sectionTitle},
+  wordmarkAccent: {fontFamily: FONTS.serifItalic, letterSpacing: -0.7, ...TYPE_METRICS.screenTitle},
   sectionTitle: {fontFamily: FONTS.serif, ...TYPE_METRICS.sectionTitle},
   sectionTitleWeak: {fontFamily: FONTS.serifItalic, ...TYPE_METRICS.sectionTitle},
   cardTitle: {fontFamily: FONTS.serifMedium, ...TYPE_METRICS.cardTitle},

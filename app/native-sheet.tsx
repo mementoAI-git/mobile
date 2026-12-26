@@ -8,6 +8,7 @@ import { SELF_MANAGED, SHEET_CONFIGS } from '@/components/sheets/SheetManager';
 import { NativeSheetContext, nativeSheetPresence, nextNativeSheetRouteId } from '@/components/sheets/native-sheet-context';
 import { getNativeSheetBottomPadding } from '@/features/layout/sheet-safe-area';
 import { nativeSheetDetents, nativeSheetMinHeight } from '@/features/layout/native-sheet-detents';
+import { ToastViewport } from '@/components/ui/Toast';
 
 /**
  * The native sheet (formSheet): the iOS sheet with Liquid Glass on iOS 26, Material's bottom
@@ -93,6 +94,9 @@ export default function NativeSheetScreen() {
       >
         <Content {...shown.props} onClose={close} expandSheet={noop} collapseSheet={noop} />
       </ScrollView>
+      {/* A formSheet is its own native window: toasts raised from the sheet
+          (an invite refused, a wrong code) must show here, not behind it. */}
+      <ToastViewport />
     </NativeSheetContext.Provider>
   );
 }

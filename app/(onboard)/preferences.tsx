@@ -20,6 +20,7 @@ import {
   type OnboardingMotivation,
 } from '@/features/onboarding/first-run-onboarding';
 import { useFirstRunOnboarding } from '@/hooks/use-first-run-onboarding';
+import { preferencesStep, useTrackOnboardingStep } from '@/features/onboarding/onboarding-analytics';
 import { COLORS } from '@/constants/tokens';
 import { useThemeStyles } from '@/hooks/use-theme-colors';
 import { TYPE } from '@/constants/typography';
@@ -104,6 +105,7 @@ export default function PreferencesScreen() {
   const [internalStep, setInternalStep] = useState<2 | 3 | 4>(
     draft.step >= 2 && draft.step <= 4 ? (draft.step as 2 | 3 | 4) : 2,
   );
+  useTrackOnboardingStep(preferencesStep(internalStep));
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   // True while the About box is recording or transcribing; Continue waits for the transcript.
   const [aboutBusy, setAboutBusy] = useState(false);
@@ -232,7 +234,7 @@ export default function PreferencesScreen() {
             <Animated.Text entering={FadeInDown.delay(100).duration(400)} style={styles.titleText}>
               Okay <Text style={styles.brandItalic}>{preferredName || 'Jane'}</Text>, let’s get started
             </Animated.Text>
-            <Text style={styles.leadStrong}>First off, what brings you to Memento AI?</Text>
+            <Text style={styles.leadStrong}>First off, what brings you to Memento?</Text>
             <Text style={styles.hint}>Choose all that apply.</Text>
 
             <View style={styles.optionList}>

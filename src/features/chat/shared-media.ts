@@ -4,6 +4,7 @@ import type { SignedMediaAccessMetadata } from '@/features/media/signed-media-ac
 
 interface SharedMediaMessage {
   _id?: string;
+  role?: string;
   text?: string;
   content?: string;
   attachments?: Array<{ _id?: string; url: string; name: string; type?: string; thumbnail?: string | null; access?: SignedMediaAccessMetadata }>;
@@ -87,6 +88,8 @@ export function collectSharedAttachments(
           clientId: identity,
           persistedFileId: attachment._id,
           sourceMessageId: message._id,
+          // Only files the member sent can be deleted.
+          canDelete: message.role === undefined ? undefined : message.role === 'user',
           uri: attachment.url,
           name: attachment.name,
           mimeType,

@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import AudioLines from 'lucide-react-native/icons/audio-lines';
 import type { ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
-import { formatVoiceMinutes, voiceMinutes } from '@/features/chat/voice-usage';
+import { describeVoiceMonth, formatVoiceMinutes } from '@/features/chat/voice-usage';
 import { useVoiceUsage } from '@/hooks/queries/use-voice-usage';
 import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 import { INSIGHTS_RADIUS } from './InsightsPrimitives';
@@ -14,68 +14,47 @@ function resetLabel(date: Date | null): string | null {
 }
 
 /**
- * Voice mode minutes, top of the Milestones tab: this month (starts over at
- * midnight on the 1st, local time) and all time. On the free plan the monthly
- * card also shows the 90-minute allowance, a bar and what is left.
+ * Voice mode minutes, top of the Milestones tab, two lines each as on web: this month
+ * (starts over at midnight on the 1st, local time) and all time. On the free plan the
+ * month counts against its allowance; the reset date is there for screen readers.
  */
 export function VoiceMinutesCards() {
-  const colors = useThemeColors();
   const styles = useThemeStyles(createStyles);
   const { data: usage, isLoading } = useVoiceUsage();
   if (!usage && !isLoading) return null;
 
-  const month = usage ? formatVoiceMinutes(usage.monthSeconds) : '—';
+  const month = usage ? describeVoiceMonth(usage) : { value: '—', usedUp: false };
   const allTime = usage ? formatVoiceMinutes(usage.allTimeSeconds) : '—';
   const resets = resetLabel(usage?.monthResetsAt ?? null);
-  const free = usage?.freeLimitSeconds ? usage : null;
-  const progress = free ? Math.min(1, free.monthSeconds / (free.freeLimitSeconds as number)) : 0;
-  const leftMinutes = free ? voiceMinutes(free.freeLeftSeconds ?? 0) : 0;
-  const usedUp = Boolean(free) && leftMinutes === 0;
-
-  const monthDetail = free
-    ? `${usedUp ? 'All' : leftMinutes} of ${voiceMinutes(free.freeLimitSeconds as number)} free min ${usedUp ? 'used' : 'left'}`
-    : null;
 
   return (
     <View style={styles.row}>
-      <View
-        accessible
-        accessibilityLabel={[
-          `Voice mode this month: ${month}.`,
-          monthDetail ? `${monthDetail}.` : '',
-          resets ? `Starts over ${resets}.` : '',
-        ].join(' ').trim()}
-        style={styles.card}
-      >
-        <View style={styles.labelRow}>
-          <AudioLines size={16} color={colors.brand} />
-          <Text style={styles.label}>This month</Text>
-        </View>
-        <Text style={styles.value}>{month}</Text>
-        {free ? (
-          <>
-            <View style={styles.track}>
-              <View
-                style={[
-                  styles.fill,
-                  { width: `${Math.round(progress * 100)}%`, backgroundColor: usedUp ? colors.warning : colors.brand },
-                ]}
-              />
-            </View>
-            <Text style={styles.detail}>{monthDetail}</Text>
-          </>
-        ) : null}
-        {resets ? <Text style={styles.detail}>Starts over {resets}</Text> : null}
-      </View>
+      <VoiceCard
+        label="This month"
+        value={month.value}
+        warning={month.usedUp}
+        description={`Voice mode this month: ${month.value}.${resets ? ` Starts over ${resets}.` : ''}`}
+      />
+      <VoiceCard label="All time" value={allTime} description={`Voice mode all time: ${allTime}.`} />
+    </View>
+  );
+}
 
-      <View accessible accessibilityLabel={`Voice mode all time: ${allTime}.`} style={styles.card}>
-        <View style={styles.labelRow}>
-          <AudioLines size={16} color={colors.brand} />
-          <Text style={styles.label}>All time</Text>
-        </View>
-        <Text style={styles.value}>{allTime}</Text>
-        <Text style={styles.detail}>of voice mode</Text>
+function VoiceCard({ label, value, description, warning = false }: {
+  label: string;
+  value: string;
+  description: string;
+  warning?: boolean;
+}) {
+  const colors = useThemeColors();
+  const styles = useThemeStyles(createStyles);
+  return (
+    <View accessible accessibilityLabel={description} style={styles.card}>
+      <View style={styles.labelRow}>
+        <AudioLines size={16} color={colors.brand} />
+        <Text numberOfLines={1} style={styles.label}>{label}</Text>
       </View>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.value, warning && { color: colors.warning }]}>{value}</Text>
     </View>
   );
 }
@@ -88,8 +67,8 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   card: {
     flex: 1,
     minWidth: 0,
-    gap: 6,
-    paddingVertical: 20,
+    gap: 2,
+    paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: INSIGHTS_RADIUS,
     backgroundColor: c.fillWeak,
@@ -101,26 +80,12 @@ const createStyles = (c: ThemeColors) => StyleSheet.create({
   },
   label: {
     ...TYPE.bodySmall,
-    color: c.textBase,
+    flexShrink: 1,
+    color: c.textWeak,
   },
   value: {
     ...TYPE.insightStat,
     color: c.textStrong,
     fontVariant: ['tabular-nums'],
-  },
-  track: {
-    height: 6,
-    borderRadius: 3,
-    overflow: 'hidden',
-    backgroundColor: c.strokeWeak,
-    marginTop: 4,
-  },
-  fill: {
-    height: 6,
-    borderRadius: 3,
-  },
-  detail: {
-    ...TYPE.bodySmall,
-    color: c.textWeak,
   },
 });

@@ -14,7 +14,7 @@ export interface DigitalMindProfile {
   colour: DigitalMindColour;
 }
 export const DEFAULT_DIGITAL_MIND: Readonly<DigitalMindProfile> = Object.freeze({
-  name: 'My Digital mind', style: 'identicon', colour: 'orange',
+  name: 'My Memento', style: 'identicon', colour: 'orange',
 });
 export const DIGITAL_MIND_NAME_LIMIT = 32;
 export function normalizeDigitalMind(value: { name?: unknown; style?: unknown; colour?: unknown } | null | undefined): DigitalMindProfile {

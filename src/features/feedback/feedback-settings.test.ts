@@ -13,7 +13,8 @@ describe('Send Feedback settings flow', () => {
   });
 
   test('reuses shared controls and supports multiple screenshot uploads', () => {
-    expect(screen).toContain('<Select');
+    expect(screen).toContain("openSheet('select'");
+    expect(screen).toContain('<SettingsListGroup');
     expect(screen).toContain('<TextInput');
     expect(screen).toContain('<Button');
     expect(screen).toContain('allowsMultipleSelection: true');

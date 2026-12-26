@@ -4,6 +4,7 @@ import endpoint from '@/api/endpoint';
 import { queryKeys } from '@/constants/query-keys';
 import { useAuthStore } from '@/store';
 import { syncAuthenticatedUser } from '@/features/auth/session-coordinator';
+import { syncCompanionFromAccount } from '@/features/chat/account-companion-sync';
 import type { IUser } from '@/types';
 
 export function useProfile() {
@@ -17,7 +18,9 @@ export function useProfile() {
         // Use getState() (imperative read) so this queryFn does NOT subscribe
         // to useUserStore reactively — avoids triggering a re-render loop on
         // every background refetch.
-        return syncAuthenticatedUser(profile);
+        const synced = syncAuthenticatedUser(profile);
+        syncCompanionFromAccount(synced);
+        return synced;
       }
       return profile;
     },

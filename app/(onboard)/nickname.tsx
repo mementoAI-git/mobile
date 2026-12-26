@@ -8,9 +8,11 @@ import { COLORS } from '@/constants/tokens';
 import { useThemeStyles } from '@/hooks/use-theme-colors';
 import { TYPE } from '@/constants/typography';
 import { useFirstRunOnboarding } from '@/hooks/use-first-run-onboarding';
+import { useTrackOnboardingStep } from '@/features/onboarding/onboarding-analytics';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 export default function NicknameScreen() {
+  useTrackOnboardingStep('nickname');
   const router = useRouter();
   const styles = useThemeStyles(createStyles);
   const {
@@ -67,7 +69,7 @@ export default function NicknameScreen() {
             How should we address <Text style={styles.brandItalic}>you?</Text>
           </Text>
           <Text style={styles.subtitleText}>
-            We’ll use your name to personalize your experience and how Memento AI talks to you.
+            We’ll use your name to personalize your experience and how your Memento talks to you.
           </Text>
         </Animated.View>
 

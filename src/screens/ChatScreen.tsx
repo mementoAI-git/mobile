@@ -1,5 +1,7 @@
 import { useThemeColors, useThemeStyles, useResolvedAppearance } from '@/hooks/use-theme-colors';
 import { ensureAiConsent, hasAiConsentNow } from '@/features/chat/ai-consent-gate';
+import { chatOpenerFromParams } from '@/features/chat/chat-opener';
+import { endsAtReplyBreak } from '@/features/chat/reply-bubbles';
 import { BlurView } from 'expo-blur';
 import MaskedView from '@react-native-masked-view/masked-view';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -67,7 +69,8 @@ import {
   getComposerOverlayBottomPadding,
   getComposerOverlayMaxHeight,
 } from '@/features/chat/composer-layout';
-import { MediaPreviewModal } from '@/components/ui/MediaPreviewModal';
+import { MediaPreviewModal, type PreviewAttachment } from '@/components/ui/MediaPreviewModal';
+import { useDeleteChatFile } from '@/hooks/mutations/use-memory-mutations';
 import { toast } from '@/components/ui/Toast';
 import { runtimeDiagnostics } from '@/lib/runtime-diagnostics';
 import {
@@ -194,13 +197,12 @@ export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   const styles = useThemeStyles(createStyles);
   const dark = useResolvedAppearance() === 'dark';
-  const fade = dockFade({ dark, background: COLORS.background });
   React.useEffect(() => {
     runtimeDiagnostics.record('screen', 'mount', { screen: 'chat' });
     return () => runtimeDiagnostics.record('screen', 'unmount', { screen: 'chat' });
   }, []);
   // Route labels show immediately; the header resolves canonical metadata for direct links.
-  const { id: promptId, promptLabel, focusMessageId, focusAttachmentId, initialAudioUri, discussText, discussId } = useLocalSearchParams<{
+  const { id: promptId, promptLabel, focusMessageId, focusAttachmentId, initialAudioUri, discussText, discussId, openerField, openerStory } = useLocalSearchParams<{
     id?: string;
     promptLabel?: string;
     focusMessageId?: string;
@@ -209,6 +211,9 @@ export default function ChatScreen() {
     /** Overview capture card "Discuss": sent once as the host's message. */
     discussText?: string;
     discussId?: string;
+    /** Reflect on this / Discuss in Chat: Memento opens about this field or story. */
+    openerField?: string;
+    openerStory?: string;
   }>();
 
   const {
@@ -253,6 +258,7 @@ export default function ChatScreen() {
 
   const { voice: voiceCall, startCall: startVoiceCall, callBlocked, requestCall } = useVoiceCall();
   const showInlineVoice = Boolean((voiceCall.isConnected || voiceCall.isConnecting || voiceCall.isEnding) && voiceCall.voiceTimeline?.memoryId === activeChatId);
+  const fade = dockFade({ dark, background: COLORS.background, blur: showInlineVoice });
   // The chat draws the beam behind its messages and input, so the app-wide one stands aside.
   const [isFocused, setIsFocused] = useState(false);
   useFocusEffect(useCallback(() => { setIsFocused(true); return () => setIsFocused(false); }, []));
@@ -333,15 +339,18 @@ export default function ChatScreen() {
   const sentDiscussionRef = useRef<string | null>(null);
   React.useEffect(() => {
     const message = discussText?.trim();
+    const opener = chatOpenerFromParams({ openerField, openerStory });
     const identity = discussId ?? message;
-    if (!message || !identity || sentDiscussionRef.current === identity || isLoading || isActuallyStreaming) return;
+    if ((!message && !opener) || !identity || sentDiscussionRef.current === identity || isLoading || isActuallyStreaming) return;
     sentDiscussionRef.current = identity;
-    router.setParams({ discussText: undefined, discussId: undefined });
-    void send(message).catch(() => {
+    router.setParams({ discussText: undefined, discussId: undefined, openerField: undefined, openerStory: undefined });
+    // With an opener Memento speaks first, and nothing from the host is posted.
+    const sending = opener ? send('', null, undefined, undefined, opener) : send(message ?? '');
+    void sending.catch(() => {
       toast('Could not start that conversation. Try again.', 'error');
       sentDiscussionRef.current = null;
     });
-  }, [discussText, discussId, isLoading, isActuallyStreaming, router, send]);
+  }, [discussText, discussId, openerField, openerStory, isLoading, isActuallyStreaming, router, send]);
 
   React.useEffect(() => {
     const focusIdentity = focusMessageId ?? focusAttachmentId;
@@ -459,6 +468,12 @@ export default function ChatScreen() {
   const handleCloseAttachmentPreview = useCallback(() => {
     setAttachmentPreview(null);
   }, []);
+
+  const deleteChatFile = useDeleteChatFile(activeChatId ?? '');
+  const handleDeleteChatFile = useCallback(async (attachment: PreviewAttachment) => {
+    if (!attachment.persistedFileId || !attachment.sourceMessageId) return;
+    await deleteChatFile.mutateAsync({ fileId: attachment.persistedFileId, messageId: attachment.sourceMessageId });
+  }, [deleteChatFile]);
 
   const handleLoadOlderMessages = useCallback(() => {
     if (!hasOlderMessages || isFetchingOlderMessages) return;
@@ -578,7 +593,11 @@ export default function ChatScreen() {
     if (!isActuallyStreaming) return null;
 
     return streamingText ? (
-      <MessageBubble message={{ role: 'assistant', text: streamingText } as any} animated />
+      <>
+        <MessageBubble message={{ role: 'assistant', text: streamingText } as any} animated />
+        {/* Between bubbles of one reply, Memento is still typing. */}
+        {endsAtReplyBreak(streamingText) ? <TypingIndicator /> : null}
+      </>
     ) : (
       <TypingIndicator status={replyStatus} />
     );
@@ -767,13 +786,12 @@ export default function ChatScreen() {
           }
         >
           {/* The page colour, so the fade blends into the screen. Sky themes blur the sky under
-              it; in voice mode iOS keeps only the blur, so the beam glows through behind the input. */}
-          {Platform.OS === 'ios' && (COLORS.background === 'transparent' || showInlineVoice) && (
+              it; in voice mode iOS shows only the blur, so the beam glows through behind the input.
+              Both layers stay mounted and only change strength, as in FrostedHeaderBackdrop. */}
+          {Platform.OS === 'ios' && (
             <BlurView tint={dark ? 'dark' : 'light'} intensity={fade.blurIntensity} style={StyleSheet.absoluteFill} />
           )}
-          {!(showInlineVoice && Platform.OS === 'ios') && (
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: COLORS.pageFade }]} />
-          )}
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: COLORS.pageFade, opacity: showInlineVoice && Platform.OS === 'ios' ? 0 : 1 }]} />
         </MaskedView>
         {/* ── Reply Quote Preview Panel ────────────────────────────── */}
         {replyQuote && (
@@ -826,6 +844,7 @@ export default function ChatScreen() {
           attachments={attachmentPreview.attachments}
           initialIndex={attachmentPreview.initialIndex}
           onClose={handleCloseAttachmentPreview}
+          onDeletePersisted={activeChatId ? handleDeleteChatFile : undefined}
         />
       )}
     </View>

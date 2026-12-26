@@ -45,7 +45,7 @@ Tap **Agree and continue** to go ahead. If you close the sheet instead, nothing 
 Adds a code from an authenticator app when you sign in on a new device. See [Turn on two-factor authentication](/how-to/turn-on-two-factor).
 
 - It shows **On** or **Off** next to **Two-factor authentication** (app) or **2-Factor Authentication** (web).
-- To turn it off, tap **Turn off 2FA** and confirm **Remove** on "Remove two-factor authentication?".
+- To turn it off, tap **Turn off 2FA**, enter your authenticator code (or your account password), then confirm. This prevents someone who only has your session from turning off 2FA without proof.
 
 ### Passkeys and Face ID
 
@@ -63,14 +63,13 @@ If your phone can't save a passkey, the app offers a simpler option instead: **T
 Ask for Face ID or your passcode when you come back to the app.
 
 1. **Settings** then **Security**.
-2. Under **Vault Lock (Face ID / Passcode)**, choose **Off**, **Immediate**, **1 min**, **5 mins** or **15 mins**.
+2. Under **Vault Lock**, tap **Lock with Face ID** and choose **Off**, **Immediately**, **After 1 minute**, **After 5 minutes** or **After 15 minutes**.
 
 It's **Off** until you turn it on.
 
-### Log out of all devices
+### Log out of other devices
 
-- **In the app:** **Settings** then **Security**, then **Log out** next to **Log out of all devices**, and confirm. You stay signed in on this device; every other device is signed out.
-- **On web:** **Settings** then **Privacy & Account**, then **Log out** next to **Log out of all devices**. This signs you out everywhere, including the browser you're using.
+Go to **Settings** then **Privacy & Account**, tap **Log out of other devices**, and confirm. You stay signed in on this phone or browser; every other device is signed out.
 
 ### Export your archive (app only)
 
@@ -79,7 +78,7 @@ It's **Off** until you turn it on.
 3. Tap **Create & Share Archive**. Memento prepares "a complete ZIP with every story, capsule, and readable attachment in your vault". You can leave the sheet open to watch progress.
 4. When it's ready, the share sheet opens so you can save the ZIP to Files, email it, or send it elsewhere.
 
-On web, **Export your information** shows "Coming soon...". See [Export your archive](/how-to/export-your-archive).
+On web, use **Export your archive** under **Privacy & account**. See [Export your archive](/how-to/export-your-archive).
 
 ### Delete your account
 
@@ -103,12 +102,10 @@ These are the claims backed by the Privacy Policy. Use only these.
 | | App | Web |
 |---|---|---|
 | Privacy page title | **Privacy** (the Settings row says **Privacy & Account**) | **Privacy & account** |
-| Log out of all devices | Under **Security**; keeps this device signed in | Under **Privacy & Account**; signs out every device, including this one |
+| Log out of other devices | Under **Privacy & Account**; keeps this device signed in | Under **Privacy & Account**; also keeps this device signed in |
 | Face ID / passkey label | **Face ID** (iPhone), **Passkeys** (Android) | **Passkeys** |
 | Two-factor button | **Set up authenticator** | **Setup 2FA** |
 | Vault Lock | Yes | No |
-| Export your archive | Yes | "Coming soon..." |
-| AI permission before first chat or call | Yes | No |
 
 ## Plans and limits
 

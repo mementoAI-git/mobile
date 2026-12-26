@@ -1,7 +1,7 @@
 /**
  * Plans — the mobile port of web `src/features/pricing/pricing-overlay.tsx`:
  * a heading, then the Free and Pro cards stacked, then the plan note and, only
- * while auto-renew is off, a card to turn it back on. Every label and action comes from `getPlanState`
+ * while auto-renew is off, a card to turn it back on, then a thank-you note. Every label and action comes from `getPlanState`
  * (web `plan-state.ts`), extended for App Store and Google Play billing.
  * Restore Purchases and the store disclosure stay at the bottom, as the stores require.
  */
@@ -22,6 +22,7 @@ import MessageCircle from 'lucide-react-native/icons/message-circle';
 import PenLine from 'lucide-react-native/icons/pen-line';
 import { Button } from '@/components/ui';
 import { TouchableOpacity } from '@/components/ui/Touchable';
+import { FounderNote } from '@/components/billing/FounderNote';
 import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
 import type { ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
@@ -85,7 +86,7 @@ export default function ManagePlanScreen() {
     loading: checkoutLoading,
     restoring,
   } = usePricingLogic();
-  const { summary, isLoading, error, refetch } = useSubscription();
+  const { summary, isLoading, error, refetch, isProOrAbove } = useSubscription();
   const [resuming, setResuming] = React.useState(false);
 
   const selectedProduct = products?.[selectedInterval];
@@ -312,6 +313,9 @@ export default function ManagePlanScreen() {
             </Button>
           </View>
         ) : null}
+
+        {/* Waits for the plan, so members are never thanked for only considering it. */}
+        {summary && !isLoading && !error ? <FounderNote member={isProOrAbove} /> : null}
 
         {/* Restore Purchases: required by App Store review (guideline 3.1.1) for subscriptions. */}
         <Button variant="secondary" size="lg" rounded="full" fullWidth loading={restoring} onPress={handleRestore}>

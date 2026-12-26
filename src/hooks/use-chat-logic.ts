@@ -21,6 +21,7 @@ import { resolveChatConversationId } from '@/features/chat/navigation';
 import type { ChatListMessage } from '@/features/chat/message-list';
 import { buildVoiceChatTimeline } from '@/features/chat/voice-chat-timeline';
 import { useVoiceCall } from '@/hooks/use-voice-call';
+import type { ChatOpener } from '@/features/chat/chat-opener';
 import {
   mergeConversationMessagePages,
   mergeAllConversationMessages,
@@ -171,6 +172,7 @@ export function useChatLogic() {
       replyTo?: ChatReplyQuote | null,
       attachments?: string[],
       attachmentPreviews?: IMessageAttachment[],
+      opener?: ChatOpener,
     ) => {
       if (isSendingRef.current || streaming) return;
       isSendingRef.current = true;
@@ -261,6 +263,7 @@ export function useChatLogic() {
           attachments,
           attachmentPreviews,
           memoryId: targetChatId,
+          opener,
         });
       } finally {
         isSendingRef.current = false;
@@ -304,6 +307,18 @@ export function useChatLogic() {
     }
     prevMessagesLengthRef.current = messages.length;
   }, [id, isPromptType, messages, queryClient]);
+
+  // After a reply finishes, reload the saved messages a little later: that is
+  // when the server ids (needed to react) and your Memento's reaction arrive.
+  const wasStreamingRef = useRef(streaming);
+  useEffect(() => {
+    const finished = wasStreamingRef.current && !streaming;
+    wasStreamingRef.current = streaming;
+    if (!finished || !activeChatId) return;
+    const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.promptMessages(activeChatId) });
+    const timers = [setTimeout(refresh, 2_500), setTimeout(refresh, 9_000)];
+    return () => timers.forEach(clearTimeout);
+  }, [streaming, activeChatId, queryClient]);
 
   const handleEnterDeepDive = useCallback((dimension: LifeDimension) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

@@ -20,7 +20,7 @@ Two-factor authentication adds a second step when you sign in on a new device: a
 
 **On web:** go to **Settings** then **Security**, click **Setup 2FA** next to **2-Factor Authentication**, and follow the same three steps.
 
-To turn it off later, tap **Turn off 2FA** and confirm **Remove**.
+To turn it off later, tap **Turn off 2FA**, enter your authenticator code or account password, and confirm.
 
 ## If it doesn't work
 

@@ -1,10 +1,12 @@
 import { useCallback } from 'react';
 import { Share } from 'react-native';
+import { useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from '@/lib/haptics';
 import { toast } from '@/components/ui/Toast';
 import { useBookmarkMemory, useDeleteMemory, usePermanentlyDeleteMemory, useRestoreMemory } from '@/hooks/mutations/use-memory-mutations';
 import { isInDeleted, STORY_RECOVERY_DAYS } from '@/features/memories/story-recovery';
+import { discussStoryText } from '@/features/memories/discuss-story';
 import { useShareStoryLink } from '@/hooks/use-share-story-link';
 import { publishedPostUrl } from '@/lib/env';
 import { useUiStore } from '@/store';
@@ -12,7 +14,7 @@ import type { IMemory } from '@/types';
 import type { DismissCurrentSheet } from '@/features/memories/share-story';
 
 /**
- * What a story's ••• offers: share, copy link, bookmark, edit details, delete (to Deleted).
+ * What a story's ••• offers: share, copy link, bookmark, discuss in chat, edit details, delete (to Deleted).
  * A story already in Deleted offers Restore and Delete permanently instead. The iOS
  * menu (StoryActionsButton) and the Android sheet (MemoryActionsSheet) share these.
  * From inside a sheet pass its close as `dismissCurrentSheet`, so a "make it public
@@ -23,6 +25,7 @@ export function useStoryActions(memory: IMemory, { dismissCurrentSheet, onDelete
   /** After the story is deleted (the story page leaves itself). */
   onDeleted?: () => void;
 } = {}) {
+  const router = useRouter();
   const shareStoryLink = useShareStoryLink();
   const { mutate: toggleBookmark } = useBookmarkMemory();
   const { mutate: deleteMemory, isPending: isMovingToDeleted } = useDeleteMemory();
@@ -58,6 +61,17 @@ export function useStoryActions(memory: IMemory, { dismissCurrentSheet, onDelete
     void Haptics.selectionAsync();
     toggleBookmark({ id: memory._id, bookmarked: !!memory.bookmarked });
   }, [memory._id, memory.bookmarked, toggleBookmark]);
+
+  /** Opens Chat, where your Memento opens with what stood out in the story. */
+  const discuss = useCallback(() => {
+    void Haptics.selectionAsync();
+    const discussText = discussStoryText(memory);
+    if (!discussText) {
+      toast('Add some words to this story first.', 'info');
+      return;
+    }
+    router.push({ pathname: '/(tabs)/chat', params: { openerStory: memory._id, discussId: `${memory._id}-${Date.now()}` } });
+  }, [memory, router]);
 
   /** Who can see it and its tags, in the Story details sheet (✓ saves, ✕ discards). */
   const editDetails = useCallback(() => {
@@ -105,6 +119,7 @@ export function useStoryActions(memory: IMemory, { dismissCurrentSheet, onDelete
     share,
     copyLink,
     bookmark,
+    discuss,
     editDetails,
     deleteStory,
     deletePermanently,

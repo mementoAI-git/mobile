@@ -53,6 +53,11 @@ export function toggleMessageReaction(current: string | undefined, next: string)
   return current === next ? undefined : next;
 }
 
+/** Only messages the server has saved (Mongo ids) can carry a synced reaction. */
+export function isSavedMessageId(id: string | undefined | null): id is string {
+  return typeof id === 'string' && /^[a-f0-9]{24}$/i.test(id);
+}
+
 export function getMessageReactionKey(userId: string, messageId: string) {
   return JSON.stringify([userId, messageId]);
 }

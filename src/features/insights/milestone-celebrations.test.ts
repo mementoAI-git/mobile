@@ -64,8 +64,9 @@ describe('milestone presentation', () => {
     expect(panel).not.toContain(' reached\n');
     expect(panel).not.toContain('>\n          Milestones\n');
     expect(stats).toContain("from '@/features/overview/enrichment-strength'");
-    // Every stat tile uses TYPE.stat at full size; nothing shrinks to fit.
+    // Three tiles share one row, so the figures are 16px; nothing shrinks to fit.
     expect(stats).not.toContain('adjustsFontSizeToFit');
-    expect(stats).toContain('TYPE.insightStat');
+    expect(stats).toContain('TYPE.bodyLargeSemi');
+    expect(stats).not.toContain('reflections_count');
   });
 });

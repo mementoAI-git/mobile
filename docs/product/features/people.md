@@ -56,7 +56,7 @@ Open the person and tap the bin icon (or choose remove from their options), then
 2. Enter a **Group name**, an optional **Description (Optional)**, and pick a **Group colour**.
 3. Tap **Create group**.
 
-Open a group to see **Group members**. Use **Manage members** to add or remove people. Removing someone from a group only takes them out of that group; they stay in your People.
+Open a group to see **Group members**. Tap **•••** on the group's card for **Add people** or **Edit group** (name, description and colour). To take someone out, tap **•••** on their row. Removing someone from a group only takes them out of that group; they stay in your People.
 
 ### Share a story with people or groups
 

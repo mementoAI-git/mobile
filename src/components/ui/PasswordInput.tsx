@@ -1,5 +1,5 @@
 import { useThemeColors } from '@/hooks/use-theme-colors';
-import React, { useState } from 'react';
+import React, { useState, forwardRef } from 'react';
 import { View } from 'react-native';
 import { TouchableOpacity } from '@/components/ui/Touchable';
 import Eye from 'lucide-react-native/icons/eye';
@@ -8,7 +8,7 @@ import AlertCircle from 'lucide-react-native/icons/circle-alert';
 import { TextInput } from './TextInput';
 import { COLORS } from '@/constants/tokens';
 import { iconSize } from '@/constants/responsive';
-import type { TextInputProps } from 'react-native';
+import type { TextInput as RNTextInput, TextInputProps } from 'react-native';
 
 interface PasswordInputProps extends Omit<TextInputProps, 'secureTextEntry'> {
   label?: string;
@@ -23,7 +23,7 @@ interface PasswordInputProps extends Omit<TextInputProps, 'secureTextEntry'> {
 }
 
 // Eye / EyeOff icon toggle + AlertCircle on validation error
-export function PasswordInput({
+export const PasswordInput = forwardRef<RNTextInput, PasswordInputProps>(function PasswordInput({
   label,
   error,
   hint,
@@ -32,13 +32,14 @@ export function PasswordInput({
   containerClassName,
   bordered,
   ...props
-}: PasswordInputProps) {
+}, ref) {
   const COLORS = useThemeColors();
   const [show, setShow] = useState(false);
   const glyphSize = iconSize(20);
 
   return (
     <TextInput
+      ref={ref}
       label={label}
       error={error}
       hint={hint}
@@ -70,4 +71,4 @@ export function PasswordInput({
       {...props}
     />
   );
-}
+});

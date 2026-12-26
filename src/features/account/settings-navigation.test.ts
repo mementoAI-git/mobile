@@ -15,7 +15,7 @@ describe('settings and personal info navigation', () => {
     expect(settings).toContain("'/settings/billing'");
     expect(settings).toContain("push('/settings/feedback')");
     expect(settings).toContain('handleLogout');
-    // No placeholder social links: there are no real community profiles yet (App Review 2.1).
+    // The hub stays as it is; contact and community links live on the Feedback page.
     expect(settings).not.toContain('JOIN OUR COMMUNITY');
     expect(settings).not.toContain('https://x.com');
   });
@@ -46,9 +46,24 @@ describe('settings and personal info navigation', () => {
 
     expect(profile).toContain('title="Profile"');
     expect(profile).toContain('About me');
-    expect(profile).toContain("router.push('/settings/edit-profile')");
+    // Each row opens the sheet on its own field.
+    expect(profile).toContain("router.push({ pathname: '/settings/edit-profile', params: { focus } })");
+    expect(profile).toContain("handleEdit('birthday')");
+    expect(profile).toContain("handleEdit('location')");
     expect(profile).toContain("router.replace('/settings')");
-    expect(profile).toContain('Display name (Nickname)');
-    expect(profile).toContain('City/Location');
+    expect(profile).toContain('label="Display name"');
+    expect(profile).toContain('label="City"');
+    expect(profile).toContain('SettingsListGroup');
+  });
+
+  test('feedback offers email and the real community links', async () => {
+    const feedback = await Bun.file(new URL('../../../app/settings/feedback.tsx', import.meta.url)).text();
+    const links = await Bun.file(new URL('../../lib/community-links.ts', import.meta.url)).text();
+    expect(feedback).toContain('label="Email us"');
+    expect(feedback).toContain('label="Join us on Discord"');
+    expect(feedback).toContain('label="Follow us on X"');
+    expect(links).toContain("'info@mymemento.io'");
+    expect(links).toContain("'https://discord.gg/RzR7xJSwYg'");
+    expect(links).toContain("'https://x.com/MementoAI'");
   });
 });

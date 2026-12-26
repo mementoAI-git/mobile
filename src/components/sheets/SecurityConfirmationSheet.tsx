@@ -11,6 +11,7 @@ import { COLORS, FONTS } from '@/constants/tokens';
 type ConfirmationKind =
   | 'delete-passkey'
   | 'delete-memory'
+  | 'delete-conversation'
   | 'make-story-public'
   | 'disable-two-factor'
   | 'disable-biometric-fallback'
@@ -45,6 +46,12 @@ const COPY: Record<ConfirmationKind, {
     title: 'Delete this story?',
     description: MOVE_TO_DELETED_MESSAGE,
     confirm: 'Delete story',
+    destructive: true,
+  },
+  'delete-conversation': {
+    title: 'Delete this conversation?',
+    description: 'All its messages will be removed. This can’t be undone.',
+    confirm: 'Delete',
     destructive: true,
   },
   'make-story-public': {

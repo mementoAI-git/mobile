@@ -29,6 +29,8 @@ import UsersRound from 'lucide-react-native/icons/users-round';
 import { SettingsGroupedList, SettingsHubRow } from '@/components/settings/SettingsHubRow';
 import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
 import { SettingsQuickActions } from '@/components/settings/SettingsQuickActions';
+import { ProPlanCard } from '@/components/subscription/ProPlanCard';
+import { planPeriodLabel } from '@/features/billing/plan-state';
 import { PlanSummaryBanner } from '@/components/subscription/PlanSummaryBanner';
 import { OnboardingReminderCard } from '@/components/onboarding/OnboardingReminderCard';
 import { useSubscription } from '@/hooks/queries/use-subscription';
@@ -52,7 +54,6 @@ export default function SettingsIndex() {
   const {
     isProOrAbove,
     summary,
-    isLoading: subscriptionLoading,
   } = useSubscription();
   const router = useRouter();
   const { toast } = useToast();
@@ -134,16 +135,17 @@ export default function SettingsIndex() {
         </View>
 
         <View style={styles.topCards}>
-          <PlanSummaryBanner
-            compact
-            isProOrAbove={isProOrAbove}
-            subscriptionKnown={Boolean(summary) && !subscriptionLoading}
-            onPress={handleManagePlan}
-            tier={summary?.tier}
-            status={summary?.status}
-            cancelAtPeriodEnd={summary?.cancel_at_period_end}
-            provider={summary?.provider}
-          />
+          {/* The same cards as Billing: the plan's name for paid plans, the upgrade banner for free. */}
+          {isProOrAbove ? (
+            <ProPlanCard
+              tier={summary?.tier}
+              status={summary?.status}
+              periodLabel={planPeriodLabel(summary)}
+              onManage={handleManagePlan}
+            />
+          ) : (
+            <PlanSummaryBanner compact onPress={handleManagePlan} />
+          )}
 
           <OnboardingReminderCard />
         </View>
@@ -232,9 +234,11 @@ const createStyles = (COLORS: ThemeColors) => StyleSheet.create({
   profile: { alignItems: 'center', gap: 4 },
   profileName: { color: COLORS.textStrong, marginTop: 12, textAlign: 'center' },
   profileMetaText: { color: COLORS.textBase, textAlign: 'center' },
-  quickActions: { marginTop: 24, marginBottom: 24 },
-  // The plan and onboarding cards stack 16px apart, then 32px to the trays.
-  topCards: { gap: 16, marginBottom: 32 },
+  // Voice, Insights and Search are about you, so they sit close under your name (16px);
+  // every section after that is 24px apart, the same as between the trays.
+  quickActions: { marginTop: 16, marginBottom: 24 },
+  // The plan and onboarding cards stack 16px apart, then 24px to the trays.
+  topCards: { gap: 16, marginBottom: 24 },
   // Trays sit 24px apart.
   groups: { gap: 24 },
   // 44px tap target around the one-line version label.

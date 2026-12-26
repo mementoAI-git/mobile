@@ -55,8 +55,8 @@ export function splitPhone(stored: string | null | undefined, fallback?: Country
   if (!value) return { country: fallback, national: '' };
   const parsed = parsePhoneNumberFromString(value, fallback);
   if (parsed?.country) return { country: parsed.country, national: parsed.formatNational() };
-  // A number without a plus that we can't place keeps its digits under the fallback country.
-  return { country: fallback, national: value.startsWith('+') ? value.replace(/^\+\d+\s*/, '') : value };
+  // A number we can't place is shown exactly as saved, so it can still be seen and edited.
+  return { country: fallback, national: value };
 }
 
 /** Format the national part as it's typed, for the chosen country. */
@@ -69,6 +69,10 @@ export function formatNational(country: CountryCode | undefined, digits: string)
 export function composePhone(country: CountryCode | undefined, national: string): string {
   const digits = national.replace(/\D/g, '');
   if (!digits) return '';
+  // Typed or saved with its own +code: that code wins over the picked country.
+  if (national.trim().startsWith('+')) {
+    return parsePhoneNumberFromString(national.trim())?.formatInternational() ?? national.trim();
+  }
   if (!country) return national.trim();
   const parsed = parsePhoneNumberFromString(digits, country);
   if (parsed) return parsed.formatInternational();

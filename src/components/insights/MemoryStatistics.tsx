@@ -9,7 +9,7 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useUserStore } from '@/store';
 import { INSIGHTS_RADIUS } from './InsightsPrimitives';
 
-/** Web `memory-statistics.tsx`: four account figures above the sections. */
+/** Web `memory-statistics.tsx`: three account figures in one row above the sections. */
 export function MemoryStatistics() {
   const colors = useThemeColors();
   const streakOnUser = useUserStore((s) => s.user?.streak);
@@ -19,7 +19,6 @@ export function MemoryStatistics() {
 
   const metrics = [
     { label: 'Stories', value: memoriesStats?.stories_count ?? stats?.stories_count ?? 0 },
-    { label: 'Reflections', value: stats?.reflections_count ?? 0 },
     { label: 'Current streak', value: Number(streakOnUser) || Number(stats?.streak_count) || 0 },
     { label: 'Enrichment score', value: enrichmentStrength(score) },
   ];
@@ -27,7 +26,7 @@ export function MemoryStatistics() {
 
   return (
     <View accessibilityLabel="Memory statistics" style={{ gap: 12 }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
         {metrics.map((metric) => (
           // Liquid Glass tiles on iOS 26; the weak fill elsewhere.
           <GlassSurface
@@ -35,14 +34,17 @@ export function MemoryStatistics() {
             radius={INSIGHTS_RADIUS}
             style={{
               flexGrow: 1,
-              flexBasis: '45%',
+              flexShrink: 1,
+              // Sized to its words, so "Getting started" fits beside the shorter figures.
+              flexBasis: 'auto',
               minHeight: 76,
               justifyContent: 'center',
               gap: 6,
-              padding: 14,
+              paddingHorizontal: 10,
+              paddingVertical: 14,
             }}
           >
-            <Text style={[TYPE.insightStat, { color: colors.textStrong, fontVariant: ['tabular-nums'] }]} numberOfLines={1}>
+            <Text style={[TYPE.bodyLargeSemi, { color: colors.textStrong, fontVariant: ['tabular-nums'] }]} numberOfLines={1}>
               {failed ? '—' : isLoading && !stats ? '…' : String(metric.value)}
             </Text>
             <Text style={[TYPE.bodySmall, { color: colors.textBase }]} numberOfLines={1}>

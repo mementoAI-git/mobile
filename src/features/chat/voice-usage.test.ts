@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { formatVoiceMinutes, parseVoiceUsage, voiceMinutes, VoiceQuietClock } from './voice-usage';
+import { describeVoiceMonth, formatVoiceMinutes, parseVoiceUsage, voiceMinutes, VoiceQuietClock } from './voice-usage';
 
 describe('voice usage', () => {
   test('reads this month, all time and the free allowance', () => {
@@ -31,6 +31,16 @@ describe('voice usage', () => {
     expect(formatVoiceMinutes(2 * 3600)).toBe('2 h');
   });
 
+  test('the month counts up against the free allowance, and warns once it is used up', () => {
+    const usage = { month: '2026-12', allTimeSeconds: 9000, monthResetsAt: null };
+    expect(describeVoiceMonth({ ...usage, monthSeconds: 1620, freeLimitSeconds: 5400, freeLeftSeconds: 3780 }))
+      .toEqual({ value: '27 of 90 min', usedUp: false });
+    expect(describeVoiceMonth({ ...usage, monthSeconds: 5500, freeLimitSeconds: 5400, freeLeftSeconds: 0 }))
+      .toEqual({ value: '90 of 90 min', usedUp: true });
+    expect(describeVoiceMonth({ ...usage, monthSeconds: 11100, freeLimitSeconds: null, freeLeftSeconds: null }))
+      .toEqual({ value: '3 h 5 min', usedUp: false });
+  });
+
   test('calls check in every minute and once more at the end, naming the call by its ticket', () => {
     const hook = readFileSync('src/hooks/use-voice-mode.ts', 'utf8');
     expect(hook).toContain('}, VOICE_USAGE_CHECK_IN_MS);');
@@ -57,6 +67,6 @@ describe('voice usage', () => {
     const cards = readFileSync('src/components/insights/VoiceMinutesCards.tsx', 'utf8');
     expect(cards).toContain('This month');
     expect(cards).toContain('All time');
-    expect(cards).toContain('free min');
+    expect(cards).toContain('Starts over');
   });
 });

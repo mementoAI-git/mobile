@@ -1,7 +1,7 @@
 /** Reasons offered when someone deletes their account (design: "Tell us why you're leaving"). */
 export const DELETION_REASONS = [
   { value: 'unsatisfied', label: 'Unsatisfied with the product experience' },
-  { value: 'not-using', label: 'I’m not using Memento AI enough' },
+  { value: 'not-using', label: 'I’m not using Memento enough' },
   { value: 'issues-unresolved', label: 'My issues with Memento were not resolved' },
   { value: 'safety-privacy', label: 'Safety or privacy concerns' },
   { value: 'taking-break', label: 'I’m taking a break' },

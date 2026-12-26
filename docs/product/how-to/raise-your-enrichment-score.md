@@ -14,7 +14,7 @@ Your Enrichment score grows when Memento learns about more sides of your life, s
 1. Open **Insights** and tap the **Enrichment fields** tab. In the app you can also tap the **Enrichment score** card on your account page, which opens this tab directly.
 2. Look for the life areas with the lowest percentage.
 3. Tap one of them (on web, click **Explore**).
-4. Tap **Reflect on this**. Memento opens a chat and starts with "I’d like to reflect on" that area. In the app the button appears when the area has no memories yet; on web it is always there.
+4. Tap **Reflect on this**. Memento opens a chat and speaks first: it says what it found in that area and offers a few things to talk about. In the app the button appears when the area has no memories yet; on web it is always there.
 5. Answer in your own words, by typing or with your voice. A voice call works too. See [Chat](/features/chat).
 6. Come back to **Enrichment fields** later to see the area grow. Memento reads a chat after a few back-and-forths, or about 10 minutes after you stop, and a voice call once it ends; the score updates after that.
 

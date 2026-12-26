@@ -4,12 +4,12 @@ description: "Tell a story out loud. Memento keeps your recording, names it, and
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-05
+last_verified: 2026-12-18
 ---
 
 ## What it is
 
-You can save a story just by speaking. Memento keeps your voice as a recording on the story, so you can hear it again exactly as you told it, and makes a transcript you can read along with while it plays. In the app, recordings are built to survive interruptions: a phone call, a locked screen, or the app closing in the middle.
+You can save a story just by speaking. Memento keeps your voice as a recording on the story, so you can hear it again exactly as you told it, and makes a transcript you can read along with while it plays. In the app, recordings are built to survive interruptions: a phone call, a locked screen, or the app closing in the middle. On the web, a recording survives the browser or tab closing.
 
 There are two ways to record in the app:
 
@@ -68,6 +68,8 @@ The next time you open Memento:
 - **Overview recorder**: tap the microphone. The recorder shows **Not saved yet** and "Memento closed while you were recording at 3:41 PM. Your recording is saved and ready to add." Tap **Save** to save it, or **×** to discard it.
 - **In a story**: open the story editor. Above the toolbar you'll see the same message with **Retry adding recording** and **Discard recording**.
 
+On the web, the recording is kept in that browser. Next time you open Overview, the card shows **Not saved yet** with the same message, and **Save** or **Discard**. In the story editor it shows **Add** or **Discard**.
+
 On iPhone, if the app stopped mid-recording, the lock-screen card changes to "Recording stopped" and "Open Memento to save what was recorded".
 
 See [Recover a recording](/how-to/recover-a-recording).
@@ -86,7 +88,8 @@ See [Recover a recording](/how-to/recover-a-recording).
 | Overview recorder | **New recording** sheet with pause, **Done** and **×**; keeps recording when minimised, locked or in the background | Records right on the Overview card; saves when you stop. Recordings up to 15 MB ("That recording is too large. The limit is 15MB.") |
 | Recording in a story | Microphone in the toolbar, or **+** then **Audio**; keeps recording when locked or in the background | **Record audio** in the editor, with pause, resume and cancel. "No sound detected…" warns of silence. **Record video** on a computer. |
 | Lock screen card | iPhone only | No |
-| Survives the app or browser closing | Yes, the next launch offers it back | No |
+| Survives the app or browser closing | Yes, the next launch offers it back | Yes, in the same browser: Overview or the story editor offers it back |
+| One recording at a time | Yes | Yes: "You’re recording. Stop the recording to use the microphone." A call can't start while you record, and you can't record during a call |
 | Transcript while playing | Yes | Yes |
 
 ## Plans and limits

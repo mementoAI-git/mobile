@@ -5,9 +5,18 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useSetPassword } from '@/hooks/mutations/use-auth-mutations';
 import { buildSetPasswordPayload } from '@/features/auth/set-password-payload';
 import * as Haptics from '@/lib/haptics';
+import { validateRegistrationPassword } from '@/features/auth/registration-policy';
 
 const schema = z.object({
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+  password: z.string().superRefine((val, ctx) => {
+    const res = validateRegistrationPassword(val);
+    if (!res.valid) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: res.message ?? 'Password does not meet requirements',
+      });
+    }
+  }),
   confirm: z.string(),
 }).refine((d) => d.password === d.confirm, { message: 'Passwords do not match', path: ['confirm'] });
 

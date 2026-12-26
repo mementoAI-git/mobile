@@ -4,7 +4,7 @@ description: "What changed in Memento, in plain words, newest first."
 status: live
 platforms: [ios, android, web]
 plan: mixed
-last_verified: 2026-12-15
+last_verified: 2026-12-25
 ---
 
 Changes people can see, grouped by month, newest first. Dates are when the change was made. App changes reach people when the next App Store or Google Play update goes out, so they can arrive a little later.
@@ -13,10 +13,56 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 
 ## December 2026
 
+### 2026-12-25
+
+- **Memento starts the conversation.** **Reflect on this** on a life area and **Discuss in Chat** on a story now open Chat with Memento speaking first. It says what it found there and offers a few things you could talk about, or asks one question to get you going. Nothing is sent in your name.
+- **Replies in short bubbles.** Memento can now send a reply as two or three short messages, one after another, instead of one long block.
+
+### 2026-12-24
+
+- **Tidier Settings pages (app).** Profile, Security, People & Groups, Privacy & Account, Preferences and Send Feedback now use the same grouped lists as the web. On Profile, tap any row to edit it. **Log out of other devices** has moved to **Privacy & Account**, as on web. Deleting your account takes two short steps with the same words as web. A group's **•••** button holds **Add people** and **Edit group**.
+
+### 2026-12-22
+
+- **Cleaner conversation transcripts.** A recorded voice conversation's transcript no longer breaks into scraps. Stray commas and dots are gone, and a sentence that Memento's "Mhm" cut in two reads as one again.
+
+### 2026-12-21
+
+- **New icons at the bottom of the app.** Solid, neutral icons that move a little when you tap them: white in the dark looks, dark ink in the light ones. The side menu uses them too.
+- **Voice conversations look like recordings (app).** Every saved voice conversation now shows its waveform and length in **My Stories**, instead of looking like a written story.
+- **See yourself recording in chat (app).** Dictating a message shows a moving waveform, the time and a red stop button, all on one line.
+- **Reactions sit on the message (app).** They're now on the message's top corner, not underneath it.
+- **Discuss a story (app).** Open a story's **•••** menu and tap **Discuss in Chat** to talk about it with your Memento.
+- **Cleaner theme switching (app).** Changing between the sky themes and Light or Dark no longer leaves a grey band behind the header.
+- **Your streak on Overview (app).** Your days in a row now sit under the greeting, with the last seven days. Tap it for more. The streak button is gone from the other page headers.
+- **Tidier cards (app).** Every story in the grid shows its title inside the card, the voice minutes cards are down to two lines, and the Pro plan card reads **memento. pro** with your renewal date.
+- **A thank-you note on My plan.** A few words from Memento's co-founder now sit under the plans, in the app and on web.
+
+### 2026-12-18
+
+- **Stories save themselves on web.** Close the story editor and your story is saved, as in the app. You'll see "Story saved". **Drafts** only appears if Memento couldn't be reached.
+- **Calendar on web.** **Your calendar** on Overview marks the days you added stories. Click a day to see them.
+- **Recordings survive the browser closing (web).** If the tab closes mid-recording, Overview or the story editor offers the recording back next time.
+- **One recording at a time (web).** You can't record during a call, or start a call while you record.
+- **Memento reacts to your messages.** When you share something meaningful in chat, Memento may add a 💛, 👍 or ⚡ to your message.
+- **Reactions on web, saved everywhere.** On web, react with the smiley button under a message. Your reactions are now saved to your account, so they show in the app and on web.
+- **Your Memento follows you.** The name, avatar style and colour you choose are saved to your account and show in the app and on web. On web, click your Memento's name at the top of the chat and choose **Customize**.
+- **Web now matches the app (web).**
+  - The **Before you talk with Memento** consent dialog appears before your first message or call. Agreeing once, in the app or on web, covers both.
+  - **Export your archive** works under **Privacy & account**.
+  - Story options are **Share**, **Copy link**, **Add bookmark**, **Edit details** and **Delete story**.
+  - A story's title is optional: Memento names an untitled story once it has read it.
+  - Your first story gets its own celebration, and so does upgrading to Pro.
+  - An empty chat asks **What shall we talk about?** with three suggestions.
+  - Profile has **First name**, **Last name** and **Country**, and **About me** takes up to 600 characters.
+  - **Logout** asks you to confirm, and **Log out of all devices** keeps you signed in on this one.
+
 ### 2026-12-15
 
 - **Typing in a new story works again (app).** On iPhones running iOS 27 you could type a title, but not the story itself: Return and tapping below the title did nothing. Now Return moves you into the story, and tapping anywhere below the title starts typing there. On Android, Return in the title now also moves you into the story.
 - **Lock-screen cards on one line (iPhone).** The lock-screen cards now read **Memento recording** and **Memento call** on one line, instead of splitting the name over two lines.
+- **Rename or delete a conversation.** In the app, open Chat settings and use the new **Conversation** section. On web, open the menu next to **My Memento** at the top of Chat. Deleting removes the conversation and all its messages permanently.
+- **Product language update (app).** The default companion name is now **My Memento**, and the customisation sheet is titled **Customize your Memento**.
 
 ### 2026-12-07
 

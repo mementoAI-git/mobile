@@ -169,7 +169,7 @@ export default function SetPasswordScreen() {
                       onBlur={onBlur}
                       variant="rounded"
                       placeholder="••••••••"
-                      hint="A least 8 characters containing a number, Capitalized letter and a symbol."
+                      hint="At least 8 characters with uppercase and lowercase letters, a number, and a symbol."
                       error={errors.password?.message}
                     />
                   )}
@@ -243,7 +243,7 @@ export default function SetPasswordScreen() {
 
               {/* Description */}
               <Text style={styles.successSubtitle}>
-                You can continue using Memento AI by logging in with your new password.
+                You can continue using Memento by logging in with your new password.
               </Text>
 
               {/* Action */}

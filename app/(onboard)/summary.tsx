@@ -10,6 +10,7 @@ import { responsiveSpace } from '@/constants/responsive';
 import { COLORS } from '@/constants/tokens';
 import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 import { useFirstRunOnboarding } from '@/hooks/use-first-run-onboarding';
+import { useTrackOnboardingStep } from '@/features/onboarding/onboarding-analytics';
 
 const MOTIVATION_SUMMARY_TEXT: Record<string, string> = {
   self_understanding:
@@ -23,7 +24,7 @@ const MOTIVATION_SUMMARY_TEXT: Record<string, string> = {
   emotional_depth:
     'To create something meaningful, lasting, and deeply personal for loved ones.',
   explorer:
-    'To explore Memento AI and discover fresh, mindful ways to reflect and remember.',
+    'To explore Memento and discover fresh, mindful ways to reflect and remember.',
 };
 
 // Short phrases joined when several reasons are chosen, matching web summary.tsx.
@@ -60,6 +61,7 @@ const DEFAULT_ABOUT =
   'You’re curious, thoughtful person who values growth, meaningful relationships and new experiences.';
 
 export default function SummaryScreen() {
+  useTrackOnboardingStep('summary');
   const styles = useThemeStyles(createStyles);
   const {
     draft,
@@ -105,7 +107,7 @@ export default function SummaryScreen() {
         completionError ? 'Could not complete onboarding. Please try again.' : null
       }
       primaryAction={{
-        label: 'Start using Memento AI',
+        label: 'Start using Memento',
         onPress: onStartJourney,
         loading: isCompleting,
       }}
@@ -120,7 +122,7 @@ export default function SummaryScreen() {
           Alright, <Text style={styles.brandItalic}>{preferredName || 'Jane'}</Text>, you’re ready to dive right in.
         </Animated.Text>
         <Text style={styles.subtitleText}>
-          We now have a starting point for getting to know you. Memento AI will use what you’ve shared to shape your prompts & conversations.
+          We now have a starting point for getting to know you. Your Memento will use what you’ve shared to shape your prompts & conversations.
         </Text>
 
         <View style={styles.cards}>

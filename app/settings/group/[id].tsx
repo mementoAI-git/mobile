@@ -2,11 +2,9 @@ import type { ThemeColors } from '@/constants/tokens';
 import { useThemeColors, useThemeStyles } from '@/hooks/use-theme-colors';
 import React, { useCallback, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { TouchableOpacity } from '@/components/ui/Touchable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import Settings2 from 'lucide-react-native/icons/settings-2';
-import Users from 'lucide-react-native/icons/users';
+import UserPlus from 'lucide-react-native/icons/user-plus';
 import * as Haptics from '@/lib/haptics';
 import { useUiStore } from '@/store';
 import { useGroups } from '@/hooks/queries/use-groups';
@@ -16,7 +14,8 @@ import { COLORS as LIGHT_COLORS } from '@/constants/tokens';
 import { Button, ResponsiveScreen, Skeleton } from '@/components/ui';
 import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
 import { PersonCard } from '@/components/beneficiaries/PersonCard';
-import { BeneficiaryEmptyState } from '@/components/beneficiaries/BeneficiaryEmptyState';
+import { SettingsListGroup } from '@/components/settings/SettingsList';
+import { OptionsMenuButton } from '@/components/ui/OptionsMenuButton';
 import { normalizeCollection } from '@/features/beneficiaries/collections';
 import { groupCardDetails, isGroupMember } from '@/features/beneficiaries/people-cards';
 import { GROUP_COLOR_PALETTE } from '@/features/beneficiaries/sheet-forms';
@@ -56,13 +55,11 @@ export default function GroupDetailScreen() {
   }, [router]);
 
   const handleAddMember = useCallback(() => {
-    Haptics.selectionAsync();
     openSheet('add-member-to-group', { groupId: group?._id });
   }, [openSheet, group]);
 
   const handleEditGroup = useCallback(() => {
     if (!group) return;
-    Haptics.selectionAsync();
     openSheet('create-group', { editData: group });
   }, [openSheet, group]);
 
@@ -99,7 +96,7 @@ export default function GroupDetailScreen() {
             This group no longer exists.
           </Text>
         ) : (
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 8, paddingBottom: 48, gap: 40 }}>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 16, paddingBottom: 48, gap: 40 }}>
             <View style={[styles.summary, { backgroundColor: swatchColor }]} accessibilityLabel="Group summary">
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text numberOfLines={1} style={{ ...TYPE.profileName, color: GROUP_ON_COLOR }}>{group.name}</Text>
@@ -107,44 +104,51 @@ export default function GroupDetailScreen() {
                   {groupCardDetails(group, members.length).join('  ·  ')}
                 </Text>
               </View>
-              <TouchableOpacity
-                onPress={handleEditGroup}
-                activeOpacity={0.78}
-                accessibilityRole="button"
-                accessibilityLabel="Group settings"
-                style={styles.settingsButton}
-              >
-                <Settings2 size={20} color={GROUP_ON_COLOR} />
-              </TouchableOpacity>
+              {/* One place for what you can do with the group, as on web. */}
+              <OptionsMenuButton
+                accessibilityLabel="Group options"
+                iconColor={GROUP_ON_COLOR}
+                background={LIGHT_COLORS.strokeWeak}
+                items={[
+                  { label: 'Add people', systemImage: 'person.badge.plus', onPress: handleAddMember },
+                  { label: 'Edit group', systemImage: 'pencil', onPress: handleEditGroup },
+                ]}
+              />
             </View>
 
             <View style={{ gap: 16 }}>
-              <View style={styles.membersHeader}>
-                <Text style={{ ...TYPE.body, color: COLORS.textStrong }}>Group members</Text>
-                <Button
-                  variant="secondary"
-                  rounded="full"
-                  className="h-11 px-4"
-                  leftIcon={<Users size={20} color={COLORS.textStrong} />}
-                  onPress={handleAddMember}
-                >
-                  Manage
-                </Button>
-              </View>
+              <Text style={{ ...TYPE.body, color: COLORS.textStrong }}>Group members</Text>
 
               {members.length === 0 ? (
-                <BeneficiaryEmptyState mode="members" />
+                <View style={styles.empty}>
+                  <Text style={{ ...TYPE.label, color: COLORS.textStrong, textAlign: 'center' }}>No members yet</Text>
+                  <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak, textAlign: 'center' }}>
+                    Add people from your connections.
+                  </Text>
+                  <Button
+                    variant="secondary"
+                    rounded="full"
+                    className="mt-3 h-11 self-center px-4"
+                    leftIcon={<UserPlus size={18} color={COLORS.textStrong} />}
+                    onPress={handleAddMember}
+                  >
+                    Add people
+                  </Button>
+                </View>
               ) : (
-                members.map((member) => (
-                  <PersonCard
-                    key={member._id}
-                    name={member.name || member.email || 'Unknown person'}
-                    email={member.email}
-                    user={member.user}
-                    details={member.relationship ? [member.relationship.charAt(0).toUpperCase() + member.relationship.slice(1)] : []}
-                    onOptions={() => handleRemoveMember(member)}
-                  />
-                ))
+                <SettingsListGroup accessibilityLabel="Group members">
+                  {members.map((member) => (
+                    <PersonCard
+                      key={member._id}
+                      grouped
+                      name={member.name || member.email || 'Unknown person'}
+                      email={member.email}
+                      user={member.user}
+                      details={member.relationship ? [member.relationship.charAt(0).toUpperCase() + member.relationship.slice(1)] : []}
+                      onOptions={() => handleRemoveMember(member)}
+                    />
+                  ))}
+                </SettingsListGroup>
               )}
             </View>
           </ScrollView>
@@ -154,7 +158,7 @@ export default function GroupDetailScreen() {
   );
 }
 
-const createStyles = (_colors: ThemeColors) => StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   summary: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -163,20 +167,12 @@ const createStyles = (_colors: ThemeColors) => StyleSheet.create({
     padding: 20,
     borderRadius: 20,
   },
-  settingsButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+  empty: {
     alignItems: 'center',
-    justifyContent: 'center',
-    // Web: color-mix(group-on-color 10%, transparent).
-    backgroundColor: LIGHT_COLORS.strokeWeak,
-  },
-  membersHeader: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
+    gap: 4,
+    paddingHorizontal: 16,
+    paddingVertical: 40,
+    borderRadius: 20,
+    backgroundColor: colors.fillWeak,
   },
 });

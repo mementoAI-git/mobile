@@ -100,3 +100,11 @@ export function formatVoiceMinutes(totalSeconds: number): string {
   const rest = minutes % 60;
   return rest ? `${hours} h ${rest} min` : `${hours} h`;
 }
+
+/** This month on one line: "27 of 90 min" against the free allowance, or just the time on a paid plan. */
+export function describeVoiceMonth(usage: VoiceUsage): { value: string; usedUp: boolean } {
+  if (!usage.freeLimitSeconds) return { value: formatVoiceMinutes(usage.monthSeconds), usedUp: false };
+  const limit = voiceMinutes(usage.freeLimitSeconds);
+  const used = limit - voiceMinutes(usage.freeLeftSeconds ?? 0);
+  return { value: `${used} of ${limit} min`, usedUp: used >= limit };
+}

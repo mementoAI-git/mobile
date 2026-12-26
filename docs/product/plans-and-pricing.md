@@ -4,7 +4,7 @@ description: "What Free and Pro include, what Pro costs, trials, and how to upgr
 status: live
 platforms: [ios, android, web]
 plan: mixed
-last_verified: 2026-12-03
+last_verified: 2026-12-21
 ---
 
 ## What it is
@@ -72,7 +72,7 @@ See [Upgrade to Pro](/how-to/upgrade-to-pro).
 
 ### My plan
 
-**My plan** shows **Plans that grow with your memories** with a **Free** card ("Capture and reflect at your own pace.") and a **Pro** card ("For users who want to benefit more."), each with its features. The Pro card has a **Monthly** / **Annual** switch.
+**My plan** shows **Plans that grow with your memories** with a **Free** card ("Capture and reflect at your own pace.") and a **Pro** card ("For users who want to benefit more."), each with its features. The Pro card has a **Monthly** / **Annual** switch. Under the plans is a short thank-you note from Memento's co-founder, on web and in the app.
 
 - **In the app:** tap your plan card in **Settings**. The Pro button reads **Subscribe to Pro** on Free and **Current plan** once you're Pro. **Restore Purchases** is at the bottom.
 - **On web:** click **Upgrade plan** in the sidebar, or open **Billing**. You check out with Memento's payment provider, Polar.
@@ -88,7 +88,7 @@ On **My plan**, pick the other period. If you're monthly, the button reads **Upg
 - **Overview**: your plan card, your **Storage** use, and (for App Store or Google Play subscriptions) **Payment details**, "Your payment details are managed in the App Store" with an **Open App Store** button (or Google Play). If you subscribed on the other kind of phone (Google Play, viewed on an iPhone, or the App Store, viewed on Android), the card says where you subscribed and how to manage it there; on an iPhone, **Open Google Play website** opens your Google Play subscriptions. On Android and web there's also a **Promo code** box with **Redeem**. Promo codes can't be used on iPhone.
 - **Invoices** (web: **Recent invoices**): past payments, marked **Paid**, **Failed** or **Pending**.
 
-On Free, the plan card reads **Unlock more with Pro** with **Upgrade**. On Pro it reads **You're on Memento Pro** with **Manage plan**, plus a status such as **Active**, **Trial**, **Cancels at period end** or **Past due**.
+On Free, the plan card reads **Unlock more with Pro** with **Upgrade**. On Pro, the card in **Settings** and **Billing** reads **memento. pro** with **Manage plan** and the date your plan renews, your trial ends or your access ends.
 
 When storage is nearly full you'll see "You're running low on storage. Clear some space before your next upload." When it's full, uploads stop until you free space or upgrade.
 

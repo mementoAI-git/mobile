@@ -7,10 +7,13 @@ export const LIGHT_SKY_DOCK_FADE_OPACITY = 0.5;
 const DOCK_BLUR = 90;
 const LIGHT_SKY_DOCK_BLUR = 50;
 
-export function dockFade({ dark, background }: { dark: boolean; background: string }) {
-  const lightSky = !dark && background === 'transparent';
+/** `blur` keeps the blur on every theme: the chat composer during a voice call. */
+export function dockFade({ dark, background, blur = false }: { dark: boolean; background: string; blur?: boolean }) {
+  const sky = background === 'transparent';
+  const lightSky = !dark && sky;
   return {
     opacity: lightSky ? LIGHT_SKY_DOCK_FADE_OPACITY : 1,
-    blurIntensity: lightSky ? LIGHT_SKY_DOCK_BLUR : DOCK_BLUR,
+    /** 0 off the sky, where the opaque page colour covers it. */
+    blurIntensity: blur || sky ? (lightSky ? LIGHT_SKY_DOCK_BLUR : DOCK_BLUR) : 0,
   };
 }

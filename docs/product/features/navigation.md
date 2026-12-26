@@ -4,12 +4,12 @@ description: "Find your way around Memento: the menu, the header buttons and you
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-02
+last_verified: 2026-12-21
 ---
 
 ## What it is
 
-Memento has five main places: **Overview** (home), **Chat**, **My Stories**, **Topics** and **Insights**. In the app you reach them from the menu; on the web they're in the sidebar. Every main page also has a header with quick buttons for search, your streak and your account.
+Memento has five main places: **Overview** (home), **Chat**, **My Stories**, **Topics** and **Insights**. In the app you reach the first four from the bar at the bottom of the screen, and all five from the menu; on the web they're in the sidebar. Every main page also has a header with quick buttons for search and your account, and on the web your streak.
 
 The app also has an **Account** page: a personal snapshot with your profile, quick actions, background music, your weekly streak and your Enrichment score.
 
@@ -18,6 +18,10 @@ The app also has an **Account** page: a personal snapshot with your profile, qui
 Memento keeps its screens few and calm so you spend your time on your stories, not on finding things. Knowing the five places, and that your profile picture leads to your Account page, is all you need.
 
 ## How to use it
+
+### The bar at the bottom (app)
+
+Tap **Overview**, **Chat**, **Stories** or **Topics** to go there. The page you're on has a solid icon. The round button beside the bar opens **Settings**. The bar hides while you're in a chat or reading a story.
 
 ### The menu (app)
 
@@ -41,7 +45,7 @@ Each main page header has, from left to right:
 
 - The menu button and the page title.
 - **Search**: the magnifying glass searches your memories.
-- **Streak**: a lightning bolt with your current streak in days. Tap it to see your week. See [Streaks](/features/streaks).
+- **Streak** (web): a lightning bolt with your current streak in days. In the app it's on Overview, under the greeting, instead. Tap it to see your week. See [Streaks](/features/streaks).
 - **Your profile picture**: opens your Account page.
 
 ### The Account page (app)
@@ -63,7 +67,7 @@ The back arrow returns you to where you were, and the gear button opens Settings
 
 | | App (iOS and Android) | Web |
 |---|---|---|
-| Main navigation | Menu, opened from the top-left button or a swipe from the left edge | Sidebar, which you can collapse |
+| Main navigation | The bar at the bottom, and a menu opened from the top-left button or a swipe from the left edge | Sidebar, which you can collapse |
 | Places | Overview, Chat, My Stories, Topics, Insights | Overview, Chat, My Stories, Topics, Insights |
 | Extra links | **Search memories**, **Appearance**, **Settings** | **Invite friends**, **Feedback**, **Upgrade plan**, **Settings** |
 | Account | **Account** page (profile, quick actions, music, weekly streak, Enrichment score) | Account menu from your name: **Settings**, **Log out**, **Contact us**, **Follow Us**, **Join Community**, and Appearance |
@@ -77,12 +81,12 @@ Navigation and the Account page are the same on every plan.
 
 - On a phone, the quickest way to the menu is a swipe from the left edge on any main page.
 - Want a calmer writing session? Start a track from **Music** on the Account page, then go write.
-- The streak button is on every main page, so you can check your week from anywhere.
+- Your streak is under the greeting on Overview in the app, and a button in the header on the web.
 
 ## FAQ
 
 **Where's the tab bar?**
-There isn't one. Everything is in the menu (app) or sidebar (web).
+In the app, at the bottom of the main pages. It hides while you're in a chat or reading a story. The web uses a sidebar instead.
 
 **Where did "Explore" go?**
 It's called **Topics** now.

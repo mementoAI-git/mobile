@@ -13,7 +13,9 @@ export function NativeMediaMenu({
   return (
     // A fixed-size host with the menu framed to it: sizing the host to its content let the
     // menu's own padding push the + off centre in the chat composer.
-    <Host style={{ width: size, height: size, opacity: disabled ? 0.45 : 1 }}>
+    // `ignoreSafeArea`: with the keyboard down the composer sits over the home indicator, and the
+    // hosting view's safe-area inset lifted the + above the row's centre.
+    <Host ignoreSafeArea="all" style={{ width: size, height: size, opacity: disabled ? 0.45 : 1 }}>
       <Menu
         modifiers={[frame({ width: size, height: size }), disabledModifier(disabled)]}
         label={(

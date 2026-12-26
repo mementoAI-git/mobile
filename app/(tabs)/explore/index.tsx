@@ -64,7 +64,7 @@ export default function ExploreScreen() {
     () => (
       // The first category row's own 16px top padding is the gap under "Categories", like other section headings.
       <Animated.View entering={FadeInDown.duration(600)} className="pt-4">
-        <View className="mb-10"><DailyPromptSection compact /></View>
+        <View className="mb-10"><DailyPromptSection /></View>
 
         <Animated.Text className="text-text-strong" style={TYPE.sectionTitle}>
           Categories

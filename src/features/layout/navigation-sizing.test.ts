@@ -43,7 +43,7 @@ describe('navigation and tab bar sizing', () => {
 
   test('shared settings and beneficiary rows allow titles to shrink and guarantee 44dp touch targets', () => {
     const hubRow = readFileSync('src/components/settings/SettingsHubRow.tsx', 'utf8');
-    const securityRow = readFileSync('src/components/security/SecurityCredentialRow.tsx', 'utf8');
+    const listRow = readFileSync('src/components/settings/SettingsList.tsx', 'utf8');
     const personRow = readFileSync('src/components/beneficiaries/PersonCard.tsx', 'utf8');
     const groupRow = readFileSync('src/components/beneficiaries/BeneficiaryGroupRow.tsx', 'utf8');
 
@@ -51,8 +51,9 @@ describe('navigation and tab bar sizing', () => {
     expect(hubRow).toContain('flex: 1');
     expect(hubRow).toContain('minHeight:');
 
-    // Security row delete button touch target >= 44
-    expect(securityRow).toContain('minTouchTarget');
+    // Grouped settings rows are at least 44 tall, and their values shrink before the label.
+    expect(listRow).toContain('minHeight: 52');
+    expect(listRow).toContain('flex: 1, minWidth: 0');
 
     // Person and group cards let their text column shrink beside the avatar/swatch.
     expect(personRow).toContain('flex: 1, minWidth: 0');

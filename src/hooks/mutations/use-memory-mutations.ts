@@ -1,10 +1,12 @@
 import { toast } from '@/components/ui/Toast';
 import { patchStoryEverywhere, restoreStoryCaches, snapshotStoryCaches } from '@/features/memories/optimistic';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { post, put, del } from '@/api/mutations';
+import { post, put, del, patch } from '@/api/mutations';
 import endpoint from '@/api/endpoint';
 import { invalidateMemoryQueries } from '@/features/memories/cache';
 import { queryKeys } from '@/constants/query-keys';
+import { chatFileDeleteUrl, dropFileFromPages } from '@/features/chat/delete-chat-file';
+import { useAuthStore, useUserStore } from '@/store';
 import type { IMemory } from '@/types';
 import {
   serializeMemoryMutationPayload,
@@ -157,13 +159,19 @@ export function useDeleteMemory() {
   });
 }
 
-export function useRemoveMemoryFile(memoryId: string) {
+/**
+ * Deletes a photo or file the member sent in a chat: by message from the chat,
+ * by conversation from Shared media. The chat drops it at once.
+ */
+export function useDeleteChatFile(conversationId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (fileId: string) => del(`${endpoint.removeFileFromMemory}/${fileId}`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.memory(memoryId) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.promptMessages(memoryId) });
+    mutationFn: ({ fileId, messageId }: { fileId: string; messageId?: string }) =>
+      del(chatFileDeleteUrl(fileId, { messageId, conversationId })),
+    onSuccess: (_res, { fileId }) => {
+      queryClient.setQueryData(queryKeys.promptMessages(conversationId), (data: Parameters<typeof dropFileFromPages>[0]) => dropFileFromPages(data, fileId));
+      queryClient.invalidateQueries({ queryKey: queryKeys.promptMessages(conversationId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.conversationAttachments(conversationId) });
     },
   });
 }
@@ -239,6 +247,42 @@ export function useStartConversation() {
       post<any>(endpoint.startConversation, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [queryKeys.conversations()[0]] });
+    },
+  });
+}
+
+export function useRenameConversation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, title }: { id: string; title: string }) =>
+      patch(endpoint.renameConversation.replace(':id', id), { title }),
+    onSuccess: (_data, { id }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.memory(id) });
+      queryClient.invalidateQueries({ queryKey: [queryKeys.conversations()[0]] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile });
+    },
+  });
+}
+
+export function useDeleteConversation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      del(endpoint.deleteConversation.replace(':id', id)),
+    onSuccess: (_data, id) => {
+      // The API clears the primary conversation when it is deleted; clear the
+      // cached user too, so Chat starts fresh instead of reopening it.
+      for (const store of [useUserStore.getState(), useAuthStore.getState()]) {
+        const user = store.user;
+        if (user?.primary_conversation_id === id) {
+          const next = { ...user, primary_conversation_id: null };
+          if ('setUser' in store) store.setUser(next);
+          else store.updateUser(next);
+        }
+      }
+      queryClient.removeQueries({ queryKey: queryKeys.memory(id) });
+      queryClient.invalidateQueries({ queryKey: [queryKeys.conversations()[0]] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile });
     },
   });
 }

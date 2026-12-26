@@ -4,7 +4,7 @@ description: "Attach photos, videos, recordings and documents to a story."
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-02
+last_verified: 2026-12-21
 ---
 
 Photos, videos, voice recordings and documents can sit alongside your words in any story.
@@ -16,7 +16,7 @@ Photos, videos, voice recordings and documents can sit alongside your words in a
    - **Audio** to record your voice.
    - **Files** to attach an audio file, PDF, Word document, spreadsheet, text or RTF file.
 3. Wait for the upload to finish. Each item shows a spinner until it's done.
-4. Tap the orange tick to save.
+4. Tap the tick at the top right to save.
 
 To remove an item before saving, tap the **×** on it. To look at it, tap it.
 

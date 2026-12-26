@@ -4,7 +4,7 @@ description: "Your profile, sign-in security, people, privacy, plan and feedback
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-02
+last_verified: 2026-12-24
 ---
 
 ## What it is
@@ -28,7 +28,7 @@ Memento holds personal stories, so you should be able to see and change everythi
 
 1. Your profile photo, name and the month you joined (**Joined** Mon YYYY). Tap it to open **Profile**.
 2. Three shortcuts: **Voice** (start a voice conversation, see [Voice calls](/features/voice-calls)), **Insights** (see [Insights](/features/insights)) and **Search** (search your stories).
-3. Your plan card. On Free it reads **Unlock more with Pro** with an **Upgrade** button; on Pro it reads **You're on Memento Pro**. Tap it to open **My plan** (see [Plans and pricing](/plans-and-pricing)).
+3. Your plan card. On Free it reads **Unlock more with Pro** with an **Upgrade** button; on Pro it reads **memento. pro** with the date your plan renews and a **Manage plan** button. Tap the button to open **My plan** (see [Plans and pricing](/plans-and-pricing)).
 4. A reminder to finish onboarding, if you skipped it, with a **Start** button.
 5. The main list: **Profile**, **Security**, **People & Groups**, **Privacy & Account**, **Billing**.
 6. **Send Feedback** and **Logout**.
@@ -40,8 +40,8 @@ Memento holds personal stories, so you should be able to see and change everythi
 
 Your name, photo and the details Memento uses to know you. See [Edit your profile](/how-to/edit-your-profile).
 
-- **About me**: a few words about yourself, in your own words. Memento uses this to understand you better. Tap **Edit** next to **About me**.
-- **Profile details** (app): **Email address**, **Display name (Nickname)**, **First Name**, **Last Name**, **Birthday**, **Phone**, **Country** and **City/Location**. Tap **Edit** to change them.
+- **About me**: a few words about yourself, in your own words. Memento uses this to understand you better. Tap the **About me** card to edit it.
+- **Your details** (app): grouped rows for **Name**, **Display name** and **Birthday**; **Email** and **Phone**; **Country** and **City**. Tap a row to change it. Your email can't be changed here.
 - On web the same details are grouped as **Your name and birthday** (**Name**, **Display name**, **Birthday**) and **Your contact details** (**Email address**, **Phone number**, **Location**), plus links to your social profiles (Bluesky, X, YouTube, LinkedIn, Facebook, Instagram).
 - Your email address can't be changed here or on web. To change your sign-in email, email support@mymemento.io.
 - Your display name is what Memento calls you, for example in the Overview greeting.
@@ -67,14 +67,14 @@ Your plan, storage use, invoices and, on Android and web, promo codes. See [Plan
 Tell the team about a bug or an idea.
 
 1. Tap **Send Feedback**.
-2. Choose a **Feedback type**: **Bugs**, **Feature requests** or **General feedback**.
+2. Tap **Type** and choose **Bugs**, **Feature requests** or **General feedback**.
 3. Write your message. You can tap **Add screenshots** to attach images.
 4. Tap **Send feedback**. You'll see "Thanks. Your feedback is on its way."
 
 ### Logout
 
 - **In the app:** tap **Logout**, then confirm **Log out** on "Log out of this device?". You'll need to sign in again.
-- **On web:** click **Logout**. It signs you out straight away.
+- **On web:** click **Logout** (or **Log out** in the account menu), then confirm **Log out** on "Log out of this device?".
 
 ### Appearance
 
@@ -91,13 +91,8 @@ The **Activity** page lists what you've been doing in Memento (stories created a
 | Page title | **Settings** | **Settings & profile** |
 | Shortcuts (Voice, Insights, Search) | Yes | No |
 | Email shown at the top | No (it's on Profile, with a copy button) | Yes |
-| Profile name fields | **First Name** and **Last Name** | One **Name** field |
-| Country field | Yes | No |
 | Social profile links | No | Yes |
-| About me length | Up to 600 characters | Up to 500 characters |
 | Send Feedback | In Settings | **Feedback** in the sidebar |
-| Logout | Asks you to confirm | Signs out straight away |
-| Export your archive | Yes | Shows "Coming soon..." |
 | Restore Purchases | On **My plan** | Not needed |
 | Promo codes | Android only (not iPhone) | Yes |
 | Face ID lock (Vault Lock) | Yes | No |

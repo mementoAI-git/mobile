@@ -12,6 +12,7 @@ import { buildPromptWithReplyQuote, type ChatReplyQuote } from '@/lib/utils';
 import type { IMessageAttachment } from '@/types';
 import { createChatMessageIdFactory } from '@/features/chat/message-list';
 import { runtimeDiagnostics } from '@/lib/runtime-diagnostics';
+import type { ChatOpener } from '@/features/chat/chat-opener';
 
 type ChatAttachmentPreview = IMessageAttachment;
 
@@ -35,6 +36,8 @@ interface SendOptions {
   attachmentPreviews?: ChatAttachmentPreview[];
   /** Dynamic memory ID override */
   memoryId?: string;
+  /** Memento speaks first: no host message is shown or sent. */
+  opener?: ChatOpener;
 }
 
 export function useStreamChat(memoryId?: string, promptId?: string) {
@@ -96,7 +99,7 @@ export function useStreamChat(memoryId?: string, promptId?: string) {
 
   const send = useCallback(
     async (text: string, options?: SendOptions) => {
-      const { replyTo, chatMode, deepDiveDimension, attachments, attachmentPreviews, memoryId: explicitMemoryId } = options ?? {};
+      const { replyTo, chatMode, deepDiveDimension, attachments, attachmentPreviews, memoryId: explicitMemoryId, opener } = options ?? {};
       const targetMemoryId = explicitMemoryId || memoryIdRef.current;
       if (explicitMemoryId) {
         memoryIdRef.current = explicitMemoryId;
@@ -104,7 +107,7 @@ export function useStreamChat(memoryId?: string, promptId?: string) {
       // Block if both text and attachments are empty, or if already streaming
       const hasText = text.trim().length > 0;
       const hasAttachments = (attachments ?? []).length > 0;
-      if ((!hasText && !hasAttachments) || streamingRef.current) return;
+      if ((!opener && !hasText && !hasAttachments) || streamingRef.current) return;
 
       const apiPrompt = buildPromptWithReplyQuote(text, replyTo ?? null);
 
@@ -117,7 +120,7 @@ export function useStreamChat(memoryId?: string, promptId?: string) {
         ...(replyTo ? { replyTo } : {}),
         ...(attachmentPreviews?.length ? { attatchments: attachmentPreviews } : {}),
       };
-      setMessages((prev) => [...prev, userMessage]);
+      if (!opener) setMessages((prev) => [...prev, userMessage]);
       streamingRef.current = true;
       setStreaming(true);
       setStreamingText('');
@@ -161,8 +164,10 @@ export function useStreamChat(memoryId?: string, promptId?: string) {
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
           body: JSON.stringify({
+            // With an opener, Memento speaks first and nothing from the host is sent.
+            ...(opener ? { opener } : {}),
             // Send text only if non-empty — media-only messages omit the text field entirely
-            ...(apiPrompt ? { text: apiPrompt } : {}),
+            ...(!opener && apiPrompt ? { text: apiPrompt } : {}),
             // Use ref so this always reads the latest memoryId without being a dep
             ...(targetMemoryId ? { memory: targetMemoryId } : {}),
             // If no memoryId yet, send prompt_id to associate this conversation with the prompt

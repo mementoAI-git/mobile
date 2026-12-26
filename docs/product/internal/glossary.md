@@ -41,7 +41,7 @@ Use these names exactly. When the app and web spell something differently, the a
 | Say | Means | Don't say |
 |---|---|---|
 | **Memento** / **your Memento** | The AI companion | Assistant, bot, therapist, AI twin, digital twin |
-| **digital mind** | The companion's name and look, only where the app shows it (default name **My Digital mind**) | AI clone, "you after you're gone" |
+| **digital mind** | The companion's name and look, only where the app shows it (default name **My Memento**) | AI clone, "you after you're gone" |
 | **Talk** | The button that starts a voice conversation | — |
 | **voice call** | A spoken conversation with Memento (the intro screen calls it **Voicemode**) | Phone call |
 | **Voice narration** | Memento reading its replies aloud | Spoken replies |

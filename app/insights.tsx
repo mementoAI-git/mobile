@@ -28,7 +28,6 @@ import type { ThemeColors } from '@/constants/tokens';
 import { TYPE } from '@/constants/typography';
 import {
   INSIGHTS_SECTIONS,
-  getEnrichmentField,
   isPreference,
   toObservationItem,
   type Insight,
@@ -186,10 +185,8 @@ export default function InsightsScreen() {
     (field: EnrichmentCategory) => {
       router.push({
         pathname: '/(tabs)/chat',
-        params: {
-          discussText: `I’d like to reflect on ${getEnrichmentField(field).label.toLowerCase()}.`,
-          discussId: `${Date.now()}`,
-        },
+        // Memento opens with what it found in this field.
+        params: { openerField: field, discussId: `${Date.now()}` },
       });
     },
     [router],

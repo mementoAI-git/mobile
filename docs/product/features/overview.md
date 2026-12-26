@@ -4,7 +4,7 @@ description: "Your home screen: a quick place to jot, record or talk, plus today
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-02
+last_verified: 2026-12-18
 ---
 
 ## What it is
@@ -68,7 +68,7 @@ At the bottom, swipe through topic cards. Tap one to start reflecting on it, or 
 
 ### The header
 
-Across the top of Overview you'll find the menu button, a search button, your streak count and your profile picture. See [How the app is organised](/features/navigation) and [Streaks](/features/streaks).
+Across the top of Overview you'll find the menu button, a search button and your profile picture. In the app, your streak is under the greeting; on the web it's a count in the header. See [How the app is organised](/features/navigation) and [Streaks](/features/streaks).
 
 ### The + button (app only)
 
@@ -85,7 +85,7 @@ As you scroll down, a round + button appears. Tap it to pick **Talk**, **Write**
 | **Discuss** (take your note into a chat) | No | Yes |
 | Continue reflecting | Yes | Yes |
 | Enrichment score card | Yes | No (see Insights) |
-| Calendar | Yes | No |
+| Calendar | Yes; tap a day for a sheet of its stories | Yes, under **Your calendar**; click a day for a list of its stories |
 | Recent stories | No | Yes, with **See all** |
 | Topics row | **Explore topics**, with **See all** | **Explore more topics**, with a shuffle button |
 | Floating + button | Yes | No |
@@ -122,7 +122,7 @@ It was written for you from what you've shared, rather than taken from the share
 You get 2 shuffles a day. The count resets at midnight UTC.
 
 **Can I see a calendar on the web?**
-Not on Overview today. The calendar is in the app.
+Yes. Scroll down Overview to **Your calendar**. See [Find the stories you added on a day](/how-to/find-stories-from-a-day).
 
 ## Related
 

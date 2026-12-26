@@ -11,6 +11,7 @@ import { ONBOARDING_BUTTON_STYLE } from '@/components/onboarding/OnboardingShell
 import { TYPE } from '@/constants/typography';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useFirstRunOnboarding } from '@/hooks/use-first-run-onboarding';
+import { useTrackOnboardingStep } from '@/features/onboarding/onboarding-analytics';
 
 // Ported from web src/pages/onboarding/welcome.tsx.
 const FEATURES: { title: string; description: string; image: ImageSourcePropType }[] = [
@@ -35,6 +36,7 @@ const FEATURES: { title: string; description: string; image: ImageSourcePropType
 ];
 
 export default function OnboardWelcomeScreen() {
+  useTrackOnboardingStep('welcome');
   const router = useRouter();
   const colors = useThemeColors();
   const { handleSkip, isSkipping } = useFirstRunOnboarding();
@@ -65,7 +67,7 @@ export default function OnboardWelcomeScreen() {
           <Text style={[TYPE.onboardingTitle, { color: colors.textStrong, marginTop: 20, marginBottom: 12 }]}>
             Hey there,{' '}
             <Text style={[TYPE.onboardingTitleAccent, { color: colors.brand }]}>welcome</Text>
-            {' '}to Memento AI
+            {' '}to Memento
           </Text>
           <Text style={[TYPE.body, { color: colors.textStrong }]}>
             I’m your personal interactive companion for self-reflection, memory and legacy.

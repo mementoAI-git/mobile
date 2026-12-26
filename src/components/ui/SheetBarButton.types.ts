@@ -5,6 +5,8 @@ export interface SheetBarButtonProps {
   disabled?: boolean;
   /** Done only: shows progress in place of the checkmark and blocks taps. */
   loading?: boolean;
+  /** Done only: 'neutral' is ink on light themes and white on dark ones, instead of orange. */
+  tone?: 'brand' | 'neutral';
 }
 
 /** Apple's sheet toolbar button: a 44pt circle with a 17pt glyph. */

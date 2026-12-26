@@ -13,6 +13,7 @@ export const PersonCard = memo(function PersonCard({
   user,
   details,
   onOptions,
+  grouped = false,
 }: {
   name: string;
   email: string;
@@ -20,6 +21,8 @@ export const PersonCard = memo(function PersonCard({
   details: string[];
   /** Omit for a read-only card (no options button), e.g. inside the person sheet. */
   onOptions?: () => void;
+  /** A row inside a SettingsListGroup tray: no card of its own. */
+  grouped?: boolean;
 }) {
   const COLORS = useThemeColors();
   const label = name || email;
@@ -32,7 +35,7 @@ export const PersonCard = memo(function PersonCard({
       activeOpacity={0.76}
       accessibilityRole={onOptions ? 'button' : undefined}
       accessibilityLabel={onOptions ? `Options for ${label}` : label}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: COLORS.settingsCard }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: grouped ? 0 : 20, backgroundColor: grouped ? 'transparent' : COLORS.settingsCard }}
     >
       {/* A clipped, outlined disc so pattern avatars always read as a full circle. */}
       <View style={{ width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2, overflow: 'hidden', borderWidth: 1, borderColor: COLORS.strokeWeak, backgroundColor: COLORS.fillWeak }}>

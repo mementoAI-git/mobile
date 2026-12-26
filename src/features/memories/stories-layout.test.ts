@@ -33,6 +33,9 @@ describe('mobile stories layout', () => {
   test('clips all story card media and surfaces to 14px corners', () => {
     expect(card).not.toMatch(/rounded-(?:t-)?\[(20|24)px\]/);
     expect(card).toContain('rounded-[14px]');
+    // Every title is inside its card: on photos and videos, and at the top of text and recordings.
+    expect(card.match(/<CoverTitle title=/g)).toHaveLength(2);
+    expect(card).not.toContain('Pinterest-style');
     expect(card).toContain('borderRadius={14}');
   });
   test('keeps both list styles: A like Topics with a smaller cover and no body preview, B the compact cards', () => {

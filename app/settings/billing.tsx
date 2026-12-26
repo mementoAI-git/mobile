@@ -37,7 +37,7 @@ export default function BillingSettingsScreen() {
   const styles = useThemeStyles(createStyles);
   const router = useRouter();
   const {
-    summary, subLoading, isProOrAbove, invoices, invoicesLoading, usage,
+    summary, isProOrAbove, invoices, invoicesLoading, usage,
     handleRefresh, refreshing, activeTab, setActiveTab, handleUpgrade, handleManagePlan,
     periodLabel, openStoreManagement, storeBilled,
     promo, setPromo, promoBusy, handlePromo,
@@ -77,14 +77,7 @@ export default function BillingSettingsScreen() {
                 onManage={handleManagePlan}
               />
             ) : (
-              <PlanSummaryBanner
-                isProOrAbove={false}
-                subscriptionKnown={Boolean(summary) && !subLoading}
-                onPress={handleUpgrade}
-                tier={summary?.tier}
-                status={summary?.status}
-                provider={summary?.provider}
-              />
+              <PlanSummaryBanner onPress={handleUpgrade} />
             )}
             <BillingStorageCard storage={storage} />
 
@@ -154,11 +147,11 @@ export default function BillingSettingsScreen() {
 
 const createStyles = (colors: ThemeColors) => ({
   stack: { paddingHorizontal: 16, gap: 16 },
-  // Web settings-card, with the Settings card surface and radius.
+  // The same tray surface as the plan and storage cards and the other Settings pages.
   card: {
-    borderRadius: 24,
+    borderRadius: 20,
     padding: 20,
-    backgroundColor: colors.settingsCard,
+    backgroundColor: colors.fillWeak,
   },
   promo: { marginHorizontal: 16, marginTop: 16 },
 });

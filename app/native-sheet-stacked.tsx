@@ -6,6 +6,7 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import { NativeSheetContext } from '@/components/sheets/native-sheet-context';
 import { releaseStackedLevel, useStackedSheetStore } from '@/components/sheets/StackedNativeSheet';
 import { getNativeSheetBottomPadding } from '@/features/layout/sheet-safe-area';
+import { ToastViewport } from '@/components/ui/Toast';
 
 /** A native sheet stacked over the screen or another sheet; shows what StackedNativeSheet mirrors into its level. */
 export default function StackedNativeSheetScreen() {
@@ -32,6 +33,9 @@ export default function StackedNativeSheetScreen() {
       >
         {content}
       </ScrollView>
+      {/* A formSheet is its own native window: toasts raised from the sheet
+          (an invite refused, a wrong code) must show here, not behind it. */}
+      <ToastViewport />
     </NativeSheetContext.Provider>
   );
 }

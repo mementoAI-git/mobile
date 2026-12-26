@@ -85,10 +85,7 @@ export function useTwoFactorSettingsLogic() {
 
   const handleDisable = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-    openSheet('security-confirmation', {
-      kind: 'disable-two-factor',
-      onConfirm: disableNow,
-    });
+    openSheet('disable-two-factor', {});
   };
 
   return {

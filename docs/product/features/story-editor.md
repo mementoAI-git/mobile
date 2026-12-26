@@ -4,7 +4,7 @@ description: "Write a story, add photos, videos, recordings and files, and let i
 status: live
 platforms: [ios, android, web]
 plan: free
-last_verified: 2026-12-04
+last_verified: 2026-12-21
 ---
 
 ## What it is
@@ -51,7 +51,7 @@ The first time, Memento asks to use your photos, camera or microphone. If you sa
 
 ### Finish and save
 
-- Tap the round orange tick to save and close. You'll see "Story saved." (or "Story updated." when you edit a story).
+- Tap the round tick at the top right to save and close. You'll see "Story saved." (or "Story updated." when you edit a story).
 - Tapping the **×** in the top left also saves and closes. There's no "discard" step.
 - On Android, the back button saves and closes too.
 - If you leave the app while writing, Memento saves the story in the background, so it's safe if your phone closes the app.
@@ -87,13 +87,12 @@ Open the story and tap **Edit**. The same editor opens with your title, text and
 |---|---|---|
 | Opening it | **+** then **Write**, the Overview expand button, **New story** | **Write**, **Add story** on Overview, **Use as story** on the Overview card |
 | Look | A plain page with your title and story | Plain page with "Give this story a title..." and "Write story here..." |
-| Title | Optional; untitled stories are named by Memento | Required ("Title is required") |
 | Formatting | Bold, italic, underline, strikethrough, bulleted and numbered lists, quote | Bold, italic, strikethrough, underline, link and lists in the toolbar; type **/** for **Heading 1**, **Heading 2**, **Quote** and more; an emoji picker |
 | Adding media | **+**: **Gallery**, **Camera**, **Audio**, **Files** | **+**: **Photos**, **Videos**, **Audio**, **Documents**; **Record audio**; **Record video** (computer only); paste files into the text |
 | Who can see and tags | After saving, in **Story details** | In the editor: **Details** panel on a computer, the **Publish post** sheet on a phone (**Auto tag** / **Autotag** available) |
-| Saving | Saves itself on the tick, the **×**, Android back, or leaving the app | **Publish Story** (computer) or **Next** then **Post now** (phone), then a "Story published successfully" screen |
-| Drafts | None | Saved automatically in that browser (up to 10), under **Drafts**. Closing the editor keeps a draft. |
-| Recording safety | A recording survives the app closing. See [Voice recording](/features/voice-recording) | No recovery if the browser closes mid-recording |
+| Saving | Saves itself on the tick, the **×**, Android back, or leaving the app | Saves itself when you close the editor (**×**, or **Close** on a phone): you'll see "Story saved". **Publish Story** (computer) or **Next** then **Post now** (phone) saves it and opens the share step |
+| Drafts | None | None, unless saving fails. If Memento can't be reached when you close, you'll see "Couldn’t reach Memento. Your story is kept on this device under Drafts." **Drafts** then appears in the editor until you reopen or delete it |
+| Recording safety | A recording survives the app closing. See [Voice recording](/features/voice-recording) | A recording survives the browser closing and is offered back in the editor (same browser) |
 
 The web editor also has an **Assistant** tab that currently says "Assistant coming soon!". Don't present it as available.
 
@@ -121,7 +120,7 @@ No. The tick, the **×**, Android back and leaving the app all save your story.
 Clear everything you wrote and attached, then close: an empty story isn't saved. If it was already saved, delete it from its **•••** menu. See [Delete a story](/how-to/delete-a-story).
 
 **What happened to drafts?**
-The app doesn't use drafts any more. Any drafts you had were turned into private stories. Drafts still exist on the web.
+Neither the app nor the web uses drafts any more: stories save themselves when you close the editor. Any drafts you had in the app were turned into private stories. On the web, **Drafts** only shows a story that couldn't be saved, or older drafts kept in that browser.
 
 **Who can see a story I just wrote?**
 Only you. Every new story is private until you change it in **Story details**.

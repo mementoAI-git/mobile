@@ -3,6 +3,7 @@ import { isFutureCalendarDay } from '@/features/overview/calendar-selection';
 import { GREETING_CAPTURE_PLACEHOLDER, OverviewGreeting, type OverviewGreetingVariant } from '@/components/overview/OverviewGreeting';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useMemo, useState, useCallback, useEffect } from 'react';
+import { ScrollView as GestureScrollView } from 'react-native-gesture-handler';
 import {
   View,
   Text,
@@ -42,8 +43,12 @@ import Animated, {
   useSharedValue, useAnimatedStyle, withSpring,
   useAnimatedScrollHandler, interpolate, Extrapolation,
 } from 'react-native-reanimated';
+/** The page scroll, as a gesture-handler view so it can wait for the reflection card's sideways swipe. */
+const OverviewScrollView = Animated.createAnimatedComponent(GestureScrollView);
 import { OverviewCaptureCard } from '@/components/overview/OverviewCaptureCard';
 import { EnrichmentSummaryCard } from '@/components/overview/EnrichmentSummaryCard';
+import { StreakPill } from '@/components/overview/StreakCard';
+import { deriveStreakWeek } from '@/features/account/account-overview';
 import { CalendarCard } from '@/components/overview/CalendarCard';
 import { useVoiceScroll } from '@/features/voice-control/hooks';
 import { useVoiceCall } from '@/hooks/use-voice-call';
@@ -256,6 +261,8 @@ export default function OverviewScreen() {
 
   const stats = statsData ?? {};
   const streakCount = Number(user?.streak) || Number(stats.streak_count) || 0;
+  const lastActive = profile?.last_task_date;
+  const streakDays = useMemo(() => deriveStreakWeek(new Date(), streakCount, lastActive, 'last-seven'), [streakCount, lastActive]);
   const rawEnrichmentScore = Number(stats.enrichment_score);
   const enrichmentScore = statsData && Number.isFinite(rawEnrichmentScore) ? rawEnrichmentScore : undefined;
   const memoriesCount = memoriesStats?.stories_count ?? 0;
@@ -315,7 +322,7 @@ export default function OverviewScreen() {
       <DashboardHeader
         floating
         title="Overview"
-        onStreakPress={openStreakSheet}
+        showStreak={false}
         onLayout={handleHeaderLayout}
       />
 
@@ -325,7 +332,7 @@ export default function OverviewScreen() {
         </View>
       ) : (
         <>
-          <Animated.ScrollView
+          <OverviewScrollView
             ref={voiceScrollRef}
             showsVerticalScrollIndicator={false}
             contentContainerClassName="px-4 pb-32 gap-10"
@@ -340,11 +347,14 @@ export default function OverviewScreen() {
           >
             <View className="gap-10">
               {/* Greeting style A (sun/moon + serif line); style B is the two-line greeting. */}
-              <OverviewGreeting name={displayName} variant={GREETING_STYLE} />
-
-              <Animated.View entering={FadeInDown.delay(100)}>
-                <OverviewCaptureCard key={user?._id ?? 'guest'} userId={user?._id} onAddStory={handleAddStory} placeholder={GREETING_CAPTURE_PLACEHOLDER[GREETING_STYLE]} />
-              </Animated.View>
+              <View className="gap-6">
+                <OverviewGreeting name={displayName} variant={GREETING_STYLE} />
+                {/* The streak as a pill; the seven-day strip lives in the Account page's streak card. */}
+                <StreakPill streak={streakCount} days={streakDays} onPress={openStreakSheet} />
+                <Animated.View entering={FadeInDown.delay(100)}>
+                  <OverviewCaptureCard key={user?._id ?? 'guest'} userId={user?._id} onAddStory={handleAddStory} placeholder={GREETING_CAPTURE_PLACEHOLDER[GREETING_STYLE]} />
+                </Animated.View>
+              </View>
 
               {/* ── Quick-Capture Status ─────────────────────────────── */}
               {quickPending > 0 && (
@@ -439,7 +449,7 @@ export default function OverviewScreen() {
             {/* ── Browse Topics (Horizontal Scroll) ─────────────────── */}
             <BrowseTopicsSection />
 
-          </Animated.ScrollView>
+          </OverviewScrollView>
 
           {/* Floating + capture button, revealed on scroll; opens Talk / Write / Record like Stories. */}
           <CaptureFab revealStyle={fabStyle} onTalk={handleTalk} onWrite={handleAddStory} onRecord={handleRecord} />

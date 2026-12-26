@@ -20,13 +20,14 @@ describe('native sheet rollout', () => {
       // Settings
       'add-beneficiary', 'add-member-to-group', 'beneficiary-actions', 'cancel-subscription-confirmation',
       'change-password', 'create-group', 'delete-account-reason', 'edit-about-me', 'export-archive',
-      'security-confirmation', 'setup-two-factor',
+      'disable-two-factor', 'security-confirmation', 'setup-two-factor',
       // Overview
       'calendar-date', 'calendar-stories', 'first-story-milestone', 'recorder', 'streak', 'upgrade-success',
       // Stories
       'create-memory', 'memory-actions', 'memory-details', 'search-memory', 'share-memory',
       // Chat
-      'ai-data-consent', 'digital-mind', 'emoji-picker', 'end-voice-session', 'voice-call-settings',
+      'ai-data-consent', 'digital-mind', 'emoji-picker', 'end-voice-session', 'rename-conversation',
+      'voice-call-settings',
       // Insights
       'memory-insights', 'observation-note',
       // Topics and shared

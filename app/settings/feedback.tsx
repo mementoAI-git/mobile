@@ -2,9 +2,11 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
+  Linking,
   Platform,
   ScrollView,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { Image } from 'expo-image';
@@ -18,7 +20,8 @@ import * as Haptics from '@/lib/haptics';
 import * as ImagePicker from 'expo-image-picker';
 import { requestLibraryPickerAccess, launchLibraryPicker } from '@/features/media/library-picker-access';
 import { useRouter } from 'expo-router';
-import { Button, ResponsiveScreen, Select, Spinner, TextInput } from '@/components/ui';
+import { Button, ResponsiveScreen, Spinner } from '@/components/ui';
+import { SettingsListGroup, SettingsListRow } from '@/components/settings/SettingsList';
 import type { SelectOption } from '@/components/ui/Select';
 import { toast } from '@/components/ui/Toast';
 import { SettingsSubpageHeader } from '@/components/settings/SettingsSubpageHeader';
@@ -26,9 +29,10 @@ import { useFeedbackMutation, type FeedbackType } from '@/hooks/mutations/use-fe
 import { useFileUpload } from '@/hooks/mutations/use-file-upload';
 import { isPermissionGranted } from '@/lib/permission-recovery';
 import { showPermissionRecoveryAlert } from '@/lib/show-permission-recovery-alert';
-import { useUserStore } from '@/store';
+import { useUiStore, useUserStore } from '@/store';
 import { TYPE } from '@/constants/typography';
 import { getSheetActionsBottomPadding } from '@/features/layout/sheet-safe-area';
+import { DISCORD_URL, SUPPORT_EMAIL, X_URL } from '@/lib/community-links';
 
 
 // Same choices as web; values are the API's feedback types.
@@ -55,6 +59,7 @@ export default function FeedbackSettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const user = useUserStore((state) => state.user);
+  const openSheet = useUiStore((state) => state.openSheet);
   const uploadFile = useFileUpload();
   const submitFeedback = useFeedbackMutation();
   const [type, setType] = useState<FeedbackType>(FEEDBACK_OPTIONS[0].value);
@@ -110,7 +115,6 @@ export default function FeedbackSettingsScreen() {
   }, [uploadFile]);
 
   const handlePickImages = useCallback(async () => {
-    Haptics.selectionAsync();
     const permission = await requestLibraryPickerAccess();
     if (!isPermissionGranted(permission)) {
       showPermissionRecoveryAlert({
@@ -153,6 +157,21 @@ export default function FeedbackSettingsScreen() {
     if (attachment) uploadAttachment(attachment);
   }, [attachments, uploadAttachment]);
 
+  const openLink = useCallback((url: string) => {
+    Haptics.selectionAsync();
+    Linking.openURL(url).catch(() => toast('We couldn’t open that link. Please try again.', 'error'));
+  }, []);
+
+  const typeLabel = FEEDBACK_OPTIONS.find((option) => option.value === type)?.label ?? '';
+  const chooseType = useCallback(() => {
+    openSheet('select', {
+      title: 'Type',
+      value: type,
+      options: FEEDBACK_OPTIONS,
+      onValueChange: (value: string) => setType(value as FeedbackType),
+    });
+  }, [openSheet, type]);
+
   const hasPendingUpload = attachments.some((item) => item.status === 'uploading');
   const hasFailedUpload = attachments.some((item) => item.status === 'failed');
   const canSubmit = Boolean(message.trim()) && !hasPendingUpload && !hasFailedUpload && !submitFeedback.isPending;
@@ -188,67 +207,32 @@ export default function FeedbackSettingsScreen() {
           <ScrollView
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingTop: 8, paddingBottom: 24, gap: 24 }}
+            contentContainerStyle={{ paddingTop: 16, paddingBottom: 24, gap: 24 }}
           >
-            {/* Web feedback page: description, then the form. */}
-            <Text style={{ ...TYPE.bodyLarge, color: COLORS.textWeak }}>
-              Share a bug, an idea, or something we could improve.
-            </Text>
-
-            <Select
-              label="Feedback type"
-              options={FEEDBACK_OPTIONS}
-              value={type}
-              onValueChange={(value) => setType(value as FeedbackType)}
-              className="h-12 rounded-[12px] border border-stroke-weak bg-fill-weak"
-            />
-
-            {/* Own label so it matches the Feedback type label (TextInput's filled label is smaller and indented). */}
-            <View>
-              <Text className="mb-1.5 text-text-strong" style={TYPE.label}>
-                Message
-              </Text>
+            {/* Web's Swift feedback page: type and message share one tray, screenshots get a row. */}
+            <SettingsListGroup>
+              <SettingsListRow label="Type" value={typeLabel} onPress={chooseType} accessibilityLabel={`Type, ${typeLabel}`} />
               <TextInput
                 accessibilityLabel="Message"
                 value={message}
                 onChangeText={setMessage}
                 placeholder="What happened, or what would you like to see?"
-                variant="filled"
+                placeholderTextColor={COLORS.textMuted}
                 multiline
                 textAlignVertical="top"
-                inputClassName="min-h-[128px]"
+                style={{ ...TYPE.input, minHeight: 160, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 14, color: COLORS.textStrong }}
               />
-            </View>
+            </SettingsListGroup>
 
             <View style={{ gap: 12 }}>
-              <TouchableOpacity
-                onPress={handlePickImages}
-                activeOpacity={0.78}
-                accessibilityRole="button"
-                accessibilityLabel="Add screenshots"
-                accessibilityHint="Choose images from your photos."
-                style={{
-                  minHeight: 76,
-                  paddingHorizontal: 24,
-                  paddingVertical: 16,
-                  borderRadius: 16,
-                  borderWidth: 1,
-                  borderStyle: 'dashed',
-                  borderColor: COLORS.strokeWeak,
-                  backgroundColor: COLORS.fillWeaker,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 4,
-                }}
-              >
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <Paperclip size={16} color={COLORS.textStrong} />
-                  <Text style={{ ...TYPE.button, color: COLORS.textStrong }}>Add screenshots</Text>
-                </View>
-                <Text style={{ ...TYPE.bodySmall, color: COLORS.textWeak }}>
-                  Choose images from your photos.
-                </Text>
-              </TouchableOpacity>
+              <SettingsListGroup footer="Choose images from your photos.">
+                <SettingsListRow
+                  label="Add screenshots"
+                  onPress={handlePickImages}
+                  showChevron={false}
+                  trailing={<Paperclip size={18} color={COLORS.textMuted} />}
+                />
+              </SettingsListGroup>
 
               {attachments.length > 0 ? (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
@@ -328,6 +312,13 @@ export default function FeedbackSettingsScreen() {
                 </View>
               ) : null}
             </View>
+
+            {/* Same places web's account menu points to: email, Discord and X. */}
+            <SettingsListGroup accessibilityLabel="Other ways to reach us">
+              <SettingsListRow label="Email us" value={SUPPORT_EMAIL} onPress={() => openLink(`mailto:${SUPPORT_EMAIL}`)} />
+              <SettingsListRow label="Join us on Discord" onPress={() => openLink(DISCORD_URL)} />
+              <SettingsListRow label="Follow us on X" onPress={() => openLink(X_URL)} />
+            </SettingsListGroup>
           </ScrollView>
 
           {/* Pinned to the bottom, 8px above the home indicator; rises with the keyboard. */}

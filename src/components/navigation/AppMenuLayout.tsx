@@ -2,20 +2,19 @@ import { appearanceLabel } from '@/features/appearance/appearance';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { BackHandler, Platform, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePathname, useRouter, type Href } from 'expo-router';
 import Animated, { FadeIn, FadeOut, SlideInLeft, SlideOutLeft, ReduceMotion } from 'react-native-reanimated';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { scheduleOnRN } from 'react-native-worklets';
 import * as Haptics from '@/lib/haptics';
-import { TAB_ICONS } from '@/constants/tab-icons';
 import { iconSize } from '@/constants/responsive';
 import SunMoon from 'lucide-react-native/icons/sun-moon';
 import { useAppearanceStore } from '@/store/appearance.store';
 import Search from 'lucide-react-native/icons/search';
 import Settings from 'lucide-react-native/icons/settings';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import { NavIcon } from './NavIcon';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Pressable } from '@/components/ui/Touchable';
@@ -26,12 +25,12 @@ import { useUiStore, useUserStore } from '@/store';
 import { canSwipeOpenMenu, MENU_SWIPE_EDGE_WIDTH, shouldOpenMenuFromSwipe } from '@/features/navigation/menu-swipe';
 
 const DESTINATIONS = [
-  { label: 'Overview', path: '/(tabs)/overview', segment: '/overview', icon: TAB_ICONS.overview },
-  { label: 'Chat', path: '/(tabs)/chat', segment: '/chat', icon: TAB_ICONS.chat },
-  { label: 'My Stories', path: '/(tabs)/stories', segment: '/stories', icon: TAB_ICONS.stories },
-  { label: 'Topics', path: '/(tabs)/explore', segment: '/explore', icon: TAB_ICONS.explore },
+  { label: 'Overview', path: '/(tabs)/overview', segment: '/overview', icon: 'overview' },
+  { label: 'Chat', path: '/(tabs)/chat', segment: '/chat', icon: 'chat' },
+  { label: 'My Stories', path: '/(tabs)/stories', segment: '/stories', icon: 'stories' },
+  { label: 'Topics', path: '/(tabs)/explore', segment: '/explore', icon: 'explore' },
   // After the main destinations, as in the web sidebar.
-  { label: 'Insights', path: '/insights', segment: '/insights', icon: TAB_ICONS.insights },
+  { label: 'Insights', path: '/insights', segment: '/insights', icon: 'insights' },
 ] as const;
 
 function MenuDestination({ item }: { item: (typeof DESTINATIONS)[number] }) {
@@ -48,7 +47,7 @@ function MenuDestination({ item }: { item: (typeof DESTINATIONS)[number] }) {
       size="menu"
       className={selected ? 'justify-start bg-fill-weak' : 'justify-start'}
       textClassName="text-text-strong"
-      leftIcon={<Image source={item.icon} style={{ width: iconSize(26), height: iconSize(26) }} contentFit="contain" />}
+      leftIcon={<NavIcon name={item.icon} selected={selected} size={iconSize(22)} />}
       accessibilityLabel={selected ? `${item.label}, current page` : item.label}
       onPress={handlePress}
     >
@@ -176,10 +175,11 @@ function AppMenu() {
               </View>
             </View>
           </ScrollView>
-          <Button variant="outline" size="menu" className="mb-3 justify-start" leftIcon={<SunMoon size={21} color={COLORS.textBase} />} onPress={openAppearance} accessibilityLabel={`Appearance: ${appearanceLabel(preference)}`}>
+          <Button variant="ghost" size="menu" className="mb-2 justify-start" textClassName="text-text-strong" leftIcon={<SunMoon size={iconSize(22)} color={COLORS.textBase} strokeWidth={1.75} />} onPress={openAppearance} accessibilityLabel={`Appearance: ${appearanceLabel(preference)}`}>
             {`Appearance · ${appearanceLabel(preference)}`}
           </Button>
-          <Button variant="outline" size="menu-settings" className="rounded-[100px]" leftIcon={<Settings size={21} color={COLORS.textBase} />} onPress={openSettings}>Settings</Button>
+          {/* Clear glass vanishes on the white drawer of the light themes, so it sits on a soft ink-tinted surface (white-tinted in the dark ones). */}
+          <Button variant="outline" size="menu-settings" rounded="full" style={{ backgroundColor: COLORS.strokeWeak }} leftIcon={<Settings size={iconSize(22)} color={COLORS.textStrong} strokeWidth={1.75} />} onPress={openSettings}>Settings</Button>
         </View>
       </Animated.View>
     </View>
