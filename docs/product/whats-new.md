@@ -13,6 +13,11 @@ Changes people can see, grouped by month, newest first. Dates are when the chang
 
 ## December 2026
 
+### 2026-12-26
+
+- **Dictation keeps listening (app).** In Chat, the microphone no longer stops when you pause to think. It records until you tap stop, so your whole message is transcribed at once.
+- **New plan card in Settings (app).** The plan card now matches web: **memento. pro** with **Manage plan**, and a **Usage and plan** row with your plan's status that opens Billing. The separate **Billing** row is gone.
+
 ### 2026-12-25
 
 - **Memento starts the conversation.** **Reflect on this** on a life area and **Discuss in Chat** on a story now open Chat with Memento speaking first. It says what it found there and offers a few things you could talk about, or asks one question to get you going. Nothing is sent in your name.

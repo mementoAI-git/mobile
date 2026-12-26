@@ -65,3 +65,13 @@ export function getBillingTierPresentation(tier: SubscriptionSummary['tier']) {
     statusLabel: null,
   };
 }
+
+/** Web planStatusLabel: "Active", "Trial", "Past due" and so on. */
+export function planStatusLabel(summary: Pick<SubscriptionSummary, 'status' | 'cancel_at_period_end'>): string {
+  if (summary.cancel_at_period_end) return 'Cancels at period end';
+  if (summary.status === 'trialing') return 'Trial';
+  if (summary.status === 'past_due') return 'Past due';
+  if (summary.status === 'paused') return 'Paused';
+  if (summary.status === 'cancelled') return 'Cancelled';
+  return 'Active';
+}

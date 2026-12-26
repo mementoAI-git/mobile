@@ -2,19 +2,18 @@ import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 
 describe('shared plan summary banner', () => {
-  test('uses one visual component on Billing and Settings, and Account leaves it out', () => {
+  test('Billing keeps the banner; Settings uses web\'s plan card; Account leaves both out', () => {
     const account = readFileSync('app/account.tsx', 'utf8');
     const billing = readFileSync('app/settings/billing.tsx', 'utf8');
     const settings = readFileSync('app/settings/index.tsx', 'utf8');
 
     expect(billing).toContain("from '@/components/subscription/PlanSummaryBanner'");
-    expect(settings).toContain("from '@/components/subscription/PlanSummaryBanner'");
+    expect(settings).toContain("from '@/components/subscription/PlanSummaryCard'");
+    expect(settings).toContain('<PlanSummaryCard');
+    expect(settings).not.toContain('PlanSummaryBanner');
     expect(account).not.toContain('PlanSummaryBanner');
     expect(billing).toContain('<PlanSummaryBanner');
-    expect(settings).toContain('<PlanSummaryBanner');
-    // Paid plans show the same "memento. pro" card in both places.
     expect(billing).toContain('<ProPlanCard');
-    expect(settings).toContain('<ProPlanCard');
     expect(existsSync('src/components/billing/BillingPlanBanner.tsx')).toBe(false);
   });
 

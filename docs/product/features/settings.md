@@ -28,13 +28,13 @@ Memento holds personal stories, so you should be able to see and change everythi
 
 1. Your profile photo, name and the month you joined (**Joined** Mon YYYY). Tap it to open **Profile**.
 2. Three shortcuts: **Voice** (start a voice conversation, see [Voice calls](/features/voice-calls)), **Insights** (see [Insights](/features/insights)) and **Search** (search your stories).
-3. Your plan card. On Free it reads **Unlock more with Pro** with an **Upgrade** button; on Pro it reads **memento. pro** with the date your plan renews and a **Manage plan** button. Tap the button to open **My plan** (see [Plans and pricing](/plans-and-pricing)).
+3. Your plan card, the same as on web. The top reads **memento. pro** (or **free**) with a **Manage plan** button, or **Upgrade** on Free. Below it, **Usage and plan** shows your plan's status (for example **Active** or **Trial**); tap it to open **Billing** (see [Plans and pricing](/plans-and-pricing)).
 4. A reminder to finish onboarding, if you skipped it, with a **Start** button.
-5. The main list: **Profile**, **Security**, **People & Groups**, **Privacy & Account**, **Billing**.
+5. The main list: **Profile**, **Security**, **People & Groups**, **Privacy & Account**.
 6. **Send Feedback** and **Logout**.
 7. The app version at the bottom. Tap it to copy the version details (handy when you contact support).
 
-**On web**, the page is titled **Settings & profile**. It shows your photo, name, email and joined date, your plan card, the onboarding reminder, then **Profile**, **Security**, **People & Groups**, **Privacy & Account**, **Billing** and **Logout**. Feedback lives in the sidebar as **Feedback**.
+**On web**, the page is titled **Settings & profile**. It shows your photo, name, email and joined date, your plan card, the onboarding reminder, then **Profile**, **Security**, **People & Groups**, **Privacy & Account** and **Logout**. **Usage and plan** on the plan card opens Billing. Feedback lives in the sidebar as **Feedback**.
 
 ### Profile
 
@@ -118,7 +118,7 @@ See [Cancel your plan](/how-to/cancel-your-plan).
 The email field is read-only in both the app and web. To change your sign-in email, email support@mymemento.io.
 
 **I can't find Billing on web.**
-The Memento team can switch Billing off on web for some accounts. It's on by default. In the app, **Billing** is always in Settings.
+The Memento team can switch Billing off on web for some accounts. It's on by default. In the app, **Usage and plan** on the Settings plan card always opens Billing.
 
 ## Related
 

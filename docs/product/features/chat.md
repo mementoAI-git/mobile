@@ -52,7 +52,7 @@ While Memento is working on a reply you'll see **Thinking…**, or a line that s
 
 ### Dictate instead of typing
 
-Tap the microphone in the message box and speak. The message box shows a moving waveform and the time. Tap the red stop button and your words appear, ready to edit and send, or tap **×** to throw the recording away. The first time, your phone asks for microphone and speech recognition access.
+Tap the microphone in the message box and speak. The message box shows a moving waveform and the time. In the app it keeps listening through pauses, so take your time. Tap the red stop button and your words appear, ready to edit and send, or tap **×** to throw the recording away. The first time, your phone asks for microphone and speech recognition access.
 
 ### Add photos, videos, audio and files
 
