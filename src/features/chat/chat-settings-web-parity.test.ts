@@ -57,3 +57,9 @@ describe('voice narration', () => {
     expect(spokenReplyErrorMessage(new Error('offline'))).toContain('Check your connection');
   });
 });
+
+describe('chat dictation', () => {
+  test('keeps listening through pauses until stop is tapped', () => {
+    expect(readFileSync('src/hooks/use-voice-to-text.ts', 'utf8')).toContain('continuous: true,');
+  });
+});

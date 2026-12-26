@@ -38,7 +38,7 @@ const useSpeechRecognitionEvent = _module?.useSpeechRecognitionEvent;
 const RECORDING_OPTIONS = { persist: true, outputSampleRate: 16000, outputEncoding: 'pcmFormatInt16' as const };
 const RECORDING_FORMAT = { filename: 'dictation.wav', type: 'audio/wav', cleanup: true };
 /** Long enough for a few minutes of speech; after that the phone's own text is used. */
-const SERVER_TIMEOUT_MS = 20000;
+const SERVER_TIMEOUT_MS = 45000;
 /** `audioend` (which carries the file) normally arrives just before `end`. */
 const AUDIO_END_WAIT_MS = 1000;
 
@@ -54,8 +54,6 @@ export interface UseVoiceToTextOptions {
   onTranscript: (text: string) => void;
   onError?: (err: Error) => void;
   onPermissionDenied?: (permission: PermissionLike) => void;
-  /** Story dictation stays open across pauses; short chat dictation retains its default. */
-  continuous?: boolean;
 }
 export interface UseVoiceToTextResult {
   status: VoiceToTextStatus;
@@ -253,7 +251,8 @@ export function useVoiceToText(options: UseVoiceToTextOptions): UseVoiceToTextRe
         lang: 'en-US',
         interimResults: true,
         maxAlternatives: 1,
-        continuous: callbacks.current.continuous ?? false,
+        // Stays open through pauses until the person taps stop.
+        continuous: true,
         requiresOnDeviceRecognition: false,
         addsPunctuation: true,
         recordingOptions: RECORDING_OPTIONS,
